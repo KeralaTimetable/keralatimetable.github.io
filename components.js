@@ -1,4 +1,11 @@
 // ==============================================================================
+// SUBDOMAIN-SAFE ORIGIN DETECTION (keralatimetable.in & *.keralatimetable.in)
+// ==============================================================================
+const IS_KT_SUBDOMAIN = window.location.hostname !== 'keralatimetable.in'
+    && window.location.hostname.endsWith('.keralatimetable.in');
+const MAIN_ORIGIN = IS_KT_SUBDOMAIN ? 'https://keralatimetable.in' : '';
+
+// ==============================================================================
 // 0. FLOW CORE ENGINE (All 5 Pillars: Memory, Cache, Preloader, Scheduler, Capsule)
 // ==============================================================================
 window.KTUFlow = (function() {
@@ -29,7 +36,7 @@ window.KTUFlow = (function() {
                         <span id="capsule-text" class="tracking-tight text-white inline-flex items-center whitespace-nowrap"></span>
                     </div>
                     <div id="capsule-actions" class="hidden items-center gap-1.5 shrink-0 pl-1.5 z-10">
-                        <a id="capsule-open-btn" href="/updates.html" class="px-2.5 py-1 rounded-full bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-[10px] font-black text-white flex items-center gap-1 shadow-sm transition-all">
+                        <a id="capsule-open-btn" href="${MAIN_ORIGIN}/updates.html" class="px-2.5 py-1 rounded-full bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-[10px] font-black text-white flex items-center gap-1 shadow-sm transition-all">
                             <span>Open</span>
                             <i class="fas fa-arrow-up-right-from-square text-[8px]"></i>
                         </a>
@@ -151,7 +158,7 @@ window.KTUFlow = (function() {
                 if (a && a.getAttribute('href')) prefetchPage(a.getAttribute('href'));
             }, { passive: true });
 
-            const warmUp = () => { this.getCatalog().catch(() => {}); };
+            const warmUp = () => { if (!IS_KT_SUBDOMAIN) this.getCatalog().catch(() => {}); };
             if ('requestIdleCallback' in window) {
                 requestIdleCallback(warmUp, { timeout: 2500 });
             } else {
@@ -281,7 +288,7 @@ window.KTUFlow = (function() {
                 textEl.style.setProperty('--marquee-duration', `${loopSeconds.toFixed(2)}s`);
             }
 
-            const targetRedirectUrl = actionUrl || (state === 'alert' ? '/updates.html' : null);
+            const targetRedirectUrl = actionUrl || (state === 'alert' ? `${MAIN_ORIGIN}/updates.html` : null);
             if (targetRedirectUrl) {
                 capsule.style.pointerEvents = 'auto';
                 capsule.style.cursor = 'pointer';
@@ -409,7 +416,7 @@ window.KTUFlow = (function() {
 
                     const latest = notices[0];
                     if (latest && latest.title) {
-                        const redirectUrl = `/updates.html?id=${encodeURIComponent(latest.id)}`;
+                        const redirectUrl = `${MAIN_ORIGIN}/updates.html?id=${encodeURIComponent(latest.id)}`;
                         this.capsule('alert', latest.title, redirectUrl);
                     }
                 } catch (e) {}
@@ -604,8 +611,6 @@ window.KTULiquidGlass = (function() {
         const ro = new ResizeObserver(updateLens);
         ro.observe(el);
 
-        // For bottom popup docks that start hidden (opacity: 0, scale(0.92)),
-        // watch class changes (.dock-active) so Chromium re-binds the backdrop-filter texture!
         if (el.id === 'floating-merge-dock' || el.id === 'floating-points-dock') {
             dockUpdaters.add(updateLens);
             const mo = new MutationObserver(() => {
@@ -630,7 +635,6 @@ window.KTULiquidGlass = (function() {
     function scanAndAttachAllPills() {
         if (!document.body) return;
 
-        // 1. Primary Floating Docks & Search Pill (bevel = 18, depth = 20 — exact match with Top Header!)
         const dockSelectors = [
             '#floating-merge-dock',
             '#floating-points-dock',
@@ -641,10 +645,8 @@ window.KTULiquidGlass = (function() {
             document.querySelectorAll(sel).forEach(el => attachLiquidPill(el, 18, 20));
         });
 
-        // 2. Sticky Top Header (Slightly rounded rectangular bar: bevel = 18, depth = 20)
         document.querySelectorAll('header.kt-frosted-header').forEach(el => attachLiquidPill(el, 18, 20));
 
-        // 3. Segmented Tab Switchers & Pill Controls (bevel = 16, depth = 18)
         const pillSelectors = [
             '#search-card > div.grid.grid-cols-2',
             '#scheme-filters',
@@ -700,7 +702,6 @@ window.KTULiquidGlass = (function() {
                 isolation: isolate;
                 position: relative;
             }
-            /* Preserve fixed/sticky positioning on docks & headers */
             #floating-merge-dock.glass-pill,
             #floating-points-dock.glass-pill,
             #ktu-wa-popup.glass-pill {
@@ -719,7 +720,6 @@ window.KTULiquidGlass = (function() {
                 inset: 0;
             }
 
-            /* Fallback when [data-liquid] is not active (e.g., iOS Safari) */
             .glass-pill::before {
                 z-index: -1;
                 background-color: var(--glassMaterialBackground);
@@ -743,7 +743,6 @@ window.KTULiquidGlass = (function() {
                     inset 0 0 14px #ffffff12;
             }
 
-            /* OPENBLAST EXACT LIQUID FILTER RULE (Used by Top Bar — Untouched 100%!) */
             .glass-pill[data-liquid] {
                 background: transparent !important;
                 backdrop-filter: none !important;
@@ -783,13 +782,6 @@ window.KTULiquidGlass = (function() {
                     inset 0 0 14px #ffffff12 !important;
             }
 
-            /* ==================================================================
-               FIX FOR BOTTOM POPUP DOCKS (#floating-merge-dock & #floating-points-dock):
-               Chromium drops ::before backdrop-filter on elements that transition
-               from opacity:0 + offscreen translate3d() with will-change:transform,opacity.
-               Applying the exact Top Bar backdrop-filter & specular rim DIRECTLY onto the
-               dock element guarantees 100% identical blur + refraction physics!
-               ================================================================== */
             #floating-merge-dock,
             #floating-points-dock,
             #floating-merge-dock.glass-pill[data-liquid],
@@ -831,7 +823,6 @@ window.KTULiquidGlass = (function() {
             /* ==================================================================
                1. SLEEK SINGLE-LINE ROUNDED RECTANGULAR LIQUID GLASS TOP HEADER
                ================================================================== */
-            /* Never apply transform or will-change on #navigation-container */
             #navigation-container {
                 position: sticky !important;
                 top: 0 !important;
@@ -1077,7 +1068,7 @@ window.KTULiquidGlass = (function() {
             }
 
             /* ==================================================================
-               A. LIGHT MODE: OPENBLAST SPECULAR RIM ON CARDS (.real-glass, .result-glass, etc.)
+               A. LIGHT MODE: OPENBLAST SPECULAR RIM ON CARDS
                ================================================================== */
             html:not(.dark) .real-glass,
             html:not(.dark) .glass-panel {
@@ -1127,7 +1118,6 @@ window.KTULiquidGlass = (function() {
                     0 18px 36px -8px rgba(79, 70, 229, 0.14) !important;
             }
 
-            /* OpenBlast ot-press tactile scale physics */
             .result-glass:active,
             .hybrid-card:active,
             .branch-card:active,
@@ -1471,8 +1461,8 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
     container.classList.remove('relative');
     container.classList.add('sticky', 'top-0', 'z-50', 'w-full');
 
-    const LIGHT_LOGO_SRC = '/k.png';
-    const DARK_LOGO_SRC  = '/assets/k-logo-darktheme.png';
+    const LIGHT_LOGO_SRC = `${MAIN_ORIGIN}/k.png`;
+    const DARK_LOGO_SRC  = `${MAIN_ORIGIN}/assets/k-logo-darktheme.png`;
 
     const preloadDarkLogo = new Image();
     preloadDarkLogo.src = DARK_LOGO_SRC;
@@ -1487,7 +1477,6 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         ? 'drawer-link-active font-extrabold'
         : 'drawer-link-inactive font-bold border border-transparent';
 
-    // Remove any existing drawer/overlay before mounting fresh ones directly onto document.body
     document.getElementById('mobile-menu')?.remove();
     document.getElementById('menu-overlay')?.remove();
 
@@ -1508,59 +1497,64 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
             <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden">
                 <p style="--stagger: 0;" class="drawer-anim-item nav-section-label px-3 pt-1 pb-1 text-[10px] font-extrabold uppercase">Academics</p>
                 
-                <a href="/index.html" style="--stagger: 1;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('home')}">
+                <a href="${MAIN_ORIGIN}/index.html" style="--stagger: 1;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('home')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-home text-xs"></i></span>
                     <span class="drawer-item-text">Home</span>
                 </a>
                 
-                <a href="/timetable.html" style="--stagger: 2;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('timetable')}">
+                <a href="${MAIN_ORIGIN}/timetable.html" style="--stagger: 2;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('timetable')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-day text-xs"></i></span>
                     <span class="drawer-item-text">Timetables</span>
                 </a>
                 
-                <a href="/notes.html" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('notes')}">
+                <a href="${MAIN_ORIGIN}/notes.html" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('notes')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-book-open text-xs"></i></span>
                     <span class="drawer-item-text">Study Notes</span>
                 </a>
 
-                <a href="/pyq.html" style="--stagger: 4;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('pyq')}">
+                <a href="${MAIN_ORIGIN}/pyq.html" style="--stagger: 4;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('pyq')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-file-alt text-xs"></i></span>
                     <span class="drawer-item-text">Previous Papers</span>
                 </a>
 
-                <a href="/activitypoints.html" style="--stagger: 5;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('activity')}">
+                <a href="${MAIN_ORIGIN}/activitypoints.html" style="--stagger: 5;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('activity')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-award text-xs"></i></span>
                     <span class="drawer-item-text">Activity Points</span>
                 </a>
 
                 <p style="--stagger: 6;" class="drawer-anim-item nav-section-label px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase">Community & Updates</p>
 
-                <a href="/doubts.html" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
+                <a href="https://account.keralatimetable.in" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('account')}">
+                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-user-circle text-xs"></i></span>
+                    <span class="drawer-item-text">My Account</span>
+                </a>
+
+                <a href="${MAIN_ORIGIN}/doubts.html" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-comments text-xs"></i></span>
                     <span class="drawer-item-text">Q&A Hub</span>
                 </a>
                 
-                <a href="/updates.html" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
+                <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-bullhorn text-xs"></i></span>
                     <span class="drawer-item-text">Latest Updates</span>
                 </a>
                 
-                <a href="/blog/index.html" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('blog')}">
+                <a href="${MAIN_ORIGIN}/blog/index.html" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('blog')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-feather-alt text-xs"></i></span>
                     <span class="drawer-item-text">Blog</span>
                 </a>
 
-                <a href="/status.html" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('status')}">
+                <a href="${MAIN_ORIGIN}/status.html" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('status')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-server text-xs"></i></span>
                     <span class="drawer-item-text">Server Status</span>
                 </a>
 
-                <a href="/contact-us.html" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('contact')}">
+                <a href="${MAIN_ORIGIN}/contact-us.html" style="--stagger: 12;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('contact')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-envelope text-xs"></i></span>
                     <span class="drawer-item-text">Contact Us</span>
                 </a>
 
-                <a href="/about.html" style="--stagger: 12;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('about')}">
+                <a href="${MAIN_ORIGIN}/about.html" style="--stagger: 13;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('about')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-info-circle text-xs"></i></span>
                     <span class="drawer-item-text">About</span>
                 </a>
@@ -1579,32 +1573,36 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <button id="open-menu-btn" aria-label="Open menu" class="p-1.5 -ml-1 text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none lg:hidden shrink-0">
                         <i class="fas fa-bars text-lg sm:text-xl"></i>
                     </button>
-                    <a href="/index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity min-w-0">
+                    <a href="${MAIN_ORIGIN}/index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity min-w-0">
                         <img src="${initialLogoSrc}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" width="28" height="28" />
                         <h1 class="text-[18px] sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-none whitespace-nowrap truncate">Kerala <span class="text-indigo-600">Timetable</span>${logoExtension}</h1>
                     </a>
                 </div>
 
                 <div class="hidden lg:flex gap-2 items-center shrink-0">
-                    <a href="/notes.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-book-open text-[10px]"></i> Study Notes
                     </a>
                     
-                    <a href="/pyq.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'pyq' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/pyq.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'pyq' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-file-alt text-[10px]"></i> PYQs
                     </a>
 
-                    <a href="/doubts.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/doubts.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-comments text-[10px]"></i> Q&A
                     </a>
                     
                     <div class="w-px h-5 bg-slate-200 dark:bg-white/10 mx-1"></div>
                     
-                    <a href="/updates.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'updates' ? 'font-bold text-white bg-indigo-600 shadow-md' : 'font-bold text-slate-600 bg-white/70 dark:bg-white/10 hover:bg-indigo-600 hover:text-white'}">
+                    <a href="${MAIN_ORIGIN}/updates.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'updates' ? 'font-bold text-white bg-indigo-600 shadow-md' : 'font-bold text-slate-600 bg-white/70 dark:bg-white/10 hover:bg-indigo-600 hover:text-white'}">
                         <i class="fas fa-bullhorn text-[10px]"></i> Notice Board
                     </a>
 
-                    <button class="theme-toggle-btn w-9 h-9 ml-1 rounded-full flex items-center justify-center bg-slate-100/85 text-slate-600 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 shadow-inner focus:outline-none" aria-label="Toggle Theme">
+                    <a href="https://account.keralatimetable.in" aria-label="My Account" class="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 border ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100/85 text-slate-600 hover:bg-indigo-600 hover:text-white border-slate-200'}">
+                        <i class="fas fa-user text-[12px]"></i>
+                    </a>
+
+                    <button class="theme-toggle-btn w-9 h-9 rounded-full flex items-center justify-center bg-slate-100/85 text-slate-600 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 shadow-inner focus:outline-none" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
                 </div>
@@ -1613,7 +1611,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95 focus:outline-none" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
-                    <a href="/updates.html" aria-label="Notifications" class="w-9 h-9 flex items-center justify-center bg-slate-100/85 text-indigo-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95">
+                    <a href="${MAIN_ORIGIN}/updates.html" aria-label="Notifications" class="w-9 h-9 flex items-center justify-center bg-slate-100/85 text-indigo-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95">
                        <i class="fas fa-bell text-[13px]"></i>
                     </a>
                 </div>
@@ -1623,7 +1621,6 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
     container.innerHTML = headerHTML;
 
-    // Attach OpenBlast 1:1 Liquid Glass Lens to Header & Page Docks
     if (window.KTULiquidGlass) {
         window.KTULiquidGlass.scanAndAttachAllPills();
     }
@@ -1772,6 +1769,8 @@ function injectGlobalAd() {
 // 6. AUTHENTIC LIQUID GLASS WHATSAPP CHANNEL PROMPT
 // ==============================================================================
 function initWhatsAppPopup() {
+    if (IS_KT_SUBDOMAIN) return;
+
     const STORAGE_KEY = 'ktu_wa_popup_cooldown_until';
     const CANCEL_DAYS = 1;   
     const FOLLOW_DAYS = 20;  
