@@ -24,6 +24,13 @@
     <style>
         :root {
             --ease-coloros: cubic-bezier(0.22, 1, 0.36, 1);
+            --glassMaterialBackground: rgba(248, 250, 252, 0.62);
+            --glassMaterialShadowColor: rgba(15, 23, 42, 0.12);
+        }
+
+        html.dark, [data-appearance="dark"] {
+            --glassMaterialBackground: rgba(30, 34, 46, 0.68);
+            --glassMaterialShadowColor: rgba(0, 0, 0, 0.55);
         }
 
         body {
@@ -34,16 +41,81 @@
         .bg-mesh {
             background-color: #f1f5f9;
             background-image:
-                radial-gradient(at 10% 6%, rgba(99, 102, 241, 0.14) 0px, transparent 48%),
-                radial-gradient(at 92% 12%, rgba(168, 85, 247, 0.12) 0px, transparent 46%),
-                radial-gradient(at 50% 94%, rgba(14, 165, 233, 0.10) 0px, transparent 52%);
+                radial-gradient(at 10% 6%, rgba(99, 102, 241, 0.15) 0px, transparent 48%),
+                radial-gradient(at 92% 12%, rgba(168, 85, 247, 0.13) 0px, transparent 46%),
+                radial-gradient(at 50% 94%, rgba(14, 165, 233, 0.11) 0px, transparent 52%);
         }
         html.dark .bg-mesh {
             background-color: #020617;
             background-image:
-                radial-gradient(at 12% 8%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
-                radial-gradient(at 88% 14%, rgba(147, 51, 234, 0.16) 0px, transparent 48%),
-                radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.12) 0px, transparent 52%);
+                radial-gradient(at 12% 8%, rgba(79, 70, 229, 0.24) 0px, transparent 50%),
+                radial-gradient(at 88% 14%, rgba(147, 51, 234, 0.18) 0px, transparent 48%),
+                radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.13) 0px, transparent 52%);
+        }
+
+        /* ============================================================== */
+        /* OPENBLAST OPTICAL LIQUID GLASS ENGINE (.glass-pill)            */
+        /* ============================================================== */
+        .glass-pill {
+            isolation: isolate;
+            position: relative;
+        }
+        .glass-pill::before,
+        .glass-pill::after {
+            content: "";
+            border-radius: inherit;
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+        }
+        /* Fallback for Safari / Firefox */
+        .glass-pill::before {
+            z-index: -1;
+            background-color: var(--glassMaterialBackground);
+            -webkit-backdrop-filter: saturate(1.9) blur(28px);
+            backdrop-filter: saturate(1.9) blur(28px);
+            box-shadow: 0 12px 32px var(--glassMaterialShadowColor);
+            background-image: linear-gradient(#ffffff16, #0000 55%);
+        }
+        /* Active True Optical Refraction State (Chromium via JS) */
+        .glass-pill[data-liquid] {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-color: transparent !important;
+        }
+        .glass-pill[data-liquid]::before {
+            z-index: -1;
+            -webkit-backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
+            backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
+            background-color: color-mix(in srgb, var(--glassMaterialBackground) 52%, transparent) !important;
+            background-image: linear-gradient(#ffffff1a, #0000 45%) !important;
+            box-shadow: 0 12px 34px var(--glassMaterialShadowColor) !important;
+        }
+        /* 4-Layer Specular Rim Highlight (Light Mode) */
+        .glass-pill::after,
+        .glass-pill[data-liquid]::after {
+            content: "";
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 1;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff2,
+                inset -1.5px -1.5px 0 -0.5px #fff9,
+                inset 0 0 0 0.5px #00000014,
+                inset 0 0 14px #fff3 !important;
+        }
+        /* 4-Layer Specular Rim Highlight (Dark Mode) */
+        html.dark .glass-pill::after,
+        html.dark .glass-pill[data-liquid]::after,
+        [data-appearance="dark"] .glass-pill[data-liquid]::after {
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fff9,
+                inset -1.5px -1.5px 0 -0.5px #ffffff4d,
+                inset 0 0 14px #ffffff12 !important;
         }
 
         /* Background Stage Recede (ColorOS Depth Effect) */
@@ -59,7 +131,7 @@
             pointer-events: none;
         }
 
-        /* Liquid Glass Surfaces */
+        /* Standard Frosted Surface (Cards / Containers) */
         .lg-surface {
             background: rgba(255, 255, 255, 0.68);
             backdrop-filter: blur(22px) saturate(180%);
@@ -93,7 +165,7 @@
         }
 
         /* ============================================================== */
-        /* LEFT-TO-RIGHT EXPANDING FILTER CAPSULE (COLOROS PHYSICS)       */
+        /* LEFT-TO-RIGHT EXPANDING FILTER CAPSULE (LIQUID GLASS)          */
         /* ============================================================== */
         .filter-capsule {
             display: inline-flex;
@@ -101,7 +173,6 @@
             max-width: 100%;
             border-radius: 9999px;
             padding: 4px;
-            transition: box-shadow 0.35s var(--ease-coloros);
         }
         .filter-expand-wrap {
             display: flex;
@@ -113,7 +184,7 @@
             transition: max-width 0.46s var(--ease-coloros), opacity 0.32s var(--ease-coloros), transform 0.42s var(--ease-coloros), margin-left 0.35s var(--ease-coloros);
         }
         .filter-capsule[data-open="true"] .filter-expand-wrap {
-            max-width: 720px;
+            max-width: 780px;
             opacity: 1;
             transform: translateX(0);
             margin-left: 4px;
@@ -173,14 +244,14 @@
             transform: scale(0.975);
         }
 
-        /* Layer 0: Full-Card Blurred Poster Aura (Bridges image & dock) */
+        /* Layer 0: Full-Card Blurred Poster Aura */
         .card-ambient-bleed {
             position: absolute;
             inset: 0;
             background-size: cover;
             background-position: center;
-            filter: blur(34px) saturate(185%) brightness(0.92);
-            transform: scale(1.22);
+            filter: blur(36px) saturate(185%) brightness(0.94);
+            transform: scale(1.24);
             pointer-events: none;
             z-index: 0;
         }
@@ -190,10 +261,10 @@
             z-index: 1;
             background: linear-gradient(
                 to bottom,
-                rgba(15, 23, 42, 0.08) 0%,
-                rgba(248, 250, 252, 0.52) 56%,
-                rgba(255, 255, 255, 0.86) 82%,
-                rgba(255, 255, 255, 0.92) 100%
+                rgba(15, 23, 42, 0.06) 0%,
+                rgba(248, 250, 252, 0.62) 56%,
+                rgba(255, 255, 255, 0.88) 78%,
+                rgba(255, 255, 255, 0.94) 100%
             );
             pointer-events: none;
         }
@@ -201,13 +272,13 @@
             background: linear-gradient(
                 to bottom,
                 rgba(2, 6, 23, 0.10) 0%,
-                rgba(15, 23, 42, 0.64) 56%,
-                rgba(15, 23, 42, 0.88) 82%,
-                rgba(15, 23, 42, 0.94) 100%
+                rgba(15, 23, 42, 0.68) 56%,
+                rgba(15, 23, 42, 0.90) 78%,
+                rgba(15, 23, 42, 0.95) 100%
             );
         }
 
-        /* Layer 1: Strict 16:9 Poster with Feathered Bottom Mask (Zero Seam) */
+        /* Layer 1: Strict 16:9 Poster with Feathered Bottom Mask */
         .poster-stage {
             position: relative;
             width: 100%;
@@ -221,60 +292,63 @@
             object-fit: cover;
             display: block;
             transition: transform 0.55s var(--ease-coloros);
-            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
         }
-        /* Keep crisp unmasked poster inside Detail Sheet & Admin Preview */
         .poster-stage-clean .poster-main {
             -webkit-mask-image: none;
             mask-image: none;
         }
+
         @media (min-width: 1024px) {
             .featured-card .poster-main {
-                -webkit-mask-image: linear-gradient(to right, #000 0%, #000 78%, transparent 100%);
-                mask-image: linear-gradient(to right, #000 0%, #000 78%, transparent 100%);
+                -webkit-mask-image: linear-gradient(to right, #000 0%, #000 80%, transparent 100%);
+                mask-image: linear-gradient(to right, #000 0%, #000 80%, transparent 100%);
             }
             .featured-card .card-ambient-tint {
                 background: linear-gradient(
                     to right,
-                    rgba(15, 23, 42, 0.05) 0%,
-                    rgba(255, 255, 255, 0.62) 56%,
-                    rgba(255, 255, 255, 0.90) 100%
+                    rgba(15, 23, 42, 0.04) 0%,
+                    rgba(255, 255, 255, 0.80) 54%,
+                    rgba(255, 255, 255, 0.95) 100%
                 );
             }
             html.dark .featured-card .card-ambient-tint {
                 background: linear-gradient(
                     to right,
                     rgba(2, 6, 23, 0.08) 0%,
-                    rgba(15, 23, 42, 0.72) 56%,
-                    rgba(15, 23, 42, 0.93) 100%
+                    rgba(15, 23, 42, 0.78) 54%,
+                    rgba(15, 23, 42, 0.95) 100%
                 );
             }
         }
 
-        /* Layer 2: Compact Frosted Info Dock (Pulls smoothly into feathered edge) */
+        /* Layer 2: Clean Info Dock sitting directly below the feathered fade */
         .card-info-dock {
             position: relative;
             z-index: 3;
-            margin-top: -22px;
-        }
-        @media (min-width: 1024px) {
-            .featured-card .card-info-dock {
-                margin-top: 0;
-            }
+            margin-top: 0;
         }
 
         /* Floating Micro-Pills over Poster */
         .poster-pill {
-            background: rgba(15, 23, 42, 0.56);
+            background: rgba(15, 23, 42, 0.58);
             backdrop-filter: blur(12px) saturate(160%);
             -webkit-backdrop-filter: blur(12px) saturate(160%);
             border: 1px solid rgba(255, 255, 255, 0.22);
             color: #ffffff;
         }
         .poster-pill-official {
-            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(124, 58, 237, 0.9));
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(124, 58, 237, 0.92));
             border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+        .poster-pill-live {
+            background: rgba(5, 150, 105, 0.88);
+            border: 1px solid rgba(167, 243, 208, 0.4);
+        }
+        .poster-pill-soon {
+            background: rgba(217, 119, 6, 0.88);
+            border: 1px solid rgba(253, 230, 138, 0.4);
         }
 
         /* Card Stagger Entrance */
@@ -288,13 +362,13 @@
         }
 
         /* ============================================================== */
-        /* COLOROS EXPANDING DETAIL SHEET                                 */
+        /* COLOROS EXPANDING POSTER-TINTED DETAIL SHEET                   */
         /* ============================================================== */
         .sheet-overlay {
             position: fixed;
             inset: 0;
             z-index: 90;
-            background: rgba(2, 6, 23, 0.45);
+            background: rgba(2, 6, 23, 0.46);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             opacity: 0;
@@ -307,6 +381,7 @@
         }
 
         .sheet-panel {
+            position: relative;
             background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(32px) saturate(190%);
             -webkit-backdrop-filter: blur(32px) saturate(190%);
@@ -316,9 +391,27 @@
             transition: transform 0.42s var(--ease-coloros), opacity 0.32s var(--ease-coloros);
         }
         html.dark .sheet-panel {
-            background: rgba(15, 23, 42, 0.90);
+            background: rgba(15, 23, 42, 0.91);
             border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow: 0 36px 90px -16px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Poster-Tinted Mood Wash inside Detail Sheet */
+        #sheet-ambient-wash {
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 240px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(55px) saturate(190%);
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 0;
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+        }
+        html.dark #sheet-ambient-wash {
+            opacity: 0.28;
         }
 
         /* Shimmer Skeleton */
@@ -347,7 +440,7 @@
 
     <!-- Main Stage -->
     <div id="events-stage" class="flex-grow flex flex-col relative z-10">
-        <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-16 flex-grow">
+        <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-20 flex-grow">
 
             <!-- 1. COMPACT HERO -->
             <header class="mb-4 sm:mb-5">
@@ -363,16 +456,16 @@
                     </div>
 
                     <button type="button" id="open-host-sheet-btn"
-                            class="px-3.5 py-2 rounded-full lg-surface hover:border-indigo-400/60 text-[11px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                            class="glass-pill px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 transition active:scale-95 shrink-0">
                         <i class="fas fa-plus text-indigo-600 dark:text-indigo-400 text-[10px]"></i>
                         <span>List Event</span>
                     </button>
                 </div>
             </header>
 
-            <!-- 2. EXPANDABLE LEFT FILTER BAR (ABOVE ALL EVENTS, NO SEARCH BAR) -->
+            <!-- 2. EXPANDABLE LEFT FILTER CAPSULE (OPENBLAST LIQUID GLASS) -->
             <div class="sticky top-[66px] sm:top-[74px] z-30 mb-5 flex items-center">
-                <div id="filter-capsule" class="filter-capsule lg-surface" data-open="false">
+                <div id="filter-capsule" class="filter-capsule glass-pill" data-open="false">
                     <button type="button" id="filter-toggle-btn" aria-expanded="false"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-2 transition active:scale-95 shrink-0">
                         <i id="filter-toggle-icon" class="fas fa-sliders text-indigo-600 dark:text-indigo-400 text-[11px] transition-transform duration-300"></i>
@@ -382,12 +475,15 @@
 
                     <div class="filter-expand-wrap">
                         <div class="filter-scroll" id="filter-track">
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-600 dark:text-slate-300" data-filter="all" data-label="All" data-active="true">All</button>
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-600 dark:text-slate-300" data-filter="official" data-label="KT Official" data-active="false">KT Official</button>
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-600 dark:text-slate-300" data-filter="points" data-label="Activity Points" data-active="false">Activity Points</button>
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-600 dark:text-slate-300" data-filter="free" data-label="Free" data-active="false">Free</button>
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-600 dark:text-slate-300" data-filter="online" data-label="Online" data-active="false">Online</button>
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-600 dark:text-slate-300" data-filter="offline" data-label="Offline" data-active="false">Offline</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="all" data-label="All" data-active="true">All</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="official" data-label="KT Official" data-active="false">KT Official</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="points" data-label="Activity Points" data-active="false">Activity Points</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="free" data-label="Free" data-active="false">Free</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="online" data-label="Online" data-active="false">Online</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="offline" data-label="Offline" data-active="false">Offline</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1" data-filter="saved" data-label="Saved" data-active="false">
+                                <i class="fas fa-bookmark text-[9px]"></i> Saved <span id="saved-count-pill" class="hidden opacity-85"></span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -433,10 +529,11 @@
             <!-- Empty Filter State -->
             <div id="events-empty" class="hidden text-center py-12 px-6 lg-surface rounded-[2rem]">
                 <div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center text-base mb-3">
-                    <i class="fas fa-calendar-xmark"></i>
+                    <i id="empty-icon" class="fas fa-calendar-xmark"></i>
                 </div>
-                <p class="text-sm font-black text-slate-900 dark:text-white">No events in this filter</p>
-                <button type="button" id="reset-filters-btn" class="mt-3 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
+                <p id="empty-title" class="text-sm font-black text-slate-900 dark:text-white">No events in this filter</p>
+                <p id="empty-sub" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1"></p>
+                <button type="button" id="reset-filters-btn" class="mt-3.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
                     Show All Events
                 </button>
             </div>
@@ -490,7 +587,6 @@
                         </button>
                     </div>
 
-                    <!-- Admin Sign-In Prompt -->
                     <div id="admin-auth-box" class="p-5 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] flex flex-col sm:flex-row justify-between items-center gap-4">
                         <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Admin Google sign-in required (<span class="text-indigo-600 dark:text-indigo-400">keralatimetable@gmail.com</span>).</p>
                         <button type="button" id="admin-login-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 transition active:scale-95 shrink-0">
@@ -498,7 +594,6 @@
                         </button>
                     </div>
 
-                    <!-- Admin Workspace -->
                     <div id="admin-workspace" class="hidden space-y-6">
                         <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 flex items-center justify-between gap-3">
                             <span class="text-xs font-extrabold text-indigo-800 dark:text-indigo-200 flex items-center gap-2">
@@ -661,15 +756,20 @@
     </div>
 
     <!-- =============================================================== -->
-    <!-- COLOROS EXPANDED EVENT DETAIL SHEET                             -->
+    <!-- COLOROS EXPANDED POSTER-TINTED DETAIL SHEET                     -->
     <!-- =============================================================== -->
     <div id="event-sheet-overlay" class="sheet-overlay flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-hidden="true">
         <div id="event-sheet-panel" class="sheet-panel w-full md:max-w-4xl max-h-[92dvh] md:max-h-[86dvh] rounded-t-[2rem] md:rounded-[2.25rem] overflow-hidden flex flex-col">
-            <div id="sheet-drag-zone" class="md:hidden pt-3 pb-2 flex justify-center cursor-grab active:cursor-grabbing shrink-0">
+            <!-- Poster-Tinted Mood Wash -->
+            <div id="sheet-ambient-wash" aria-hidden="true"></div>
+
+            <!-- Mobile Swipe-Down Handle -->
+            <div id="sheet-drag-zone" class="md:hidden pt-3 pb-2 flex justify-center cursor-grab active:cursor-grabbing shrink-0 relative z-10">
                 <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></div>
             </div>
 
-            <div class="overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-12">
+            <!-- Scrollable Split Body -->
+            <div class="overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-12 relative z-10">
                 <!-- Left: Clean Unmasked 16:9 Poster -->
                 <div class="md:col-span-6 p-4 sm:p-6 md:pr-3 flex flex-col justify-center">
                     <div id="sheet-poster-stage" class="poster-stage poster-stage-clean rounded-2xl overflow-hidden shadow-lg group cursor-zoom-in bg-slate-900" title="Tap to view full poster">
@@ -691,10 +791,17 @@
                     </div>
 
                     <h2 id="sheet-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug mt-3"></h2>
-                    <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-1.5">
-                        <i class="fas fa-building text-[10px]"></i>
-                        <span id="sheet-provider"></span>
-                    </p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
+                        <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                            <i class="fas fa-building text-[10px]"></i>
+                            <span id="sheet-provider"></span>
+                        </p>
+                        <span id="sheet-views-badge" class="hidden text-[11px] font-extrabold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+                            <i class="far fa-eye text-[10px]"></i>
+                            <span id="sheet-views-count">0</span> views
+                        </span>
+                    </div>
 
                     <div class="grid grid-cols-2 gap-2.5 mt-4">
                         <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
@@ -727,16 +834,28 @@
                 </div>
             </div>
 
-            <div class="p-4 sm:px-6 border-t border-slate-200/70 dark:border-white/10 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md flex items-center gap-2.5 shrink-0">
-                <button type="button" id="sheet-share-btn"
-                        class="px-4 py-3.5 rounded-2xl bg-slate-900/[0.06] dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-800 dark:text-white text-xs font-extrabold flex items-center gap-2 transition active:scale-95">
+            <!-- Sticky Action Footer (Bookmark + Add to Calendar + Share + CTA) -->
+            <div class="p-3.5 sm:px-6 border-t border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex items-center gap-2 shrink-0 relative z-10">
+                <button type="button" id="sheet-save-btn" aria-label="Save event" title="Save event"
+                        class="w-11 h-11 rounded-2xl bg-slate-900/[0.06] dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-90 shrink-0">
+                    <i id="sheet-save-icon" class="far fa-bookmark text-sm"></i>
+                </button>
+
+                <a id="sheet-calendar-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Add to Google Calendar" title="Add to Google Calendar"
+                   class="w-11 h-11 rounded-2xl bg-slate-900/[0.06] dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-90 shrink-0">
+                    <i class="far fa-calendar-plus text-sm"></i>
+                </a>
+
+                <button type="button" id="sheet-share-btn" aria-label="Share event" title="Share event"
+                        class="px-3.5 h-11 rounded-2xl bg-slate-900/[0.06] dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-800 dark:text-white text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95 shrink-0">
                     <i class="fas fa-share-nodes text-xs"></i>
                     <span class="hidden sm:inline">Share</span>
                 </button>
+
                 <a id="sheet-cta-btn" href="#" target="_blank" rel="noopener noreferrer"
-                   class="flex-grow py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-                    <span id="sheet-cta-label">Register Now</span>
-                    <i class="fas fa-arrow-up-right-from-square text-[11px]"></i>
+                   class="flex-grow h-11 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98] min-w-0">
+                    <span id="sheet-cta-label" class="truncate">Register Now</span>
+                    <i class="fas fa-arrow-up-right-from-square text-[11px] shrink-0"></i>
                 </a>
             </div>
         </div>
@@ -811,13 +930,223 @@
         if (typeof loadNavigation === 'function') {
             loadNavigation('events', '/', false);
         }
+
+        // ======================================================================
+        // OPENBLAST OPTICAL LIQUID GLASS ENGINE (DE-MINIFIED STANDALONE)
+        // ======================================================================
+        window.LiquidGlass = (function () {
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            let svgRoot = null;
+            const filterCache = new Map();
+            let filterCounter = 0;
+
+            function isChromium() {
+                if (navigator.userAgentData?.brands?.some(b => /Chromium|Chrome|Edge/i.test(b.brand))) {
+                    return true;
+                }
+                return /Chrome|CriOS|Edg|OPR|Brave/i.test(navigator.userAgent) && !/Firefox|FxiOS/i.test(navigator.userAgent);
+            }
+
+            // Circular Meniscus Normal Map: g = 1 - sqrt(1 - h^2)
+            function generateLensBytes(width, height, radius, bevel) {
+                const bytes = new Uint8ClampedArray(width * height * 4);
+                const halfW = width / 2;
+                const halfH = height / 2;
+                const r = Math.max(0, Math.min(radius, halfW, halfH));
+                const b = Math.max(1, Math.min(bevel, halfW, halfH));
+
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        const dx = x + 0.5 - halfW;
+                        const dy = y + 0.5 - halfH;
+                        const qx = Math.abs(dx) - (halfW - r);
+                        const qy = Math.abs(dy) - (halfH - r);
+
+                        let distFromEdge, nx = 0, ny = 0;
+                        if (qx > 0 && qy > 0) {
+                            const cornerDist = Math.hypot(qx, qy);
+                            distFromEdge = r - cornerDist;
+                            nx = (qx / cornerDist) * Math.sign(dx);
+                            ny = (qy / cornerDist) * Math.sign(dy);
+                        } else if (qx > qy) {
+                            distFromEdge = r - qx;
+                            nx = Math.sign(dx);
+                        } else {
+                            distFromEdge = r - qy;
+                            ny = Math.sign(dy);
+                        }
+
+                        const h = Math.min(1, Math.max(0, 1 - distFromEdge / b));
+                        const g = 1 - Math.sqrt(1 - h * h);
+
+                        const idx = (y * width + x) * 4;
+                        bytes[idx]     = Math.round(128 - nx * g * 127);
+                        bytes[idx + 1] = Math.round(128 - ny * g * 127);
+                        bytes[idx + 2] = 128;
+                        bytes[idx + 3] = 255;
+                    }
+                }
+                return bytes;
+            }
+
+            function createLensDataURL(width, height, radius, bevel) {
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return '';
+                ctx.putImageData(new ImageData(generateLensBytes(width, height, radius, bevel), width, height), 0, 0);
+                return canvas.toDataURL();
+            }
+
+            function ensureSvgContainer() {
+                if (svgRoot?.isConnected) return svgRoot;
+                svgRoot = document.createElementNS(SVG_NS, 'svg');
+                svgRoot.setAttribute('width', '0');
+                svgRoot.setAttribute('height', '0');
+                svgRoot.setAttribute('aria-hidden', 'true');
+                svgRoot.style.cssText = 'position:absolute;pointer-events:none;width:0;height:0;z-index:-9999;';
+                document.body.append(svgRoot);
+                return svgRoot;
+            }
+
+            function elNS(tag, attrs) {
+                const node = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+                return node;
+            }
+
+            function acquireFilter(width, height, radius, bevel, depth, chromatic = false) {
+                const key = `${width}x${height}r${radius}b${bevel}d${depth}c${chromatic ? 1 : 0}`;
+                const cached = filterCache.get(key);
+                if (cached) {
+                    cached.users++;
+                    return key;
+                }
+
+                const id = `ot-liquid-${filterCounter++}`;
+                const box = { x: 0, y: 0, width, height };
+                const filter = elNS('filter', {
+                    id,
+                    ...box,
+                    filterUnits: 'userSpaceOnUse',
+                    primitiveUnits: 'userSpaceOnUse',
+                    'color-interpolation-filters': 'sRGB'
+                });
+
+                const feImg = elNS('feImage', { ...box, result: 'map', preserveAspectRatio: 'none' });
+                feImg.setAttribute('href', createLensDataURL(width, height, radius, bevel));
+                filter.append(feImg);
+
+                if (chromatic) {
+                    const channels = [
+                        ['r', 1.00, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+                        ['g', 0.93, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+                        ['b', 0.86, '0 0 0 0 0  0 0 1 0 0  0 0 0 0 0  0 0 0 1 0']
+                    ];
+                    for (const [ch, ratio, matrix] of channels) {
+                        filter.append(
+                            elNS('feDisplacementMap', {
+                                in: 'SourceGraphic',
+                                in2: 'map',
+                                scale: depth * 2 * ratio,
+                                xChannelSelector: 'R',
+                                yChannelSelector: 'G',
+                                result: `${ch}-bent`
+                            }),
+                            elNS('feColorMatrix', { in: `${ch}-bent`, type: 'matrix', values: matrix, result: ch })
+                        );
+                    }
+                    filter.append(
+                        elNS('feBlend', { in: 'r', in2: 'g', mode: 'screen', result: 'rg' }),
+                        elNS('feBlend', { in: 'rg', in2: 'b', mode: 'screen' })
+                    );
+                } else {
+                    filter.append(
+                        elNS('feDisplacementMap', {
+                            in: 'SourceGraphic',
+                            in2: 'map',
+                            scale: depth * 2,
+                            xChannelSelector: 'R',
+                            yChannelSelector: 'G'
+                        })
+                    );
+                }
+
+                ensureSvgContainer().append(filter);
+                filterCache.set(key, { id, node: filter, users: 1 });
+                return key;
+            }
+
+            function releaseFilter(key) {
+                const cached = filterCache.get(key);
+                if (cached && --cached.users <= 0) {
+                    cached.node.remove();
+                    filterCache.delete(key);
+                }
+            }
+
+            function attach(element, { bevel = 18, depth = 18, chromatic = false } = {}) {
+                if (!element) return () => {};
+                element.classList.add('glass-pill');
+                if (!isChromium()) return () => {};
+
+                let currentKey = null;
+                let debounceTimer = null;
+
+                const update = () => {
+                    const w = Math.round(element.offsetWidth);
+                    const h = Math.round(element.offsetHeight);
+                    if (!w || !h) return;
+
+                    const cssRadius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
+                    const r = Math.round(Math.min(cssRadius, w / 2, h / 2));
+                    const nextKey = acquireFilter(w, h, r, bevel, depth, chromatic);
+
+                    if (currentKey) releaseFilter(currentKey);
+                    currentKey = nextKey;
+
+                    element.style.setProperty('--liquid-filter', `url(#${filterCache.get(nextKey).id})`);
+                    element.dataset.liquid = '';
+                };
+
+                const scheduleUpdate = () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(update, 45);
+                };
+
+                update();
+                const ro = new ResizeObserver(scheduleUpdate);
+                ro.observe(element);
+
+                return () => {
+                    clearTimeout(debounceTimer);
+                    ro.disconnect();
+                    if (currentKey) releaseFilter(currentKey);
+                    element.style.removeProperty('--liquid-filter');
+                    delete element.dataset.liquid;
+                };
+            }
+
+            function init(selector = '.glass-pill', options = {}) {
+                document.querySelectorAll(selector).forEach(el => attach(el, options));
+            }
+
+            return { attach, init };
+        })();
+
+        // Attach OpenBlast Optical Refraction to floating controls
+        requestAnimationFrame(() => {
+            LiquidGlass.attach(document.getElementById('filter-capsule'), { bevel: 18, depth: 18, chromatic: false });
+            LiquidGlass.attach(document.getElementById('open-host-sheet-btn'), { bevel: 16, depth: 16, chromatic: false });
+        });
     </script>
 
-    <!-- Firebase Realtime Events + Admin Self-Push Engine -->
+    <!-- Firebase Realtime Events + Bookmarks + Views + Admin Self-Push -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getDatabase, ref, push, set, get, onValue, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
@@ -836,6 +1165,7 @@
         const db = getDatabase(app);
         const provider = new GoogleAuthProvider();
         const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
+        const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
 
         const FALLBACK_EVENTS = [
             {
@@ -865,10 +1195,36 @@
         // ======================================================================
         let dbEvents = [];
         let allEvents = [];
+        let eventStats = {};
         let activeFilter = 'all';
         let currentSheetEvent = null;
         let deepLinkHandled = false;
         let croppedPosterDataUrl = '';
+
+        // User & Saved Bookmarks State
+        let currentUser = null;
+        let currentUsername = '';
+        let savedEventIds = new Set(loadLocalSaved());
+
+        function loadLocalSaved() {
+            try { return JSON.parse(localStorage.getItem('kt_saved_events') || '[]'); }
+            catch (_) { return []; }
+        }
+        function saveLocalSaved() {
+            try { localStorage.setItem('kt_saved_events', JSON.stringify([...savedEventIds])); }
+            catch (_) {}
+        }
+
+        function updateSavedCountUI() {
+            const pill = document.getElementById('saved-count-pill');
+            if (!pill) return;
+            if (savedEventIds.size > 0) {
+                pill.textContent = `(${savedEventIds.size})`;
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+        }
 
         function escapeHTML(str = '') {
             return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -895,8 +1251,57 @@
             return !isNaN(end) && end.getTime() < Date.now();
         }
 
+        // Smart Urgency Pill (Live Now / Starts in Xh)
+        function getUrgencyStatus(ev) {
+            if (!ev.startDate) return null;
+            const now = Date.now();
+            const start = new Date(ev.startDate + 'T00:00:00').getTime();
+            const end = new Date((ev.endDate || ev.startDate) + 'T23:59:59').getTime();
+            if (isNaN(start) || isNaN(end)) return null;
+
+            if (now >= start && now <= end) {
+                return { label: 'Live Now', cls: 'poster-pill-live', dot: true };
+            }
+            const diffHrs = (start - now) / 3600000;
+            if (diffHrs > 0 && diffHrs <= 48) {
+                const hrs = Math.max(1, Math.ceil(diffHrs));
+                return { label: hrs <= 24 ? `Starts in ${hrs}h` : 'Starts Tomorrow', cls: 'poster-pill-soon', dot: true };
+            }
+            return null;
+        }
+
+        // Google Calendar Deep-Link Builder (Used inside Detail Sheet)
+        function buildGoogleCalendarUrl(ev) {
+            const toGCalDate = (dateStr, addDays = 0) => {
+                const d = new Date(dateStr + 'T00:00:00');
+                if (isNaN(d)) return '';
+                d.setDate(d.getDate() + addDays);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}${m}${day}`;
+            };
+            const start = toGCalDate(ev.startDate || new Date().toISOString().slice(0, 10), 0);
+            const end = toGCalDate(ev.endDate || ev.startDate || new Date().toISOString().slice(0, 10), 1);
+            const eventLink = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(ev.id)}`;
+            const details = [
+                ev.description || '',
+                ev.registerUrl ? `\nRegister: ${ev.registerUrl}` : '',
+                `\nDetails: ${eventLink}`
+            ].join('').trim();
+
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: ev.title || 'Kerala Timetable Event',
+                dates: `${start}/${end}`,
+                details,
+                location: ev.venue || (ev.mode === 'offline' ? 'Kerala' : 'Online')
+            });
+            return `https://calendar.google.com/calendar/render?${params.toString()}`;
+        }
+
         // ======================================================================
-        // COMPACT 16:9 CARD WITH HIGH-IMPACT STUDENT PILLS & SEAMLESS BLEND
+        // COMPACT 16:9 CARD TEMPLATE (TITLE BELOW FADE + DESKTOP SPOTLIGHT FIX)
         // ======================================================================
         function buildHighlightPills(ev) {
             const pills = [];
@@ -918,15 +1323,26 @@
             return pills.join('');
         }
 
+        function buildRightPosterPill(ev) {
+            const urgency = getUrgencyStatus(ev);
+            if (urgency) {
+                return `<span class="poster-pill ${urgency.cls} px-2.5 py-0.5 rounded-full text-[10px] font-black inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>${escapeHTML(urgency.label)}</span>`;
+            }
+            const modeLabel = (ev.mode || 'online').toLowerCase() === 'offline' ? 'Offline' : 'Online';
+            return `<span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${modeLabel}</span>`;
+        }
+
         function buildCardHTML(ev, index, isFeatured = false) {
             const safePoster = escapeHTML(ev.poster || '');
             const dateRange = formatDateRange(ev.startDate, ev.endDate);
             const modeLabel = (ev.mode || 'online').toLowerCase() === 'offline' ? 'Offline' : 'Online';
+            const isSaved = savedEventIds.has(ev.id);
 
             const leftPill = ev.official
                 ? `<span class="poster-pill poster-pill-official px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide flex items-center gap-1"><i class="fas fa-bolt text-[9px]"></i> KT Official</span>`
                 : (isFeatured ? `<span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1"><i class="fas fa-star text-amber-300 text-[9px]"></i> Featured</span>` : '');
 
+            const rightPill = buildRightPosterPill(ev);
             const highlightPills = buildHighlightPills(ev);
 
             if (isFeatured) {
@@ -938,21 +1354,34 @@
                         <img class="poster-main" src="${safePoster}" alt="${escapeHTML(ev.title)}" loading="eager">
                         <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
                             <div>${leftPill}</div>
-                            <span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${modeLabel}</span>
-                        </div>
-                    </div>
-                    <div class="lg:col-span-5 card-info-dock px-3.5 pb-3.5 pt-1 lg:p-6 flex flex-col justify-between gap-2">
-                        <div>
-                            <h2 class="text-[15px] lg:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1 lg:line-clamp-2">${escapeHTML(ev.title)}</h2>
-                            <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                                ${highlightPills}
+                            <div class="flex items-center gap-1.5">
+                                ${isSaved ? '<span class="poster-pill w-6 h-6 rounded-full flex items-center justify-center text-amber-300 text-[10px]"><i class="fas fa-bookmark"></i></span>' : ''}
+                                ${rightPill}
                             </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-900/[0.06] dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                            <span class="truncate">${escapeHTML(ev.provider || 'Kerala Timetable')}</span>
-                            <span class="shrink-0 font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1">
-                                <i class="far fa-calendar text-indigo-500 text-[10px]"></i> ${escapeHTML(dateRange)}
+                    </div>
+                    <div class="lg:col-span-5 card-info-dock px-3.5 pb-3.5 pt-2 lg:p-7 flex flex-col justify-between gap-2.5">
+                        <div>
+                            <span class="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
+                                <i class="fas fa-sparkles text-[9px]"></i> Featured Spotlight
                             </span>
+                            <h2 class="text-[15px] lg:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-2">${escapeHTML(ev.title)}</h2>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-2 lg:mt-3">
+                                ${highlightPills}
+                            </div>
+                            <p class="hidden lg:block text-xs font-medium text-slate-600 dark:text-slate-300 mt-4 line-clamp-3 leading-relaxed">${escapeHTML(ev.description || '')}</p>
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="hidden lg:flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                <span class="truncate"><i class="fas fa-location-dot text-indigo-500 mr-1.5"></i>${escapeHTML(ev.venue || modeLabel)}</span>
+                                <span class="text-indigo-600 dark:text-indigo-400 font-extrabold shrink-0">View Details <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2 lg:pt-3 border-t border-slate-900/[0.08] dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                                <span class="truncate">${escapeHTML(ev.provider || 'Kerala Timetable')}</span>
+                                <span class="shrink-0 font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1">
+                                    <i class="far fa-calendar text-indigo-500 text-[10px]"></i> ${escapeHTML(dateRange)}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </article>`;
@@ -966,12 +1395,15 @@
                     <img class="poster-main" src="${safePoster}" alt="${escapeHTML(ev.title)}" loading="lazy">
                     <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2">
                         <div>${leftPill}</div>
-                        <span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${modeLabel}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${isSaved ? '<span class="poster-pill w-6 h-6 rounded-full flex items-center justify-center text-amber-300 text-[10px]"><i class="fas fa-bookmark"></i></span>' : ''}
+                            ${rightPill}
+                        </div>
                     </div>
                 </div>
-                <div class="card-info-dock px-3.5 pb-3 pt-1 flex-grow flex flex-col justify-between gap-2">
+                <div class="card-info-dock px-3.5 pb-3 pt-2 flex-grow flex flex-col justify-between gap-2">
                     <div>
-                        <h3 class="text-[14px] font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1">${escapeHTML(ev.title)}</h3>
+                        <h3 class="text-[14px] font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-2">${escapeHTML(ev.title)}</h3>
                         <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                             ${highlightPills}
                         </div>
@@ -1003,6 +1435,7 @@
 
         filterToggleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            haptic(8);
             const currentlyOpen = filterCapsule.dataset.open === 'true';
             setFilterOpen(!currentlyOpen);
         });
@@ -1015,6 +1448,7 @@
 
         filterTrack.querySelectorAll('.filter-pill').forEach(btn => {
             btn.addEventListener('click', () => {
+                haptic(6);
                 filterTrack.querySelectorAll('.filter-pill').forEach(b => b.dataset.active = 'false');
                 btn.dataset.active = 'true';
                 activeFilter = btn.dataset.filter;
@@ -1040,6 +1474,7 @@
             if (activeFilter === 'free' && !ev.isFree) return false;
             if (activeFilter === 'online' && (ev.mode || '').toLowerCase() !== 'online') return false;
             if (activeFilter === 'offline' && (ev.mode || '').toLowerCase() !== 'offline') return false;
+            if (activeFilter === 'saved' && !savedEventIds.has(ev.id)) return false;
             return true;
         }
 
@@ -1071,6 +1506,18 @@
 
             if (filtered.length === 0 && !featuredEv) {
                 gridEl.innerHTML = '';
+                const emptyTitle = document.getElementById('empty-title');
+                const emptySub = document.getElementById('empty-sub');
+                const emptyIcon = document.getElementById('empty-icon');
+                if (activeFilter === 'saved') {
+                    emptyIcon.className = 'far fa-bookmark';
+                    emptyTitle.textContent = 'No saved events yet';
+                    emptySub.textContent = 'Tap any event and hit the bookmark icon to save it for later.';
+                } else {
+                    emptyIcon.className = 'fas fa-calendar-xmark';
+                    emptyTitle.textContent = 'No events in this filter';
+                    emptySub.textContent = '';
+                }
                 emptyEl.classList.remove('hidden');
             } else {
                 emptyEl.classList.add('hidden');
@@ -1089,12 +1536,15 @@
 
             document.querySelectorAll('.event-card').forEach(card => {
                 const open = () => {
+                    haptic(8);
                     const ev = allEvents.find(x => x.id === card.dataset.eventId);
                     if (ev) openEventSheet(ev, card);
                 };
                 card.addEventListener('click', open);
                 card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
             });
+
+            updateSavedCountUI();
         }
 
         document.getElementById('toggle-past-btn').addEventListener('click', () => {
@@ -1107,19 +1557,83 @@
         });
 
         // ======================================================================
-        // COLOROS EXPANDING DETAIL SHEET + SWIPE-DOWN DISMISS
+        // BOOKMARK / SAVED SYNC + VIEW COUNTER
+        // ======================================================================
+        function updateSheetSaveButton() {
+            if (!currentSheetEvent) return;
+            const saved = savedEventIds.has(currentSheetEvent.id);
+            const btn = document.getElementById('sheet-save-btn');
+            const icon = document.getElementById('sheet-save-icon');
+            icon.className = saved ? 'fas fa-bookmark text-sm text-indigo-600 dark:text-indigo-400' : 'far fa-bookmark text-sm';
+            btn.setAttribute('aria-pressed', String(saved));
+            btn.title = saved ? 'Remove from Saved' : 'Save event';
+        }
+
+        document.getElementById('sheet-save-btn').addEventListener('click', async () => {
+            if (!currentSheetEvent) return;
+            haptic(10);
+            const id = currentSheetEvent.id;
+            const willSave = !savedEventIds.has(id);
+
+            if (willSave) savedEventIds.add(id);
+            else savedEventIds.delete(id);
+
+            saveLocalSaved();
+            updateSheetSaveButton();
+            renderEvents();
+            notify('success', willSave ? 'Saved to your events' : 'Removed from saved');
+
+            if (currentUser) {
+                try {
+                    const targetRef = ref(db, `users/${currentUser.uid}/saved_events/${id}`);
+                    if (willSave) await set(targetRef, Date.now());
+                    else await remove(targetRef);
+                } catch (_) {}
+            }
+        });
+
+        async function recordEventView(eventId) {
+            if (!eventId || eventId === 'kt-monthly-quiz-dec') return;
+            const key = `kt_ev_viewed_${eventId}`;
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, '1');
+            try {
+                await runTransaction(ref(db, `event_stats/${eventId}/views`), (curr) => (curr || 0) + 1);
+            } catch (_) {}
+        }
+
+        function updateSheetViewsUI(eventId) {
+            const badge = document.getElementById('sheet-views-badge');
+            const countEl = document.getElementById('sheet-views-count');
+            const views = eventStats[eventId]?.views || 0;
+            if (views > 0) {
+                countEl.textContent = views.toLocaleString('en-IN');
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ======================================================================
+        // COLOROS EXPANDING POSTER-TINTED DETAIL SHEET
         // ======================================================================
         const sheetOverlay = document.getElementById('event-sheet-overlay');
         const sheetPanel = document.getElementById('event-sheet-panel');
+        const sheetWash = document.getElementById('sheet-ambient-wash');
 
         function openEventSheet(ev, triggerEl = null) {
             currentSheetEvent = ev;
+
+            // Poster-tinted ambient wash
+            sheetWash.style.backgroundImage = ev.poster ? `url('${ev.poster.replace(/'/g, "\\'")}')` : 'none';
 
             const posterImg = document.getElementById('sheet-poster-img');
             posterImg.src = ev.poster || '';
             posterImg.alt = ev.title || 'Event Poster';
 
             const badges = [];
+            const urgency = getUrgencyStatus(ev);
+            if (urgency) badges.push(`<span class="px-2.5 py-0.5 rounded-full ${urgency.cls} text-white text-[10px] font-black inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>${escapeHTML(urgency.label)}</span>`);
             if (ev.official) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">KT Official</span>`);
             badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold capitalize">${escapeHTML(ev.mode || 'Online')}</span>`);
             if (ev.eCertificate) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">E-Certificate</span>`);
@@ -1142,10 +1656,26 @@
                 deadlineWrap.classList.add('hidden');
             }
 
+            // Add to Google Calendar button (Detail Sheet only)
+            document.getElementById('sheet-calendar-btn').href = buildGoogleCalendarUrl(ev);
+
+            // Account-aware CTA
             const ctaBtn = document.getElementById('sheet-cta-btn');
             const ctaLabel = document.getElementById('sheet-cta-label');
             ctaBtn.href = ev.registerUrl || '#';
-            ctaLabel.textContent = isEventPast(ev) ? 'View Event Page' : (ev.official ? 'Enter with KT Account' : 'Register Now');
+            if (isEventPast(ev)) {
+                ctaLabel.textContent = 'View Event Page';
+            } else if (ev.official && currentUsername) {
+                ctaLabel.textContent = `Enter as @${currentUsername}`;
+            } else if (ev.official) {
+                ctaLabel.textContent = 'Enter with KT Account';
+            } else {
+                ctaLabel.textContent = 'Register Now';
+            }
+
+            updateSheetSaveButton();
+            updateSheetViewsUI(ev.id);
+            recordEventView(ev.id);
 
             const nextUrl = new URL(window.location.href);
             nextUrl.searchParams.set('id', ev.id);
@@ -1188,7 +1718,7 @@
             history.replaceState(null, '', cleanUrl.toString());
         }
 
-        document.getElementById('close-sheet-btn').addEventListener('click', closeEventSheet);
+        document.getElementById('close-sheet-btn').addEventListener('click', () => { haptic(6); closeEventSheet(); });
         sheetOverlay.addEventListener('click', e => { if (e.target === sheetOverlay) closeEventSheet(); });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
@@ -1212,7 +1742,7 @@
         }, { passive: true });
         dragZone.addEventListener('touchend', () => {
             sheetPanel.style.transition = '';
-            if (dragDeltaY > 95) closeEventSheet();
+            if (dragDeltaY > 95) { haptic(8); closeEventSheet(); }
             else sheetPanel.style.transform = 'translate3d(0, 0, 0)';
         });
 
@@ -1227,21 +1757,33 @@
         document.getElementById('close-lightbox-btn').addEventListener('click', closeLightbox);
         lightbox.addEventListener('click', closeLightbox);
 
+        // WhatsApp-Formatted Share
         document.getElementById('sheet-share-btn').addEventListener('click', async () => {
             if (!currentSheetEvent) return;
-            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(currentSheetEvent.id)}`;
+            haptic(8);
+            const ev = currentSheetEvent;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(ev.id)}`;
+            const perks = [
+                ev.isFree ? 'Free' : (ev.priceText || 'Paid'),
+                ev.hasActivityPoints && ev.activityPoints ? ev.activityPoints : null,
+                ev.eCertificate ? 'E-Certificate' : null
+            ].filter(Boolean).join(' · ');
+
+            const shareText = `📌 *${ev.title}*\n🏢 ${ev.provider || 'Kerala Timetable'}\n📅 ${formatDateRange(ev.startDate, ev.endDate)} (${ev.mode === 'offline' ? 'Offline' : 'Online'})\n✨ ${perks}\n\nCheck details & register:\n${shareUrl}`;
+
             if (navigator.share) {
                 try {
-                    await navigator.share({ title: currentSheetEvent.title, text: `${currentSheetEvent.title} — on Kerala Timetable`, url: shareUrl });
+                    await navigator.share({ title: ev.title, text: shareText, url: shareUrl });
                     return;
                 } catch (_) {}
             }
-            await navigator.clipboard?.writeText(shareUrl);
-            notify('success', 'Event link copied!');
+            await navigator.clipboard?.writeText(shareText);
+            notify('success', 'WhatsApp-ready event message copied!');
         });
 
         const hostOverlay = document.getElementById('host-sheet-overlay');
         function openHostSheet() {
+            haptic(8);
             hostOverlay.classList.add('is-open');
             hostOverlay.setAttribute('aria-hidden', 'false');
             document.body.classList.add('sheet-open');
@@ -1259,7 +1801,7 @@
         hostOverlay.addEventListener('click', e => { if (e.target === hostOverlay) closeHostSheet(); });
 
         // ======================================================================
-        // ADMIN PORTAL (GOOGLE LOGIN + STRICT 16:9 CROPPER + SELF-PUSH)
+        // AUTH STATE (CLOUD BOOKMARKS + @USERNAME + ADMIN PORTAL)
         // ======================================================================
         const adminPanel = document.getElementById('admin-panel');
         const adminAuthBox = document.getElementById('admin-auth-box');
@@ -1287,7 +1829,7 @@
                     alert('Access denied. Only keralatimetable@gmail.com can push events.');
                     await signOut(auth);
                 }
-            } catch (err) {
+            } catch (_) {
                 notify('error', 'Admin login cancelled or failed');
             }
         });
@@ -1299,17 +1841,41 @@
             notify('amber', 'Admin logged out');
         });
 
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-                adminAuthBox.classList.add('hidden');
-                adminWorkspace.classList.remove('hidden');
-                renderAdminEventsList();
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user || null;
+            currentUsername = '';
+
+            if (user) {
+                // Load @username & cloud saved_events
+                try {
+                    const snap = await get(ref(db, `users/${user.uid}`));
+                    const profile = snap.val();
+                    if (profile?.username) currentUsername = profile.username;
+                    if (profile?.saved_events && typeof profile.saved_events === 'object') {
+                        Object.keys(profile.saved_events).forEach(id => savedEventIds.add(id));
+                        saveLocalSaved();
+                        renderEvents();
+                    }
+                } catch (_) {}
+
+                // Admin unlock
+                if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                    adminAuthBox.classList.add('hidden');
+                    adminWorkspace.classList.remove('hidden');
+                    renderAdminEventsList();
+                } else {
+                    adminWorkspace.classList.add('hidden');
+                    adminAuthBox.classList.remove('hidden');
+                }
             } else {
                 adminWorkspace.classList.add('hidden');
                 adminAuthBox.classList.remove('hidden');
             }
         });
 
+        // ======================================================================
+        // ADMIN 16:9 CROPPER & SELF-PUSH
+        // ======================================================================
         function updateAdminPosterPreview(src) {
             if (!src) {
                 admPosterPreview.classList.add('hidden');
@@ -1346,11 +1912,8 @@
             reader.onload = () => {
                 const img = new Image();
                 img.onload = () => {
-                    const targetW = 1280;
-                    const targetH = 720;
-                    const targetRatio = 16 / 9;
+                    const targetW = 1280, targetH = 720, targetRatio = 16 / 9;
                     const srcRatio = img.width / img.height;
-
                     let sx = 0, sy = 0, sw = img.width, sh = img.height;
                     if (srcRatio > targetRatio) {
                         sw = img.height * targetRatio;
@@ -1359,17 +1922,13 @@
                         sh = img.width / targetRatio;
                         sy = (img.height - sh) / 2;
                     }
-
                     const canvas = document.createElement('canvas');
                     canvas.width = targetW;
                     canvas.height = targetH;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+                    canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
 
                     let dataUrl = canvas.toDataURL('image/webp', 0.78);
-                    if (!dataUrl.startsWith('data:image/webp')) {
-                        dataUrl = canvas.toDataURL('image/jpeg', 0.80);
-                    }
+                    if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', 0.80);
                     croppedPosterDataUrl = dataUrl;
                     admPosterUrl.value = '';
                     const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
@@ -1527,8 +2086,13 @@
         }
 
         // ======================================================================
-        // LIVE FIREBASE LISTENER
+        // LIVE FIREBASE LISTENERS (EVENTS + INTEREST STATS)
         // ======================================================================
+        onValue(ref(db, 'event_stats'), (snapshot) => {
+            eventStats = snapshot.val() || {};
+            if (currentSheetEvent) updateSheetViewsUI(currentSheetEvent.id);
+        }, () => {});
+
         onValue(ref(db, 'events'), (snapshot) => {
             const data = snapshot.val();
             dbEvents = [];
