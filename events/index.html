@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
+
+    <title>Events &amp; Quizzes | Kerala Timetable</title>
+    <link rel="canonical" href="https://keralatimetable.in/events/" />
+    <meta name="description" content="Discover Kerala Timetable online quizzes, KTU tech-fests, workshops, hackathons, and activity-point events across Kerala.">
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Events & Quizzes | Kerala Timetable">
+    <meta property="og:description" content="Online quizzes, hackathons, workshops, and KTU Activity Point events in one place.">
+    <meta property="og:url" content="https://keralatimetable.in/events/">
+    <meta property="og:type" content="website">
+
+    <!-- Shared Assets -->
+    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ease-coloros: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-mesh {
+            background-color: #f1f5f9;
+            background-image:
+                radial-gradient(at 10% 6%, rgba(99, 102, 241, 0.14) 0px, transparent 48%),
+                radial-gradient(at 92% 12%, rgba(168, 85, 247, 0.12) 0px, transparent 46%),
+                radial-gradient(at 50% 94%, rgba(14, 165, 233, 0.10) 0px, transparent 52%);
+        }
+        html.dark .bg-mesh {
+            background-color: #020617;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
+                radial-gradient(at 88% 14%, rgba(147, 51, 234, 0.16) 0px, transparent 48%),
+                radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.12) 0px, transparent 52%);
+        }
+
+        /* Background Stage Recede (ColorOS Depth Effect) */
+        #events-stage {
+            transition: transform 0.42s var(--ease-coloros), filter 0.42s var(--ease-coloros), opacity 0.42s var(--ease-coloros);
+            transform-origin: center top;
+            will-change: transform;
+        }
+        body.sheet-open #events-stage {
+            transform: scale(0.965);
+            filter: blur(4px);
+            opacity: 0.72;
+            pointer-events: none;
+        }
+
+        /* Liquid Glass Surfaces */
+        .lg-surface {
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.08);
+        }
+        html.dark .lg-surface {
+            background: rgba(15, 23, 42, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        .admin-input {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        html.dark .admin-input {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+        }
+        .admin-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Sliding Filter Dock */
+        .filter-track {
+            position: relative;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .filter-track::-webkit-scrollbar { display: none; }
+
+        #filter-glider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5);
+            transition: transform 0.34s var(--ease-coloros), width 0.34s var(--ease-coloros);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .filter-pill {
+            position: relative;
+            z-index: 1;
+            transition: color 0.24s ease;
+            white-space: nowrap;
+        }
+        .filter-pill[data-active="true"] {
+            color: #ffffff !important;
+        }
+
+        /* ============================================================== */
+        /* STRICT 16:9 BLENDED LIQUID GLASS EVENT CARD                    */
+        /* ============================================================== */
+        .event-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.65rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: transform 0.36s var(--ease-coloros), box-shadow 0.36s var(--ease-coloros), border-color 0.25s ease;
+            will-change: transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html.dark .event-card {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.65);
+        }
+        @media (hover: hover) {
+            .event-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 24px 48px -14px rgba(79, 70, 229, 0.22);
+                border-color: rgba(129, 140, 248, 0.45);
+            }
+            .event-card:hover .poster-main {
+                transform: scale(1.035);
+            }
+        }
+        .event-card:active {
+            transform: scale(0.975);
+        }
+
+        /* Soft Ambient Color Bleed Behind Frosted Info Dock */
+        .card-ambient-bleed {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: blur(42px) saturate(175%);
+            transform: scale(1.25);
+            opacity: 0.24;
+            pointer-events: none;
+            z-index: 0;
+        }
+        html.dark .card-ambient-bleed {
+            opacity: 0.30;
+        }
+
+        /* Strict 16:9 Poster Stage */
+        .poster-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #0f172a;
+            z-index: 1;
+        }
+        .poster-main {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.55s var(--ease-coloros);
+        }
+        .poster-scrim {
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 44%;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.42), transparent);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Frosted Bottom Info Dock */
+        .card-info-dock {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border-top: 1px solid rgba(255, 255, 255, 0.75);
+        }
+        html.dark .card-info-dock {
+            background: rgba(15, 23, 42, 0.76);
+            border-top: 1px solid rgba(255, 255, 255, 0.10);
+        }
+
+        /* Floating Micro-Pills over Poster */
+        .poster-pill {
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+        .poster-pill-official {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.88), rgba(124, 58, 237, 0.88));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+        .poster-pill-points {
+            background: rgba(5, 150, 105, 0.84);
+            border: 1px solid rgba(167, 243, 208, 0.35);
+        }
+
+        /* Card Stagger Entrance */
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .card-reveal {
+            opacity: 0;
+            animation: cardReveal 0.48s var(--ease-coloros) forwards;
+        }
+
+        /* ============================================================== */
+        /* COLOROS EXPANDING DETAIL SHEET                                 */
+        /* ============================================================== */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(2, 6, 23, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.34s var(--ease-coloros);
+        }
+        .sheet-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sheet-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 32px 80px -16px rgba(15, 23, 42, 0.35);
+            will-change: transform, opacity;
+            transition: transform 0.42s var(--ease-coloros), opacity 0.32s var(--ease-coloros);
+        }
+        html.dark .sheet-panel {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 36px 90px -16px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Shimmer Skeleton */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+        }
+    </style>
+</head>
+
+<body class="bg-mesh text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative selection:bg-indigo-600 selection:text-white">
+
+    <!-- Global Liquid Glass Header -->
+    <div id="navigation-container" class="z-50 sticky top-0"></div>
+
+    <!-- Ambient Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <div class="absolute top-12 -left-24 w-72 h-72 md:w-[28rem] md:h-[28rem] bg-indigo-400/30 dark:bg-indigo-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[90px]"></div>
+        <div class="absolute bottom-8 -right-24 w-80 h-80 md:w-[30rem] md:h-[30rem] bg-purple-400/25 dark:bg-purple-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[95px]"></div>
+    </div>
+
+    <!-- Main Stage -->
+    <div id="events-stage" class="flex-grow flex flex-col relative z-10">
+        <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-16 flex-grow">
+
+            <!-- 1. COMPACT EDITORIAL HERO -->
+            <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full lg-surface text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="live-events-count">Loading events...</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Events &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">Quizzes</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1.5 max-w-xl">
+                        Kerala Timetable online quizzes, college tech-fests, workshops, and KTU Activity Point opportunities.
+                    </p>
+                </div>
+
+                <button type="button" id="open-host-sheet-btn"
+                        class="self-start md:self-auto px-4 py-2.5 rounded-2xl lg-surface hover:border-indigo-400/60 text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2 transition active:scale-95 shrink-0">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[11px]">
+                        <i class="fas fa-plus"></i>
+                    </span>
+                    <span>List Your Event</span>
+                </button>
+            </header>
+
+            <!-- 2. FEATURED SPOTLIGHT -->
+            <section id="featured-section" class="hidden mb-8"></section>
+
+            <!-- 3. STICKY LIQUID GLASS FILTER & SEARCH DOCK -->
+            <div class="sticky top-[68px] sm:top-[76px] z-30 mb-7">
+                <div class="lg-surface rounded-2xl sm:rounded-full p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2">
+                    <div id="filter-track" class="filter-track flex items-center gap-1 overflow-x-auto p-1 rounded-full bg-slate-900/[0.04] dark:bg-white/[0.05]">
+                        <div id="filter-glider"></div>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-filter="all" data-active="true">All</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-filter="official" data-active="false">KT Official</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-filter="points" data-active="false">Activity Points</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-filter="free" data-active="false">Free</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-filter="online" data-active="false">Online</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-filter="offline" data-active="false">Offline</button>
+                    </div>
+
+                    <div class="relative flex-grow md:max-w-[240px] md:ml-auto">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        <input id="event-search-input" type="search" placeholder="Search events, colleges..."
+                               class="w-full bg-white/70 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/10 rounded-full pl-9 pr-4 py-2 text-xs font-bold text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. ACTIVE EVENTS GRID (STRICT 16:9) -->
+            <section id="events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <div class="rounded-[1.65rem] overflow-hidden lg-surface">
+                    <div class="aspect-video skeleton-shimmer"></div>
+                    <div class="p-4 space-y-2.5">
+                        <div class="h-4 w-3/4 rounded-lg skeleton-shimmer"></div>
+                        <div class="h-3 w-1/2 rounded-lg skeleton-shimmer"></div>
+                        <div class="flex justify-between pt-2">
+                            <div class="h-3 w-20 rounded-lg skeleton-shimmer"></div>
+                            <div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-[1.65rem] overflow-hidden lg-surface">
+                    <div class="aspect-video skeleton-shimmer"></div>
+                    <div class="p-4 space-y-2.5">
+                        <div class="h-4 w-2/3 rounded-lg skeleton-shimmer"></div>
+                        <div class="h-3 w-1/2 rounded-lg skeleton-shimmer"></div>
+                        <div class="flex justify-between pt-2">
+                            <div class="h-3 w-20 rounded-lg skeleton-shimmer"></div>
+                            <div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-[1.65rem] overflow-hidden lg-surface hidden lg:block">
+                    <div class="aspect-video skeleton-shimmer"></div>
+                    <div class="p-4 space-y-2.5">
+                        <div class="h-4 w-4/5 rounded-lg skeleton-shimmer"></div>
+                        <div class="h-3 w-2/5 rounded-lg skeleton-shimmer"></div>
+                        <div class="flex justify-between pt-2">
+                            <div class="h-3 w-20 rounded-lg skeleton-shimmer"></div>
+                            <div class="h-5 w-14 rounded-full skeleton-shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Empty Filter State -->
+            <div id="events-empty" class="hidden text-center py-14 px-6 lg-surface rounded-[2rem]">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center text-lg mb-3">
+                    <i class="fas fa-calendar-xmark"></i>
+                </div>
+                <p class="text-base font-black text-slate-900 dark:text-white">No matching events</p>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">Try switching filters or clearing your search.</p>
+                <button type="button" id="reset-filters-btn" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
+                    Show All Events
+                </button>
+            </div>
+
+            <!-- 5. COLLAPSIBLE PAST EVENTS ARCHIVE -->
+            <section id="past-events-section" class="hidden mt-12">
+                <button type="button" id="toggle-past-btn"
+                        class="w-full flex items-center justify-between px-5 py-3.5 rounded-2xl lg-surface text-left group transition">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fas fa-clock-rotate-left text-slate-400 text-xs"></i>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">Past Events Archive</span>
+                        <span id="past-events-count" class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-white/10 text-[10px] font-black text-slate-600 dark:text-slate-300">0</span>
+                    </div>
+                    <i id="past-chevron" class="fas fa-chevron-down text-xs text-slate-400 transition-transform duration-300"></i>
+                </button>
+                <div id="past-events-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5 opacity-75"></div>
+            </section>
+
+            <!-- 6. ORGANIZER CTA BANNER -->
+            <section class="mt-14 lg-surface rounded-[2rem] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-500/25 shrink-0">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">Organizing a Fest, Hackathon, or Workshop?</h2>
+                        <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
+                            Share your 16:9 event banner with thousands of KTU students. Student club events can be listed for free, or book a Pinned Spotlight slot.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" class="js-open-host-sheet px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-500 dark:hover:text-white text-xs font-extrabold transition active:scale-95 shrink-0">
+                    Submit Your Event
+                </button>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- 7. ADMIN PORTAL (GOOGLE AUTH + SELF-PUSH 16:9 EVENTS)           -->
+            <!-- =============================================================== -->
+            <section id="admin-panel" class="hidden mt-12 pt-8 border-t border-slate-300/60 dark:border-white/10">
+                <div class="lg-surface rounded-[2rem] p-6 sm:p-8 border-2 border-indigo-400/35">
+                    <div class="flex items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fas fa-shield-halved text-indigo-600 dark:text-indigo-400"></i> Events Admin Portal
+                            </h2>
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Push, edit, or delete 16:9 events directly to Firebase</p>
+                        </div>
+                        <button type="button" id="close-admin-panel-btn" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-500 hover:text-rose-500 flex items-center justify-center transition">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Admin Sign-In Prompt -->
+                    <div id="admin-auth-box" class="p-5 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Admin Google sign-in required (<span class="text-indigo-600 dark:text-indigo-400">keralatimetable@gmail.com</span>).</p>
+                        <button type="button" id="admin-login-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 transition active:scale-95 shrink-0">
+                            <i class="fab fa-google"></i> Sign In with Google
+                        </button>
+                    </div>
+
+                    <!-- Admin Workspace -->
+                    <div id="admin-workspace" class="hidden space-y-7">
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 flex items-center justify-between gap-3">
+                            <span id="admin-user-info" class="text-xs font-extrabold text-indigo-800 dark:text-indigo-200 flex items-center gap-2">
+                                <i class="fas fa-check-circle text-emerald-500"></i> Admin Session Active
+                            </span>
+                            <button type="button" id="admin-logout-btn" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline">Log Out</button>
+                        </div>
+
+                        <!-- Push / Edit Event Form -->
+                        <form id="admin-event-form" class="space-y-4">
+                            <input type="hidden" id="adm-edit-id" value="">
+
+                            <div class="flex items-center justify-between">
+                                <h3 id="adm-form-heading" class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">Push New Event (16:9)</h3>
+                                <button type="button" id="adm-cancel-edit-btn" class="hidden text-xs font-extrabold text-slate-500 hover:text-rose-500">Cancel Edit</button>
+                            </div>
+
+                            <!-- 16:9 Poster Input + Live Preview -->
+                            <div class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                        16:9 Event Poster <span class="text-rose-500">*</span>
+                                    </label>
+                                    <span id="adm-ratio-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">16:9 Required (1280×720)</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                                    <div class="md:col-span-5">
+                                        <div class="poster-stage rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-900/90 flex items-center justify-center">
+                                            <img id="adm-poster-preview" src="" alt="16:9 Preview" class="poster-main hidden">
+                                            <div id="adm-poster-placeholder" class="text-center p-4 text-slate-400">
+                                                <i class="fas fa-image text-xl mb-1.5"></i>
+                                                <p class="text-[10px] font-bold">16:9 Live Preview</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="md:col-span-7 space-y-2.5">
+                                        <input id="adm-poster-url" type="text" placeholder="Paste 16:9 image URL (e.g. https://keralatimetable.in/events/posters/...)"
+                                               class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                        <div class="flex items-center gap-2">
+                                            <label for="adm-poster-file" class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white text-[11px] font-extrabold flex items-center gap-1.5 transition">
+                                                <i class="fas fa-crop-simple"></i> Pick Image (Auto-Crop 16:9)
+                                            </label>
+                                            <input id="adm-poster-file" type="file" accept="image/*" class="hidden">
+                                            <span id="adm-file-info" class="text-[10px] font-bold text-slate-400 truncate">Compresses to lightweight 16:9 WebP</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Core Info -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Event Title *</label>
+                                    <input id="adm-title" type="text" required placeholder="e.g. KTU Tech & Logic Quiz" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Organizer / Provider *</label>
+                                    <input id="adm-provider" type="text" required placeholder="e.g. Kerala Timetable Official / IEEE SB CET" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                            </div>
+
+                            <!-- Dates -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Start Date *</label>
+                                    <input id="adm-start" type="date" required class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">End Date *</label>
+                                    <input id="adm-end" type="date" required class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Deadline Text (Optional)</label>
+                                    <input id="adm-deadline" type="text" placeholder="e.g. Dec 18, 7:00 PM" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                            </div>
+
+                            <!-- Mode, Venue, Fee, Points -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Mode</label>
+                                    <select id="adm-mode" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                        <option value="online">Online</option>
+                                        <option value="offline">Offline</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Venue / Platform</label>
+                                    <input id="adm-venue" type="text" placeholder="e.g. Online / Kochi" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Fee Label</label>
+                                    <input id="adm-price" type="text" value="Free" placeholder="Free or ₹150" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Activity Points</label>
+                                    <input id="adm-points" type="text" placeholder="e.g. Up to 20 Pts" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                            </div>
+
+                            <!-- Register URL -->
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Registration / Action Link *</label>
+                                <input id="adm-url" type="url" required placeholder="https://..." class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                            </div>
+
+                            <!-- Description -->
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Description *</label>
+                                <textarea id="adm-desc" rows="3" required placeholder="Key details, eligibility, prizes, schedule..." class="admin-input w-full rounded-xl p-3.5 text-xs font-semibold"></textarea>
+                            </div>
+
+                            <!-- Flags -->
+                            <div class="flex flex-wrap items-center gap-4 pt-1">
+                                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input id="adm-is-free" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded"> Free Event
+                                </label>
+                                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input id="adm-has-points" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded"> Has KTU Activity Points
+                                </label>
+                                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input id="adm-official" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded"> KT Official Badge
+                                </label>
+                                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input id="adm-featured" type="checkbox" class="w-4 h-4 accent-purple-600 rounded"> Pin as Featured Spotlight
+                                </label>
+                            </div>
+
+                            <button type="submit" id="adm-submit-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-95">
+                                <i class="fas fa-cloud-arrow-up"></i>
+                                <span id="adm-submit-label">Push Event Live</span>
+                            </button>
+                        </form>
+
+                        <!-- Published Events Manager -->
+                        <div class="pt-5 border-t border-slate-200/70 dark:border-white/10">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Live Database Events</h3>
+                            <div id="admin-events-list" class="space-y-2.5">
+                                <p class="text-xs font-bold text-slate-400">No events in Firebase yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/50 dark:bg-slate-950/50 backdrop-blur-md py-6 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-3.5 text-xs font-semibold text-slate-400 px-4">
+                <span>Kerala Timetable</span>
+                <span>·</span>
+                <a href="/privacy.html" class="hover:text-indigo-500 transition">Privacy</a>
+                <span>·</span>
+                <a href="/terms.html" class="hover:text-indigo-500 transition">Terms</a>
+                <span>·</span>
+                <a href="/advertisements.html" class="hover:text-indigo-500 transition">Advertise</a>
+                <span>·</span>
+                <button type="button" id="footer-admin-btn" class="hover:text-indigo-500 transition inline-flex items-center gap-1">
+                    <i class="fas fa-lock text-[10px]"></i> Admin Portal
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- COLOROS EXPANDED EVENT DETAIL SHEET                             -->
+    <!-- =============================================================== -->
+    <div id="event-sheet-overlay" class="sheet-overlay flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-hidden="true">
+        <div id="event-sheet-panel" class="sheet-panel w-full md:max-w-4xl max-h-[92dvh] md:max-h-[86dvh] rounded-t-[2rem] md:rounded-[2.25rem] overflow-hidden flex flex-col">
+            <div id="sheet-drag-zone" class="md:hidden pt-3 pb-2 flex justify-center cursor-grab active:cursor-grabbing shrink-0">
+                <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+            </div>
+
+            <div class="overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-12">
+                <!-- Left: Strict 16:9 Poster -->
+                <div class="md:col-span-6 p-4 sm:p-6 md:pr-3 flex flex-col justify-center">
+                    <div id="sheet-poster-stage" class="poster-stage rounded-2xl overflow-hidden shadow-lg group cursor-zoom-in" title="Tap to view full poster">
+                        <img id="sheet-poster-img" class="poster-main" src="" alt="Event Poster">
+                        <span class="absolute bottom-3 right-3 z-10 px-2.5 py-1 rounded-full poster-pill text-[10px] font-extrabold flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition">
+                            <i class="fas fa-expand text-[9px]"></i> Full Poster
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right: Event Details -->
+                <div class="md:col-span-6 p-5 pt-2 sm:p-6 md:pl-4 flex flex-col">
+                    <div class="flex items-start justify-between gap-3">
+                        <div id="sheet-badges" class="flex flex-wrap items-center gap-1.5"></div>
+                        <button type="button" id="close-sheet-btn" aria-label="Close details"
+                                class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 flex items-center justify-center shrink-0 transition active:scale-90">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+
+                    <h2 id="sheet-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug mt-3"></h2>
+                    <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-1.5">
+                        <i class="fas fa-building text-[10px]"></i>
+                        <span id="sheet-provider"></span>
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2.5 mt-4">
+                        <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Dates</p>
+                            <p id="sheet-dates" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-0.5"></p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mode / Venue</p>
+                            <p id="sheet-venue" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-0.5 truncate"></p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Entry Fee</p>
+                            <p id="sheet-price" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-0.5"></p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">KTU Activity Points</p>
+                            <p id="sheet-points" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">About Event</p>
+                        <p id="sheet-desc" class="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <div id="sheet-deadline-wrap" class="hidden mt-4 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-400/20 text-[11px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                        <i class="fas fa-hourglass-half text-xs"></i>
+                        <span id="sheet-deadline"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 sm:px-6 border-t border-slate-200/70 dark:border-white/10 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md flex items-center gap-2.5 shrink-0">
+                <button type="button" id="sheet-share-btn"
+                        class="px-4 py-3.5 rounded-2xl bg-slate-900/[0.06] dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-800 dark:text-white text-xs font-extrabold flex items-center gap-2 transition active:scale-95">
+                    <i class="fas fa-share-nodes text-xs"></i>
+                    <span class="hidden sm:inline">Share</span>
+                </button>
+                <a id="sheet-cta-btn" href="#" target="_blank" rel="noopener noreferrer"
+                   class="flex-grow py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                    <span id="sheet-cta-label">Register Now</span>
+                    <i class="fas fa-arrow-up-right-from-square text-[11px]"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN POSTER LIGHTBOX -->
+    <div id="poster-lightbox" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 cursor-zoom-out">
+        <button type="button" id="close-lightbox-btn" aria-label="Close poster"
+                class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+            <i class="fas fa-times"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Full Event Poster" class="max-w-full max-h-[90dvh] rounded-2xl shadow-2xl object-contain">
+    </div>
+
+    <!-- LIST YOUR EVENT (ORGANIZER) SHEET -->
+    <div id="host-sheet-overlay" class="sheet-overlay flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="sheet-panel w-full md:max-w-lg rounded-t-[2rem] md:rounded-[2.25rem] p-6 sm:p-7">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">For Organizers</span>
+                    <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">List Your Event</h3>
+                </div>
+                <button type="button" id="close-host-sheet-btn"
+                        class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 flex items-center justify-center transition">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+                Send your <strong class="text-slate-700 dark:text-slate-200">16:9 landscape poster (1920×1080 or 1280×720)</strong>, start &amp; end dates, registration link, fee, and KTU Activity Points info.
+            </p>
+
+            <div class="space-y-3">
+                <a href="mailto:keralatimetable@gmail.com?subject=List%20Event%20on%20Kerala%20Timetable&body=Event%20Name%3A%0AOrganizer%20%2F%20College%3A%0ADates%20(Start%20-%20End)%3A%0AMode%20(Online%20%2F%20Offline%20%2B%20Venue)%3A%0AEntry%20Fee%20(Free%20or%20Amount)%3A%0AKTU%20Activity%20Points%3A%0ARegistration%20Link%3A%0A(Attach%2016%3A9%20Poster)"
+                   class="block p-4 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.06] hover:border-indigo-500/50 border border-slate-200/70 dark:border-white/10 transition group">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
+                                <i class="fas fa-paper-plane"></i>
+                            </span>
+                            <div>
+                                <p class="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">Standard Community Listing</p>
+                                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Free for college clubs (IEEE, IEDC, TinkerHub, Fests)</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-right text-xs text-slate-400 group-hover:translate-x-0.5 transition"></i>
+                    </div>
+                </a>
+
+                <a href="/advertisements.html"
+                   class="block p-4 rounded-2xl bg-gradient-to-r from-indigo-600/10 to-purple-600/10 hover:from-indigo-600/15 hover:to-purple-600/15 border border-indigo-500/25 transition group">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-md shadow-indigo-500/25">
+                                <i class="fas fa-star"></i>
+                            </span>
+                            <div>
+                                <p class="text-sm font-extrabold text-slate-900 dark:text-white">Featured Spotlight + WhatsApp Reach</p>
+                                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Pin to top of Events + 6,000+ KTU WhatsApp community</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-right text-xs text-indigo-500 group-hover:translate-x-0.5 transition"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared Navigation Script -->
+    <script src="/components.js?v=18" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script>
+        if (typeof loadNavigation === 'function') {
+            loadNavigation('events', '/', false);
+        }
+    </script>
+
+    <!-- Firebase Realtime Events + Admin Self-Push Engine -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "auth.keralatimetable.in",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        };
+
+        const ADMIN_EMAIL = "keralatimetable@gmail.com";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const provider = new GoogleAuthProvider();
+        const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
+
+        const FALLBACK_EVENTS = [
+            {
+                id: "kt-monthly-quiz-dec",
+                title: "KTU Engineering Tech & Logic Online Quiz",
+                provider: "Kerala Timetable Official",
+                official: true,
+                featured: true,
+                poster: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1280&h=720&q=80",
+                startDate: "2026-12-18",
+                endDate: "2026-12-20",
+                deadline: "Dec 18, 2026 · 7:00 PM",
+                mode: "online",
+                venue: "Online (Kerala Timetable Account)",
+                isFree: true,
+                priceText: "Free",
+                activityPoints: "E-Certificate",
+                hasActivityPoints: false,
+                description: "Test your core engineering fundamentals, aptitude, and tech awareness in Kerala Timetable's member-only timed online quiz. Top scorers appear on the live leaderboard and receive verifiable digital certificates.",
+                registerUrl: "https://account.keralatimetable.in/"
+            }
+        ];
+
+        // ======================================================================
+        // STATE
+        // ======================================================================
+        let dbEvents = [];
+        let allEvents = [];
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let currentSheetEvent = null;
+        let deepLinkHandled = false;
+        let croppedPosterDataUrl = '';
+
+        function escapeHTML(str = '') {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function formatDateRange(startStr, endStr) {
+            if (!startStr) return 'TBA';
+            const opts = { month: 'short', day: 'numeric' };
+            const s = new Date(startStr + 'T00:00:00');
+            if (isNaN(s)) return startStr;
+            if (!endStr || endStr === startStr) return s.toLocaleDateString('en-IN', opts);
+            const e = new Date(endStr + 'T00:00:00');
+            if (isNaN(e)) return s.toLocaleDateString('en-IN', opts);
+            if (s.getMonth() === e.getMonth()) {
+                return `${s.toLocaleDateString('en-IN', { month: 'short' })} ${s.getDate()} – ${e.getDate()}`;
+            }
+            return `${s.toLocaleDateString('en-IN', opts)} – ${e.toLocaleDateString('en-IN', opts)}`;
+        }
+
+        function isEventPast(ev) {
+            const refDate = ev.endDate || ev.startDate;
+            if (!refDate) return false;
+            const end = new Date(refDate + 'T23:59:59');
+            return !isNaN(end) && end.getTime() < Date.now();
+        }
+
+        // ======================================================================
+        // STRICT 16:9 CARD TEMPLATE
+        // ======================================================================
+        function buildCardHTML(ev, index, isFeatured = false) {
+            const safePoster = escapeHTML(ev.poster || '');
+            const dateRange = formatDateRange(ev.startDate, ev.endDate);
+            const modeLabel = (ev.mode || 'online').toLowerCase() === 'offline' ? 'Offline' : 'Online';
+            const priceLabel = ev.isFree ? 'Free' : (ev.priceText || 'Paid');
+
+            const leftPill = ev.official
+                ? `<span class="poster-pill poster-pill-official px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide flex items-center gap-1"><i class="fas fa-bolt text-[9px]"></i> KT Official</span>`
+                : (ev.hasActivityPoints && ev.activityPoints
+                    ? `<span class="poster-pill poster-pill-points px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide flex items-center gap-1"><i class="fas fa-award text-[9px]"></i> ${escapeHTML(ev.activityPoints)}</span>`
+                    : '');
+
+            const priceBadgeClass = ev.isFree
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                : 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/20';
+
+            if (isFeatured) {
+                return `
+                <article class="event-card card-reveal grid grid-cols-1 lg:grid-cols-12" data-event-id="${escapeHTML(ev.id)}" tabindex="0" role="button">
+                    <div class="card-ambient-bleed" style="background-image:url('${safePoster}')"></div>
+                    <div class="lg:col-span-7 poster-stage">
+                        <img class="poster-main" src="${safePoster}" alt="${escapeHTML(ev.title)}" loading="eager">
+                        <div class="poster-scrim"></div>
+                        <div class="absolute top-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
+                            ${leftPill || '<span class="poster-pill px-2.5 py-1 rounded-full text-[10px] font-black">Featured</span>'}
+                            <span class="poster-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold">${modeLabel}</span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 card-info-dock p-5 sm:p-7 flex flex-col justify-between lg:border-t-0 lg:border-l lg:border-white/60 dark:lg:border-white/10">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
+                                <i class="fas fa-sparkles text-[9px]"></i> Featured Spotlight
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-2">${escapeHTML(ev.title)}</h2>
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1.5">${escapeHTML(ev.provider || 'Kerala Timetable')}</p>
+                            <p class="text-xs font-medium text-slate-600 dark:text-slate-300 mt-3 line-clamp-3 leading-relaxed">${escapeHTML(ev.description || '')}</p>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 pt-4 mt-5 border-t border-slate-200/70 dark:border-white/10">
+                            <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <i class="far fa-calendar text-indigo-500"></i>
+                                <span>${escapeHTML(dateRange)}</span>
+                            </div>
+                            <span class="px-3 py-1 rounded-full border text-[11px] font-black ${priceBadgeClass}">${escapeHTML(priceLabel)}</span>
+                        </div>
+                    </div>
+                </article>`;
+            }
+
+            return `
+            <article class="event-card card-reveal flex flex-col" style="animation-delay:${Math.min(index * 45, 280)}ms" data-event-id="${escapeHTML(ev.id)}" tabindex="0" role="button">
+                <div class="card-ambient-bleed" style="background-image:url('${safePoster}')"></div>
+                <div class="poster-stage">
+                    <img class="poster-main" src="${safePoster}" alt="${escapeHTML(ev.title)}" loading="lazy">
+                    <div class="poster-scrim"></div>
+                    <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
+                        <div>${leftPill}</div>
+                        <span class="poster-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold">${modeLabel}</span>
+                    </div>
+                </div>
+                <div class="card-info-dock p-4 flex-grow flex flex-col justify-between gap-3">
+                    <div>
+                        <h3 class="text-[15px] font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-2">${escapeHTML(ev.title)}</h3>
+                        <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1 truncate">${escapeHTML(ev.provider || 'Organizer')}</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/60 dark:border-white/10">
+                        <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 truncate">
+                            <i class="far fa-calendar text-indigo-500 text-[10px]"></i>
+                            ${escapeHTML(dateRange)}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-black shrink-0 ${priceBadgeClass}">${escapeHTML(priceLabel)}</span>
+                    </div>
+                </div>
+            </article>`;
+        }
+
+        // ======================================================================
+        // RENDER ENGINE & FILTERS
+        // ======================================================================
+        function matchesFilter(ev) {
+            if (activeFilter === 'official' && !ev.official) return false;
+            if (activeFilter === 'points' && !ev.hasActivityPoints) return false;
+            if (activeFilter === 'free' && !ev.isFree) return false;
+            if (activeFilter === 'online' && (ev.mode || '').toLowerCase() !== 'online') return false;
+            if (activeFilter === 'offline' && (ev.mode || '').toLowerCase() !== 'offline') return false;
+
+            if (searchQuery) {
+                const hay = `${ev.title} ${ev.provider} ${ev.venue} ${ev.description} ${ev.activityPoints}`.toLowerCase();
+                if (!hay.includes(searchQuery)) return false;
+            }
+            return true;
+        }
+
+        function renderEvents() {
+            const activeList = allEvents.filter(e => !isEventPast(e));
+            const pastList = allEvents.filter(e => isEventPast(e));
+
+            document.getElementById('live-events-count').textContent =
+                `${activeList.length} Active ${activeList.length === 1 ? 'Event' : 'Events'}`;
+
+            const featuredSection = document.getElementById('featured-section');
+            const featuredEv = (activeFilter === 'all' && !searchQuery)
+                ? activeList.find(e => e.featured)
+                : null;
+
+            if (featuredEv) {
+                featuredSection.innerHTML = buildCardHTML(featuredEv, 0, true);
+                featuredSection.classList.remove('hidden');
+            } else {
+                featuredSection.innerHTML = '';
+                featuredSection.classList.add('hidden');
+            }
+
+            const gridEl = document.getElementById('events-grid');
+            const emptyEl = document.getElementById('events-empty');
+            const filtered = activeList
+                .filter(e => !featuredEv || e.id !== featuredEv.id)
+                .filter(matchesFilter);
+
+            if (filtered.length === 0 && !featuredEv) {
+                gridEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                gridEl.innerHTML = filtered.map((ev, i) => buildCardHTML(ev, i, false)).join('');
+            }
+
+            const pastSection = document.getElementById('past-events-section');
+            const pastGrid = document.getElementById('past-events-grid');
+            if (pastList.length > 0) {
+                pastSection.classList.remove('hidden');
+                document.getElementById('past-events-count').textContent = pastList.length;
+                pastGrid.innerHTML = pastList.map((ev, i) => buildCardHTML(ev, i, false)).join('');
+            } else {
+                pastSection.classList.add('hidden');
+            }
+
+            document.querySelectorAll('.event-card').forEach(card => {
+                const open = () => {
+                    const ev = allEvents.find(x => x.id === card.dataset.eventId);
+                    if (ev) openEventSheet(ev, card);
+                };
+                card.addEventListener('click', open);
+                card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+            });
+        }
+
+        // Sliding Filter Glider
+        const filterTrack = document.getElementById('filter-track');
+        const filterGlider = document.getElementById('filter-glider');
+
+        function moveFilterGlider(btn) {
+            if (!btn || !filterGlider) return;
+            filterGlider.style.width = `${btn.offsetWidth}px`;
+            filterGlider.style.transform = `translateX(${btn.offsetLeft}px)`;
+        }
+
+        filterTrack.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterTrack.querySelectorAll('.filter-pill').forEach(b => b.dataset.active = 'false');
+                btn.dataset.active = 'true';
+                activeFilter = btn.dataset.filter;
+                moveFilterGlider(btn);
+                renderEvents();
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            const current = filterTrack.querySelector('.filter-pill[data-active="true"]');
+            if (current) moveFilterGlider(current);
+        });
+
+        document.getElementById('event-search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim().toLowerCase();
+            renderEvents();
+        });
+
+        document.getElementById('reset-filters-btn').addEventListener('click', () => {
+            searchQuery = '';
+            document.getElementById('event-search-input').value = '';
+            filterTrack.querySelector('[data-filter="all"]')?.click();
+        });
+
+        document.getElementById('toggle-past-btn').addEventListener('click', () => {
+            const grid = document.getElementById('past-events-grid');
+            const chevron = document.getElementById('past-chevron');
+            const opening = grid.classList.contains('hidden');
+            grid.classList.toggle('hidden', !opening);
+            grid.classList.toggle('grid', opening);
+            chevron.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+
+        // ======================================================================
+        // COLOROS EXPANDING DETAIL SHEET + SWIPE-DOWN DISMISS
+        // ======================================================================
+        const sheetOverlay = document.getElementById('event-sheet-overlay');
+        const sheetPanel = document.getElementById('event-sheet-panel');
+
+        function openEventSheet(ev, triggerEl = null) {
+            currentSheetEvent = ev;
+
+            const posterImg = document.getElementById('sheet-poster-img');
+            posterImg.src = ev.poster || '';
+            posterImg.alt = ev.title || 'Event Poster';
+
+            const badges = [];
+            if (ev.official) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">KT Official</span>`);
+            badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold capitalize">${escapeHTML(ev.mode || 'Online')}</span>`);
+            if (isEventPast(ev)) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">Ended</span>`);
+            document.getElementById('sheet-badges').innerHTML = badges.join('');
+
+            document.getElementById('sheet-title').textContent = ev.title || 'Event';
+            document.getElementById('sheet-provider').textContent = ev.provider || 'Kerala Timetable';
+            document.getElementById('sheet-dates').textContent = formatDateRange(ev.startDate, ev.endDate);
+            document.getElementById('sheet-venue').textContent = ev.venue || (ev.mode === 'offline' ? 'In-Person' : 'Online');
+            document.getElementById('sheet-price').textContent = ev.isFree ? 'Free Entry' : (ev.priceText || 'Paid');
+            document.getElementById('sheet-points').textContent = ev.activityPoints || 'Not specified';
+            document.getElementById('sheet-desc').textContent = ev.description || 'Details will be shared by the organizer.';
+
+            const deadlineWrap = document.getElementById('sheet-deadline-wrap');
+            if (ev.deadline) {
+                document.getElementById('sheet-deadline').textContent = `Registration closes: ${ev.deadline}`;
+                deadlineWrap.classList.remove('hidden');
+            } else {
+                deadlineWrap.classList.add('hidden');
+            }
+
+            const ctaBtn = document.getElementById('sheet-cta-btn');
+            const ctaLabel = document.getElementById('sheet-cta-label');
+            ctaBtn.href = ev.registerUrl || '#';
+            ctaLabel.textContent = isEventPast(ev) ? 'View Event Page' : (ev.official ? 'Enter with KT Account' : 'Register Now');
+
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set('id', ev.id);
+            history.replaceState(null, '', nextUrl.toString());
+
+            sheetPanel.style.transition = 'none';
+            if (window.innerWidth >= 768 && triggerEl) {
+                const rect = triggerEl.getBoundingClientRect();
+                const dx = (rect.left + rect.width / 2) - window.innerWidth / 2;
+                const dy = (rect.top + rect.height / 2) - window.innerHeight / 2;
+                sheetPanel.style.transform = `translate3d(${dx * 0.22}px, ${dy * 0.22}px, 0) scale(0.92)`;
+                sheetPanel.style.opacity = '0';
+            } else {
+                sheetPanel.style.transform = 'translate3d(0, 48px, 0) scale(0.98)';
+                sheetPanel.style.opacity = '0';
+            }
+
+            sheetOverlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('sheet-open');
+            document.body.style.overflow = 'hidden';
+
+            requestAnimationFrame(() => {
+                sheetOverlay.classList.add('is-open');
+                sheetPanel.style.transition = '';
+                sheetPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                sheetPanel.style.opacity = '1';
+            });
+        }
+
+        function closeEventSheet() {
+            sheetOverlay.classList.remove('is-open');
+            sheetOverlay.setAttribute('aria-hidden', 'true');
+            sheetPanel.style.transform = window.innerWidth >= 768 ? 'scale(0.94)' : 'translate3d(0, 56px, 0)';
+            sheetPanel.style.opacity = '0';
+            document.body.classList.remove('sheet-open');
+            document.body.style.overflow = '';
+
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('id');
+            history.replaceState(null, '', cleanUrl.toString());
+        }
+
+        document.getElementById('close-sheet-btn').addEventListener('click', closeEventSheet);
+        sheetOverlay.addEventListener('click', e => { if (e.target === sheetOverlay) closeEventSheet(); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeEventSheet();
+                closeHostSheet();
+            }
+        });
+
+        let dragStartY = 0;
+        let dragDeltaY = 0;
+        const dragZone = document.getElementById('sheet-drag-zone');
+        dragZone.addEventListener('touchstart', e => {
+            dragStartY = e.touches[0].clientY;
+            dragDeltaY = 0;
+            sheetPanel.style.transition = 'none';
+        }, { passive: true });
+        dragZone.addEventListener('touchmove', e => {
+            dragDeltaY = Math.max(0, e.touches[0].clientY - dragStartY);
+            sheetPanel.style.transform = `translate3d(0, ${dragDeltaY}px, 0)`;
+        }, { passive: true });
+        dragZone.addEventListener('touchend', () => {
+            sheetPanel.style.transition = '';
+            if (dragDeltaY > 95) closeEventSheet();
+            else sheetPanel.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        const lightbox = document.getElementById('poster-lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        document.getElementById('sheet-poster-stage').addEventListener('click', () => {
+            if (!currentSheetEvent?.poster) return;
+            lightboxImg.src = currentSheetEvent.poster;
+            lightbox.classList.remove('hidden');
+        });
+        function closeLightbox() { lightbox.classList.add('hidden'); }
+        document.getElementById('close-lightbox-btn').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', closeLightbox);
+
+        document.getElementById('sheet-share-btn').addEventListener('click', async () => {
+            if (!currentSheetEvent) return;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(currentSheetEvent.id)}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: currentSheetEvent.title, text: `${currentSheetEvent.title} — on Kerala Timetable`, url: shareUrl });
+                    return;
+                } catch (_) {}
+            }
+            await navigator.clipboard?.writeText(shareUrl);
+            notify('success', 'Event link copied!');
+        });
+
+        const hostOverlay = document.getElementById('host-sheet-overlay');
+        function openHostSheet() {
+            hostOverlay.classList.add('is-open');
+            hostOverlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('sheet-open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeHostSheet() {
+            hostOverlay.classList.remove('is-open');
+            hostOverlay.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('sheet-open');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('open-host-sheet-btn').addEventListener('click', openHostSheet);
+        document.querySelectorAll('.js-open-host-sheet').forEach(b => b.addEventListener('click', openHostSheet));
+        document.getElementById('close-host-sheet-btn').addEventListener('click', closeHostSheet);
+        hostOverlay.addEventListener('click', e => { if (e.target === hostOverlay) closeHostSheet(); });
+
+        // ======================================================================
+        // ADMIN PORTAL (GOOGLE LOGIN + STRICT 16:9 CROPPER + SELF-PUSH)
+        // ======================================================================
+        const adminPanel = document.getElementById('admin-panel');
+        const adminAuthBox = document.getElementById('admin-auth-box');
+        const adminWorkspace = document.getElementById('admin-workspace');
+        const admPosterUrl = document.getElementById('adm-poster-url');
+        const admPosterFile = document.getElementById('adm-poster-file');
+        const admPosterPreview = document.getElementById('adm-poster-preview');
+        const admPosterPlaceholder = document.getElementById('adm-poster-placeholder');
+        const admRatioBadge = document.getElementById('adm-ratio-badge');
+        const admFileInfo = document.getElementById('adm-file-info');
+
+        function toggleAdminPanel() {
+            adminPanel.classList.toggle('hidden');
+            if (!adminPanel.classList.contains('hidden')) {
+                adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        document.getElementById('footer-admin-btn').addEventListener('click', toggleAdminPanel);
+        document.getElementById('close-admin-panel-btn').addEventListener('click', () => adminPanel.classList.add('hidden'));
+
+        document.getElementById('admin-login-btn').addEventListener('click', async () => {
+            try {
+                const res = await signInWithPopup(auth, provider);
+                if (res.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+                    alert('Access denied. Only keralatimetable@gmail.com can push events.');
+                    await signOut(auth);
+                }
+            } catch (err) {
+                notify('error', 'Admin login cancelled or failed');
+            }
+        });
+
+        document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+            await signOut(auth);
+            adminWorkspace.classList.add('hidden');
+            adminAuthBox.classList.remove('hidden');
+            notify('amber', 'Admin logged out');
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                adminAuthBox.classList.add('hidden');
+                adminWorkspace.classList.remove('hidden');
+                renderAdminEventsList();
+            } else {
+                adminWorkspace.classList.add('hidden');
+                adminAuthBox.classList.remove('hidden');
+            }
+        });
+
+        // Live 16:9 preview + ratio verification for pasted URLs
+        function updateAdminPosterPreview(src) {
+            if (!src) {
+                admPosterPreview.classList.add('hidden');
+                admPosterPlaceholder.classList.remove('hidden');
+                admRatioBadge.textContent = '16:9 Required (1280×720)';
+                admRatioBadge.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300';
+                return;
+            }
+            admPosterPreview.src = src;
+            admPosterPreview.onload = () => {
+                admPosterPreview.classList.remove('hidden');
+                admPosterPlaceholder.classList.add('hidden');
+                const ratio = admPosterPreview.naturalWidth / admPosterPreview.naturalHeight;
+                const is16by9 = Math.abs(ratio - (16 / 9)) < 0.08;
+                admRatioBadge.textContent = is16by9
+                    ? `Perfect 16:9 (${admPosterPreview.naturalWidth}×${admPosterPreview.naturalHeight}) ✓`
+                    : `Not 16:9 (${admPosterPreview.naturalWidth}×${admPosterPreview.naturalHeight}) — will auto-crop`;
+                admRatioBadge.className = is16by9
+                    ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300';
+            };
+        }
+
+        admPosterUrl.addEventListener('input', () => {
+            croppedPosterDataUrl = '';
+            admFileInfo.textContent = 'Using image URL';
+            updateAdminPosterPreview(admPosterUrl.value.trim());
+        });
+
+        // Client-side strict 16:9 center-crop & WebP compressor (1280×720)
+        admPosterFile.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const targetW = 1280;
+                    const targetH = 720;
+                    const targetRatio = 16 / 9;
+                    const srcRatio = img.width / img.height;
+
+                    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+                    if (srcRatio > targetRatio) {
+                        sw = img.height * targetRatio;
+                        sx = (img.width - sw) / 2;
+                    } else {
+                        sh = img.width / targetRatio;
+                        sy = (img.height - sh) / 2;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+                    let dataUrl = canvas.toDataURL('image/webp', 0.78);
+                    if (!dataUrl.startsWith('data:image/webp')) {
+                        dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+                    }
+                    croppedPosterDataUrl = dataUrl;
+                    admPosterUrl.value = '';
+                    const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+                    admFileInfo.textContent = `Cropped 1280×720 (~${kb} KB ready to push)`;
+                    updateAdminPosterPreview(dataUrl);
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function resetAdminForm() {
+            document.getElementById('admin-event-form').reset();
+            document.getElementById('adm-edit-id').value = '';
+            document.getElementById('adm-price').value = 'Free';
+            document.getElementById('adm-is-free').checked = true;
+            document.getElementById('adm-form-heading').textContent = 'Push New Event (16:9)';
+            document.getElementById('adm-submit-label').textContent = 'Push Event Live';
+            document.getElementById('adm-cancel-edit-btn').classList.add('hidden');
+            croppedPosterDataUrl = '';
+            admFileInfo.textContent = 'Compresses to lightweight 16:9 WebP';
+            updateAdminPosterPreview('');
+        }
+
+        document.getElementById('adm-cancel-edit-btn').addEventListener('click', resetAdminForm);
+
+        document.getElementById('admin-event-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const posterValue = croppedPosterDataUrl || admPosterUrl.value.trim();
+            if (!posterValue) {
+                alert('Please paste a 16:9 poster URL or pick an image to auto-crop.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('adm-submit-btn');
+            submitBtn.disabled = true;
+            notify('loading', 'Pushing event to Firebase...');
+
+            const payload = {
+                title: document.getElementById('adm-title').value.trim(),
+                provider: document.getElementById('adm-provider').value.trim(),
+                poster: posterValue,
+                startDate: document.getElementById('adm-start').value,
+                endDate: document.getElementById('adm-end').value,
+                deadline: document.getElementById('adm-deadline').value.trim(),
+                mode: document.getElementById('adm-mode').value,
+                venue: document.getElementById('adm-venue').value.trim(),
+                priceText: document.getElementById('adm-price').value.trim() || 'Free',
+                activityPoints: document.getElementById('adm-points').value.trim(),
+                registerUrl: document.getElementById('adm-url').value.trim(),
+                description: document.getElementById('adm-desc').value.trim(),
+                isFree: document.getElementById('adm-is-free').checked,
+                hasActivityPoints: document.getElementById('adm-has-points').checked,
+                official: document.getElementById('adm-official').checked,
+                featured: document.getElementById('adm-featured').checked,
+                updatedAt: Date.now()
+            };
+
+            const editId = document.getElementById('adm-edit-id').value;
+            try {
+                if (editId) {
+                    await set(ref(db, `events/${editId}`), payload);
+                    notify('success', 'Event updated live!');
+                } else {
+                    const newRef = push(ref(db, 'events'));
+                    await set(newRef, { ...payload, createdAt: Date.now() });
+                    notify('success', 'Event pushed live!');
+                }
+                resetAdminForm();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to push event: ' + err.message);
+                notify('error', 'Push failed — check RTDB rules');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        function renderAdminEventsList() {
+            const listEl = document.getElementById('admin-events-list');
+            if (!listEl) return;
+            if (dbEvents.length === 0) {
+                listEl.innerHTML = `<p class="text-xs font-bold text-slate-400">No events pushed to Firebase yet (showing sample preview above).</p>`;
+                return;
+            }
+
+            listEl.innerHTML = dbEvents.map(ev => `
+                <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${escapeHTML(ev.poster)}" alt="" class="w-16 h-9 rounded-lg object-cover shrink-0 bg-slate-800">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHTML(ev.title)}</p>
+                            <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate">${escapeHTML(ev.provider)} · ${escapeHTML(formatDateRange(ev.startDate, ev.endDate))}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-edit="${escapeHTML(ev.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[11px] font-extrabold hover:bg-indigo-600 hover:text-white transition">Edit</button>
+                        <button type="button" data-del="${escapeHTML(ev.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[11px] font-extrabold hover:bg-rose-600 hover:text-white transition">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('[data-edit]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ev = dbEvents.find(x => x.id === btn.dataset.edit);
+                    if (!ev) return;
+                    document.getElementById('adm-edit-id').value = ev.id;
+                    document.getElementById('adm-title').value = ev.title || '';
+                    document.getElementById('adm-provider').value = ev.provider || '';
+                    document.getElementById('adm-start').value = ev.startDate || '';
+                    document.getElementById('adm-end').value = ev.endDate || '';
+                    document.getElementById('adm-deadline').value = ev.deadline || '';
+                    document.getElementById('adm-mode').value = ev.mode || 'online';
+                    document.getElementById('adm-venue').value = ev.venue || '';
+                    document.getElementById('adm-price').value = ev.priceText || 'Free';
+                    document.getElementById('adm-points').value = ev.activityPoints || '';
+                    document.getElementById('adm-url').value = ev.registerUrl || '';
+                    document.getElementById('adm-desc').value = ev.description || '';
+                    document.getElementById('adm-is-free').checked = Boolean(ev.isFree);
+                    document.getElementById('adm-has-points').checked = Boolean(ev.hasActivityPoints);
+                    document.getElementById('adm-official').checked = Boolean(ev.official);
+                    document.getElementById('adm-featured').checked = Boolean(ev.featured);
+
+                    if ((ev.poster || '').startsWith('data:image/')) {
+                        croppedPosterDataUrl = ev.poster;
+                        admPosterUrl.value = '';
+                        admFileInfo.textContent = 'Loaded embedded 16:9 poster';
+                    } else {
+                        croppedPosterDataUrl = '';
+                        admPosterUrl.value = ev.poster || '';
+                    }
+                    updateAdminPosterPreview(ev.poster || '');
+
+                    document.getElementById('adm-form-heading').textContent = 'Edit Event';
+                    document.getElementById('adm-submit-label').textContent = 'Save Event Changes';
+                    document.getElementById('adm-cancel-edit-btn').classList.remove('hidden');
+                    adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            listEl.querySelectorAll('[data-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!confirm('Delete this event permanently?')) return;
+                    try {
+                        await remove(ref(db, `events/${btn.dataset.del}`));
+                        notify('amber', 'Event deleted');
+                    } catch (err) {
+                        alert('Delete failed: ' + err.message);
+                    }
+                });
+            });
+        }
+
+        // ======================================================================
+        // LIVE FIREBASE LISTENER
+        // ======================================================================
+        requestAnimationFrame(() => moveFilterGlider(filterTrack.querySelector('[data-active="true"]')));
+
+        onValue(ref(db, 'events'), (snapshot) => {
+            const data = snapshot.val();
+            dbEvents = [];
+            if (data && typeof data === 'object') {
+                dbEvents = Object.keys(data)
+                    .map(id => ({ id, ...data[id] }))
+                    .filter(e => e.title)
+                    .sort((a, b) => new Date(a.startDate || '2099-01-01') - new Date(b.startDate || '2099-01-01'));
+            }
+
+            allEvents = dbEvents.length > 0 ? dbEvents : FALLBACK_EVENTS;
+            renderEvents();
+            renderAdminEventsList();
+
+            if (!deepLinkHandled) {
+                deepLinkHandled = true;
+                const deepId = new URLSearchParams(window.location.search).get('id');
+                if (deepId) {
+                    const match = allEvents.find(e => e.id === deepId);
+                    if (match) setTimeout(() => openEventSheet(match), 220);
+                }
+            }
+        }, (err) => {
+            console.error('RTDB events read error:', err);
+            allEvents = FALLBACK_EVENTS;
+            renderEvents();
+        });
+    </script>
+</body>
+</html>
