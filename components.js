@@ -1489,14 +1489,9 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <img src="${initialLogoSrc}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 object-contain shrink-0" width="24" height="24" />
                     <span class="text-base font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">Kerala <span class="text-indigo-600">Timetable</span></span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button class="theme-toggle-btn w-8 h-8 flex items-center justify-center bg-white/70 dark:bg-white/10 text-slate-600 rounded-full border border-slate-200/70 dark:border-white/10 shadow-sm transition-all active:scale-95 focus:outline-none" aria-label="Toggle Theme">
-                        <i class="fas fa-moon text-xs"></i>
-                    </button>
-                    <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-all rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
-                        <i class="fas fa-times text-base"></i>
-                    </button>
-                </div>
+                <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-all rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
+                    <i class="fas fa-times text-base"></i>
+                </button>
             </div>
             
             <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden">
@@ -1613,11 +1608,11 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     </button>
                 </div>
                 
-                <!-- Mobile Top Bar Actions: Bell + Account -->
+                <!-- Mobile Top Bar Actions: Theme + Account -->
                 <div class="lg:hidden flex items-center gap-1.5 shrink-0">
-                    <a href="${MAIN_ORIGIN}/updates.html" aria-label="Notifications" class="w-9 h-9 flex items-center justify-center bg-slate-100/85 text-indigo-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95">
-                       <i class="fas fa-bell text-[13px]"></i>
-                    </a>
+                    <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95 focus:outline-none" aria-label="Toggle Theme">
+                        <i class="fas fa-moon text-[13px]"></i>
+                    </button>
                     <a href="https://account.keralatimetable.in" aria-label="My Account" class="w-9 h-9 flex items-center justify-center rounded-full border shadow-sm transition-all active:scale-95 ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100/85 text-slate-600 border-slate-200'}">
                        <i class="fas fa-user text-[13px]"></i>
                     </a>
