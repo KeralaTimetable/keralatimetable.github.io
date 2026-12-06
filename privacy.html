@@ -7,7 +7,7 @@
     
     <title>Privacy Policy | Kerala Timetable</title>
     <link rel="canonical" href="https://keralatimetable.in/privacy.html" />
-    <meta name="description" content="Privacy Policy, advertising refund policy, and terms of data usage for Kerala Timetable. Learn how we protect student data, utilize cookies, and manage third-party services.">
+    <meta name="description" content="Privacy Policy, account data usage, advertising refund policy, and terms of data usage for Kerala Timetable. Learn how we protect student data, utilize cookies, and manage third-party services.">
     <link rel="icon" href="/favicon.png" type="image/png">
     
     <!-- Tailwind CSS with Fallback -->
@@ -53,8 +53,18 @@
         .legal-content p { margin-bottom: 1rem; color: #475569; line-height: 1.75; font-size: 0.95rem; }
         .legal-content ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1.5rem; color: #475569; font-size: 0.95rem; line-height: 1.75; }
         .legal-content li { margin-bottom: 0.6rem; }
+        .legal-content code { background: rgba(99, 102, 241, 0.1); color: #4f46e5; padding: 0.12rem 0.4rem; border-radius: 0.375rem; font-size: 0.85em; font-weight: 600; }
         .legal-content a { color: #6366f1; text-decoration: underline; text-decoration-color: rgba(99, 102, 241, 0.4); text-underline-offset: 4px; transition: all 0.3s ease; }
         .legal-content a:hover { color: #4f46e5; text-decoration-color: #4f46e5; }
+
+        /* Dark Mode Contrast Fixes */
+        html.dark .legal-content h2 { color: #f8fafc; }
+        html.dark .legal-content p,
+        html.dark .legal-content ul { color: #cbd5e1; }
+        html.dark .legal-content strong { color: #f1f5f9; }
+        html.dark .legal-content code { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; }
+        html.dark .legal-content a { color: #818cf8; text-decoration-color: rgba(129, 140, 248, 0.45); }
+        html.dark .legal-content a:hover { color: #a5b4fc; text-decoration-color: #a5b4fc; }
     </style>
 </head>
 
@@ -83,19 +93,30 @@
                 Privacy <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-500">Policy</span>
             </h1>
             <p class="animate-fade-up delay-200 text-slate-500 font-medium text-xs sm:text-sm">
-                Last Updated &amp; Effective Date: November 4, 2026
+                Last Updated &amp; Effective Date: December 6, 2026
             </p>
         </div>
 
         <div class="animate-fade-up delay-300 real-glass rounded-[2rem] p-6 sm:p-10 md:p-12 mb-10">
             
             <div class="legal-content">
-                <p>At <strong>Kerala Timetable</strong> (accessible from <a href="https://keralatimetable.in">https://keralatimetable.in</a>), the privacy and safety of our student visitors and advertising partners is one of our main priorities. This Privacy Policy document outlines the types of information that are collected, recorded, and utilized by Kerala Timetable and how we protect it.</p>
+                <p>At <strong>Kerala Timetable</strong> (accessible from <a href="https://keralatimetable.in">https://keralatimetable.in</a> and its official subdomains, including <a href="https://account.keralatimetable.in">account.keralatimetable.in</a> and <code>auth.keralatimetable.in</code>), the privacy and safety of our student visitors, registered members, and advertising partners is one of our main priorities. This Privacy Policy document outlines the types of information that are collected, recorded, and utilized by Kerala Timetable and how we protect it.</p>
 
-                <h2>1. Information We Collect and Third-Party Services</h2>
-                <p>While we do not require students to create user accounts to browse our academic platform, we utilize reliable third-party infrastructure and collect specific information only when you voluntarily interact with our features:</p>
+                <h2>1. Kerala Timetable Accounts &amp; Google Sign-In</h2>
+                <p>Browsing timetables, study notes, and previous year question papers on Kerala Timetable remains completely free and does not require an account. However, students may voluntarily create an optional account at <a href="https://account.keralatimetable.in">account.keralatimetable.in</a> to access member features such as cloud-synced semester settings, contributor rankings, and online quizzes:</p>
                 <ul>
-                    <li><strong>Academic Downloads, Question Papers &amp; Cloud Storage:</strong> Our study materials, notes, syllabi, and Previous Year Questions (PYQs) are securely hosted via Google Drive and our official cloud APIs. When you view or download a resource, you may interact with Google's infrastructure, which is governed by Google’s standard privacy terms. When students voluntarily submit question papers through our upload portal, no personal identity is publicly attached to the document.</li>
+                    <li><strong>Google User Data Accessed:</strong> When you sign in using <strong>Google Sign-In</strong> (powered by Google Firebase Authentication), we access only your basic Google profile identifiers—specifically your <strong>Display Name</strong>, <strong>Email Address</strong>, and unique <strong>Google User ID (UID)</strong>. We never access your Google password, Google Drive files, Gmail messages, or contacts.</li>
+                    <li><strong>Profile &amp; Account Data Stored:</strong> In our secured <strong>Firebase Realtime Database</strong>, we store your chosen unique <code>@username</code>, display name, email address, optional academic details (scheme, semester, branch), contributor upload counts, and early-access preferences. Access to individual user records is strictly restricted via server-side security rules so only the authenticated user (and platform administration for support) can view or update their own account.</li>
+                    <li><strong>Avatar Privacy (Zero Real Photos):</strong> To protect student privacy, Kerala Timetable <strong>does not store or publicly display your real Google profile picture</strong>. Instead, members customize an illustrated avatar generated via <strong>DiceBear</strong> using non-personal style, color, and seed preferences.</li>
+                    <li><strong>Strict Use of Google User Data:</strong> Information received from Google Sign-In is used exclusively to authenticate your session, identify your account, and operate Kerala Timetable member features. <strong>We never sell, rent, or share Google user data with third-party advertisers or data brokers.</strong></li>
+                    <li><strong>Editing &amp; Deleting Your Account:</strong> You may update your display name, academic preferences, or avatar at any time from your account dashboard. To request permanent deletion of your Kerala Timetable account and all associated database records, email us at <a href="mailto:keralatimetable@gmail.com">keralatimetable@gmail.com</a> from your registered email address, and we will process the deletion within 7 business days.</li>
+                </ul>
+
+                <h2>2. Information We Collect and Third-Party Services</h2>
+                <p>We utilize reliable third-party infrastructure and collect specific information only when you voluntarily interact with our features:</p>
+                <ul>
+                    <li><strong>Academic Downloads, Question Papers &amp; Cloud Storage:</strong> Our study materials, notes, syllabi, and Previous Year Questions (PYQs) are securely hosted via Google Drive and our official cloud APIs. When you view or download a resource, you may interact with Google's infrastructure, which is governed by Google’s standard privacy terms. When students voluntarily submit study notes or question papers through our upload portal, only their chosen public contributor credit (such as a <code>@username</code>, if provided) is associated with the leaderboard.</li>
+                    <li><strong>Website Analytics (Google Analytics 4):</strong> We use <strong>Google Analytics 4 (GA4)</strong> to understand aggregate site traffic, popular subjects, and page performance. This helps us prioritize study materials and improve site speed. Analytics data is processed in aggregate and is not used to personally identify individual students.</li>
                     <li><strong>Sponsored Advertisements &amp; Razorpay Payment Processing:</strong> When brands, educators, or college event organizers book an advertising slot via our <a href="/advertisements.html">Advertise With Us</a> page, we collect campaign details including your Company/Event Name, Advertisement Category, Preferred Schedule, and WhatsApp Number. All payments are processed securely through <strong>Razorpay</strong> (supporting UPI, Cards, and NetBanking). <strong>Kerala Timetable never stores your credit/debit card numbers, UPI PINs, or bank credentials on our servers.</strong> Campaign booking details are used strictly to verify your payment and coordinate your ad placement via WhatsApp within 12 hours.</li>
                     <li><strong>Campus Ambassador Program:</strong> When you apply for our Campus Ambassador Program, we collect personal information including your Name, WhatsApp Number, and College Name. This data is used strictly for program coordination, internal verification, and outreach, and will never be shared or sold.</li>
                     <li><strong>Vortex eFootball Tournament:</strong> When you register for the Vortex eFootball Tournament hosted by Kerala Timetable, we collect necessary participant data such as gaming IDs, contact information, and payment reference numbers. This data is used strictly for tournament bracketing, verification, and prize distribution. <strong>We guarantee that this collected data is never shared, sold, or distributed to any third party under any circumstances.</strong></li>
@@ -104,33 +125,33 @@
                     <li><strong>Log Files:</strong> Like standard websites, Kerala Timetable utilizes automated log files. The information inside includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date/time stamps, referring/exit pages, and click counts. These are strictly used for server performance metrics and security, and are not linked to personally identifiable information.</li>
                 </ul>
 
-                <h2>2. WhatsApp Community Privacy &amp; Guidelines</h2>
+                <h2>3. WhatsApp Community Privacy &amp; Guidelines</h2>
                 <p>Kerala Timetable operates an official WhatsApp community serving <strong>6,000+ active KTU students</strong> to provide instant university announcements. To maintain a focused and secure environment, the following rules apply:</p>
                 <ul>
                     <li><strong>🔴 Important Privacy Notice:</strong> Taking phone numbers from our WhatsApp groups to direct message (DM) members without their explicit consent is strictly prohibited. This is a secure, monitored educational community, and anyone found bothering or harassing others will be instantly and permanently removed.</li>
                     <li><strong>Geographic Restrictions:</strong> To ensure community security and relevance, phone numbers registered outside of India (e.g., country codes such as +1) are not permitted. Accounts utilizing international virtual numbers will not be accepted into the community and are subject to immediate removal.</li>
                     <li><strong>Strictly Academic Discussions:</strong> Group discussions must remain exclusively focused on APJAKTU-related academics, exams, and university matters. General members are strictly prohibited from posting off-topic content, spam, or unauthorized advertisements.</li>
-                    <li><strong>Approved Partner Promotions:</strong> While unauthorized member advertisements are prohibited, community administrators may share verified, paid student opportunities booked through our official advertising portal. Kerala Timetable acts solely as a distributor for these opportunities (see Section 8 for details).</li>
+                    <li><strong>Approved Partner Promotions:</strong> While unauthorized member advertisements are prohibited, community administrators may share verified, paid student opportunities booked through our official advertising portal. Kerala Timetable acts solely as a distributor for these opportunities (see Section 9 for details).</li>
                     <li><strong>Reporting Unwanted Contact:</strong> If you receive any unsolicited DMs from a group member, please report the number directly to the group administrators. We will take immediate action and keep your identity completely confidential.</li>
                 </ul>
 
-                <h2>3. Cookies and Local Storage</h2>
-                <p>Kerala Timetable uses standard browser cookies and `localStorage` to optimize user experience. These store visitor preferences (such as dark/light theme settings, saved syllabus filters, and dismissed notification banners). This data remains on your device and allows us to optimize page load speeds and customize our front-end interface.</p>
+                <h2>4. Cookies and Local Storage</h2>
+                <p>Kerala Timetable uses standard browser cookies, IndexedDB/Firebase Auth persistence, and <code>localStorage</code> to optimize user experience. These keep you signed in to your account and store visitor preferences (such as dark/light theme settings, saved syllabus filters, and dismissed notification banners). This data remains on your device and allows us to optimize page load speeds and customize our front-end interface.</p>
 
-                <h2>4. Google DoubleClick DART Cookie</h2>
+                <h2>5. Google DoubleClick DART Cookie</h2>
                 <p>Google may act as a third-party advertising vendor on our site. It uses cookies, known as DART cookies, to serve advertisements to our site visitors based upon their visits to keralatimetable.in and other sites on the internet. Visitors may choose to decline the use of DART cookies by visiting the Google Ad and Content Network Privacy Policy at the following URL: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">https://policies.google.com/technologies/ads</a></p>
 
-                <h2>5. Advertising Partners Privacy Policies</h2>
+                <h2>6. Advertising Partners Privacy Policies</h2>
                 <p>Third-party ad servers or ad networks use technologies like cookies, JavaScript, or Web Beacons within their respective advertisements and links that may appear on Kerala Timetable, which are sent directly to users' browsers. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.</p>
                 <p><em>Note: Kerala Timetable has no access to or control over these cookies that are used by third-party advertisers.</em></p>
 
-                <h2>6. Third-Party Privacy Policies</h2>
-                <p>Kerala Timetable's Privacy Policy does not apply to other advertisers, payment gateways (such as Razorpay), cloud providers (such as Google Drive), or external university portals. We advise you to consult the respective Privacy Policies of these third-party services for more detailed information on their practices.</p>
+                <h2>7. Third-Party Privacy Policies</h2>
+                <p>Kerala Timetable's Privacy Policy does not apply to other advertisers, payment gateways (such as Razorpay), cloud providers (such as Google Drive or DiceBear), or external university portals. We advise you to consult the respective Privacy Policies of these third-party services for more detailed information on their practices.</p>
 
-                <h2>7. Children's Information</h2>
+                <h2>8. Children's Information</h2>
                 <p>Another part of our priority is adding protection for children while using the internet. Kerala Timetable is designed for university engineering students and does not knowingly collect any Personal Identifiable Information from children under the age of 13.</p>
 
-                <h2>8. Advertising Moderation, Refund Policy &amp; Limitation of Liability</h2>
+                <h2>9. Advertising Moderation, Refund Policy &amp; Limitation of Liability</h2>
                 <p>To ensure transparency and protect both our student community and our advertising partners, please note the following terms:</p>
                 <ul>
                     <li><strong>Advertising Moderation &amp; 24-Hour Anti-Scam Refund Policy:</strong> Every advertisement booked through our platform is reviewed before publication. If a company, brand, or submitted creative does not follow our community requirements—including but not limited to <strong>scams, spam, fraudulent schemes, misleading claims, or inappropriate content</strong>—we reserve the right to reject the campaign. In the event of such a rejection, <strong>100% of the paid amount will be refunded to the original payment source within 24 hours</strong>.</li>
@@ -139,11 +160,11 @@
                     <li><strong>Third-Party Internships and Advertisements Disclaimer:</strong> While we screen advertisements for obvious spam or scams, <strong>Kerala Timetable operates solely as a publisher/notice board for third-party opportunities, apps, books, events, and internships.</strong> We do not officially endorse or assume legal liability for the external products, services, hiring practices, or data handling of third-party advertisers. Students must exercise their own due diligence before sharing resumes, personal data, or financial information with any third-party organization.</li>
                 </ul>
 
-                <h2>9. Consent</h2>
-                <p>By using our website, participating in our WhatsApp community, or booking an advertisement, you hereby consent to our Privacy Policy and agree to its Terms and Conditions.</p>
+                <h2>10. Consent</h2>
+                <p>By using our website, creating a Kerala Timetable account, participating in our WhatsApp community, or booking an advertisement, you hereby consent to our Privacy Policy and agree to its Terms and Conditions.</p>
 
-                <h2>10. Contact Us</h2>
-                <p>If you have additional questions, require more information about our Privacy Policy, or need to report a privacy or refund concern, please contact us at: <strong><a href="mailto:keralatimetable@gmail.com">keralatimetable@gmail.com</a></strong></p>
+                <h2>11. Contact Us</h2>
+                <p>If you have additional questions, require more information about our Privacy Policy, or need to request account deletion or report a privacy/refund concern, please contact us at: <strong><a href="mailto:keralatimetable@gmail.com">keralatimetable@gmail.com</a></strong></p>
             </div>
 
         </div>
