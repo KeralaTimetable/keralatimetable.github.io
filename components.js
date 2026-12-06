@@ -459,7 +459,6 @@ window.KTULiquidGlass = (function() {
         return /Chrome|CriOS|Edg|OPR|Brave/i.test(ua) && !/Firefox|FxiOS/i.test(ua);
     }
 
-    // OpenBlast's exact Gy(width, height, radius, bevel) Circular Lens Normal Map Generator
     function generateNormalMapBytes(e, t, n, r) {
         const i = new Uint8ClampedArray(e * t * 4);
         const a = e / 2;
@@ -489,7 +488,6 @@ window.KTULiquidGlass = (function() {
                 }
 
                 const h = Math.min(1, Math.max(0, 1 - f / c));
-                // Exact circular meniscus equation from OpenBlast:
                 const g = 1 - Math.sqrt(1 - h * h);
                 const idx = (y * e + x) * 4;
                 i[idx]     = Math.round(128 - p * g * 127);
@@ -1413,13 +1411,15 @@ window.KTULiquidGlass = (function() {
                 color: #ffffff;
             }
             html.dark .theme-toggle-btn,
-            html.dark header a[aria-label="Notifications"] {
+            html.dark header a[aria-label="Notifications"],
+            html.dark header a[aria-label="My Account"]:not(.bg-indigo-600) {
                 background-color: rgba(255, 255, 255, 0.08) !important;
                 border-color: rgba(255, 255, 255, 0.14) !important;
                 color: #f1f5f9 !important;
             }
             html.dark .theme-toggle-btn:hover,
-            html.dark header a[aria-label="Notifications"]:hover {
+            html.dark header a[aria-label="Notifications"]:hover,
+            html.dark header a[aria-label="My Account"]:not(.bg-indigo-600):hover {
                 background-color: rgba(255, 255, 255, 0.16) !important;
             }
         `;
@@ -1489,9 +1489,14 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <img src="${initialLogoSrc}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 object-contain shrink-0" width="24" height="24" />
                     <span class="text-base font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">Kerala <span class="text-indigo-600">Timetable</span></span>
                 </div>
-                <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-all rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
-                    <i class="fas fa-times text-base"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button class="theme-toggle-btn w-8 h-8 flex items-center justify-center bg-white/70 dark:bg-white/10 text-slate-600 rounded-full border border-slate-200/70 dark:border-white/10 shadow-sm transition-all active:scale-95 focus:outline-none" aria-label="Toggle Theme">
+                        <i class="fas fa-moon text-xs"></i>
+                    </button>
+                    <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-all rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
+                        <i class="fas fa-times text-base"></i>
+                    </button>
+                </div>
             </div>
             
             <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden">
@@ -1579,6 +1584,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     </a>
                 </div>
 
+                <!-- Desktop Navigation -->
                 <div class="hidden lg:flex gap-2 items-center shrink-0">
                     <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-book-open text-[10px]"></i> Study Notes
@@ -1607,12 +1613,13 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     </button>
                 </div>
                 
+                <!-- Mobile Top Bar Actions: Bell + Account -->
                 <div class="lg:hidden flex items-center gap-1.5 shrink-0">
-                    <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95 focus:outline-none" aria-label="Toggle Theme">
-                        <i class="fas fa-moon text-[13px]"></i>
-                    </button>
                     <a href="${MAIN_ORIGIN}/updates.html" aria-label="Notifications" class="w-9 h-9 flex items-center justify-center bg-slate-100/85 text-indigo-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95">
                        <i class="fas fa-bell text-[13px]"></i>
+                    </a>
+                    <a href="https://account.keralatimetable.in" aria-label="My Account" class="w-9 h-9 flex items-center justify-center rounded-full border shadow-sm transition-all active:scale-95 ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100/85 text-slate-600 border-slate-200'}">
+                       <i class="fas fa-user text-[13px]"></i>
                     </a>
                 </div>
             </div>
