@@ -3,505 +3,980 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>KTU Student Q&A & Community Doubts | Kerala Timetable</title>
-    <meta name="description" content="Ask questions and clear doubts anonymously or with your name about KTU B.Tech exams, syllabus, 2024 scheme rules, and academic guidelines.">
-    <link rel="canonical" href="https://keralatimetable.in/doubts.html" />
-    <link rel="icon" href="https://keralatimetable.in/favicon.png" type="image/png">
+    <title>KTU Student Q&amp;A &amp; Community Doubts | Kerala Timetable</title>
+    <meta name="description" content="Ask questions and clear doubts anonymously or with your Kerala Timetable account about KTU B.Tech exams, syllabus, 2024 scheme rules, and academic guidelines.">
+    <link rel="canonical" href="https://keralatimetable.in/doubts/" />
+    <link rel="icon" href="/favicon.png" type="image/png">
 
-    <!-- Tailwind CSS with CDN Fallback -->
-    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Open Graph -->
+    <meta property="og:title" content="KTU Student Q&A & Doubts | Kerala Timetable">
+    <meta property="og:description" content="Ask KTU academic, exam, or scheme doubts anonymously or with your account and get verified answers.">
+    <meta property="og:url" content="https://keralatimetable.in/doubts/">
+    <meta property="og:type" content="website">
+
+    <!-- Tailwind CSS with Class-Based Dark Mode Sync -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
+        :root {
+            --ease-coloros: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             overflow-x: hidden;
-            background: 
-                radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.65) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(254, 243, 199, 0.5) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(219, 234, 254, 0.6) 0px, transparent 50%),
-                radial-gradient(at 0% 100%, rgba(243, 232, 255, 0.5) 0px, transparent 50%),
-                #f8fafc;
-            min-height: 100vh;
         }
 
         .font-mono-code { font-family: 'Fira Code', monospace; }
 
-        .real-glass {
-            background: rgba(255, 255, 255, 0.55);
-            backdrop-filter: blur(28px) saturate(180%);
-            -webkit-backdrop-filter: blur(28px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            border-top: 1px solid rgba(255, 255, 255, 0.95);
-            border-left: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 20px 40px -15px rgba(31, 38, 135, 0.06), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        .bg-mesh {
+            background-color: #f1f5f9;
+            background-image:
+                radial-gradient(at 8% 4%, rgba(59, 130, 246, 0.14) 0px, transparent 48%),
+                radial-gradient(at 92% 10%, rgba(139, 92, 246, 0.13) 0px, transparent 46%),
+                radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.10) 0px, transparent 52%);
+        }
+        html.dark .bg-mesh {
+            background-color: #060913;
+            background-image:
+                radial-gradient(at 10% 6%, rgba(59, 130, 246, 0.18) 0px, transparent 50%),
+                radial-gradient(at 90% 12%, rgba(139, 92, 246, 0.15) 0px, transparent 48%),
+                radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.10) 0px, transparent 52%);
         }
 
-        .inner-glass {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        /* ColorOS Background Stage Depth Recede */
+        #doubts-stage {
+            transition: transform 0.42s var(--ease-coloros), filter 0.42s var(--ease-coloros), opacity 0.42s var(--ease-coloros);
+            transform-origin: center top;
+            will-change: transform;
+        }
+        body.sheet-open #doubts-stage {
+            transform: scale(0.965);
+            filter: blur(4px);
+            opacity: 0.72;
+            pointer-events: none;
+        }
+
+        /* Liquid Glass Surfaces */
+        .lg-surface {
+            background: rgba(255, 255, 255, 0.70);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.08);
+        }
+        html.dark .lg-surface {
+            background: rgba(15, 23, 42, 0.74);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.6);
         }
 
         .glass-input {
-            background: rgba(255, 255, 255, 0.8);
-            border: 1.5px solid rgba(203, 213, 225, 0.8);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.45);
             color: #0f172a;
-            transition: all 0.25s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
-
+        html.dark .glass-input {
+            background: rgba(15, 23, 42, 0.80);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+        }
         .glass-input:focus {
             outline: none;
-            background: #ffffff;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
         }
 
-        @keyframes float-pulse {
-            0%, 100% { transform: scale(1) translateY(0); opacity: 0.45; }
-            50% { transform: scale(1.08) translateY(-10px); opacity: 0.65; }
+        /* Sliding Filter Glider */
+        .filter-track {
+            position: relative;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
-        .orb-pulse { animation: float-pulse 7s ease-in-out infinite; }
+        .filter-track::-webkit-scrollbar { display: none; }
 
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #filter-glider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.48);
+            transition: transform 0.34s var(--ease-coloros), width 0.34s var(--ease-coloros);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .filter-pill {
+            position: relative;
+            z-index: 1;
+            white-space: nowrap;
+            transition: color 0.22s ease;
+        }
+        .filter-pill[data-active="true"] {
+            color: #ffffff !important;
+        }
 
-        .fade-in { animation: fadeIn 0.25s ease-in-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        /* Doubt Cards & Smooth Stagger Entrance */
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: translateY(14px) scale(0.988); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .doubt-card {
+            opacity: 0;
+            animation: cardReveal 0.42s var(--ease-coloros) forwards;
+            transition: transform 0.3s var(--ease-coloros), border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+        @media (hover: hover) {
+            .doubt-card:hover {
+                transform: translateY(-2px);
+                border-color: rgba(99, 102, 241, 0.38);
+            }
+        }
 
-        .chevron-icon { transition: transform 0.25s ease; }
+        /* Smooth Accordion for Verified Answers */
+        .answer-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.36s var(--ease-coloros), opacity 0.28s ease, margin-top 0.3s var(--ease-coloros);
+            margin-top: 0;
+        }
+        .answer-collapse.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-top: 10px;
+        }
+        .answer-collapse-inner {
+            overflow: hidden;
+        }
+        .chevron-icon {
+            transition: transform 0.32s var(--ease-coloros);
+        }
+
+        /* ColorOS Bottom / Center Sheet */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 95;
+            background: rgba(2, 6, 23, 0.46);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.34s var(--ease-coloros);
+        }
+        .sheet-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sheet-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 32px 80px -16px rgba(15, 23, 42, 0.35);
+            will-change: transform, opacity;
+            transition: transform 0.42s var(--ease-coloros), opacity 0.32s var(--ease-coloros);
+        }
+        html.dark .sheet-panel {
+            background: rgba(15, 23, 42, 0.93);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 36px 90px -16px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Identity Mode Switcher inside Doubt Sheet */
+        .mode-switch-btn {
+            transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+        }
+        .mode-switch-btn:active { transform: scale(0.97); }
+        .mode-switch-btn[data-selected="true"] {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff !important;
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5);
+        }
+
+        /* Shimmer Skeleton */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+        }
     </style>
 </head>
 
-<body class="antialiased min-h-screen flex flex-col relative text-slate-800 selection:bg-blue-600 selection:text-white">
+<body class="bg-mesh text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col relative selection:bg-indigo-600 selection:text-white">
 
-    <!-- Global Header Navigation -->
-    <div id="navigation-container" class="z-50 relative"></div>
+    <!-- Global Liquid Glass Header -->
+    <div id="navigation-container" class="z-50 sticky top-0"></div>
 
-    <!-- Parallax Ambient Lights -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div id="scroll-bg-1" class="absolute -top-10 -left-10 w-72 h-72 md:w-96 md:h-96">
-            <div class="w-full h-full bg-blue-300/40 rounded-full mix-blend-multiply filter blur-[80px] orb-pulse"></div>
-        </div>
-        <div id="scroll-bg-2" class="absolute top-[40%] -right-10 w-80 h-80 md:w-[30rem] md:h-[30rem]">
-            <div class="w-full h-full bg-purple-300/40 rounded-full mix-blend-multiply filter blur-[90px] orb-pulse" style="animation-delay: 2s;"></div>
-        </div>
+    <!-- Soft Ambient Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <div class="absolute top-12 -left-24 w-72 h-72 md:w-[26rem] md:h-[26rem] bg-blue-400/25 dark:bg-blue-600/15 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[90px]"></div>
+        <div class="absolute bottom-8 -right-24 w-80 h-80 md:w-[28rem] md:h-[28rem] bg-purple-400/25 dark:bg-purple-600/15 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[95px]"></div>
     </div>
 
-    <!-- MAIN BODY -->
-    <main class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-8 sm:pt-12 pb-16 relative z-10 flex flex-col items-center">
-        
-        <!-- Hero Header -->
-        <div class="text-center mb-8 max-w-2xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md shadow-sm border border-slate-200/80 text-blue-600 text-xs font-black uppercase tracking-wider mb-4">
-                <i class="fas fa-comments text-blue-500"></i> KTU Student Doubt Vault
-            </div>
-            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight mb-3">
-                Ask Questions. <br class="hidden sm:inline">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">Get Verified KTU Answers.</span>
-            </h1>
-            <p class="text-slate-600 font-medium text-sm sm:text-base">
-                Submit your doubts about schemes, exams, evaluations, or B.Tech subjects. Choose to remain anonymous or post with your name.
-            </p>
-        </div>
+    <!-- Main Stage (Recedes smoothly when Doubt Sheet opens) -->
+    <div id="doubts-stage" class="flex-grow flex flex-col relative z-10">
+        <main class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-20 flex-grow">
 
-        <!-- Action Card CTA -->
-        <div class="w-full mb-8">
-            <button onclick="openAskModal()" class="w-full real-glass p-5 sm:p-6 rounded-2xl flex items-center justify-between group hover:border-blue-300 transition-all shadow-sm active:scale-[0.99] text-left">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
-                        <i class="fas fa-paper-plane"></i>
+            <!-- 1. COMPACT HERO -->
+            <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full lg-surface text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="live-doubts-count">KTU Student Doubt Vault</span>
                     </div>
-                    <div>
-                        <h2 class="font-black text-slate-800 text-base sm:text-lg">Ask a Question</h2>
-                        <p class="text-xs text-slate-500 font-semibold">Post anonymously or with your name</p>
-                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Ask Doubts. <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">Get Verified Answers.</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1.5 max-w-xl">
+                        Clear doubts on KTU schemes, exams, valuation, or subjects—anonymously or with your Kerala Timetable account.
+                    </p>
                 </div>
-                <div class="flex items-center gap-2 text-blue-600 font-bold text-xs sm:text-sm">
-                    <span>Submit</span>
-                    <i class="fas fa-chevron-right group-hover:translate-x-1 transition-transform"></i>
-                </div>
-            </button>
-        </div>
 
-        <!-- Category Search & Filter -->
-        <div class="w-full real-glass rounded-2xl p-3 mb-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div class="relative w-full sm:w-64">
-                <i class="fas fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                <input type="text" id="filterInput" onkeyup="filterQuestions()" placeholder="Search doubts..." class="glass-input w-full rounded-xl py-2 pl-9 pr-4 text-xs sm:text-sm">
-            </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto overflow-x-auto hide-scrollbar">
-                <button onclick="setCategoryFilter('All')" id="cat-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm border border-slate-200 whitespace-nowrap">All Doubts</button>
-                <button onclick="setCategoryFilter('My')" id="cat-my" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fas fa-user-circle text-blue-500"></i> By You <span id="my-count-badge" class="bg-blue-100 text-blue-700 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+                <!-- Quick Status Pill if Signed In -->
+                <div id="hero-account-pill" class="hidden self-start sm:self-auto px-3.5 py-2 rounded-full lg-surface text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-2 shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span id="hero-account-name">Signed in</span>
+                </div>
+            </header>
+
+            <!-- 2. ASK A QUESTION CTA CARD -->
+            <div class="mb-6">
+                <button type="button" id="open-ask-sheet-btn"
+                        class="w-full lg-surface p-4 sm:p-5 rounded-[1.5rem] flex items-center justify-between gap-4 group hover:border-indigo-400/60 transition-all active:scale-[0.985] text-left">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-base shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="font-black text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">Ask a Question</h2>
+                            <p id="cta-subtext" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold truncate">Post anonymously or sign in with your Kerala Timetable account</p>
+                        </div>
+                    </div>
+                    <span class="px-3.5 py-2 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0">
+                        <span>Submit</span>
+                        <i class="fas fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                    </span>
                 </button>
-                <button onclick="setCategoryFilter('Academics')" id="cat-academics" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 whitespace-nowrap">Academics</button>
-                <button onclick="setCategoryFilter('Exams')" id="cat-exams" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 whitespace-nowrap">Exams</button>
-                <button onclick="setCategoryFilter('General')" id="cat-general" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 whitespace-nowrap">General</button>
             </div>
-        </div>
 
-        <!-- Approved Questions Feed -->
-        <div id="public-questions-container" class="w-full space-y-4 min-h-[250px]">
-            <div id="loading-spinner" class="flex flex-col items-center justify-center py-12">
-                <i class="fas fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
-                <p class="text-xs font-bold text-slate-500 font-mono-code">Fetching community questions...</p>
-            </div>
-        </div>
-
-        <!-- Admin Moderation Panel -->
-        <div id="admin-panel" class="hidden w-full mt-10 pt-8 border-t border-slate-300/60 fade-in">
-            <div class="real-glass p-6 sm:p-8 rounded-[2rem] border-2 border-purple-200">
-                <div class="flex justify-between items-center mb-6">
-                    <div>
-                        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
-                            <i class="fas fa-shield-halved text-purple-600"></i> Admin Moderation Queue
-                        </h2>
-                        <p class="text-xs font-bold text-slate-500">Review, reply, & approve pending doubts</p>
+            <!-- 3. STICKY LIQUID GLASS FILTER & SEARCH DOCK -->
+            <div class="sticky top-[66px] sm:top-[74px] z-30 mb-6">
+                <div class="lg-surface rounded-2xl sm:rounded-full p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2">
+                    <div id="filter-track" class="filter-track flex items-center gap-1 overflow-x-auto p-1 rounded-full bg-slate-900/[0.04] dark:bg-white/[0.05]">
+                        <div id="filter-glider"></div>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-cat="All" data-active="true">All</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1.5" data-cat="My" data-active="false">
+                            <i class="fas fa-user-circle text-[11px]"></i> By You
+                            <span id="my-count-badge" class="px-1.5 py-0.2 rounded-full bg-slate-900/10 dark:bg-white/15 text-[10px] font-black">0</span>
+                        </button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-cat="Academics" data-active="false">Academics</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-cat="Exams" data-active="false">Exams</button>
+                        <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300" data-cat="General" data-active="false">General</button>
                     </div>
-                    <button onclick="toggleAdminPanel()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fas fa-times"></i></button>
-                </div>
 
-                <!-- Google Auth Box -->
-                <div id="admin-auth-box" class="mb-6 inner-glass p-5 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <p class="text-xs font-bold text-slate-600">Admin sign-in required to access moderation queue.</p>
-                    <button onclick="adminGoogleLogin()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 transition-all">
-                        <i class="fab fa-google"></i> Sign In with Google
+                    <div class="relative flex-grow md:max-w-[230px] md:ml-auto">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        <input type="search" id="filterInput" placeholder="Search doubts..."
+                               class="w-full bg-white/75 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/10 rounded-full pl-9 pr-4 py-2 text-xs font-bold text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. APPROVED QUESTIONS FEED -->
+            <section id="public-questions-container" class="space-y-4 min-h-[240px]">
+                <!-- Shimmer Skeletons -->
+                <div class="lg-surface rounded-[1.5rem] p-5 space-y-3">
+                    <div class="flex gap-2">
+                        <div class="h-5 w-20 rounded-full skeleton-shimmer"></div>
+                        <div class="h-5 w-16 rounded-full skeleton-shimmer"></div>
+                    </div>
+                    <div class="h-5 w-3/4 rounded-lg skeleton-shimmer"></div>
+                    <div class="h-3.5 w-1/2 rounded-lg skeleton-shimmer"></div>
+                    <div class="h-10 w-full rounded-xl skeleton-shimmer"></div>
+                </div>
+                <div class="lg-surface rounded-[1.5rem] p-5 space-y-3">
+                    <div class="flex gap-2">
+                        <div class="h-5 w-20 rounded-full skeleton-shimmer"></div>
+                        <div class="h-5 w-16 rounded-full skeleton-shimmer"></div>
+                    </div>
+                    <div class="h-5 w-2/3 rounded-lg skeleton-shimmer"></div>
+                    <div class="h-10 w-full rounded-xl skeleton-shimmer"></div>
+                </div>
+            </section>
+
+            <!-- 5. ADMIN MODERATION PANEL -->
+            <section id="admin-panel" class="hidden mt-12 pt-8 border-t border-slate-300/60 dark:border-white/10">
+                <div class="lg-surface p-5 sm:p-8 rounded-[2rem] border-2 border-purple-400/35">
+                    <div class="flex justify-between items-center mb-5">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fas fa-shield-halved text-purple-600 dark:text-purple-400"></i> Admin Moderation Queue
+                            </h2>
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Review, reply, &amp; approve pending doubts</p>
+                        </div>
+                        <button type="button" id="close-admin-btn" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-500 hover:text-rose-500 flex items-center justify-center transition">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div id="admin-auth-box" class="mb-5 p-4 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Admin sign-in required (<span class="text-purple-600 dark:text-purple-400">keralatimetable@gmail.com</span>).</p>
+                        <button type="button" id="admin-login-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 transition active:scale-95 shrink-0">
+                            <i class="fab fa-google"></i> Sign In with Google
+                        </button>
+                    </div>
+
+                    <div id="admin-logged-box" class="hidden mb-5 p-3.5 rounded-2xl bg-purple-50/70 dark:bg-purple-500/15 border border-purple-200/70 dark:border-purple-400/25 flex justify-between items-center">
+                        <span id="admin-user-info" class="text-xs font-extrabold text-purple-800 dark:text-purple-200 flex items-center gap-2">
+                            <i class="fas fa-check-circle text-emerald-500"></i> Admin Session Active
+                        </span>
+                        <button type="button" id="admin-logout-btn" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline">Log Out</button>
+                    </div>
+
+                    <div id="admin-queue-list" class="hidden space-y-4">
+                        <p class="text-xs font-bold text-slate-400 text-center py-4">No pending questions in queue.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/55 dark:bg-slate-950/55 backdrop-blur-md py-6 text-center">
+            <div class="max-w-3xl mx-auto px-4 flex flex-col items-center gap-2">
+                <h3 class="text-slate-800 dark:text-white font-extrabold text-sm sm:text-base">Kerala Timetable</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed max-w-lg mx-auto">
+                    Independent educational utility providing fast university resources. Not officially affiliated with APJ Abdul Kalam Technological University.
+                </p>
+                <div class="mt-1 text-xs text-slate-400 flex flex-wrap items-center justify-center gap-3">
+                    <span>© Kerala Timetable</span>
+                    <span>·</span>
+                    <a href="/privacy.html" class="hover:text-indigo-500 transition">Privacy</a>
+                    <span>·</span>
+                    <button type="button" id="footer-admin-btn" class="hover:text-indigo-500 transition inline-flex items-center gap-1">
+                        <i class="fas fa-lock text-[10px]"></i> Admin Portal
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- COLOROS EXPANDING DOUBT SUBMIT SHEET (ANONYMOUS + ACCOUNT LOGIN)-->
+    <!-- =============================================================== -->
+    <div id="ask-sheet-overlay" class="sheet-overlay flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-hidden="true">
+        <div id="ask-sheet-panel" class="sheet-panel w-full md:max-w-xl max-h-[90vh] max-h-[92dvh] rounded-t-[2rem] md:rounded-[2.25rem] overflow-hidden flex flex-col">
+            <!-- Mobile Swipe-Down Handle -->
+            <div id="ask-drag-zone" class="md:hidden pt-3 pb-1.5 flex justify-center cursor-grab active:cursor-grabbing shrink-0">
+                <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+            </div>
+
+            <!-- Sheet Header -->
+            <div class="px-5 sm:px-7 pt-3 pb-3 border-b border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                        <i class="fas fa-circle-question text-indigo-600 dark:text-indigo-400"></i> Submit Your Doubt
+                    </h2>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Choose Anonymous or your Kerala Timetable Account</p>
+                </div>
+                <button type="button" id="close-ask-sheet-btn" aria-label="Close"
+                        class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 flex items-center justify-center transition active:scale-90 shrink-0">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Form Body -->
+            <div id="ask-scroll-body" class="overflow-y-auto flex-grow min-h-0 p-5 sm:p-7 space-y-4">
+
+                <!-- 2-Way Identity Route Switcher -->
+                <div class="p-1.5 rounded-2xl bg-slate-900/[0.05] dark:bg-white/[0.06] grid grid-cols-2 gap-1.5">
+                    <button type="button" id="mode-anon-btn" data-selected="true"
+                            class="mode-switch-btn py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2">
+                        <i class="fas fa-user-secret text-xs"></i>
+                        <span>Anonymous</span>
+                    </button>
+                    <button type="button" id="mode-account-btn" data-selected="false"
+                            class="mode-switch-btn py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2">
+                        <i class="fas fa-user-check text-xs"></i>
+                        <span id="mode-account-label">Account Login</span>
                     </button>
                 </div>
 
-                <!-- Logged In Status Banner -->
-                <div id="admin-logged-box" class="hidden mb-6 inner-glass p-4 rounded-xl flex justify-between items-center bg-purple-50/50 border border-purple-200">
-                    <span id="admin-user-info" class="text-xs font-bold text-purple-800"></span>
-                    <button onclick="adminLogout()" class="text-xs font-bold text-rose-600 hover:underline">Log Out</button>
-                </div>
-
-                <!-- Moderation Queue -->
-                <div id="admin-queue-list" class="hidden space-y-4">
-                    <p class="text-xs font-bold text-slate-400 text-center py-4">No pending questions in queue.</p>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- ASK QUESTION MODAL -->
-    <div id="askModal" class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="real-glass bg-white/90 rounded-[2rem] p-6 sm:p-8 w-full max-w-lg shadow-2xl relative fade-in border border-white">
-            <button onclick="closeAskModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-lg"><i class="fas fa-times"></i></button>
-            
-            <h2 class="text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
-                <i class="fas fa-question-circle text-blue-600"></i> Submit Your KTU Doubt
-            </h2>
-            <p class="text-xs text-slate-500 font-bold mb-5">Your query will be answered by our team and published once reviewed.</p>
-
-            <form id="qaForm" onsubmit="submitQuestion(event)" class="space-y-4">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Category</label>
-                    <select id="qaCategory" class="glass-input w-full rounded-xl px-4 py-3 text-sm font-semibold">
-                        <option value="Academics">Academics & Syllabus</option>
-                        <option value="Exams">Exams & Valuation Rules</option>
-                        <option value="General">General / Advice</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Question / Doubt Title</label>
-                    <input type="text" id="qaTitle" placeholder="e.g. Is 2024 Scheme passing mark separate for internal & end sem?" class="glass-input w-full rounded-xl px-4 py-3 text-sm font-semibold" required>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Detailed Explanation (Optional)</label>
-                    <textarea id="qaDetail" rows="3" placeholder="Provide extra context if needed..." class="glass-input w-full rounded-xl p-4 text-sm font-semibold"></textarea>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Your Name</label>
-                        <input type="text" id="qaAuthor" placeholder="Anonymous Student" class="glass-input w-full rounded-xl px-4 py-2.5 text-xs font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Branch / Sem</label>
-                        <input type="text" id="qaBranch" placeholder="e.g. S2 CSE" class="glass-input w-full rounded-xl px-4 py-2.5 text-xs font-semibold">
-                    </div>
-                </div>
-
-                <!-- Bell Notification Preference Toggle -->
-                <div class="inner-glass p-3.5 rounded-xl flex items-center justify-between border border-blue-100">
-                    <div class="flex items-center gap-3">
-                        <button type="button" id="bell-toggle-btn" onclick="toggleModalNotification()" class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center transition-all">
-                            <i class="fas fa-bell"></i>
-                        </button>
-                        <div class="flex flex-col">
-                            <span class="text-xs font-bold text-slate-800">Reply Alert Bell</span>
-                            <span id="bell-status-text" class="text-[10px] text-slate-500 font-semibold">Get browser notification when answered</span>
+                <!-- Account Login Prompt (Shown when Account mode selected & NOT signed in) -->
+                <div id="account-login-card" class="hidden p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/25 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shrink-0 shadow-md shadow-indigo-500/25">
+                            <i class="fab fa-google"></i>
+                        </span>
+                        <div>
+                            <p class="text-xs font-black text-slate-900 dark:text-white">Sign in right here — stay on Doubt Submit</p>
+                            <p class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-0.5">
+                                Your name, <span class="font-bold">@username</span>, and branch/sem auto-fill here immediately after login.
+                            </p>
                         </div>
                     </div>
+                    <button type="button" id="student-google-login-btn"
+                            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-500 dark:hover:text-white text-xs font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-sm">
+                        <i class="fab fa-google"></i>
+                        <span>Continue with Kerala Timetable Account</span>
+                    </button>
                 </div>
 
-                <button type="submit" id="qaSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all text-sm flex items-center justify-center gap-2">
-                    Submit Doubt <i class="fas fa-paper-plane text-xs"></i>
-                </button>
-            </form>
+                <!-- Signed-In Identity Card (Shown when Account mode selected & SIGNED IN) -->
+                <div id="account-signed-card" class="hidden p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/12 border border-emerald-200/80 dark:border-emerald-400/25 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-black shrink-0">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-black text-slate-900 dark:text-white truncate" id="signed-display-name">Student</p>
+                            <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 truncate" id="signed-meta">Verified Account</p>
+                        </div>
+                    </div>
+                    <button type="button" id="student-logout-btn" class="text-[11px] font-extrabold text-rose-600 dark:text-rose-400 hover:underline shrink-0">Sign out</button>
+                </div>
+
+                <!-- Doubt Submission Form -->
+                <form id="qaForm" class="space-y-3.5">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Category</label>
+                        <select id="qaCategory" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold">
+                            <option value="Academics">Academics &amp; Syllabus</option>
+                            <option value="Exams">Exams &amp; Valuation Rules</option>
+                            <option value="General">General / Advice</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Question / Doubt Title *</label>
+                        <input type="text" id="qaTitle" required placeholder="e.g. Is 2024 Scheme passing mark separate for internal & end sem?"
+                               class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Detailed Explanation (Optional)</label>
+                        <textarea id="qaDetail" rows="3" placeholder="Provide extra context, subject code, or scheme..."
+                                  class="glass-input w-full rounded-xl p-3.5 text-xs sm:text-sm font-semibold"></textarea>
+                    </div>
+
+                    <!-- Anonymous Optional Fields (Hidden when posting via Signed-In Account) -->
+                    <div id="anon-fields-wrap" class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Display Name (Optional)</label>
+                            <input type="text" id="qaAuthor" placeholder="Anonymous Student" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Branch / Sem</label>
+                            <input type="text" id="qaBranch" placeholder="e.g. S3 CSE" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <!-- Reply Alert Bell Toggle -->
+                    <div class="p-3 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button type="button" id="bell-toggle-btn"
+                                    class="w-9 h-9 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all shrink-0 active:scale-90">
+                                <i class="fas fa-bell text-xs"></i>
+                            </button>
+                            <div class="min-w-0">
+                                <span class="block text-xs font-extrabold text-slate-800 dark:text-slate-100">Reply Alert Bell</span>
+                                <span id="bell-status-text" class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold truncate">Get browser notification when answered</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="qaSubmitBtn"
+                            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <span id="qaSubmitLabel">Submit Doubt Anonymously</span>
+                        <i class="fas fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 
-    <!-- Footer with Admin Portal Link -->
-    <footer class="mt-auto border-t border-slate-200/60 bg-white/60 backdrop-blur-md py-6 sm:py-8 text-center relative z-10">
-        <div class="max-w-3xl mx-auto px-4 flex flex-col items-center gap-2">
-            <h3 class="text-slate-800 font-bold text-base sm:text-lg">Kerala Timetable</h3>
-            <p class="text-slate-500 text-xs sm:text-sm leading-relaxed max-w-lg mx-auto">
-                Independent educational utility providing fast university resources. Not officially affiliated with APJ Abdul Kalam Technological University.
-            </p>
-            <div class="mt-2 text-xs text-slate-400 flex items-center gap-3">
-                <span>© Kerala Timetable</span>
-                <span>•</span>
-                <button onclick="toggleAdminPanel()" class="hover:text-slate-600 transition-colors flex items-center gap-1">
-                    <i class="fas fa-lock text-[10px]"></i> Admin Portal
-                </button>
-            </div>
-        </div>
-    </footer>
+    <!-- Shared Navigation Script -->
+    <script src="/components.js?v=19" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script>
+        if (typeof loadNavigation === 'function') {
+            loadNavigation('qa', '/', false);
+        }
+    </script>
 
-    <!-- Scripts -->
-    <script src="/components.js?v=16" onerror="this.onerror=null;this.src='components.js';"></script>
-    
+    <!-- Firebase Q&A + Kerala Timetable Student Account Auth -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, push, set, get, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-        // --- FIREBASE CONFIGURATION ---
-        const firebaseConfig = {
+        // 1. Q&A Database + Admin Auth App
+        const qaApp = initializeApp({
             apiKey: "AIzaSyAqJ6wDmjJKCVip3dhgBDi35BzxC0QhIac",
             authDomain: "keralatimetable-5e155.firebaseapp.com",
             databaseURL: "https://keralatimetable-5e155-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "keralatimetable-5e155",
             storageBucket: "keralatimetable-5e155.firebasestorage.app",
             messagingSenderId: "95059742429",
-            appId: "1:95059742429:web:6ebcae342db9179b509534",
-            measurementId: "G-G2WYE8SQ4S"
-        };
+            appId: "1:95059742429:web:6ebcae342db9179b509534"
+        }, "qaApp");
+
+        // 2. Kerala Timetable Student Account App (Auth + Profile Lookup)
+        const accountApp = initializeApp({
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "auth.keralatimetable.in",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        }, "accountApp");
+
+        const qaDb = getDatabase(qaApp);
+        const qaAdminAuth = getAuth(qaApp);
+        const accountDb = getDatabase(accountApp);
+        const studentAuth = getAuth(accountApp);
+        const googleProvider = new GoogleAuthProvider();
 
         const ADMIN_EMAIL = "keralatimetable@gmail.com";
+        const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
+        const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
-
-        // State Variables
+        // State
         let approvedQuestions = [];
         let pendingAdminList = [];
         let activeCategory = 'All';
         let isModalBellActive = false;
-        let isAdminLoggedIn = false;
+        let submitMode = 'anonymous'; // 'anonymous' | 'account'
+        let studentUser = null;
+        let studentProfile = null;
 
-        // Load Header Navigation
-        if (typeof loadNavigation === 'function') {
-            try { loadNavigation('doubts', '', false); } 
-            catch (e) { loadNavigation('qa', '', false); }
+        // ======================================================================
+        // SAFE HTML + LINK FORMATTER
+        // ======================================================================
+        function escapeHTML(str = '') {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
         }
 
-        // --- AUTOMATIC LINK DETECTOR & PARAGRAPH FORMATTER ---
-        window.formatContent = function(rawText) {
-            if (!rawText) return "";
-
-            // 1. Sanitize HTML
-            const div = document.createElement('div');
-            div.textContent = rawText;
-            let text = div.innerHTML;
-
-            // 2. Detect and convert URLs into clickable blue links
+        function formatContent(rawText) {
+            if (!rawText) return '';
+            let text = escapeHTML(rawText);
             const urlPattern = /(\b(?:https?:\/\/|www\.)[^\s<]+|\b[a-zA-Z0-9.-]+\.(?:in|com|org|net|edu|gov|co|me|tech)[^\s<]*)/gi;
-
-            text = text.replace(urlPattern, function(url) {
+            text = text.replace(urlPattern, (url) => {
                 let cleanUrl = url;
-                let trailingPunctuation = '';
-                
-                // Don't include trailing periods/commas/brackets into the link
+                let trailing = '';
                 while (/[.,!?;:)\]]$/.test(cleanUrl)) {
-                    trailingPunctuation = cleanUrl.slice(-1) + trailingPunctuation;
+                    trailing = cleanUrl.slice(-1) + trailing;
                     cleanUrl = cleanUrl.slice(0, -1);
                 }
-
-                let href = cleanUrl;
-                if (!/^https?:\/\//i.test(href)) {
-                    href = 'https://' + href;
-                }
-
-                return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-bold underline hover:text-blue-800 break-all transition-colors">${cleanUrl}</a>${trailingPunctuation}`;
+                const href = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : `https://${cleanUrl}`;
+                return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-bold underline hover:opacity-80 break-all transition">${cleanUrl}</a>${trailing}`;
             });
-
-            // 3. Preserve paragraph breaks
             return text.replace(/\n/g, '<br>');
-        };
+        }
 
-        // --- SHOW / HIDE ANSWER TOGGLE ---
-        window.toggleAnswer = function(id) {
-            const answerBox = document.getElementById(`answer-box-${id}`);
-            const arrowIcon = document.getElementById(`arrow-${id}`);
-            const btnText = document.getElementById(`toggle-text-${id}`);
-            if (!answerBox) return;
-
-            if (answerBox.classList.contains('hidden')) {
-                answerBox.classList.remove('hidden');
-                if (arrowIcon) arrowIcon.style.transform = 'rotate(180deg)';
-                if (btnText) btnText.innerText = "Hide Answer";
-            } else {
-                answerBox.classList.add('hidden');
-                if (arrowIcon) arrowIcon.style.transform = 'rotate(0deg)';
-                if (btnText) btnText.innerText = "View Verified Answer";
-            }
-        };
-
-        // --- LOCAL STORAGE FOR PERSONAL SUBMISSIONS ---
+        // ======================================================================
+        // LOCAL STORAGE (Backwards-compatible with previous doubts.html keys)
+        // ======================================================================
         function getMyLocalPending() {
-            try { return JSON.parse(localStorage.getItem('kt_my_pending_doubts') || '[]'); }
-            catch (e) { return []; }
+            try {
+                const current = JSON.parse(localStorage.getItem('kerala_timetable_pending_doubts') || '[]');
+                const legacy = JSON.parse(localStorage.getItem('kt_my_pending_doubts') || '[]');
+                const map = new Map();
+                [...legacy, ...current].forEach(d => { if (d?.id) map.set(d.id, d); });
+                return [...map.values()];
+            } catch (_) { return []; }
         }
 
         function saveMyLocalPending(doubt) {
-            const list = getMyLocalPending();
+            const list = getMyLocalPending().filter(d => d.id !== doubt.id);
             list.push(doubt);
-            localStorage.setItem('kt_my_pending_doubts', JSON.stringify(list));
+            localStorage.setItem('kerala_timetable_pending_doubts', JSON.stringify(list));
         }
 
         function getMyQuestionIds() {
-            try { return JSON.parse(localStorage.getItem('kt_my_questions') || '[]'); }
-            catch (e) { return []; }
+            try {
+                const current = JSON.parse(localStorage.getItem('kerala_timetable_my_questions') || '[]');
+                const legacy = JSON.parse(localStorage.getItem('kt_my_questions') || '[]');
+                return [...new Set([...legacy, ...current])];
+            } catch (_) { return []; }
         }
 
         function saveMyQuestionId(id) {
             const ids = getMyQuestionIds();
             if (!ids.includes(id)) {
                 ids.push(id);
-                localStorage.setItem('kt_my_questions', JSON.stringify(ids));
+                localStorage.setItem('kerala_timetable_my_questions', JSON.stringify(ids));
             }
         }
 
-        // --- MODAL CONTROLS ---
-        window.openAskModal = function() { document.getElementById('askModal').classList.remove('hidden'); }
-        window.closeAskModal = function() { document.getElementById('askModal').classList.add('hidden'); }
+        // ======================================================================
+        // COLOROS DOUBT SUBMIT SHEET + SWIPE-DOWN DISMISS
+        // ======================================================================
+        const askOverlay = document.getElementById('ask-sheet-overlay');
+        const askPanel = document.getElementById('ask-sheet-panel');
 
-        window.toggleModalNotification = async function() {
+        function openAskSheet(preferredMode = null) {
+            haptic(8);
+            if (preferredMode) {
+                setSubmitMode(preferredMode, false);
+            } else if (studentUser) {
+                setSubmitMode('account', false);
+            } else {
+                setSubmitMode('anonymous', false);
+            }
+
+            const scrollBody = document.getElementById('ask-scroll-body');
+            if (scrollBody) scrollBody.scrollTop = 0;
+
+            askPanel.style.transition = 'none';
+            askPanel.style.transform = window.innerWidth >= 768 ? 'scale(0.94)' : 'translate3d(0, 56px, 0)';
+            askPanel.style.opacity = '0';
+
+            askOverlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('sheet-open');
+            document.body.style.overflow = 'hidden';
+
+            requestAnimationFrame(() => {
+                askOverlay.classList.add('is-open');
+                askPanel.style.transition = '';
+                askPanel.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                askPanel.style.opacity = '1';
+            });
+        }
+
+        function closeAskSheet() {
+            askOverlay.classList.remove('is-open');
+            askOverlay.setAttribute('aria-hidden', 'true');
+            askPanel.style.transform = window.innerWidth >= 768 ? 'scale(0.94)' : 'translate3d(0, 56px, 0)';
+            askPanel.style.opacity = '0';
+            document.body.classList.remove('sheet-open');
+            document.body.style.overflow = '';
+
+            // Clean ?ask=1 param if present
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('ask')) {
+                url.searchParams.delete('ask');
+                history.replaceState(null, '', url.toString());
+            }
+        }
+
+        document.getElementById('open-ask-sheet-btn').addEventListener('click', () => openAskSheet());
+        document.getElementById('close-ask-sheet-btn').addEventListener('click', () => { haptic(6); closeAskSheet(); });
+        askOverlay.addEventListener('click', (e) => { if (e.target === askOverlay) closeAskSheet(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAskSheet(); });
+
+        // Swipe-down gesture on mobile
+        let dragStartY = 0, dragDeltaY = 0;
+        const dragZone = document.getElementById('ask-drag-zone');
+        dragZone.addEventListener('touchstart', e => {
+            dragStartY = e.touches[0].clientY;
+            dragDeltaY = 0;
+            askPanel.style.transition = 'none';
+        }, { passive: true });
+        dragZone.addEventListener('touchmove', e => {
+            dragDeltaY = Math.max(0, e.touches[0].clientY - dragStartY);
+            askPanel.style.transform = `translate3d(0, ${dragDeltaY}px, 0)`;
+        }, { passive: true });
+        dragZone.addEventListener('touchend', () => {
+            askPanel.style.transition = '';
+            if (dragDeltaY > 95) { haptic(8); closeAskSheet(); }
+            else askPanel.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        // ======================================================================
+        // ANONYMOUS vs ACCOUNT LOGIN ROUTE (STAYS ON DOUBT SUBMIT)
+        // ======================================================================
+        const modeAnonBtn = document.getElementById('mode-anon-btn');
+        const modeAccountBtn = document.getElementById('mode-account-btn');
+        const modeAccountLabel = document.getElementById('mode-account-label');
+        const accountLoginCard = document.getElementById('account-login-card');
+        const accountSignedCard = document.getElementById('account-signed-card');
+        const anonFieldsWrap = document.getElementById('anon-fields-wrap');
+        const qaSubmitLabel = document.getElementById('qaSubmitLabel');
+        const qaSubmitBtn = document.getElementById('qaSubmitBtn');
+
+        function setSubmitMode(mode, vibrate = true) {
+            if (vibrate) haptic(8);
+            submitMode = mode;
+            const isAccount = mode === 'account';
+
+            modeAnonBtn.dataset.selected = String(!isAccount);
+            modeAccountBtn.dataset.selected = String(isAccount);
+
+            if (isAccount) {
+                if (studentUser) {
+                    accountLoginCard.classList.add('hidden');
+                    accountSignedCard.classList.remove('hidden');
+                    anonFieldsWrap.classList.add('hidden');
+                    const handle = studentProfile?.username ? `@${studentProfile.username}` : (studentUser.displayName || 'Account');
+                    qaSubmitLabel.textContent = `Submit as ${handle}`;
+                    qaSubmitBtn.disabled = false;
+                } else {
+                    accountLoginCard.classList.remove('hidden');
+                    accountSignedCard.classList.add('hidden');
+                    anonFieldsWrap.classList.add('hidden');
+                    qaSubmitLabel.textContent = 'Sign in above to submit with account';
+                    qaSubmitBtn.disabled = true;
+                }
+            } else {
+                accountLoginCard.classList.add('hidden');
+                accountSignedCard.classList.add('hidden');
+                anonFieldsWrap.classList.remove('hidden');
+                qaSubmitLabel.textContent = 'Submit Doubt Anonymously';
+                qaSubmitBtn.disabled = false;
+            }
+        }
+
+        modeAnonBtn.addEventListener('click', () => setSubmitMode('anonymous'));
+        modeAccountBtn.addEventListener('click', () => setSubmitMode('account'));
+
+        // Student Google Login — stays right inside Doubt Submit (never goes to profile)
+        document.getElementById('student-google-login-btn').addEventListener('click', async () => {
+            haptic(10);
+            const btn = document.getElementById('student-google-login-btn');
+            btn.disabled = true;
+            try {
+                await signInWithPopup(studentAuth, googleProvider);
+                notify('success', 'Signed in! Ready to submit your doubt');
+            } catch (err) {
+                if (err?.code === 'auth/popup-blocked') {
+                    // Fallback redirect returns straight back to /doubts/?ask=1
+                    sessionStorage.setItem('doubts_return_to_submit', '1');
+                    await signInWithRedirect(studentAuth, googleProvider);
+                } else if (err?.code !== 'auth/popup-closed-by-user') {
+                    notify('error', 'Sign in failed. Try again or post anonymously.');
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('student-logout-btn').addEventListener('click', async () => {
+            haptic(8);
+            await signOut(studentAuth);
+            notify('amber', 'Signed out of account');
+        });
+
+        // Handle redirect login return if popup was blocked on mobile webview
+        getRedirectResult(studentAuth).catch(() => {});
+
+        onAuthStateChanged(studentAuth, async (user) => {
+            studentUser = user || null;
+            studentProfile = null;
+
+            const heroPill = document.getElementById('hero-account-pill');
+            const heroName = document.getElementById('hero-account-name');
+            const ctaSub = document.getElementById('cta-subtext');
+
+            if (user) {
+                try {
+                    const snap = await get(ref(accountDb, `users/${user.uid}`));
+                    studentProfile = snap.val() || null;
+                } catch (_) {}
+
+                const displayName = studentProfile?.displayName || user.displayName || 'Kerala Timetable Student';
+                const username = studentProfile?.username ? `@${studentProfile.username}` : '';
+                const acadParts = [studentProfile?.sem, studentProfile?.branch].filter(Boolean).join(' · ');
+
+                document.getElementById('signed-display-name').textContent = username ? `${displayName} (${username})` : displayName;
+                document.getElementById('signed-meta').textContent = acadParts || 'Verified Kerala Timetable Account';
+                modeAccountLabel.textContent = username || 'My Account';
+
+                heroName.textContent = username || displayName;
+                heroPill.classList.remove('hidden');
+                ctaSub.textContent = `Signed in as ${username || displayName} · Switch to Anonymous anytime`;
+
+                // If user logged in via doubt submit route, keep/open them right in the logged-in submit sheet
+                if (sessionStorage.getItem('doubts_return_to_submit') === '1') {
+                    sessionStorage.removeItem('doubts_return_to_submit');
+                    openAskSheet('account');
+                } else if (askOverlay.classList.contains('is-open')) {
+                    setSubmitMode('account', false);
+                }
+            } else {
+                modeAccountLabel.textContent = 'Account Login';
+                heroPill.classList.add('hidden');
+                ctaSub.textContent = 'Post anonymously or sign in with your Kerala Timetable account';
+                if (submitMode === 'account') {
+                    setSubmitMode('account', false);
+                }
+            }
+        });
+
+        // Reply Alert Bell
+        document.getElementById('bell-toggle-btn').addEventListener('click', async () => {
+            haptic(8);
             const bellBtn = document.getElementById('bell-toggle-btn');
             const statusText = document.getElementById('bell-status-text');
 
             if (!isModalBellActive) {
-                if ("Notification" in window) {
+                if ('Notification' in window) {
                     const permission = await Notification.requestPermission();
-                    if (permission === "granted") {
+                    if (permission === 'granted') {
                         isModalBellActive = true;
-                        bellBtn.className = "w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-md animate-bounce";
-                        statusText.innerText = "Alerts Enabled! We'll notify you on reply.";
-                        statusText.classList.add("text-amber-600", "font-bold");
+                        bellBtn.className = 'w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-md shrink-0';
+                        statusText.textContent = 'Alerts enabled! We will notify you on reply.';
+                        notify('success', 'Reply alerts enabled');
                     } else {
-                        alert("Please allow notification permissions in your browser.");
+                        notify('amber', 'Please allow browser notifications');
                     }
                 } else {
-                    alert("Browser notifications are not supported on this device.");
+                    notify('amber', 'Notifications not supported on this browser');
                 }
             } else {
                 isModalBellActive = false;
-                bellBtn.className = "w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center";
-                statusText.innerText = "Get browser notification when answered";
-                statusText.classList.remove("text-amber-600", "font-bold");
+                bellBtn.className = 'w-9 h-9 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0';
+                statusText.textContent = 'Get browser notification when answered';
             }
-        };
+        });
 
-        // --- SUBMIT QUESTION TO FIREBASE (/qa_pending) ---
-        window.submitQuestion = async function(e) {
+        // Submit Doubt to Firebase (/qa_pending)
+        document.getElementById('qaForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const submitBtn = document.getElementById('qaSubmitBtn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin text-xs"></i> Submitting...`;
+            if (submitMode === 'account' && !studentUser) {
+                notify('amber', 'Sign in first or switch to Anonymous');
+                return;
+            }
+
+            haptic(12);
+            qaSubmitBtn.disabled = true;
+            qaSubmitLabel.textContent = 'Submitting...';
+
+            let authorName = 'Anonymous Student';
+            let branchText = 'KTU Student';
+            let isVerifiedAccount = false;
+
+            if (submitMode === 'account' && studentUser) {
+                isVerifiedAccount = true;
+                authorName = studentProfile?.username
+                    ? `@${studentProfile.username}`
+                    : (studentProfile?.displayName || studentUser.displayName || 'Verified Student');
+                const acad = [studentProfile?.sem, studentProfile?.branch].filter(Boolean).join(' ');
+                branchText = acad || 'Verified Member';
+            } else {
+                authorName = document.getElementById('qaAuthor').value.trim() || 'Anonymous Student';
+                branchText = document.getElementById('qaBranch').value.trim() || 'KTU Student';
+            }
 
             const newDoubt = {
                 category: document.getElementById('qaCategory').value,
                 title: document.getElementById('qaTitle').value.trim(),
                 detail: document.getElementById('qaDetail').value.trim(),
-                author: document.getElementById('qaAuthor').value.trim() || "Anonymous Student",
-                branch: document.getElementById('qaBranch').value.trim() || "KTU Student",
-                status: "pending",
+                author: authorName,
+                branch: branchText,
+                verifiedMember: isVerifiedAccount,
+                status: 'pending',
                 createdAt: new Date().toISOString()
             };
 
             try {
-                const pendingRef = ref(db, 'qa_pending');
-                const newRef = push(pendingRef);
+                const newRef = push(ref(qaDb, 'qa_pending'));
                 await set(newRef, newDoubt);
 
                 saveMyQuestionId(newRef.key);
                 saveMyLocalPending({ id: newRef.key, ...newDoubt });
 
                 document.getElementById('qaForm').reset();
-                closeAskModal();
+                closeAskSheet();
                 updateMyBadgeCount();
-                setCategoryFilter('My');
-                alert("Question submitted! It will appear publicly once verified by our team.");
+                selectFilterPill('My', false);
+                notify('success', 'Doubt submitted! Pending verification');
             } catch (err) {
-                console.error("Error submitting question:", err);
-                alert("Failed to submit question. Please try again.");
+                console.error(err);
+                notify('error', 'Failed to submit doubt. Please retry.');
             } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `Submit Doubt <i class="fas fa-paper-plane text-xs"></i>`;
+                qaSubmitBtn.disabled = false;
+                setSubmitMode(submitMode, false);
             }
-        };
+        });
 
-        // --- PUBLIC REALTIME LISTENER (Only reads /qa_approved) ---
-        function listenToApprovedQuestions() {
-            const approvedRef = ref(db, 'qa_approved');
-            onValue(approvedRef, (snapshot) => {
-                const data = snapshot.val();
-                approvedQuestions = [];
-                if (data) {
-                    Object.keys(data).forEach(id => {
-                        approvedQuestions.push({ id, ...data[id] });
-                    });
-                }
-                updateMyBadgeCount();
-                renderPublicFeed();
-            });
+        // ======================================================================
+        // SLIDING FILTER GLIDER + FEED RENDERING
+        // ======================================================================
+        const filterTrack = document.getElementById('filter-track');
+        const filterGlider = document.getElementById('filter-glider');
+
+        function moveFilterGlider(btn) {
+            if (!btn || !filterGlider) return;
+            filterGlider.style.width = `${btn.offsetWidth}px`;
+            filterGlider.style.transform = `translateX(${btn.offsetLeft}px)`;
         }
+
+        function selectFilterPill(cat, vibrate = true) {
+            if (vibrate) haptic(6);
+            activeCategory = cat;
+            let targetBtn = null;
+            filterTrack.querySelectorAll('.filter-pill').forEach(b => {
+                const match = b.dataset.cat === cat;
+                b.dataset.active = String(match);
+                if (match) targetBtn = b;
+            });
+            if (targetBtn) moveFilterGlider(targetBtn);
+            renderPublicFeed();
+        }
+
+        filterTrack.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', () => selectFilterPill(btn.dataset.cat));
+        });
+
+        window.addEventListener('resize', () => {
+            const current = filterTrack.querySelector('.filter-pill[data-active="true"]');
+            if (current) moveFilterGlider(current);
+        });
+
+        document.getElementById('filterInput').addEventListener('input', renderPublicFeed);
 
         function updateMyBadgeCount() {
             const myIds = getMyQuestionIds();
-            const countBadge = document.getElementById('my-count-badge');
-            if (countBadge) {
-                const myLocalPending = getMyLocalPending().filter(p => !approvedQuestions.some(a => a.id === p.id));
-                const myApproved = approvedQuestions.filter(q => myIds.includes(q.id));
-                countBadge.innerText = myLocalPending.length + myApproved.length;
-            }
+            const badge = document.getElementById('my-count-badge');
+            if (!badge) return;
+            const myPending = getMyLocalPending().filter(p => !approvedQuestions.some(a => a.id === p.id));
+            const myApproved = approvedQuestions.filter(q => myIds.includes(q.id));
+            badge.textContent = myPending.length + myApproved.length;
         }
 
-        window.setCategoryFilter = function(cat) {
-            activeCategory = cat;
-            ['all', 'my', 'academics', 'exams', 'general'].forEach(c => {
-                const btn = document.getElementById(`cat-${c}`);
-                if (btn) btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 whitespace-nowrap flex items-center gap-1.5";
-            });
-            const activeBtn = document.getElementById(`cat-${cat.toLowerCase()}`);
-            if (activeBtn) activeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm border border-slate-200 whitespace-nowrap flex items-center gap-1.5";
-            renderPublicFeed();
-        };
-
-        window.filterQuestions = function() { renderPublicFeed(); };
+        function toggleAnswerAccordion(id) {
+            haptic(8);
+            const box = document.getElementById(`answer-box-${id}`);
+            const arrow = document.getElementById(`arrow-${id}`);
+            const label = document.getElementById(`toggle-text-${id}`);
+            if (!box) return;
+            const opening = !box.classList.contains('is-open');
+            box.classList.toggle('is-open', opening);
+            if (arrow) arrow.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (label) label.textContent = opening ? 'Hide Answer' : 'View Verified Answer';
+        }
 
         function renderPublicFeed() {
             const container = document.getElementById('public-questions-container');
             const searchVal = document.getElementById('filterInput').value.toLowerCase().trim();
             const myIds = getMyQuestionIds();
 
-            let feedList = [];
+            document.getElementById('live-doubts-count').textContent =
+                `${approvedQuestions.length} Verified ${approvedQuestions.length === 1 ? 'Answer' : 'Answers'}`;
 
+            let feedList = [];
             if (activeCategory === 'My') {
-                const myLocalPending = getMyLocalPending().filter(p => !approvedQuestions.some(a => a.id === p.id));
+                const myPending = getMyLocalPending().filter(p => !approvedQuestions.some(a => a.id === p.id));
                 const myApproved = approvedQuestions.filter(q => myIds.includes(q.id));
-                feedList = [...myLocalPending, ...myApproved];
+                feedList = [...myPending, ...myApproved];
             } else {
                 feedList = approvedQuestions;
                 if (activeCategory !== 'All') {
@@ -510,142 +985,148 @@
             }
 
             if (searchVal) {
-                feedList = feedList.filter(q => 
-                    q.title.toLowerCase().includes(searchVal) || 
-                    (q.detail && q.detail.toLowerCase().includes(searchVal)) ||
-                    (q.answer && q.answer.toLowerCase().includes(searchVal))
+                feedList = feedList.filter(q =>
+                    (q.title || '').toLowerCase().includes(searchVal) ||
+                    (q.detail || '').toLowerCase().includes(searchVal) ||
+                    (q.answer || '').toLowerCase().includes(searchVal)
                 );
             }
 
             if (feedList.length === 0) {
-                let msg = activeCategory === 'My' ? "You haven't submitted any doubts yet." : "No doubts found in this category.";
+                const msg = activeCategory === 'My'
+                    ? "You haven't submitted any doubts yet."
+                    : 'No matching doubts in this category.';
                 container.innerHTML = `
-                    <div class="real-glass rounded-2xl p-8 text-center text-slate-500">
-                        <i class="fas fa-comments text-3xl text-slate-300 mb-2"></i>
-                        <p class="font-bold text-sm">${msg}</p>
-                        <button onclick="openAskModal()" class="mt-3 text-xs text-blue-600 font-bold hover:underline">Ask a Question now</button>
-                    </div>
-                `;
+                    <div class="lg-surface rounded-[1.75rem] p-10 text-center">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center text-base mb-3">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <p class="font-black text-sm text-slate-900 dark:text-white">${msg}</p>
+                        <button type="button" id="empty-ask-btn" class="mt-3.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
+                            Ask a Question
+                        </button>
+                    </div>`;
+                document.getElementById('empty-ask-btn')?.addEventListener('click', () => openAskSheet());
                 return;
             }
 
-            container.innerHTML = '';
-            feedList.slice().reverse().forEach(q => {
-                const dateStr = new Date(q.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
-                const isMyQuestion = myIds.includes(q.id);
+            container.innerHTML = feedList.slice().reverse().map((q, i) => {
+                const dateObj = new Date(q.createdAt);
+                const dateStr = isNaN(dateObj) ? '' : dateObj.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+                const isMine = myIds.includes(q.id);
 
-                let statusBadge = q.status === 'pending'
-                    ? `<span class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-extrabold uppercase rounded-md flex items-center gap-1"><i class="fas fa-hourglass-half"></i> Pending Review</span>`
-                    : `<span class="px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold uppercase rounded-md flex items-center gap-1"><i class="fas fa-check-circle"></i> Answered</span>`;
+                const statusBadge = q.status === 'pending'
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[10px] font-black inline-flex items-center gap-1"><i class="fas fa-hourglass-half text-[9px]"></i> Pending</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[10px] font-black inline-flex items-center gap-1"><i class="fas fa-check-circle text-[9px]"></i> Answered</span>`;
 
-                const categoryBadge = `<span class="px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 text-[9px] font-bold uppercase rounded-md">${q.category}</span>`;
+                const catBadge = `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/12 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">${escapeHTML(q.category || 'General')}</span>`;
 
-                container.innerHTML += `
-                    <div class="real-glass rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:border-blue-200 shadow-sm relative">
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                ${statusBadge}
-                                ${categoryBadge}
-                                ${isMyQuestion ? `<span class="px-2 py-0.5 bg-purple-50 border border-purple-200 text-purple-700 text-[9px] font-bold rounded">Submitted By You</span>` : ''}
-                            </div>
-                            <span class="text-[10px] font-bold text-slate-400 font-mono-code"><i class="far fa-clock"></i> ${dateStr}</span>
+                return `
+                <article class="doubt-card lg-surface rounded-[1.5rem] p-4 sm:p-5" style="animation-delay:${Math.min(i * 35, 220)}ms">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${statusBadge}
+                            ${catBadge}
+                            ${isMine ? `<span class="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[10px] font-extrabold">By You</span>` : ''}
                         </div>
-
-                        <h3 class="font-black text-slate-800 text-base sm:text-lg leading-snug mb-2">${q.title}</h3>
-                        ${q.detail ? `<div class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed">${formatContent(q.detail)}</div>` : ''}
-                        
-                        ${q.status === 'approved' ? `
-                            <!-- Collapsible View Answer Button -->
-                            <button onclick="toggleAnswer('${q.id}')" class="w-full mt-3 py-2.5 px-4 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/90 border border-emerald-200/90 text-emerald-800 text-xs font-bold flex items-center justify-between transition-all active:scale-[0.99] group shadow-sm">
-                                <span class="flex items-center gap-2">
-                                    <span class="w-5 h-5 bg-emerald-600 text-white rounded-full flex items-center justify-center text-[10px] shadow-sm"><i class="fas fa-check"></i></span>
-                                    <span id="toggle-text-${q.id}" class="font-extrabold text-emerald-950">View Verified Answer</span>
-                                </span>
-                                <span class="flex items-center gap-1.5 text-xs text-emerald-700">
-                                    <i id="arrow-${q.id}" class="fas fa-chevron-down chevron-icon"></i>
-                                </span>
-                            </button>
-
-                            <!-- Hidden Collapsible Answer Container -->
-                            <div id="answer-box-${q.id}" class="hidden inner-glass p-4 rounded-xl border border-emerald-100/90 mt-2.5 bg-emerald-50/30 fade-in text-left">
-                                <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-emerald-100/80">
-                                    <span class="w-4 h-4 bg-emerald-600 text-white rounded-full flex items-center justify-center text-[8px]"><i class="fas fa-shield-check"></i></span>
-                                    <span class="text-xs font-black text-emerald-900">Admin Answer</span>
-                                </div>
-                                <div class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
-                                    ${formatContent(q.answer)}
-                                </div>
-                            </div>
-                        ` : `
-                            <div class="inner-glass p-3 rounded-xl border border-amber-200/60 mt-3 bg-amber-50/40 text-amber-800 text-xs font-medium flex items-center gap-2">
-                                <i class="fas fa-info-circle text-amber-500"></i>
-                                <span>Submitted! An admin will review and verify the answer shortly.</span>
-                            </div>
-                        `}
-
-                        <div class="mt-3 flex justify-between items-center text-[10px] font-bold text-slate-400 pt-2 border-t border-white/60">
-                            <span><i class="fas fa-user-circle text-slate-400"></i> ${q.author} (${q.branch})</span>
-                            ${q.status === 'approved' ? `<span class="text-emerald-600"><i class="fas fa-shield-check"></i> Verified Answer</span>` : `<span class="text-amber-600"><i class="fas fa-clock"></i> Awaiting Verification</span>`}
-                        </div>
+                        <span class="text-[10px] font-bold text-slate-400 font-mono-code shrink-0">${dateStr}</span>
                     </div>
-                `;
+
+                    <h3 class="font-black text-slate-900 dark:text-white text-[15px] sm:text-base leading-snug">${escapeHTML(q.title)}</h3>
+                    ${q.detail ? `<div class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${formatContent(q.detail)}</div>` : ''}
+
+                    ${q.status === 'approved' ? `
+                        <button type="button" data-toggle-answer="${escapeHTML(q.id)}"
+                                class="w-full mt-3.5 py-2.5 px-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold flex items-center justify-between transition active:scale-[0.99]">
+                            <span class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[9px]"><i class="fas fa-check"></i></span>
+                                <span id="toggle-text-${escapeHTML(q.id)}">View Verified Answer</span>
+                            </span>
+                            <i id="arrow-${escapeHTML(q.id)}" class="fas fa-chevron-down chevron-icon text-[11px]"></i>
+                        </button>
+
+                        <div id="answer-box-${escapeHTML(q.id)}" class="answer-collapse">
+                            <div class="answer-collapse-inner">
+                                <div class="p-4 rounded-xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-emerald-500/20 text-left">
+                                    <div class="flex items-center gap-1.5 mb-2 pb-1.5 border-b border-slate-200/70 dark:border-white/10">
+                                        <i class="fas fa-shield-halved text-emerald-600 dark:text-emerald-400 text-[11px]"></i>
+                                        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Verified Answer</span>
+                                    </div>
+                                    <div class="text-xs sm:text-[13px] text-slate-700 dark:text-slate-200 font-medium leading-relaxed">
+                                        ${formatContent(q.answer)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2">
+                            <i class="fas fa-info-circle text-xs shrink-0"></i>
+                            <span>Submitted! Our team will verify and publish the answer shortly.</span>
+                        </div>
+                    `}
+
+                    <div class="mt-3.5 pt-2.5 border-t border-slate-900/[0.06] dark:border-white/10 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        <span class="truncate flex items-center gap-1.5">
+                            <i class="fas ${q.verifiedMember ? 'fa-circle-check text-indigo-500' : 'fa-user-circle text-slate-400'} text-[11px]"></i>
+                            <span>${escapeHTML(q.author || 'Anonymous Student')} (${escapeHTML(q.branch || 'KTU Student')})</span>
+                        </span>
+                        <span class="${q.status === 'approved' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} shrink-0 text-[10px] font-extrabold">
+                            ${q.status === 'approved' ? 'Verified' : 'In Review'}
+                        </span>
+                    </div>
+                </article>`;
+            }).join('');
+
+            container.querySelectorAll('[data-toggle-answer]').forEach(btn => {
+                btn.addEventListener('click', () => toggleAnswerAccordion(btn.dataset.toggleAnswer));
             });
         }
 
-        // --- ADMIN AUTH & MODERATION ---
-        window.toggleAdminPanel = function() {
-            const panel = document.getElementById('admin-panel');
-            panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
-                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        };
+        // ======================================================================
+        // ADMIN MODERATION PORTAL
+        // ======================================================================
+        const adminPanel = document.getElementById('admin-panel');
 
-        window.adminGoogleLogin = async function() {
+        function toggleAdminPanel() {
+            haptic(8);
+            adminPanel.classList.toggle('hidden');
+            if (!adminPanel.classList.contains('hidden')) {
+                adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        document.getElementById('footer-admin-btn').addEventListener('click', toggleAdminPanel);
+        document.getElementById('close-admin-btn').addEventListener('click', () => adminPanel.classList.add('hidden'));
+
+        document.getElementById('admin-login-btn').addEventListener('click', async () => {
             try {
-                const result = await signInWithPopup(auth, provider);
-                if (result.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-                    setAdminLoggedInUI(result.user);
-                } else {
-                    alert("Access denied. This Google account is not authorized.");
-                    await signOut(auth);
+                const res = await signInWithPopup(qaAdminAuth, googleProvider);
+                if (res.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+                    alert('Access denied. This Google account is not authorized.');
+                    await signOut(qaAdminAuth);
                 }
             } catch (err) {
-                console.error(err);
-                alert("Login Error: " + err.message);
-            }
-        };
-
-        window.adminLogout = async function() {
-            await signOut(auth);
-            location.reload();
-        };
-
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-                setAdminLoggedInUI(user);
+                notify('error', 'Admin login failed');
             }
         });
 
-        function setAdminLoggedInUI(user) {
-            isAdminLoggedIn = true;
-            document.getElementById('admin-auth-box').classList.add('hidden');
-            document.getElementById('admin-logged-box').classList.remove('hidden');
-            document.getElementById('admin-user-info').innerText = "Admin Session Active";
-            document.getElementById('admin-queue-list').classList.remove('hidden');
-            listenToAdminQueue();
-        }
+        document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+            await signOut(qaAdminAuth);
+            location.reload();
+        });
+
+        onAuthStateChanged(qaAdminAuth, (user) => {
+            if (user && user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                document.getElementById('admin-auth-box').classList.add('hidden');
+                document.getElementById('admin-logged-box').classList.remove('hidden');
+                document.getElementById('admin-queue-list').classList.remove('hidden');
+                listenToAdminQueue();
+            }
+        });
 
         function listenToAdminQueue() {
-            const pendingRef = ref(db, 'qa_pending');
-            onValue(pendingRef, (snapshot) => {
+            onValue(ref(qaDb, 'qa_pending'), (snapshot) => {
                 const data = snapshot.val();
-                pendingAdminList = [];
-                if (data) {
-                    Object.keys(data).forEach(id => {
-                        pendingAdminList.push({ id, ...data[id] });
-                    });
-                }
+                pendingAdminList = data ? Object.keys(data).map(id => ({ id, ...data[id] })) : [];
                 renderAdminQueue();
             });
         }
@@ -657,70 +1138,85 @@
                 return;
             }
 
-            queueList.innerHTML = '';
-            pendingAdminList.forEach(q => {
-                queueList.innerHTML += `
-                    <div class="inner-glass p-4 rounded-xl space-y-3 bg-white/80">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${q.category}</span>
-                            <span class="text-[10px] text-slate-400 font-bold">${q.author} (${q.branch})</span>
-                        </div>
-                        <h4 class="font-bold text-slate-800 text-sm">${q.title}</h4>
-                        ${q.detail ? `<p class="text-xs text-slate-600">${q.detail}</p>` : ''}
-                        
-                        <textarea id="reply-${q.id}" rows="4" placeholder="Type verified admin answer here..." class="glass-input w-full p-2.5 text-xs rounded-lg"></textarea>
-                        
-                        <div class="flex gap-2 justify-end">
-                            <button onclick="deleteQuestion('${q.id}')" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold rounded-lg transition-colors">Delete</button>
-                            <button onclick="approveQuestion('${q.id}')" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow transition-colors">Approve & Publish</button>
-                        </div>
+            queueList.innerHTML = pendingAdminList.map(q => `
+                <div class="p-4 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/10 space-y-3">
+                    <div class="flex justify-between items-start gap-2">
+                        <span class="text-[10px] font-black text-purple-600 dark:text-purple-300 bg-purple-500/15 px-2.5 py-0.5 rounded-full">${escapeHTML(q.category)}</span>
+                        <span class="text-[10px] text-slate-400 font-bold">${escapeHTML(q.author)} (${escapeHTML(q.branch)})</span>
                     </div>
-                `;
+                    <h4 class="font-extrabold text-slate-900 dark:text-white text-sm">${escapeHTML(q.title)}</h4>
+                    ${q.detail ? `<p class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML(q.detail)}</p>` : ''}
+                    <textarea id="reply-${escapeHTML(q.id)}" rows="3" placeholder="Type verified admin answer here..." class="glass-input w-full p-3 text-xs rounded-xl"></textarea>
+                    <div class="flex gap-2 justify-end">
+                        <button type="button" data-del-q="${escapeHTML(q.id)}" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 text-xs font-extrabold transition">Delete</button>
+                        <button type="button" data-approve-q="${escapeHTML(q.id)}" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow transition">Approve &amp; Publish</button>
+                    </div>
+                </div>
+            `).join('');
+
+            queueList.querySelectorAll('[data-approve-q]').forEach(btn => {
+                btn.addEventListener('click', () => approveQuestion(btn.dataset.approveQ));
+            });
+            queueList.querySelectorAll('[data-del-q]').forEach(btn => {
+                btn.addEventListener('click', () => deleteQuestion(btn.dataset.delQ));
             });
         }
 
-        window.approveQuestion = async function(id) {
-            const replyText = document.getElementById(`reply-${id}`).value.trim();
+        async function approveQuestion(id) {
+            const replyText = document.getElementById(`reply-${id}`)?.value.trim();
             if (!replyText) {
-                alert("Please write an answer before approving.");
+                alert('Please write an answer before approving.');
                 return;
             }
-
             const targetQ = pendingAdminList.find(q => q.id === id);
             if (!targetQ) return;
 
             try {
-                await set(ref(db, `qa_approved/${id}`), {
+                await set(ref(qaDb, `qa_approved/${id}`), {
                     category: targetQ.category,
                     title: targetQ.title,
-                    detail: targetQ.detail || "",
+                    detail: targetQ.detail || '',
                     author: targetQ.author,
                     branch: targetQ.branch,
-                    status: "approved",
+                    verifiedMember: Boolean(targetQ.verifiedMember),
+                    status: 'approved',
                     answer: replyText,
                     createdAt: targetQ.createdAt,
                     answeredAt: new Date().toISOString()
                 });
-
-                await remove(ref(db, `qa_pending/${id}`));
-                alert("Question approved and published successfully!");
+                await remove(ref(qaDb, `qa_pending/${id}`));
+                notify('success', 'Doubt approved & published!');
             } catch (err) {
-                console.error("Error approving question:", err);
-                alert("Approval failed: " + err.message);
+                alert('Approval failed: ' + err.message);
             }
-        };
+        }
 
-        window.deleteQuestion = async function(id) {
-            if (confirm("Are you sure you want to delete this question?")) {
-                try {
-                    await remove(ref(db, `qa_pending/${id}`));
-                } catch (err) {
-                    console.error("Error deleting question:", err);
-                }
+        async function deleteQuestion(id) {
+            if (!confirm('Delete this pending question?')) return;
+            try {
+                await remove(ref(qaDb, `qa_pending/${id}`));
+                notify('amber', 'Pending question deleted');
+            } catch (err) {
+                alert('Delete failed: ' + err.message);
             }
-        };
+        }
 
-        listenToApprovedQuestions();
+        // ======================================================================
+        // INIT
+        // ======================================================================
+        requestAnimationFrame(() => moveFilterGlider(filterTrack.querySelector('[data-active="true"]')));
+
+        onValue(ref(qaDb, 'qa_approved'), (snapshot) => {
+            const data = snapshot.val();
+            approvedQuestions = data ? Object.keys(data).map(id => ({ id, ...data[id] })) : [];
+            updateMyBadgeCount();
+            renderPublicFeed();
+        });
+
+        // Deep link directly into the Doubt Submit sheet if someone opens /doubts/?ask=1
+        if (new URLSearchParams(window.location.search).get('ask') === '1') {
+            setTimeout(() => openAskSheet(), 180);
+        }
     </script>
 </body>
 </html>
