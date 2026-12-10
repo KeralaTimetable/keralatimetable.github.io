@@ -4,14 +4,17 @@
 const IS_KT_SUBDOMAIN = window.location.hostname !== 'keralatimetable.in'
     && window.location.hostname.endsWith('.keralatimetable.in');
 const MAIN_ORIGIN = IS_KT_SUBDOMAIN ? 'https://keralatimetable.in' : '';
+const ACCOUNT_ORIGIN = 'https://account.keralatimetable.in';
 
 // ==============================================================================
-// 0. FLOW CORE ENGINE (All 5 Pillars: Memory, Cache, Preloader, Scheduler, Capsule)
+// 0. FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Account Sync)
 // ==============================================================================
 window.KTUFlow = (function() {
     const PROFILE_KEY = 'ktu_flow_profile_v2';
     const RECENT_KEY = 'ktu_flow_recent_v2';
     const CATALOG_CACHE_KEY = 'ktu_flow_catalog_cache_v2';
+    const SESSION_COOKIE_NAME = 'keralatimetable_session_v1';
+    const RETURN_STORAGE_KEY = 'keralatimetable_pending_return_v1';
     const FIREBASE_NOTICES_URL = 'https://keralatimetable-5e155-default-rtdb.asia-southeast1.firebasedatabase.app/ktu_notices.json';
 
     let memoryCatalog = null;
@@ -20,6 +23,30 @@ window.KTUFlow = (function() {
     let capsuleExpandTimeout = null;
     let capsuleCollapseTimeout = null;
     let bottomDockActive = false;
+
+    // Validate return URLs strictly to keralatimetable.in or *.keralatimetable.in
+    function isSafeReturnUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return false;
+        try {
+            const parsed = new URL(rawUrl, window.location.origin);
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+            const host = parsed.hostname.toLowerCase();
+            return host === 'keralatimetable.in'
+                || host.endsWith('.keralatimetable.in')
+                || host === 'localhost'
+                || host === '127.0.0.1';
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function getCookieDomainAttr() {
+        const host = window.location.hostname.toLowerCase();
+        if (host === 'keralatimetable.in' || host.endsWith('.keralatimetable.in')) {
+            return '; domain=.keralatimetable.in';
+        }
+        return '';
+    }
 
     function ensureCapsuleMounted() {
         let capsule = document.getElementById('coloros-live-capsule');
@@ -36,7 +63,7 @@ window.KTUFlow = (function() {
                         <span id="capsule-text" class="tracking-tight text-white inline-flex items-center whitespace-nowrap"></span>
                     </div>
                     <div id="capsule-actions" class="hidden items-center gap-1.5 shrink-0 pl-1.5 z-10">
-                        <a id="capsule-open-btn" href="${MAIN_ORIGIN}/updates.html" class="px-2.5 py-1 rounded-full bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-[10px] font-black text-white flex items-center gap-1 shadow-sm transition-all">
+                        <a id="capsule-open-btn" href="${MAIN_ORIGIN}/updates.html" class="px-2.5 py-1 rounded-full bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-[10px] font-black text-white flex items-center gap-1 shadow-sm transition-colors">
                             <span>Open</span>
                             <i class="fas fa-arrow-up-right-from-square text-[8px]"></i>
                         </a>
@@ -84,6 +111,99 @@ window.KTUFlow = (function() {
 
     const engine = {
         ensureCapsuleMounted,
+
+        // ======================================================================
+        // UNIVERSAL CROSS-SUBDOMAIN ACCOUNT SESSION & RETURN REDIRECT HELPERS
+        // ======================================================================
+        getAccountSession() {
+            try {
+                const pairs = document.cookie ? document.cookie.split('; ') : [];
+                const prefix = `${SESSION_COOKIE_NAME}=`;
+                for (let i = 0; i < pairs.length; i++) {
+                    if (pairs[i].startsWith(prefix)) {
+                        const raw = decodeURIComponent(pairs[i].slice(prefix.length));
+                        const parsed = JSON.parse(raw);
+                        if (parsed && (parsed.username || parsed.uid || parsed.displayName)) {
+                            return parsed;
+                        }
+                    }
+                }
+            } catch (_) {}
+            return null;
+        },
+
+        setAccountSession(profile = {}) {
+            if (!profile || (!profile.uid && !profile.username)) return;
+            try {
+                const payload = {
+                    uid: String(profile.uid || '').slice(0, 64),
+                    username: String(profile.username || '').replace(/^@/, '').slice(0, 32),
+                    displayName: String(profile.displayName || '').slice(0, 60),
+                    branch: String(profile.branch || '').slice(0, 24),
+                    sem: String(profile.sem || '').slice(0, 12),
+                    updatedAt: Date.now()
+                };
+                const encoded = encodeURIComponent(JSON.stringify(payload));
+                const maxAge = 60 * 60 * 24 * 30; // 30 days
+                const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = `${SESSION_COOKIE_NAME}=${encoded}; path=/${getCookieDomainAttr()}; max-age=${maxAge}; SameSite=Lax${secureAttr}`;
+                window.dispatchEvent(new CustomEvent('ktu:account-session-changed', { detail: payload }));
+            } catch (_) {}
+        },
+
+        clearAccountSession() {
+            try {
+                const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = `${SESSION_COOKIE_NAME}=; path=/${getCookieDomainAttr()}; max-age=0; SameSite=Lax${secureAttr}`;
+                document.cookie = `${SESSION_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secureAttr}`;
+                window.dispatchEvent(new CustomEvent('ktu:account-session-changed', { detail: null }));
+            } catch (_) {}
+        },
+
+        // Use from ANY page (Doubts, Quizzes, Events, etc.) to route to Account Login/Register
+        getAccountLoginUrl({ returnTo = window.location.href, from = '' } = {}) {
+            const safeTarget = isSafeReturnUrl(returnTo) ? returnTo : window.location.href;
+            const url = new URL(ACCOUNT_ORIGIN + '/');
+            url.searchParams.set('returnTo', safeTarget);
+            if (from) url.searchParams.set('from', String(from).slice(0, 40));
+            return url.toString();
+        },
+
+        // Called on account.keralatimetable.in to remember where the user came from
+        capturePendingReturn() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const returnTo = params.get('returnTo');
+                const from = params.get('from') || '';
+                if (returnTo && isSafeReturnUrl(returnTo)) {
+                    const data = { returnTo, from: from.slice(0, 40), savedAt: Date.now() };
+                    sessionStorage.setItem(RETURN_STORAGE_KEY, JSON.stringify(data));
+                    return data;
+                }
+            } catch (_) {}
+            return this.getPendingReturn();
+        },
+
+        getPendingReturn() {
+            try {
+                const raw = sessionStorage.getItem(RETURN_STORAGE_KEY);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (!data?.returnTo || !isSafeReturnUrl(data.returnTo)) return null;
+                // Expire stale return prompts after 30 minutes
+                if (Date.now() - (data.savedAt || 0) > 30 * 60 * 1000) {
+                    sessionStorage.removeItem(RETURN_STORAGE_KEY);
+                    return null;
+                }
+                return data;
+            } catch (_) {
+                return null;
+            }
+        },
+
+        clearPendingReturn() {
+            try { sessionStorage.removeItem(RETURN_STORAGE_KEY); } catch (_) {}
+        },
 
         getProfile() {
             try {
@@ -439,9 +559,9 @@ window.showToast = function(message, type = 'info') {
 };
 
 // ==============================================================================
-// 1. OPENBLAST EXACT LIQUID GLASS ENGINE (Gy + $y + tb ResizeObserver Port)
-//    - Exact Circular Cross-Section Profile: g = 1 - Math.sqrt(1 - h*h)
-//    - Exact 1:1 Pixel-Matched userSpaceOnUse SVG Filter per Pill/Dock
+// 1. OPENBLAST OPTICAL LIQUID GLASS ENGINE (120FPS OPTIMIZED)
+//    - Half-scale smooth normal map (75% less CPU/GPU work, zero visual loss)
+//    - Debounced ResizeObserver + Dimension-Equality Short-Circuit
 // ==============================================================================
 window.KTULiquidGlass = (function() {
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -467,31 +587,34 @@ window.KTULiquidGlass = (function() {
         const c = Math.max(1, Math.min(r, a, o));
 
         for (let y = 0; y < t; y++) {
+            const lDy = y + 0.5 - o;
+            const absDy = Math.abs(lDy);
+            const signDy = lDy < 0 ? -1 : (lDy > 0 ? 1 : 0);
+            const d = absDy - (o - s);
+
             for (let x = 0; x < e; x++) {
                 const rDx = x + 0.5 - a;
-                const lDy = y + 0.5 - o;
                 const u = Math.abs(rDx) - (a - s);
-                const d = Math.abs(lDy) - (o - s);
                 let f, p = 0, m = 0;
 
                 if (u > 0 && d > 0) {
                     const dist = Math.hypot(u, d);
                     f = s - dist;
-                    p = (u / dist) * Math.sign(rDx);
-                    m = (d / dist) * Math.sign(lDy);
+                    p = (u / dist) * (rDx < 0 ? -1 : 1);
+                    m = (d / dist) * signDy;
                 } else if (u > d) {
                     f = s - u;
-                    p = Math.sign(rDx);
+                    p = rDx < 0 ? -1 : (rDx > 0 ? 1 : 0);
                 } else {
                     f = s - d;
-                    m = Math.sign(lDy);
+                    m = signDy;
                 }
 
-                const h = Math.min(1, Math.max(0, 1 - f / c));
-                const g = 1 - Math.sqrt(1 - h * h);
+                const h = f >= c ? 0 : (f <= 0 ? 1 : 1 - f / c);
+                const g = h === 0 ? 0 : (1 - Math.sqrt(1 - h * h));
                 const idx = (y * e + x) * 4;
-                i[idx]     = Math.round(128 - p * g * 127);
-                i[idx + 1] = Math.round(128 - m * g * 127);
+                i[idx]     = (128 - p * g * 127 + 0.5) | 0;
+                i[idx + 1] = (128 - m * g * 127 + 0.5) | 0;
                 i[idx + 2] = 128;
                 i[idx + 3] = 255;
             }
@@ -505,21 +628,26 @@ window.KTULiquidGlass = (function() {
         svgRoot.setAttribute('width', '0');
         svgRoot.setAttribute('height', '0');
         svgRoot.setAttribute('aria-hidden', 'true');
-        svgRoot.style.position = 'absolute';
-        svgRoot.style.pointerEvents = 'none';
-        svgRoot.style.zIndex = '-9999';
+        svgRoot.style.cssText = 'position:absolute;pointer-events:none;width:0;height:0;z-index:-9999;';
         document.body.append(svgRoot);
         return svgRoot;
     }
 
+    // Generate smooth normal map at 0.5x raster resolution (4x faster, bilinearly stretched by feImage)
     function createNormalMapDataURL(w, h, r, bevel) {
+        const scale = (w * h > 16000) ? 0.5 : 1;
+        const cw = Math.max(8, Math.round(w * scale));
+        const ch = Math.max(8, Math.round(h * scale));
+        const cr = r * scale;
+        const cb = Math.max(1, bevel * scale);
+
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d', { alpha: false });
         if (!ctx) return '';
-        ctx.putImageData(new ImageData(generateNormalMapBytes(w, h, r, bevel), w, h), 0, 0);
-        return canvas.toDataURL();
+        ctx.putImageData(new ImageData(generateNormalMapBytes(cw, ch, cr, cb), cw, ch), 0, 0);
+        return canvas.toDataURL('image/png');
     }
 
     function createSvgNode(tag, attrs) {
@@ -587,6 +715,9 @@ window.KTULiquidGlass = (function() {
         if (!isChromiumEngine()) return;
 
         let activeKey = null;
+        let lastW = 0, lastH = 0, lastR = -1;
+        let debounceTimer = null;
+
         const updateLens = () => {
             const w = Math.round(el.offsetWidth);
             const h = Math.round(el.offsetHeight);
@@ -594,6 +725,11 @@ window.KTULiquidGlass = (function() {
 
             const rawRadius = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22;
             const r = Math.round(Math.min(rawRadius, w / 2, h / 2));
+
+            // Short-circuit if geometry hasn't changed (eliminates redundant rebuilds)
+            if (w === lastW && h === lastH && r === lastR) return;
+            lastW = w; lastH = h; lastR = r;
+
             const nextKey = acquireLiquidFilter(w, h, r, bevel, depth);
             if (activeKey && activeKey !== nextKey) releaseLiquidFilter(activeKey);
             activeKey = nextKey;
@@ -605,8 +741,14 @@ window.KTULiquidGlass = (function() {
             }
         };
 
-        updateLens();
-        const ro = new ResizeObserver(updateLens);
+        const scheduleUpdate = () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => requestAnimationFrame(updateLens), 90);
+        };
+
+        // Defer initial build by 1 frame so first paint is never blocked
+        requestAnimationFrame(updateLens);
+        const ro = new ResizeObserver(scheduleUpdate);
         ro.observe(el);
 
         if (el.id === 'floating-merge-dock' || el.id === 'floating-points-dock') {
@@ -614,7 +756,6 @@ window.KTULiquidGlass = (function() {
             const mo = new MutationObserver(() => {
                 if (el.classList.contains('dock-active')) {
                     requestAnimationFrame(updateLens);
-                    setTimeout(updateLens, 120);
                 }
             });
             mo.observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -624,35 +765,36 @@ window.KTULiquidGlass = (function() {
     }
 
     function refreshDocks() {
-        dockUpdaters.forEach(fn => {
-            requestAnimationFrame(fn);
-            setTimeout(fn, 120);
-        });
+        dockUpdaters.forEach(fn => requestAnimationFrame(fn));
     }
 
     function scanAndAttachAllPills() {
         if (!document.body) return;
 
-        const dockSelectors = [
-            '#floating-merge-dock',
-            '#floating-points-dock',
-            '#search-wrapper > div',
-            '#ktu-wa-popup'
-        ];
-        dockSelectors.forEach(sel => {
-            document.querySelectorAll(sel).forEach(el => attachLiquidPill(el, 18, 20));
-        });
+        const runScan = () => {
+            const dockSelectors = [
+                '#floating-merge-dock',
+                '#floating-points-dock',
+                '#search-wrapper > div',
+                '#ktu-wa-popup'
+            ];
+            dockSelectors.forEach(sel => {
+                document.querySelectorAll(sel).forEach(el => attachLiquidPill(el, 18, 20));
+            });
 
-        document.querySelectorAll('header.kt-frosted-header').forEach(el => attachLiquidPill(el, 18, 20));
+            document.querySelectorAll('header.kt-frosted-header').forEach(el => attachLiquidPill(el, 18, 20));
 
-        const pillSelectors = [
-            '#search-card > div.grid.grid-cols-2',
-            '#scheme-filters',
-            '#group-detail-view > div.inner-glass.sticky'
-        ];
-        pillSelectors.forEach(sel => {
-            document.querySelectorAll(sel).forEach(el => attachLiquidPill(el, 16, 18));
-        });
+            const pillSelectors = [
+                '#search-card > div.grid.grid-cols-2',
+                '#scheme-filters',
+                '#group-detail-view > div.inner-glass.sticky'
+            ];
+            pillSelectors.forEach(sel => {
+                document.querySelectorAll(sel).forEach(el => attachLiquidPill(el, 16, 18));
+            });
+        };
+
+        requestAnimationFrame(runScan);
     }
 
     return {
@@ -663,7 +805,7 @@ window.KTULiquidGlass = (function() {
 })();
 
 // ==============================================================================
-// 2. OPENBLAST LIQUID GLASS CSS + 120FPS DARK MODE ENGINE
+// 2. OPENBLAST LIQUID GLASS CSS + 120FPS SMOOTH RENDERING & DARK MODE ENGINE
 // ==============================================================================
 (function initTheme() {
     // Sync Tailwind dark: utilities with html.dark instead of OS prefers-color-scheme
@@ -686,7 +828,7 @@ window.KTULiquidGlass = (function() {
         }
         style.innerHTML = `
             /* ==================================================================
-               0. OPENBLAST EXACT .glass-pill[data-liquid] ARCHITECTURE
+               0. OPENBLAST .glass-pill[data-liquid] + COMPOSITOR CONTAINMENT
                ================================================================== */
             :root {
                 --glassMaterialBackground: rgba(248, 250, 252, 0.62);
@@ -701,9 +843,33 @@ window.KTULiquidGlass = (function() {
                 --glassMaterialInnerStrokeAlpha: 0.24;
             }
 
+            /* Keep scroll background on scroll layer to avoid full-screen repaint */
+            body, body.bg-mesh, .bg-mesh {
+                background-attachment: scroll !important;
+            }
+
+            /* Promote fixed ambient background orbs once so they never repaint on scroll */
+            .ambient-orb, .ambient-orb-1, .ambient-orb-2, .orb-pulse {
+                transform: translateZ(0);
+                backface-visibility: hidden;
+            }
+
+            /* Off-screen GPU culling: skips layout, paint & blur on off-screen cards */
+            .result-glass,
+            .hybrid-card,
+            .timetable-card,
+            .notice-card,
+            .branch-card,
+            .event-card,
+            .doubt-card {
+                content-visibility: auto;
+                contain-intrinsic-size: auto 150px;
+            }
+
             .glass-pill {
                 isolation: isolate;
                 position: relative;
+                contain: layout style;
             }
             #floating-merge-dock.glass-pill,
             #floating-points-dock.glass-pill,
@@ -726,8 +892,8 @@ window.KTULiquidGlass = (function() {
             .glass-pill::before {
                 z-index: -1;
                 background-color: var(--glassMaterialBackground);
-                -webkit-backdrop-filter: saturate(1.85) blur(22px);
-                backdrop-filter: saturate(1.85) blur(22px);
+                -webkit-backdrop-filter: saturate(1.85) blur(18px);
+                backdrop-filter: saturate(1.85) blur(18px);
                 box-shadow: 0 12px 36px var(--glassMaterialShadowColor);
                 background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 55%);
             }
@@ -833,6 +999,7 @@ window.KTULiquidGlass = (function() {
                 width: 100%;
                 padding: 6px 8px 0 8px !important;
                 background: transparent !important;
+                contain: layout style;
             }
             @media (min-width: 640px) {
                 #navigation-container {
@@ -846,6 +1013,7 @@ window.KTULiquidGlass = (function() {
                 margin-right: auto !important;
                 border-radius: 18px !important;
                 border: none !important;
+                transform: translateZ(0);
             }
             @media (min-width: 640px) {
                 header.kt-frosted-header {
@@ -862,9 +1030,9 @@ window.KTULiquidGlass = (function() {
                 height: 100vh !important;
                 height: 100dvh !important;
                 max-height: 100dvh !important;
-                background: rgba(255, 255, 255, 0.78) !important;
-                backdrop-filter: saturate(190%) blur(32px) !important;
-                -webkit-backdrop-filter: saturate(190%) blur(32px) !important;
+                background: rgba(255, 255, 255, 0.84) !important;
+                backdrop-filter: saturate(180%) blur(24px) !important;
+                -webkit-backdrop-filter: saturate(180%) blur(24px) !important;
                 border-right: 1px solid rgba(255, 255, 255, 0.85) !important;
                 box-shadow:
                     inset -1.5px 0 0 -0.5px #fffffff2,
@@ -901,14 +1069,13 @@ window.KTULiquidGlass = (function() {
                 color: #ffffff;
             }
 
-            /* ==================== FLUID MOBILE MENU TEXT & ICON ENTRY ANIMATIONS ==================== */
+            /* ==================== FLUID MOBILE MENU ANIMATIONS (ZERO IDLE VRAM) ==================== */
             #mobile-menu .drawer-brand-wrap {
                 opacity: 0;
                 transform: translate3d(-12px, 0, 0);
                 transition:
-                    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
-                    transform 0.48s cubic-bezier(0.22, 1.15, 0.36, 1) 0.04s;
-                will-change: transform, opacity;
+                    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                    transform 0.44s cubic-bezier(0.22, 1.15, 0.36, 1) 0.04s;
             }
             #mobile-menu.drawer-is-open .drawer-brand-wrap {
                 opacity: 1;
@@ -917,75 +1084,58 @@ window.KTULiquidGlass = (function() {
 
             #mobile-menu .drawer-anim-item {
                 opacity: 0;
-                transform: translate3d(-18px, 6px, 0) scale(0.96);
+                transform: translate3d(-16px, 5px, 0) scale(0.97);
                 transition:
                     opacity 0.2s ease,
-                    transform 0.24s ease,
+                    transform 0.22s ease,
                     background-color 0.2s ease,
-                    color 0.2s ease,
-                    border-color 0.2s ease,
-                    box-shadow 0.2s ease;
-                will-change: transform, opacity;
+                    color 0.2s ease;
             }
             #mobile-menu.drawer-is-open .drawer-anim-item {
                 opacity: 1;
                 transform: translate3d(0, 0, 0) scale(1);
                 transition:
-                    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 32ms + 65ms),
-                    transform 0.54s cubic-bezier(0.22, 1.15, 0.36, 1) calc(var(--stagger, 0) * 32ms + 65ms),
+                    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 26ms + 55ms),
+                    transform 0.48s cubic-bezier(0.22, 1.15, 0.36, 1) calc(var(--stagger, 0) * 26ms + 55ms),
                     background-color 0.2s ease,
-                    color 0.2s ease,
-                    border-color 0.2s ease,
-                    box-shadow 0.2s ease;
+                    color 0.2s ease;
             }
 
             #mobile-menu a.drawer-anim-item .drawer-icon-box {
-                transform: scale(0.75) rotate(-8deg);
+                transform: scale(0.8) rotate(-6deg);
                 opacity: 0;
-                transition:
-                    transform 0.2s ease,
-                    opacity 0.18s ease,
-                    background-color 0.2s ease,
-                    border-color 0.2s ease,
-                    color 0.2s ease;
-                will-change: transform, opacity;
+                transition: transform 0.2s ease, opacity 0.18s ease;
             }
             #mobile-menu.drawer-is-open a.drawer-anim-item .drawer-icon-box {
                 transform: scale(1) rotate(0deg);
                 opacity: 1;
                 transition:
-                    transform 0.56s cubic-bezier(0.22, 1.35, 0.36, 1) calc(var(--stagger, 0) * 32ms + 85ms),
-                    opacity 0.36s ease calc(var(--stagger, 0) * 32ms + 85ms),
-                    background-color 0.2s ease,
-                    border-color 0.2s ease,
-                    color 0.2s ease;
+                    transform 0.50s cubic-bezier(0.22, 1.3, 0.36, 1) calc(var(--stagger, 0) * 26ms + 70ms),
+                    opacity 0.32s ease calc(var(--stagger, 0) * 26ms + 70ms);
             }
 
             #mobile-menu a.drawer-anim-item .drawer-item-text {
                 display: inline-block;
                 opacity: 0;
-                transform: translate3d(-12px, 0, 0);
-                transition:
-                    transform 0.2s ease,
-                    opacity 0.18s ease;
-                will-change: transform, opacity;
+                transform: translate3d(-10px, 0, 0);
+                transition: transform 0.2s ease, opacity 0.18s ease;
             }
             #mobile-menu.drawer-is-open a.drawer-anim-item .drawer-item-text {
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
                 transition:
-                    transform 0.58s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 32ms + 105ms),
-                    opacity 0.42s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 32ms + 105ms);
+                    transform 0.50s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 26ms + 85ms),
+                    opacity 0.38s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 26ms + 85ms);
             }
 
             #mobile-menu.drawer-is-open a.drawer-anim-item:hover .drawer-item-text,
             #mobile-menu.drawer-is-open a.drawer-anim-item:active .drawer-item-text {
                 transform: translate3d(4px, 0, 0);
-                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+                transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
             }
             #mobile-menu.drawer-is-open a.drawer-anim-item:hover .drawer-icon-box {
                 transform: scale(1.08);
-                transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1);
+                transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1);
             }
 
             @media (prefers-reduced-motion: reduce) {
@@ -1013,20 +1163,19 @@ window.KTULiquidGlass = (function() {
                 opacity: 0;
                 pointer-events: none;
                 overflow: hidden;
-                background: rgba(18, 18, 22, 0.85) !important;
-                backdrop-filter: blur(16px) saturate(190%) !important;
-                -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+                background: rgba(18, 18, 22, 0.88) !important;
+                backdrop-filter: blur(14px) saturate(180%) !important;
+                -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
                 border: 1px solid rgba(255, 255, 255, 0.18) !important;
                 color: #ffffff !important;
                 box-shadow:
                     inset 1.5px 1.5px 0 -0.5px #fff9,
                     inset -1.5px -1.5px 0 -0.5px #ffffff4d,
                     0 16px 36px -8px rgba(0, 0, 0, 0.5) !important;
-                transition: 
-                    width 0.68s cubic-bezier(0.16, 1.12, 0.3, 1),
-                    transform 0.46s cubic-bezier(0.22, 1.35, 0.36, 1),
-                    opacity 0.32s ease;
-                will-change: width, transform, opacity;
+                transition:
+                    width 0.64s cubic-bezier(0.16, 1.12, 0.3, 1),
+                    transform 0.44s cubic-bezier(0.22, 1.35, 0.36, 1),
+                    opacity 0.30s ease;
             }
             #coloros-live-capsule.capsule-dot,
             #ktu-live-capsule.capsule-dot {
@@ -1048,7 +1197,6 @@ window.KTULiquidGlass = (function() {
             }
             #coloros-live-capsule.capsule-expanded #capsule-text.capsule-marquee-active {
                 animation: capsuleNewsTickerLeft var(--marquee-duration, 8s) linear 0.45s infinite;
-                will-change: transform;
             }
             #coloros-live-capsule.capsule-paused #capsule-text.capsule-marquee-active {
                 animation-play-state: paused !important;
@@ -1071,14 +1219,14 @@ window.KTULiquidGlass = (function() {
             }
 
             /* ==================================================================
-               A. LIGHT MODE: OPENBLAST SPECULAR RIM ON CARDS
+               A. LIGHT MODE: OPENBLAST SPECULAR RIM ON CARDS (GPU-FRIENDLY 12px)
                ================================================================== */
             html:not(.dark) .real-glass,
             html:not(.dark) .glass-panel {
-                background-color: rgba(255, 255, 255, 0.56) !important;
+                background-color: rgba(255, 255, 255, 0.62) !important;
                 background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 50%) !important;
-                -webkit-backdrop-filter: saturate(190%) blur(26px) !important;
-                backdrop-filter: saturate(190%) blur(26px) !important;
+                -webkit-backdrop-filter: saturate(180%) blur(14px) !important;
+                backdrop-filter: saturate(180%) blur(14px) !important;
                 border: none !important;
                 box-shadow:
                     inset 1.5px 1.5px 0 -0.5px #fffffff2,
@@ -1091,10 +1239,10 @@ window.KTULiquidGlass = (function() {
             html:not(.dark) .result-glass,
             html:not(.dark) .hybrid-card,
             html:not(.dark) .branch-card {
-                background-color: rgba(255, 255, 255, 0.64) !important;
+                background-color: rgba(255, 255, 255, 0.68) !important;
                 background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 55%) !important;
-                -webkit-backdrop-filter: saturate(190%) blur(18px) !important;
-                backdrop-filter: saturate(190%) blur(18px) !important;
+                -webkit-backdrop-filter: saturate(175%) blur(12px) !important;
+                backdrop-filter: saturate(175%) blur(12px) !important;
                 border: none !important;
                 box-shadow:
                     inset 1.5px 1.5px 0 -0.5px #fffffff2,
@@ -1103,34 +1251,35 @@ window.KTULiquidGlass = (function() {
                     inset 0 0 14px #fff3,
                     0 10px 28px -6px rgba(15, 23, 42, 0.08) !important;
                 transition:
-                    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                    box-shadow 0.28s ease,
-                    background-color 0.22s ease !important;
+                    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color 0.2s ease !important;
             }
 
-            html:not(.dark) .result-glass:hover,
-            html:not(.dark) .hybrid-card:hover,
-            html:not(.dark) .branch-card:hover,
-            html:not(.dark) .glass-panel-hover:hover {
-                transform: translate3d(0, -4px, 0) scale(1.012) !important;
-                background-color: rgba(255, 255, 255, 0.86) !important;
-                box-shadow:
-                    inset 1.5px 1.5px 0 -0.5px #ffffff,
-                    inset -1.5px -1.5px 0 -0.5px #fff,
-                    inset 0 0 0 1px rgba(79, 70, 229, 0.35),
-                    0 18px 36px -8px rgba(79, 70, 229, 0.14) !important;
+            @media (hover: hover) {
+                html:not(.dark) .result-glass:hover,
+                html:not(.dark) .hybrid-card:hover,
+                html:not(.dark) .branch-card:hover,
+                html:not(.dark) .glass-panel-hover:hover {
+                    transform: translate3d(0, -4px, 0) scale(1.012) !important;
+                    background-color: rgba(255, 255, 255, 0.88) !important;
+                    box-shadow:
+                        inset 1.5px 1.5px 0 -0.5px #ffffff,
+                        inset -1.5px -1.5px 0 -0.5px #fff,
+                        inset 0 0 0 1px rgba(79, 70, 229, 0.35),
+                        0 18px 36px -8px rgba(79, 70, 229, 0.14) !important;
+                }
             }
 
             .result-glass:active,
             .hybrid-card:active,
             .branch-card:active,
             .group-select-card:active {
-                transform: scale(0.96) !important;
+                transform: scale(0.97) !important;
                 transition-duration: 80ms !important;
             }
 
             html:not(.dark) .inner-glass {
-                background-color: rgba(255, 255, 255, 0.52) !important;
+                background-color: rgba(255, 255, 255, 0.56) !important;
                 border: none !important;
                 box-shadow:
                     inset 1.5px 1.5px 0 -0.5px #fffffff2,
@@ -1210,17 +1359,19 @@ window.KTULiquidGlass = (function() {
                     inset 0 0 14px #ffffff08,
                     0 10px 26px -6px rgba(0, 0, 0, 0.55) !important;
             }
-            html.dark .result-glass:hover,
-            html.dark .hybrid-card:hover,
-            html.dark .timetable-card:hover,
-            html.dark .notice-card:hover,
-            html.dark .branch-card:hover,
-            html.dark .glass-panel-hover:hover {
-                background: linear-gradient(145deg, rgba(30, 40, 66, 0.94) 0%, rgba(17, 25, 44, 0.98) 100%) !important;
-                box-shadow:
-                    inset 1.5px 1.5px 0 -0.5px #ffffff66,
-                    inset -1.5px -1.5px 0 -0.5px #6366f166,
-                    0 16px 32px -6px rgba(0, 0, 0, 0.72) !important;
+            @media (hover: hover) {
+                html.dark .result-glass:hover,
+                html.dark .hybrid-card:hover,
+                html.dark .timetable-card:hover,
+                html.dark .notice-card:hover,
+                html.dark .branch-card:hover,
+                html.dark .glass-panel-hover:hover {
+                    background: linear-gradient(145deg, rgba(30, 40, 66, 0.94) 0%, rgba(17, 25, 44, 0.98) 100%) !important;
+                    box-shadow:
+                        inset 1.5px 1.5px 0 -0.5px #ffffff66,
+                        inset -1.5px -1.5px 0 -0.5px #6366f166,
+                        0 16px 32px -6px rgba(0, 0, 0, 0.72) !important;
+                }
             }
 
             html.dark .timetable-card > div.pointer-events-none {
@@ -1388,9 +1539,9 @@ window.KTULiquidGlass = (function() {
             }
 
             html.dark #mobile-menu {
-                background: linear-gradient(165deg, rgba(15, 23, 42, 0.88) 0%, rgba(7, 11, 20, 0.92) 100%) !important;
-                backdrop-filter: blur(28px) saturate(200%) !important;
-                -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+                background: linear-gradient(165deg, rgba(15, 23, 42, 0.90) 0%, rgba(7, 11, 20, 0.94) 100%) !important;
+                backdrop-filter: blur(22px) saturate(180%) !important;
+                -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
                 border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
             }
             html.dark #mobile-menu .drawer-header {
@@ -1455,7 +1606,7 @@ window.KTULiquidGlass = (function() {
 // ==============================================================================
 // 4. RESPONSIVE NAVIGATION LOADER (Mounts Full-Screen Drawer to document.body)
 // ==============================================================================
-function loadNavigation(activePage, basePath = '', isBlog = false) { 
+function loadNavigation(activePage, basePath = '', isBlog = false) {
     const container = document.getElementById('navigation-container');
     if (!container) return;
 
@@ -1486,32 +1637,32 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
     document.getElementById('menu-overlay')?.remove();
 
     const drawerAndOverlayHTML = `
-        <div id="mobile-menu" aria-hidden="true" style="visibility: hidden;" 
-             class="fixed inset-y-0 left-0 w-72 transform -translate-x-full z-[80] flex flex-col will-change-transform">
-            
+        <div id="mobile-menu" aria-hidden="true" style="visibility: hidden;"
+             class="fixed inset-y-0 left-0 w-72 transform -translate-x-full z-[80] flex flex-col">
+
             <div class="drawer-header p-5 flex justify-between items-center shrink-0">
                 <div class="drawer-brand-wrap flex items-center gap-2">
                     <img src="${initialLogoSrc}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 object-contain shrink-0" width="24" height="24" />
                     <span class="text-base font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">Kerala <span class="text-indigo-600">Timetable</span></span>
                 </div>
-                <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-all rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
+                <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-colors rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
                     <i class="fas fa-times text-base"></i>
                 </button>
             </div>
-            
+
             <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden">
                 <p style="--stagger: 0;" class="drawer-anim-item nav-section-label px-3 pt-1 pb-1 text-[10px] font-extrabold uppercase">Academics</p>
-                
+
                 <a href="${MAIN_ORIGIN}/index.html" style="--stagger: 1;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('home')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-home text-xs"></i></span>
                     <span class="drawer-item-text">Home</span>
                 </a>
-                
+
                 <a href="${MAIN_ORIGIN}/timetable.html" style="--stagger: 2;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('timetable')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-day text-xs"></i></span>
                     <span class="drawer-item-text">Timetables</span>
                 </a>
-                
+
                 <a href="${MAIN_ORIGIN}/notes.html" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('notes')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-book-open text-xs"></i></span>
                     <span class="drawer-item-text">Study Notes</span>
@@ -1529,26 +1680,26 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
                 <p style="--stagger: 6;" class="drawer-anim-item nav-section-label px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase">Community & Updates</p>
 
-                <a href="${MAIN_ORIGIN}/events/" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('events')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-xs"></i></span>
-                    <span class="drawer-item-text">Events & Quizzes</span>
-                </a>
-
-                <a href="https://account.keralatimetable.in" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('account')}">
+                <a href="${ACCOUNT_ORIGIN}" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('account')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-user-circle text-xs"></i></span>
                     <span class="drawer-item-text">My Account</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/doubts.html" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
+                <a href="${MAIN_ORIGIN}/events/" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('events')}">
+                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-xs"></i></span>
+                    <span class="drawer-item-text">Events & Quizzes</span>
+                </a>
+
+                <a href="${MAIN_ORIGIN}/doubts/" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-comments text-xs"></i></span>
                     <span class="drawer-item-text">Q&A Hub</span>
                 </a>
-                
+
                 <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-bullhorn text-xs"></i></span>
                     <span class="drawer-item-text">Latest Updates</span>
                 </a>
-                
+
                 <a href="${MAIN_ORIGIN}/blog/index.html" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('blog')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-feather-alt text-xs"></i></span>
                     <span class="drawer-item-text">Blog</span>
@@ -1571,13 +1722,13 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
             </nav>
         </div>
 
-        <div id="menu-overlay" style="visibility: hidden;" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] z-[75] opacity-0 pointer-events-none will-change-[opacity]"></div>
+        <div id="menu-overlay" style="visibility: hidden;" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] z-[75] opacity-0 pointer-events-none"></div>
     `;
 
     document.body.insertAdjacentHTML('beforeend', drawerAndOverlayHTML);
 
     const headerHTML = `
-        <header class="kt-frosted-header glass-pill w-full z-40 transition-all duration-300">
+        <header class="kt-frosted-header glass-pill w-full z-40">
             <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2">
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <button id="open-menu-btn" aria-label="Open menu" class="p-1.5 -ml-1 text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none lg:hidden shrink-0">
@@ -1591,43 +1742,43 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
                 <!-- Desktop Navigation -->
                 <div class="hidden lg:flex gap-1.5 items-center shrink-0">
-                    <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-book-open text-[10px]"></i> Study Notes
                     </a>
-                    
-                    <a href="${MAIN_ORIGIN}/pyq.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'pyq' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+
+                    <a href="${MAIN_ORIGIN}/pyq.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'pyq' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-file-alt text-[10px]"></i> PYQs
                     </a>
 
-                    <a href="${MAIN_ORIGIN}/events/" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'events' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/events/" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'events' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-calendar-check text-[10px]"></i> Events
                     </a>
 
-                    <a href="${MAIN_ORIGIN}/doubts.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/doubts/" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-comments text-[10px]"></i> Q&A
                     </a>
-                    
+
                     <div class="w-px h-5 bg-slate-200 dark:bg-white/10 mx-1"></div>
-                    
-                    <a href="${MAIN_ORIGIN}/updates.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95 ${activePage === 'updates' ? 'font-bold text-white bg-indigo-600 shadow-md' : 'font-bold text-slate-600 bg-white/70 dark:bg-white/10 hover:bg-indigo-600 hover:text-white'}">
+
+                    <a href="${MAIN_ORIGIN}/updates.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'updates' ? 'font-bold text-white bg-indigo-600 shadow-md' : 'font-bold text-slate-600 bg-white/70 dark:bg-white/10 hover:bg-indigo-600 hover:text-white'}">
                         <i class="fas fa-bullhorn text-[10px]"></i> Notice Board
                     </a>
 
-                    <a href="https://account.keralatimetable.in" aria-label="My Account" class="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 border ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100/85 text-slate-600 hover:bg-indigo-600 hover:text-white border-slate-200'}">
+                    <a href="${ACCOUNT_ORIGIN}" aria-label="My Account" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 border ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100/85 text-slate-600 hover:bg-indigo-600 hover:text-white border-slate-200'}">
                         <i class="fas fa-user text-[12px]"></i>
                     </a>
 
-                    <button class="theme-toggle-btn w-9 h-9 rounded-full flex items-center justify-center bg-slate-100/85 text-slate-600 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 shadow-inner focus:outline-none" aria-label="Toggle Theme">
+                    <button class="theme-toggle-btn w-9 h-9 rounded-full flex items-center justify-center bg-slate-100/85 text-slate-600 hover:bg-slate-200 border border-slate-200 transition-colors active:scale-95 shadow-inner focus:outline-none" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
                 </div>
-                
+
                 <!-- Mobile Top Bar Actions: Theme + Account -->
                 <div class="lg:hidden flex items-center gap-1.5 shrink-0">
-                    <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95 focus:outline-none" aria-label="Toggle Theme">
+                    <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-colors active:scale-95 focus:outline-none" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
-                    <a href="https://account.keralatimetable.in" aria-label="My Account" class="w-9 h-9 flex items-center justify-center rounded-full border shadow-sm transition-all active:scale-95 ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100/85 text-slate-600 border-slate-200'}">
+                    <a href="${ACCOUNT_ORIGIN}" aria-label="My Account" class="w-9 h-9 flex items-center justify-center rounded-full border shadow-sm transition-colors active:scale-95 ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100/85 text-slate-600 border-slate-200'}">
                        <i class="fas fa-user text-[13px]"></i>
                     </a>
                 </div>
@@ -1640,14 +1791,14 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
     if (window.KTULiquidGlass) {
         window.KTULiquidGlass.scanAndAttachAllPills();
     }
-    
+
     const themeBtns = document.querySelectorAll('.theme-toggle-btn');
-    
+
     function updateThemeIconsAndLogo() {
         const isDark = document.documentElement.classList.contains('dark');
         themeBtns.forEach(btn => {
-            btn.innerHTML = isDark 
-                ? '<i class="fas fa-sun text-[13px] text-amber-400"></i>' 
+            btn.innerHTML = isDark
+                ? '<i class="fas fa-sun text-[13px] text-amber-400"></i>'
                 : '<i class="fas fa-moon text-[13px] text-slate-600"></i>';
         });
 
@@ -1658,9 +1809,9 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
             }
         });
     }
-    
+
     updateThemeIconsAndLogo();
-    
+
     themeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             document.documentElement.classList.toggle('dark');
@@ -1686,8 +1837,10 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         if (isOpen) {
             menu.style.visibility = 'visible';
             overlay.style.visibility = 'visible';
+            menu.style.willChange = 'transform';
+            overlay.style.willChange = 'opacity';
 
-            menu.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+            menu.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
             overlay.classList.add('transition-opacity', 'duration-300');
 
             void menu.offsetWidth;
@@ -1710,6 +1863,8 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                 if (menu.getAttribute('aria-hidden') === 'true') {
                     menu.style.visibility = 'hidden';
                     overlay.style.visibility = 'hidden';
+                    menu.style.willChange = 'auto';
+                    overlay.style.willChange = 'auto';
                 }
             }, 340);
         }
@@ -1745,29 +1900,28 @@ function injectGlobalAd() {
 
     const isNotePage = window.location.pathname.toLowerCase().includes('notes');
     const firstModule = document.querySelector('.module-card');
-    
+
     if (!isNotePage || !firstModule || !firstModule.parentElement) return;
 
     const adImageUrl = '/images/Ad.png';
     const adLink = 'https://forms.gle/VT8NGk9vi7gT7tgT7';
-    
+
     const testImage = new Image();
     testImage.src = adImageUrl;
 
     const renderAd = () => {
         const moduleGridContainer = firstModule.parentElement;
         const adHTML = `
-            <a id="global-note-ad" href="${adLink}" target="_blank" rel="noopener noreferrer" class="fade-in-ad block w-full md:max-w-xl lg:max-w-2xl mx-auto mb-10 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group border border-slate-100 bg-slate-50">
+            <a id="global-note-ad" href="${adLink}" target="_blank" rel="noopener noreferrer" class="fade-in-ad block w-full md:max-w-xl lg:max-w-2xl mx-auto mb-10 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-transform duration-300 transform hover:-translate-y-1 group border border-slate-100 bg-slate-50">
                 <img src="${adImageUrl}" alt="Vortex Tournament Registration" width="1881" height="836" loading="lazy" decoding="async" class="w-full h-auto group-hover:scale-105 transition-transform duration-500 ease-out">
             </a>
             <style>
-                @keyframes fadeInAd { 
-                    from { opacity: 0; transform: translateY(12px); } 
-                    to { opacity: 1; transform: translateY(0); } 
+                @keyframes fadeInAd {
+                    from { opacity: 0; transform: translateY(12px); }
+                    to { opacity: 1; transform: translateY(0); }
                 }
-                .fade-in-ad { 
-                    animation: fadeInAd 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
-                    will-change: opacity, transform; 
+                .fade-in-ad {
+                    animation: fadeInAd 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
                 }
             </style>
         `;
@@ -1788,24 +1942,24 @@ function initWhatsAppPopup() {
     if (IS_KT_SUBDOMAIN) return;
 
     const STORAGE_KEY = 'ktu_wa_popup_cooldown_until';
-    const CANCEL_DAYS = 1;   
-    const FOLLOW_DAYS = 20;  
+    const CANCEL_DAYS = 1;
+    const FOLLOW_DAYS = 20;
     const CHANNEL_URL = 'https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D';
 
     const cooldownUntil = localStorage.getItem(STORAGE_KEY);
     if (cooldownUntil && Date.now() < parseInt(cooldownUntil, 10)) {
-        return; 
+        return;
     }
 
     setTimeout(() => {
         if (document.getElementById('ktu-wa-popup')) return;
 
         const popupHTML = `
-            <div id="ktu-wa-popup" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-[100] w-[calc(100%-2rem)] max-w-[430px] p-5 sm:p-6 rounded-[2rem] text-white shadow-2xl transition-all duration-500 ease-out transform translate-y-12 opacity-0 overflow-hidden will-change-transform"
+            <div id="ktu-wa-popup" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-[100] w-[calc(100%-2rem)] max-w-[430px] p-5 sm:p-6 rounded-[2rem] text-white shadow-2xl transition-all duration-500 ease-out transform translate-y-12 opacity-0 overflow-hidden"
                  style="
-                    background: rgba(18, 24, 38, 0.86);
-                    backdrop-filter: blur(20px) saturate(180%);
-                    -webkit-backdrop-filter: blur(20px) saturate(180%);
+                    background: rgba(18, 24, 38, 0.88);
+                    backdrop-filter: blur(18px) saturate(180%);
+                    -webkit-backdrop-filter: blur(18px) saturate(180%);
                     border: 1px solid rgba(255, 255, 255, 0.16);
                     box-shadow: inset 1.5px 1.5px 0 -0.5px #fff9, inset -1.5px -1.5px 0 -0.5px #ffffff4d, 0 24px 48px -12px rgba(0, 0, 0, 0.65);
                  ">
@@ -1819,7 +1973,7 @@ function initWhatsAppPopup() {
                                 <h3 class="font-extrabold text-white text-base sm:text-lg tracking-tight leading-snug">Follow WhatsApp Channel</h3>
                             </div>
                         </div>
-                        
+
                         <button id="ktu-wa-close-btn" aria-label="Close" class="text-slate-400 hover:text-white transition-colors p-1 rounded-full hover:bg-white/10 focus:outline-none shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -1832,10 +1986,10 @@ function initWhatsAppPopup() {
                     </p>
 
                     <div class="grid grid-cols-2 gap-3 pt-1">
-                        <button id="ktu-wa-later-btn" class="w-full py-3 px-4 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs sm:text-sm transition-all border border-white/10 active:scale-95 text-center">
+                        <button id="ktu-wa-later-btn" class="w-full py-3 px-4 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs sm:text-sm transition-colors border border-white/10 active:scale-95 text-center">
                             Maybe Later
                         </button>
-                        <a id="ktu-wa-follow-btn" href="${CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 active:scale-95 text-center">
+                        <a id="ktu-wa-follow-btn" href="${CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm transition-colors shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 active:scale-95 text-center">
                             <span>Follow Channel</span>
                             <i class="fas fa-arrow-right text-xs"></i>
                         </a>
