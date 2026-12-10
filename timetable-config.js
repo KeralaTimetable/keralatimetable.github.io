@@ -76,4 +76,134 @@ window.timetablesData = [
     "viewLink": "timetable_pages/bdes-s7-regular-supply-november-2026-2019-scheme.html",
     "pdfLink": "downloads_timetable/2026-11-17_bdes-s7-regular-supply-november-2026-2019-scheme.pdf"
 }
+,
+{
+    "id": "bhmct_s1_dec2026_2024",
+    "title": "BHMCT S1 (R, S) Exam December 2026 (2024 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-12-14T09:30:00",
+    "endDate": "2027-01-04T09:30:00",
+    "viewLink": "timetable_pages/bhmct-s1-regular-supply-december-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-10_BHMCTS1(R,S)Dec2026approved.pdf"
+}
+,
+{
+    "id": "btech_s2_pt_s_fe_dec2026_2019",
+    "title": "B.Tech S2 (PT) (S, FE) Exam December 2026 (2019 Scheme)",
+    "semester": "S2",
+    "categoryBadge": "S2",
+    "type": "Supply",
+    "scheme": "2019 Scheme",
+    "startDate": "2027-02-02T13:30:00",
+    "endDate": "2027-02-12T14:00:00",
+    "viewLink": "timetable_pages/btech-s2-pt-supply-fe-december-2026-2019-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-10_B.TechS2(PT)(S,FE)2026(2019sch)approved.pdf"
+}
+,
+{
+    "id": "btech_s1_dec2026_2024",
+    "title": "B.Tech S1 (R, S) Exam December 2026 (2024 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-12-14T09:30:00",
+    "endDate": "2027-01-05T09:30:00",
+    "viewLink": "timetable_pages/btech-s1-regular-supply-december-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-10_DetailedTimeTableofB.TechS1(R,S)ExamDecember2026(2024sch)approved.pdf"
+}
+,
+{
+    "id": "m_planning_s3_dec2026_2016",
+    "title": "M.Planning S3 (S, FE) Exam December 2026 (2016 Scheme)",
+    "semester": "S3",
+    "categoryBadge": "S3",
+    "type": "Regular/Supply",
+    "scheme": "2016 Scheme",
+    "startDate": "2026-12-11T09:30:00",
+    "endDate": "2026-12-14T12:30:00",
+    "viewLink": "timetable_pages/m-planning-s3-supply-fe-december-2026-2016-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-10_M.PlanningS3(S,FE)ExamDecember2026(2016Scheme)approved.pdf"
+}
+,
+{
+    "id": "btech_s6_dec2026_2019",
+    "title": "B.Tech S6 (S, FE) Exam December 2026 (2019 Scheme)",
+    "semester": "S6",
+    "categoryBadge": "S6",
+    "type": "Regular/Supply",
+    "scheme": "2019 Scheme",
+    "startDate": "2026-12-11T14:00:00",
+    "endDate": "2026-12-30T13:30:00",
+    "viewLink": "timetable_pages/btech-s6-regular-supply-december-2026-2019-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-09_B.TechS6(S,FE)2026(2019sch)Approved.pdf"
+}
+,
+{
+    "id": "btech_s4_pt_dec2026_2019",
+    "title": "B.Tech S4 (PT) (S, FE) Exam December 2026 (2019 Scheme)",
+    "semester": "S4",
+    "categoryBadge": "S4",
+    "type": "Supply",
+    "scheme": "2019 Scheme",
+    "startDate": "2026-12-11T14:00:00",
+    "endDate": "2027-02-06T13:30:00",
+    "viewLink": "timetable_pages/btech-s4-pt-supply-fe-december-2026-2019-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-09_DetailedTimeTableofB.TechS4(PT)2026(2019sch)approved.pdf"
+}
+,
+{
+    "id": "btech_s3_minor_nov2026_2024",
+    "title": "B.Tech Minor S3 (R) Exam November 2026 (2024 Scheme)",
+    "semester": "S3",
+    "categoryBadge": "S3",
+    "type": "Honours",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-12-10T13:30:00",
+    "endDate": "2026-12-10T13:30:00",
+    "viewLink": "timetable_pages/btech-minor-s3-regular-november-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-05_B.TechS3MinorExamNov2026approved.pdf"
+}
+,
+{
+    "id": "mca_integrated_s6_dec2026_2020",
+    "title": "MCA Integrated S6 (S,FE) Exam December 2026 (2020 Scheme)",
+    "semester": "S6",
+    "categoryBadge": "S6",
+    "type": "Supply",
+    "scheme": "2020 Scheme",
+    "startDate": "2026-12-09T09:30:00",
+    "endDate": "2026-12-17T09:30:00",
+    "viewLink": "timetable_pages/mca-integrated-s6-supply-fe-december-2026-2020-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-04_DetailedTimeTableofMCAIntegratedS6(S,FE)December2026approved.pdf"
+}
+,
+{
+    "id": "mca_integrated_s2_dec2026_2020",
+    "title": "MCA Integrated S2 (S,FE) Exam December 2026 (2020 Scheme)",
+    "semester": "S2",
+    "categoryBadge": "S2",
+    "type": "Supply",
+    "scheme": "2020 Scheme",
+    "startDate": "2026-12-08T09:30:00",
+    "endDate": "2026-12-28T09:30:00",
+    "viewLink": "timetable_pages/mca-integrated-s2-supply-fe-december-2026-2020-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-04_MCAIntegratedS2(S,FE)December2026approved.pdf"
+}
+,
+{
+    "id": "btech_s5_minor_nov2026_2024",
+    "title": "B. Tech S5 (Minor) Exam Nov 2026 (2024 Scheme)",
+    "semester": "S5",
+    "categoryBadge": "S5",
+    "type": "Regular",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-12-09T13:30:00",
+    "endDate": "2026-12-09T16:00:00",
+    "viewLink": "timetable_pages/btech-s5-minor-november-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-04_B.TechS5(Minor)Nov2026approved.pdf"
+}
 ];
