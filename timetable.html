@@ -334,7 +334,7 @@
                 </div>
             </div>
 
-            <!-- NEW: ACCOUNT-AWARE "MY EXAMS" SPOTLIGHT (Matched Semester + Pinned Watchlist) -->
+            <!-- ACCOUNT-AWARE "MY EXAMS" SPOTLIGHT (Matched Semester + Pinned Watchlist) -->
             <section id="my-exams-section" class="hidden animate-fade-up delay-200 mb-10 sm:mb-14">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 border-b border-indigo-200/70 dark:border-indigo-500/20">
                     <div class="flex items-center gap-3">
@@ -432,6 +432,54 @@
         </div>
     </footer>
 
+    <!-- Rich Account-Only Pin Modal -->
+    <div id="pin-account-modal" class="fixed inset-0 z-[110] hidden items-end sm:items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md" role="dialog" aria-modal="true">
+        <div class="real-glass w-full max-w-md rounded-[2rem] p-6 relative shadow-2xl border border-white/25 animate-fade-up">
+            <button type="button" onclick="closePinModal()" aria-label="Close"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 flex items-center justify-center transition active:scale-90">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-500/30 mb-4">
+                <i class="fas fa-thumbtack"></i>
+            </div>
+
+            <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                Pin Exams to Your Watchlist
+            </h3>
+            <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Exam pinning is available for <strong class="text-slate-800 dark:text-white">Kerala Timetable Account</strong> members. Sign in or create a free account to unlock:
+            </p>
+
+            <ul class="mt-4 space-y-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-check"></i></span>
+                    <span>Keep Regular &amp; Supply exams pinned at the top</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-check"></i></span>
+                    <span>Auto-match your semester &amp; 1-tap Notes / PYQ links</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-check"></i></span>
+                    <span>Unlock PYQ Practice Checklist &amp; saved events</span>
+                </li>
+            </ul>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+                <a id="pin-modal-login-btn" href="https://account.keralatimetable.in/"
+                   class="liquid-cta-btn flex-1 py-3 px-4 rounded-2xl text-white text-xs sm:text-sm font-extrabold text-center flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fas fa-user-plus text-xs"></i>
+                    <span>Create Account / Sign In</span>
+                </a>
+                <button type="button" onclick="closePinModal()"
+                        class="py-3 px-4 rounded-2xl bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-slate-200 dark:hover:bg-white/15 transition active:scale-95">
+                    Maybe Later
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Push Notification Opt-in Prompt -->
     <div id="push-notification-banner" class="fixed bottom-4 sm:bottom-6 left-1/2 transform -translate-x-1/2 translate-y-[200%] transition-transform duration-700 ease-out z-[100] w-[92%] sm:w-[95%] max-w-2xl bg-slate-900/95 backdrop-blur-2xl text-white p-4 sm:p-5 rounded-[2rem] shadow-[0_24px_60px_rgba(0,0,0,0.45)] border border-white/15 flex flex-col md:flex-row items-center justify-between gap-3.5 sm:gap-5">
         <div class="flex items-center gap-3.5 sm:gap-4 w-full md:w-auto">
@@ -486,14 +534,40 @@
             try { localStorage.setItem(getPinKey(), JSON.stringify(ids)); } catch (_) {}
         }
 
+        function openPinModal() {
+            const modal = document.getElementById('pin-account-modal');
+            const loginBtn = document.getElementById('pin-modal-login-btn');
+            if (!modal) return;
+
+            if (loginBtn && window.KTUFlow?.getAccountLoginUrl) {
+                loginBtn.href = window.KTUFlow.getAccountLoginUrl({
+                    returnTo: window.location.href,
+                    from: 'Timetable Dashboard'
+                });
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('pin-account-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+        window.closePinModal = closePinModal;
+
+        document.getElementById('pin-account-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'pin-account-modal') closePinModal();
+        });
+
         function togglePinExam(examId) {
             const acc = getSignedInAccount();
             if (!acc) {
                 haptic(10);
-                const loginUrl = window.KTUFlow?.getAccountLoginUrl
-                    ? window.KTUFlow.getAccountLoginUrl({ returnTo: window.location.href, from: 'Timetable Dashboard' })
-                    : 'https://account.keralatimetable.in/';
-                window.KTUFlow?.capsule?.('amber', 'Sign in to pin exams to your watchlist', loginUrl);
+                openPinModal();
                 return;
             }
 
@@ -512,26 +586,81 @@
         }
         window.togglePinExam = togglePinExam;
 
-        function buildGoogleCalendarUrl(item) {
-            const toGCalDate = (dateStr, addDays = 0) => {
-                const d = new Date(dateStr);
-                if (isNaN(d)) return '';
-                d.setDate(d.getDate() + addDays);
-                const y = d.getFullYear();
-                const m = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${y}${m}${day}`;
-            };
-            const start = toGCalDate(item.startDate, 0);
-            const end = toGCalDate(item.endDate || item.startDate, 1);
-            const params = new URLSearchParams({
-                action: 'TEMPLATE',
-                text: item.title || 'KTU Examination',
-                dates: `${start}/${end}`,
-                details: `KTU Exam Timetable (${item.scheme || ''})\nView schedule: https://keralatimetable.in/${item.viewLink || 'timetable.html'}`
-            });
-            return `https://calendar.google.com/calendar/render?${params.toString()}`;
+        // Native .ics export so Realme Calendar, Samsung Calendar & Apple Calendar open directly
+        function formatICSDate(dateStr, addDays = 0) {
+            const d = new Date(dateStr);
+            if (isNaN(d)) return '';
+            d.setDate(d.getDate() + addDays);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}${m}${day}`;
         }
+
+        function escapeICSText(str = '') {
+            return String(str)
+                .replace(/\\/g, '\\\\')
+                .replace(/\n/g, '\\n')
+                .replace(/,/g, '\\,')
+                .replace(/;/g, '\\;');
+        }
+
+        function downloadExamICS(examId) {
+            haptic(8);
+            const item = timetablesData.find(t => String(t.id || t.title || '') === String(examId));
+            if (!item) return;
+
+            const dtStart = formatICSDate(item.startDate, 0);
+            const dtEnd = formatICSDate(item.endDate || item.startDate, 1);
+            if (!dtStart || !dtEnd) return;
+
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const uid = `ktu-${(item.id || dtStart).toString().replace(/[^a-zA-Z0-9_-]/g, '')}@keralatimetable.in`;
+            const examUrl = `https://keralatimetable.in/${(item.viewLink || 'timetable.html').replace(/^\/+/, '')}`;
+
+            const summary = escapeICSText(item.title || 'KTU Examination');
+            const description = escapeICSText(
+                `KTU Exam Timetable (${item.scheme || 'APJAKTU'})\nView full schedule: ${examUrl}`
+            );
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Kerala Timetable//KTU Exam Radar//EN',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                `UID:${uid}`,
+                `DTSTAMP:${stamp}`,
+                `DTSTART;VALUE=DATE:${dtStart}`,
+                `DTEND;VALUE=DATE:${dtEnd}`,
+                `SUMMARY:${summary}`,
+                `DESCRIPTION:${description}`,
+                `URL:${examUrl}`,
+                'BEGIN:VALARM',
+                'TRIGGER:-P1D',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:Reminder: ${summary} starts tomorrow`,
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const safeFile = (item.title || 'KTU_Exam').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 40);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${safeFile}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            window.KTUFlow?.capsule?.('success', 'Calendar file ready — tap Open to save');
+        }
+        window.downloadExamICS = downloadExamICS;
 
         function toggleFilterDrawer() {
             haptic(6);
@@ -575,8 +704,7 @@
             if (!userSem) return false;
             const semUpper = userSem.trim().toUpperCase();
             if (!/^S[1-8]$/.test(semUpper)) return false;
-            const course = getCourseFromTitle(item.title);
-            if (course !== 'BTECH') return false;
+            if (getCourseFromTitle(item.title) !== 'BTECH') return false;
             const combined = `${item.semester || ''} ${item.categoryBadge || ''} ${item.title || ''}`.toUpperCase();
             return new RegExp(`\\b${semUpper}\\b`).test(combined);
         }
@@ -601,7 +729,6 @@
             const acc = getSignedInAccount();
             const isPinned = Boolean(acc && getPinnedIds().includes(item.id));
             const safeId = escapeHTML(item.id || item.title || '');
-            const gcalUrl = buildGoogleCalendarUrl(item);
 
             let statusHTML = '';
             if (statusText === 'LIVE') {
@@ -625,12 +752,6 @@
             const semAttr = escapeHTML((item.semester || '').toUpperCase());
             const searchableText = escapeHTML(`${item.title || ''} ${item.semester || ''} ${item.scheme || ''} ${item.type || ''}`.toUpperCase());
 
-            const pinButtonHTML = acc ? `
-                <button type="button" onclick="togglePinExam('${safeId}')" title="${isPinned ? 'Unpin exam' : 'Pin to My Exams'}"
-                        class="w-8 h-8 rounded-xl ${isPinned ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-400/40' : 'bg-slate-900/[0.05] dark:bg-white/10 text-slate-400 hover:text-indigo-500 border-transparent'} border flex items-center justify-center transition active:scale-90 shrink-0">
-                    <i class="fas fa-thumbtack text-[11px]"></i>
-                </button>` : '';
-
             return `
                 <div class="timetable-card hybrid-card rounded-[2rem] flex flex-col relative overflow-hidden h-full group ${isPinnedSection ? 'ring-1 ring-indigo-500/25' : ''}" data-category="${catAttr}" data-sem="${semAttr}" data-course="${courseTag}" data-search="${searchableText}">
 
@@ -639,13 +760,10 @@
                     </div>
 
                     <div class="p-5 sm:p-6 flex-grow relative z-10 flex flex-col">
-                        <div class="flex items-start justify-between gap-2 mb-4">
-                            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
-                                <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm">${courseDisplay}</span>
-                                <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider border ${styles.bg} ${styles.text} ${styles.border}">${escapeHTML(item.semester || '')}</span>
-                                <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-slate-100/90 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">${escapeHTML(item.type || '')}</span>
-                            </div>
-                            ${pinButtonHTML}
+                        <div class="flex items-center flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
+                            <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm">${courseDisplay}</span>
+                            <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider border ${styles.bg} ${styles.text} ${styles.border}">${escapeHTML(item.semester || '')}</span>
+                            <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-slate-100/90 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">${escapeHTML(item.type || '')}</span>
                         </div>
 
                         <a href="${escapeHTML(item.viewLink || '#')}" class="block group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
@@ -669,12 +787,13 @@
                                     <span>View Timetable</span>
                                     <i class="fas fa-arrow-right text-[10px] opacity-85 transition-transform group-hover:translate-x-0.5"></i>
                                 </a>
-                                <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 w-11 h-11 bg-slate-100/90 dark:bg-white/10 hover:bg-indigo-600 text-slate-600 dark:text-slate-200 hover:text-white flex items-center justify-center rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all text-sm active:scale-95" title="Add to Google Calendar">
+                                <button type="button" onclick="downloadExamICS('${safeId}')" class="shrink-0 w-11 h-11 bg-slate-100/90 dark:bg-white/10 hover:bg-indigo-600 text-slate-600 dark:text-slate-200 hover:text-white flex items-center justify-center rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all text-sm active:scale-95" title="Add to Device Calendar">
                                     <i class="far fa-calendar-plus"></i>
-                                </a>
-                                <a href="${escapeHTML(item.pdfLink || '#')}" target="_blank" rel="noopener noreferrer" class="shrink-0 w-11 h-11 bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-600 text-indigo-600 dark:text-indigo-300 hover:text-white flex items-center justify-center rounded-2xl border border-indigo-200/80 dark:border-indigo-400/25 transition-all text-sm active:scale-95 shadow-sm" title="Direct PDF Download">
-                                    <i class="fas fa-file-pdf"></i>
-                                </a>
+                                </button>
+                                <button type="button" onclick="togglePinExam('${safeId}')" title="${isPinned ? 'Unpin from My Exams' : 'Pin to My Exams'}"
+                                        class="shrink-0 w-11 h-11 ${isPinned ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-400/50' : 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-400/25 hover:bg-indigo-600 hover:text-white'} flex items-center justify-center rounded-2xl border transition-all text-sm active:scale-95 shadow-sm">
+                                    <i class="fas fa-thumbtack"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1053,7 +1172,6 @@
 
             messaging = getMessaging(app);
 
-            // Foreground handler: shows alert if the student currently has timetable.html open
             onMessage(messaging, (payload) => {
                 const title = payload.notification?.title || payload.data?.title || 'Kerala Timetable Alert';
                 const body = payload.notification?.body || payload.data?.body || '';
@@ -1061,7 +1179,6 @@
                 window.KTUFlow?.capsule?.('alert', `${title}${body ? ' — ' + body : ''}`, link);
             });
 
-            // Show opt-in banner only if not yet prompted/granted/denied
             setTimeout(() => {
                 if (!localStorage.getItem('push_prompted') && Notification.permission === 'default') {
                     document.getElementById('push-notification-banner')?.classList.remove('translate-y-[200%]');
@@ -1088,7 +1205,6 @@
                     return;
                 }
 
-                // Register at root scope so mobile & desktop background pushes always resolve
                 const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
                 await navigator.serviceWorker.ready;
 
