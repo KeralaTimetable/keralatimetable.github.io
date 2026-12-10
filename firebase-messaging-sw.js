@@ -1,5 +1,5 @@
-importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js');
 
 firebase.initializeApp({
     apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
@@ -13,13 +13,45 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// This runs in the background to catch notifications when the website is closed
+// Runs when the browser/tab is closed or in the background
 messaging.onBackgroundMessage((payload) => {
-    console.log('[firebase-messaging-sw.js] Received background message ', payload);
-    const notificationTitle = payload.notification.title;
-    const notificationOptions = {
-        body: payload.notification.body,
-        icon: 'https://cdn-icons-png.flaticon.com/512/3234/3234972.png'
+    // Standard FCM `notification` payloads are auto-displayed by the browser;
+    // only call showNotification manually for `data`-only pushes.
+    if (payload.notification) return;
+
+    const title = payload.data?.title || 'Kerala Timetable Update';
+    const options = {
+        body: payload.data?.body || 'Tap to check the latest KTU update.',
+        icon: '/favicon.png',
+        badge: '/favicon.png',
+        data: {
+            url: payload.data?.url || 'https://keralatimetable.in/timetable.html'
+        }
     };
-    self.registration.showNotification(notificationTitle, notificationOptions);
+
+    self.registration.showNotification(title, options);
+});
+
+// Opens the target page when a student taps the mobile notification
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const targetUrl =
+        event.notification.data?.url ||
+        event.notification.data?.FCM_MSG?.fcmOptions?.link ||
+        event.notification.data?.FCM_MSG?.notification?.click_action ||
+        'https://keralatimetable.in/timetable.html';
+
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+            for (const client of windowClients) {
+                if (client.url === targetUrl && 'focus' in client) {
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
+        })
+    );
 });
