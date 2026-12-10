@@ -7,17 +7,22 @@
 
     <title>Events &amp; Quizzes | Kerala Timetable</title>
     <link rel="canonical" href="https://keralatimetable.in/events/" />
-    <meta name="description" content="Discover Kerala Timetable online quizzes, KTU tech-fests, workshops, hackathons, and activity-point events across Kerala.">
+    <meta name="description" content="Discover Kerala Timetable online quizzes, KTU tech-fests, gaming tournaments, workshops, hackathons, and activity-point events across Kerala.">
     <link rel="icon" href="/favicon.png" type="image/png">
 
     <!-- Open Graph -->
     <meta property="og:title" content="Events & Quizzes | Kerala Timetable">
-    <meta property="og:description" content="Online quizzes, hackathons, workshops, and KTU Activity Point events in one place.">
+    <meta property="og:description" content="Online quizzes, gaming tournaments, hackathons, workshops, and KTU Activity Point events in one place.">
     <meta property="og:url" content="https://keralatimetable.in/events/">
     <meta property="og:type" content="website">
 
-    <!-- Shared Assets -->
-    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <!-- Shared Assets (Class-Based Dark Mode Sync) -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -53,76 +58,10 @@
                 radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.13) 0px, transparent 52%);
         }
 
-        /* ============================================================== */
-        /* OPENBLAST OPTICAL LIQUID GLASS ENGINE (.glass-pill)            */
-        /* ============================================================== */
-        .glass-pill {
-            isolation: isolate;
-            position: relative;
-        }
-        .glass-pill::before,
-        .glass-pill::after {
-            content: "";
-            border-radius: inherit;
-            pointer-events: none;
-            position: absolute;
-            inset: 0;
-        }
-        /* Fallback for Safari / Firefox */
-        .glass-pill::before {
-            z-index: -1;
-            background-color: var(--glassMaterialBackground);
-            -webkit-backdrop-filter: saturate(1.9) blur(28px);
-            backdrop-filter: saturate(1.9) blur(28px);
-            box-shadow: 0 12px 32px var(--glassMaterialShadowColor);
-            background-image: linear-gradient(#ffffff16, #0000 55%);
-        }
-        /* Active True Optical Refraction State (Chromium via JS) */
-        .glass-pill[data-liquid] {
-            background: transparent !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border-color: transparent !important;
-        }
-        .glass-pill[data-liquid]::before {
-            z-index: -1;
-            -webkit-backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
-            backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
-            background-color: color-mix(in srgb, var(--glassMaterialBackground) 52%, transparent) !important;
-            background-image: linear-gradient(#ffffff1a, #0000 45%) !important;
-            box-shadow: 0 12px 34px var(--glassMaterialShadowColor) !important;
-        }
-        /* 4-Layer Specular Rim Highlight (Light Mode) */
-        .glass-pill::after,
-        .glass-pill[data-liquid]::after {
-            content: "";
-            border-radius: inherit;
-            pointer-events: none;
-            opacity: 1;
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            box-shadow:
-                inset 1.5px 1.5px 0 -0.5px #fffffff2,
-                inset -1.5px -1.5px 0 -0.5px #fff9,
-                inset 0 0 0 0.5px #00000014,
-                inset 0 0 14px #fff3 !important;
-        }
-        /* 4-Layer Specular Rim Highlight (Dark Mode) */
-        html.dark .glass-pill::after,
-        html.dark .glass-pill[data-liquid]::after,
-        [data-appearance="dark"] .glass-pill[data-liquid]::after {
-            box-shadow:
-                inset 1.5px 1.5px 0 -0.5px #fff9,
-                inset -1.5px -1.5px 0 -0.5px #ffffff4d,
-                inset 0 0 14px #ffffff12 !important;
-        }
-
         /* Background Stage Recede (ColorOS Depth Effect) */
         #events-stage {
             transition: transform 0.42s var(--ease-coloros), filter 0.42s var(--ease-coloros), opacity 0.42s var(--ease-coloros);
             transform-origin: center top;
-            will-change: transform;
         }
         body.sheet-open #events-stage {
             transform: scale(0.965);
@@ -131,17 +70,19 @@
             pointer-events: none;
         }
 
-        /* Standard Frosted Surface (Cards / Containers) */
+        /* Standard Frosted Surface (GPU-friendly 14px blur) */
         .lg-surface {
-            background: rgba(255, 255, 255, 0.68);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
             border: 1px solid rgba(15, 23, 42, 0.08);
             border-top: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
         }
         html.dark .lg-surface {
-            background: rgba(15, 23, 42, 0.70);
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
             border: 1px solid rgba(255, 255, 255, 0.10);
             border-top: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55);
@@ -154,7 +95,7 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         html.dark .admin-input {
-            background: rgba(15, 23, 42, 0.75);
+            background: rgba(15, 23, 42, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: #f8fafc;
         }
@@ -184,7 +125,7 @@
             transition: max-width 0.46s var(--ease-coloros), opacity 0.32s var(--ease-coloros), transform 0.42s var(--ease-coloros), margin-left 0.35s var(--ease-coloros);
         }
         .filter-capsule[data-open="true"] .filter-expand-wrap {
-            max-width: 780px;
+            max-width: 920px;
             opacity: 1;
             transform: translateX(0);
             margin-left: 4px;
@@ -222,8 +163,7 @@
             background: #0f172a;
             border: 1px solid rgba(255, 255, 255, 0.78);
             box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.16), 0 1px 2px rgba(15, 23, 42, 0.04);
-            transition: transform 0.36s var(--ease-coloros), box-shadow 0.36s var(--ease-coloros), border-color 0.25s ease;
-            will-change: transform;
+            transition: transform 0.34s var(--ease-coloros), box-shadow 0.34s var(--ease-coloros), border-color 0.25s ease;
             -webkit-tap-highlight-color: transparent;
         }
         html.dark .event-card {
@@ -237,7 +177,7 @@
                 border-color: rgba(129, 140, 248, 0.5);
             }
             .event-card:hover .poster-main {
-                transform: scale(1.035);
+                transform: scale(1.03);
             }
         }
         .event-card:active {
@@ -250,8 +190,8 @@
             inset: 0;
             background-size: cover;
             background-position: center;
-            filter: blur(36px) saturate(185%) brightness(0.94);
-            transform: scale(1.24);
+            filter: blur(32px) saturate(180%) brightness(0.95);
+            transform: scale(1.2);
             pointer-events: none;
             z-index: 0;
         }
@@ -261,24 +201,24 @@
             z-index: 1;
             background: linear-gradient(
                 to bottom,
-                rgba(15, 23, 42, 0.06) 0%,
-                rgba(248, 250, 252, 0.62) 56%,
-                rgba(255, 255, 255, 0.88) 78%,
-                rgba(255, 255, 255, 0.94) 100%
+                rgba(15, 23, 42, 0.04) 0%,
+                rgba(248, 250, 252, 0.68) 60%,
+                rgba(255, 255, 255, 0.90) 80%,
+                rgba(255, 255, 255, 0.96) 100%
             );
             pointer-events: none;
         }
         html.dark .card-ambient-tint {
             background: linear-gradient(
                 to bottom,
-                rgba(2, 6, 23, 0.10) 0%,
-                rgba(15, 23, 42, 0.68) 56%,
-                rgba(15, 23, 42, 0.90) 78%,
-                rgba(15, 23, 42, 0.95) 100%
+                rgba(2, 6, 23, 0.08) 0%,
+                rgba(15, 23, 42, 0.72) 60%,
+                rgba(15, 23, 42, 0.92) 80%,
+                rgba(15, 23, 42, 0.96) 100%
             );
         }
 
-        /* Layer 1: Strict 16:9 Poster with Feathered Bottom Mask */
+        /* Layer 1: Strict 16:9 Poster with Bottom-Text Safe Feathering (92% -> 100%) */
         .poster-stage {
             position: relative;
             width: 100%;
@@ -291,9 +231,9 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            transition: transform 0.55s var(--ease-coloros);
-            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+            transition: transform 0.5s var(--ease-coloros);
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 92%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 92%, transparent 100%);
         }
         .poster-stage-clean .poster-main {
             -webkit-mask-image: none;
@@ -302,28 +242,28 @@
 
         @media (min-width: 1024px) {
             .featured-card .poster-main {
-                -webkit-mask-image: linear-gradient(to right, #000 0%, #000 80%, transparent 100%);
-                mask-image: linear-gradient(to right, #000 0%, #000 80%, transparent 100%);
+                -webkit-mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+                mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
             }
             .featured-card .card-ambient-tint {
                 background: linear-gradient(
                     to right,
                     rgba(15, 23, 42, 0.04) 0%,
-                    rgba(255, 255, 255, 0.80) 54%,
-                    rgba(255, 255, 255, 0.95) 100%
+                    rgba(255, 255, 255, 0.82) 56%,
+                    rgba(255, 255, 255, 0.96) 100%
                 );
             }
             html.dark .featured-card .card-ambient-tint {
                 background: linear-gradient(
                     to right,
                     rgba(2, 6, 23, 0.08) 0%,
-                    rgba(15, 23, 42, 0.78) 54%,
-                    rgba(15, 23, 42, 0.95) 100%
+                    rgba(15, 23, 42, 0.80) 56%,
+                    rgba(15, 23, 42, 0.96) 100%
                 );
             }
         }
 
-        /* Layer 2: Clean Info Dock sitting directly below the feathered fade */
+        /* Layer 2: Clean Info Dock sitting directly below the poster */
         .card-info-dock {
             position: relative;
             z-index: 3;
@@ -332,10 +272,10 @@
 
         /* Floating Micro-Pills over Poster */
         .poster-pill {
-            background: rgba(15, 23, 42, 0.58);
-            backdrop-filter: blur(12px) saturate(160%);
-            -webkit-backdrop-filter: blur(12px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(10px) saturate(160%);
+            -webkit-backdrop-filter: blur(10px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             color: #ffffff;
         }
         .poster-pill-official {
@@ -343,11 +283,11 @@
             border: 1px solid rgba(255, 255, 255, 0.28);
         }
         .poster-pill-live {
-            background: rgba(5, 150, 105, 0.88);
+            background: rgba(5, 150, 105, 0.90);
             border: 1px solid rgba(167, 243, 208, 0.4);
         }
         .poster-pill-soon {
-            background: rgba(217, 119, 6, 0.88);
+            background: rgba(217, 119, 6, 0.90);
             border: 1px solid rgba(253, 230, 138, 0.4);
         }
 
@@ -358,7 +298,7 @@
         }
         .card-reveal {
             opacity: 0;
-            animation: cardReveal 0.45s var(--ease-coloros) forwards;
+            animation: cardReveal 0.44s var(--ease-coloros) forwards;
         }
 
         /* ============================================================== */
@@ -382,16 +322,15 @@
 
         .sheet-panel {
             position: relative;
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(32px) saturate(190%);
-            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(26px) saturate(185%);
+            -webkit-backdrop-filter: blur(26px) saturate(185%);
             border: 1px solid rgba(255, 255, 255, 0.92);
             box-shadow: 0 32px 80px -16px rgba(15, 23, 42, 0.35);
-            will-change: transform, opacity;
-            transition: transform 0.42s var(--ease-coloros), opacity 0.32s var(--ease-coloros);
+            transition: transform 0.40s var(--ease-coloros), opacity 0.30s var(--ease-coloros);
         }
         html.dark .sheet-panel {
-            background: rgba(15, 23, 42, 0.91);
+            background: rgba(15, 23, 42, 0.94);
             border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow: 0 36px 90px -16px rgba(0, 0, 0, 0.8);
         }
@@ -403,7 +342,7 @@
             height: 240px;
             background-size: cover;
             background-position: center;
-            filter: blur(55px) saturate(190%);
+            filter: blur(50px) saturate(185%);
             opacity: 0.22;
             pointer-events: none;
             z-index: 0;
@@ -434,8 +373,8 @@
 
     <!-- Ambient Orbs -->
     <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-        <div class="absolute top-12 -left-24 w-72 h-72 md:w-[28rem] md:h-[28rem] bg-indigo-400/30 dark:bg-indigo-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[90px]"></div>
-        <div class="absolute bottom-8 -right-24 w-80 h-80 md:w-[30rem] md:h-[30rem] bg-purple-400/25 dark:bg-purple-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[95px]"></div>
+        <div class="ambient-orb absolute top-12 -left-24 w-72 h-72 md:w-[28rem] md:h-[28rem] bg-indigo-400/30 dark:bg-indigo-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[90px]"></div>
+        <div class="ambient-orb absolute bottom-8 -right-24 w-80 h-80 md:w-[30rem] md:h-[30rem] bg-purple-400/25 dark:bg-purple-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[95px]"></div>
     </div>
 
     <!-- Main Stage -->
@@ -476,8 +415,10 @@
                     <div class="filter-expand-wrap">
                         <div class="filter-scroll" id="filter-track">
                             <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="all" data-label="All" data-active="true">All</button>
-                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="official" data-label="KT Official" data-active="false">KT Official</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="official" data-label="Official" data-active="false">Official</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1" data-filter="prize" data-label="Prize Pool" data-active="false"><i class="fas fa-trophy text-[9px] text-amber-500"></i> Prize Pool</button>
                             <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="points" data-label="Activity Points" data-active="false">Activity Points</button>
+                            <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1" data-filter="gaming" data-label="Gaming" data-active="false"><i class="fas fa-gamepad text-[9px]"></i> Gaming</button>
                             <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="free" data-label="Free" data-active="false">Free</button>
                             <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="online" data-label="Online" data-active="false">Online</button>
                             <button type="button" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200" data-filter="offline" data-label="Offline" data-active="false">Offline</button>
@@ -559,7 +500,7 @@
                         <i class="fas fa-bullhorn"></i>
                     </div>
                     <div>
-                        <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">Host a Fest, Hackathon, or Workshop?</h2>
+                        <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">Host a Fest, Tournament, Hackathon, or Workshop?</h2>
                         <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
                             List your 16:9 event poster for free (college clubs) or book a Featured Spotlight.
                         </p>
@@ -647,11 +588,11 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
                                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Event Title *</label>
-                                    <input id="adm-title" type="text" required placeholder="e.g. KTU Tech & Logic Quiz" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                    <input id="adm-title" type="text" required placeholder="e.g. Game Vortex '27" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Organizer / Provider *</label>
-                                    <input id="adm-provider" type="text" required placeholder="e.g. Kerala Timetable Official" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Organizer / Club / College *</label>
+                                    <input id="adm-provider" type="text" required placeholder="e.g. PULSE · College of Engineering Adoor" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
                                 </div>
                             </div>
 
@@ -666,7 +607,45 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Deadline Text (Optional)</label>
-                                    <input id="adm-deadline" type="text" placeholder="e.g. Dec 18, 7:00 PM" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                    <input id="adm-deadline" type="text" placeholder="e.g. Feb 20, 10:00 PM" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                            </div>
+
+                            <!-- Event Type, Prize Pool, Format & Level (Supports Tournaments & Competitions) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Event Category</label>
+                                    <select id="adm-category" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                        <option value="quiz">Quiz</option>
+                                        <option value="gaming">Gaming / Esports</option>
+                                        <option value="hackathon">Hackathon</option>
+                                        <option value="workshop">Workshop / Bootcamp</option>
+                                        <option value="techfest">Tech Fest</option>
+                                        <option value="competition">Competition</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Prize Pool (Optional)</label>
+                                    <input id="adm-prize" type="text" placeholder="e.g. ₹3,000" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Participation Format</label>
+                                    <select id="adm-format" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                        <option value="">Not specified</option>
+                                        <option value="Individual">Individual</option>
+                                        <option value="Team">Team</option>
+                                        <option value="Individual / Team">Individual / Team</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Event Level</label>
+                                    <select id="adm-level" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                        <option value="">Standard</option>
+                                        <option value="State-Level">State-Level</option>
+                                        <option value="National-Level">National-Level</option>
+                                        <option value="Inter-College">Inter-College</option>
+                                        <option value="College-Level">College-Level</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -680,16 +659,21 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Venue / Platform</label>
-                                    <input id="adm-venue" type="text" placeholder="e.g. Online / Kochi" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                    <input id="adm-venue" type="text" placeholder="e.g. Online / CE Adoor" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Fee Label</label>
-                                    <input id="adm-price" type="text" value="Free" placeholder="Free or ₹150" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                    <input id="adm-price" type="text" value="Free" placeholder="Free or ₹50" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Activity Points</label>
-                                    <input id="adm-points" type="text" placeholder="e.g. Up to 20 Pts" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Activity Points Pill</label>
+                                    <input id="adm-points" type="text" placeholder="e.g. Group 1 Points / Up to 20 Pts" class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold">
                                 </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Scheme / Eligibility Note (Optional Highlight Banner)</label>
+                                <input id="adm-points-note" type="text" placeholder="e.g. State-Level Event | Participation Certificates eligible for KTU 2024 Scheme – Group 1 Activity Points." class="admin-input w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold">
                             </div>
 
                             <div>
@@ -699,7 +683,7 @@
 
                             <div>
                                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Full Description (Shown inside expanded sheet) *</label>
-                                <textarea id="adm-desc" rows="3" required placeholder="Key details, eligibility, prizes, schedule..." class="admin-input w-full rounded-xl p-3.5 text-xs font-semibold"></textarea>
+                                <textarea id="adm-desc" rows="3" required placeholder="Key details, rules, prizes, schedule..." class="admin-input w-full rounded-xl p-3.5 text-xs font-semibold"></textarea>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-4 pt-1">
@@ -713,7 +697,7 @@
                                     <input id="adm-ecert" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded"> E-Certificate Pill
                                 </label>
                                 <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
-                                    <input id="adm-official" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded"> KT Official Badge
+                                    <input id="adm-official" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded"> Official Badge
                                 </label>
                                 <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
                                     <input id="adm-featured" type="checkbox" class="w-4 h-4 accent-purple-600 rounded"> Pin Featured
@@ -759,7 +743,7 @@
     <!-- COLOROS EXPANDED POSTER-TINTED DETAIL SHEET                     -->
     <!-- =============================================================== -->
     <div id="event-sheet-overlay" class="sheet-overlay flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-hidden="true">
-        <div id="event-sheet-panel" class="sheet-panel w-full md:max-w-4xl max-h-[92dvh] md:max-h-[86dvh] rounded-t-[2rem] md:rounded-[2.25rem] overflow-hidden flex flex-col">
+        <div id="event-sheet-panel" class="sheet-panel w-full md:max-w-4xl max-h-[90vh] max-h-[92dvh] md:max-h-[86dvh] rounded-t-[2rem] md:rounded-[2.25rem] overflow-hidden flex flex-col">
             <!-- Poster-Tinted Mood Wash -->
             <div id="sheet-ambient-wash" aria-hidden="true"></div>
 
@@ -769,7 +753,7 @@
             </div>
 
             <!-- Scrollable Split Body -->
-            <div class="overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-12 relative z-10">
+            <div id="sheet-scroll-body" class="overflow-y-auto flex-grow min-h-0 grid grid-cols-1 md:grid-cols-12 relative z-10">
                 <!-- Left: Clean Unmasked 16:9 Poster -->
                 <div class="md:col-span-6 p-4 sm:p-6 md:pr-3 flex flex-col justify-center">
                     <div id="sheet-poster-stage" class="poster-stage poster-stage-clean rounded-2xl overflow-hidden shadow-lg group cursor-zoom-in bg-slate-900" title="Tap to view full poster">
@@ -803,6 +787,7 @@
                         </span>
                     </div>
 
+                    <!-- Dynamic Metadata Grid (Dates, Mode/Venue, Fee, Prize Pool, Format, Activity Points) -->
                     <div class="grid grid-cols-2 gap-2.5 mt-4">
                         <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
                             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Dates</p>
@@ -816,10 +801,24 @@
                             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Entry Fee</p>
                             <p id="sheet-price" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-0.5"></p>
                         </div>
+                        <div id="sheet-prize-tile" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-300">Prize Pool</p>
+                            <p id="sheet-prize" class="text-xs font-black text-amber-700 dark:text-amber-200 mt-0.5"></p>
+                        </div>
+                        <div id="sheet-format-tile" class="hidden p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Participation</p>
+                            <p id="sheet-format" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mt-0.5"></p>
+                        </div>
                         <div class="p-3 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/10">
                             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">KTU Activity Points</p>
                             <p id="sheet-points" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5"></p>
                         </div>
+                    </div>
+
+                    <!-- Scheme / Eligibility Note Banner -->
+                    <div id="sheet-points-note-wrap" class="hidden mt-3.5 px-3.5 py-2.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/25 text-[11px] font-bold text-indigo-800 dark:text-indigo-200 flex items-start gap-2 leading-relaxed">
+                        <i class="fas fa-award text-indigo-500 mt-0.5 shrink-0"></i>
+                        <span id="sheet-points-note"></span>
                     </div>
 
                     <div class="mt-4">
@@ -835,7 +834,7 @@
             </div>
 
             <!-- Sticky Action Footer (Bookmark + Add to Calendar + Share + CTA) -->
-            <div class="p-3.5 sm:px-6 border-t border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex items-center gap-2 shrink-0 relative z-10">
+            <div class="p-3.5 sm:px-6 border-t border-slate-200/70 dark:border-white/10 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md flex items-center gap-2 shrink-0 relative z-10">
                 <button type="button" id="sheet-save-btn" aria-label="Save event" title="Save event"
                         class="w-11 h-11 rounded-2xl bg-slate-900/[0.06] dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-90 shrink-0">
                     <i id="sheet-save-icon" class="far fa-bookmark text-sm"></i>
@@ -885,11 +884,11 @@
             </div>
 
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
-                Send your <strong class="text-slate-700 dark:text-slate-200">16:9 landscape poster (1920×1080 or 1280×720)</strong>, start &amp; end dates, registration link, fee, and KTU Activity Points info.
+                Send your <strong class="text-slate-700 dark:text-slate-200">16:9 landscape poster (1920×1080 or 1280×720)</strong>, dates, fee, prize pool (if any), participation format, registration link, and KTU Activity Points details.
             </p>
 
             <div class="space-y-3">
-                <a href="mailto:keralatimetable@gmail.com?subject=List%20Event%20on%20Kerala%20Timetable&body=Event%20Name%3A%0AOrganizer%20%2F%20College%3A%0ADates%20(Start%20-%20End)%3A%0AMode%20(Online%20%2F%20Offline%20%2B%20Venue)%3A%0AEntry%20Fee%20(Free%20or%20Amount)%3A%0AKTU%20Activity%20Points%3A%0ARegistration%20Link%3A%0A(Attach%2016%3A9%20Poster)"
+                <a href="mailto:keralatimetable@gmail.com?subject=List%20Event%20on%20Kerala%20Timetable&body=Event%20Name%3A%0AOrganizer%20%2F%20College%3A%0ACategory%20(Quiz%2FGaming%2FHackathon%2FWorkshop%2FFest)%3A%0ADates%20(Start%20-%20End)%3A%0AMode%20(Online%20%2F%20Offline%20%2B%20Venue)%3A%0AEntry%20Fee%20(Free%20or%20Amount)%3A%0APrize%20Pool%20(if%20any)%3A%0AFormat%20(Individual%20%2F%20Team)%3A%0AEvent%20Level%20%26%20KTU%20Activity%20Points%3A%0ARegistration%20Link%3A%0A(Attach%2016%3A9%20Poster)"
                    class="block p-4 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.06] hover:border-indigo-500/50 border border-slate-200/70 dark:border-white/10 transition group">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -924,221 +923,19 @@
         </div>
     </div>
 
-    <!-- Shared Navigation Script -->
-    <script src="/components.js?v=18" onerror="this.onerror=null;this.src='components.js';"></script>
+    <!-- Shared Navigation & 120fps Liquid Glass Script (v20) -->
+    <script src="/components.js?v=20" onerror="this.onerror=null;this.src='components.js';"></script>
     <script>
         if (typeof loadNavigation === 'function') {
             loadNavigation('events', '/', false);
         }
 
-        // ======================================================================
-        // OPENBLAST OPTICAL LIQUID GLASS ENGINE (DE-MINIFIED STANDALONE)
-        // ======================================================================
-        window.LiquidGlass = (function () {
-            const SVG_NS = 'http://www.w3.org/2000/svg';
-            let svgRoot = null;
-            const filterCache = new Map();
-            let filterCounter = 0;
-
-            function isChromium() {
-                if (navigator.userAgentData?.brands?.some(b => /Chromium|Chrome|Edge/i.test(b.brand))) {
-                    return true;
-                }
-                return /Chrome|CriOS|Edg|OPR|Brave/i.test(navigator.userAgent) && !/Firefox|FxiOS/i.test(navigator.userAgent);
-            }
-
-            // Circular Meniscus Normal Map: g = 1 - sqrt(1 - h^2)
-            function generateLensBytes(width, height, radius, bevel) {
-                const bytes = new Uint8ClampedArray(width * height * 4);
-                const halfW = width / 2;
-                const halfH = height / 2;
-                const r = Math.max(0, Math.min(radius, halfW, halfH));
-                const b = Math.max(1, Math.min(bevel, halfW, halfH));
-
-                for (let y = 0; y < height; y++) {
-                    for (let x = 0; x < width; x++) {
-                        const dx = x + 0.5 - halfW;
-                        const dy = y + 0.5 - halfH;
-                        const qx = Math.abs(dx) - (halfW - r);
-                        const qy = Math.abs(dy) - (halfH - r);
-
-                        let distFromEdge, nx = 0, ny = 0;
-                        if (qx > 0 && qy > 0) {
-                            const cornerDist = Math.hypot(qx, qy);
-                            distFromEdge = r - cornerDist;
-                            nx = (qx / cornerDist) * Math.sign(dx);
-                            ny = (qy / cornerDist) * Math.sign(dy);
-                        } else if (qx > qy) {
-                            distFromEdge = r - qx;
-                            nx = Math.sign(dx);
-                        } else {
-                            distFromEdge = r - qy;
-                            ny = Math.sign(dy);
-                        }
-
-                        const h = Math.min(1, Math.max(0, 1 - distFromEdge / b));
-                        const g = 1 - Math.sqrt(1 - h * h);
-
-                        const idx = (y * width + x) * 4;
-                        bytes[idx]     = Math.round(128 - nx * g * 127);
-                        bytes[idx + 1] = Math.round(128 - ny * g * 127);
-                        bytes[idx + 2] = 128;
-                        bytes[idx + 3] = 255;
-                    }
-                }
-                return bytes;
-            }
-
-            function createLensDataURL(width, height, radius, bevel) {
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return '';
-                ctx.putImageData(new ImageData(generateLensBytes(width, height, radius, bevel), width, height), 0, 0);
-                return canvas.toDataURL();
-            }
-
-            function ensureSvgContainer() {
-                if (svgRoot?.isConnected) return svgRoot;
-                svgRoot = document.createElementNS(SVG_NS, 'svg');
-                svgRoot.setAttribute('width', '0');
-                svgRoot.setAttribute('height', '0');
-                svgRoot.setAttribute('aria-hidden', 'true');
-                svgRoot.style.cssText = 'position:absolute;pointer-events:none;width:0;height:0;z-index:-9999;';
-                document.body.append(svgRoot);
-                return svgRoot;
-            }
-
-            function elNS(tag, attrs) {
-                const node = document.createElementNS(SVG_NS, tag);
-                for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-                return node;
-            }
-
-            function acquireFilter(width, height, radius, bevel, depth, chromatic = false) {
-                const key = `${width}x${height}r${radius}b${bevel}d${depth}c${chromatic ? 1 : 0}`;
-                const cached = filterCache.get(key);
-                if (cached) {
-                    cached.users++;
-                    return key;
-                }
-
-                const id = `ot-liquid-${filterCounter++}`;
-                const box = { x: 0, y: 0, width, height };
-                const filter = elNS('filter', {
-                    id,
-                    ...box,
-                    filterUnits: 'userSpaceOnUse',
-                    primitiveUnits: 'userSpaceOnUse',
-                    'color-interpolation-filters': 'sRGB'
-                });
-
-                const feImg = elNS('feImage', { ...box, result: 'map', preserveAspectRatio: 'none' });
-                feImg.setAttribute('href', createLensDataURL(width, height, radius, bevel));
-                filter.append(feImg);
-
-                if (chromatic) {
-                    const channels = [
-                        ['r', 1.00, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
-                        ['g', 0.93, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
-                        ['b', 0.86, '0 0 0 0 0  0 0 1 0 0  0 0 0 0 0  0 0 0 1 0']
-                    ];
-                    for (const [ch, ratio, matrix] of channels) {
-                        filter.append(
-                            elNS('feDisplacementMap', {
-                                in: 'SourceGraphic',
-                                in2: 'map',
-                                scale: depth * 2 * ratio,
-                                xChannelSelector: 'R',
-                                yChannelSelector: 'G',
-                                result: `${ch}-bent`
-                            }),
-                            elNS('feColorMatrix', { in: `${ch}-bent`, type: 'matrix', values: matrix, result: ch })
-                        );
-                    }
-                    filter.append(
-                        elNS('feBlend', { in: 'r', in2: 'g', mode: 'screen', result: 'rg' }),
-                        elNS('feBlend', { in: 'rg', in2: 'b', mode: 'screen' })
-                    );
-                } else {
-                    filter.append(
-                        elNS('feDisplacementMap', {
-                            in: 'SourceGraphic',
-                            in2: 'map',
-                            scale: depth * 2,
-                            xChannelSelector: 'R',
-                            yChannelSelector: 'G'
-                        })
-                    );
-                }
-
-                ensureSvgContainer().append(filter);
-                filterCache.set(key, { id, node: filter, users: 1 });
-                return key;
-            }
-
-            function releaseFilter(key) {
-                const cached = filterCache.get(key);
-                if (cached && --cached.users <= 0) {
-                    cached.node.remove();
-                    filterCache.delete(key);
-                }
-            }
-
-            function attach(element, { bevel = 18, depth = 18, chromatic = false } = {}) {
-                if (!element) return () => {};
-                element.classList.add('glass-pill');
-                if (!isChromium()) return () => {};
-
-                let currentKey = null;
-                let debounceTimer = null;
-
-                const update = () => {
-                    const w = Math.round(element.offsetWidth);
-                    const h = Math.round(element.offsetHeight);
-                    if (!w || !h) return;
-
-                    const cssRadius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
-                    const r = Math.round(Math.min(cssRadius, w / 2, h / 2));
-                    const nextKey = acquireFilter(w, h, r, bevel, depth, chromatic);
-
-                    if (currentKey) releaseFilter(currentKey);
-                    currentKey = nextKey;
-
-                    element.style.setProperty('--liquid-filter', `url(#${filterCache.get(nextKey).id})`);
-                    element.dataset.liquid = '';
-                };
-
-                const scheduleUpdate = () => {
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(update, 45);
-                };
-
-                update();
-                const ro = new ResizeObserver(scheduleUpdate);
-                ro.observe(element);
-
-                return () => {
-                    clearTimeout(debounceTimer);
-                    ro.disconnect();
-                    if (currentKey) releaseFilter(currentKey);
-                    element.style.removeProperty('--liquid-filter');
-                    delete element.dataset.liquid;
-                };
-            }
-
-            function init(selector = '.glass-pill', options = {}) {
-                document.querySelectorAll(selector).forEach(el => attach(el, options));
-            }
-
-            return { attach, init };
-        })();
-
-        // Attach OpenBlast Optical Refraction to floating controls
+        // Reuse the optimized 120fps OpenBlast Liquid Glass engine from components.js
         requestAnimationFrame(() => {
-            LiquidGlass.attach(document.getElementById('filter-capsule'), { bevel: 18, depth: 18, chromatic: false });
-            LiquidGlass.attach(document.getElementById('open-host-sheet-btn'), { bevel: 16, depth: 16, chromatic: false });
+            if (window.KTULiquidGlass?.attachLiquidPill) {
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('filter-capsule'), 18, 18);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('open-host-sheet-btn'), 16, 16);
+            }
         });
     </script>
 
@@ -1167,11 +964,21 @@
         const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
         const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
 
+        const CATEGORY_LABELS = {
+            quiz: 'Quiz',
+            gaming: 'Gaming',
+            hackathon: 'Hackathon',
+            workshop: 'Workshop',
+            techfest: 'Tech Fest',
+            competition: 'Competition'
+        };
+
         const FALLBACK_EVENTS = [
             {
-                id: "kt-monthly-quiz-dec",
+                id: "monthly-quiz-dec",
                 title: "KTU Engineering Tech & Logic Online Quiz",
                 provider: "Kerala Timetable Official",
+                category: "quiz",
                 official: true,
                 featured: true,
                 poster: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1280&h=720&q=80",
@@ -1182,8 +989,12 @@
                 venue: "Online (Kerala Timetable Account)",
                 isFree: true,
                 priceText: "Free",
+                prizePool: "",
+                format: "Individual",
+                level: "State-Level",
                 eCertificate: true,
                 activityPoints: "Up to 10 Pts",
+                pointsNote: "",
                 hasActivityPoints: true,
                 description: "Test your core engineering fundamentals, aptitude, and tech awareness in Kerala Timetable's member-only timed online quiz. Top scorers appear on the live leaderboard and receive verifiable digital certificates.",
                 registerUrl: "https://account.keralatimetable.in/"
@@ -1203,15 +1014,23 @@
 
         // User & Saved Bookmarks State
         let currentUser = null;
-        let currentUsername = '';
+        let accountSession = window.KTUFlow?.getAccountSession?.() || null;
         let savedEventIds = new Set(loadLocalSaved());
 
+        function getActiveUsername() {
+            return accountSession?.username || '';
+        }
+
+        window.addEventListener('pageshow', () => {
+            accountSession = window.KTUFlow?.getAccountSession?.() || null;
+        });
+
         function loadLocalSaved() {
-            try { return JSON.parse(localStorage.getItem('kt_saved_events') || '[]'); }
+            try { return JSON.parse(localStorage.getItem('kerala_timetable_saved_events') || localStorage.getItem('kt_saved_events') || '[]'); }
             catch (_) { return []; }
         }
         function saveLocalSaved() {
-            try { localStorage.setItem('kt_saved_events', JSON.stringify([...savedEventIds])); }
+            try { localStorage.setItem('kerala_timetable_saved_events', JSON.stringify([...savedEventIds])); }
             catch (_) {}
         }
 
@@ -1270,7 +1089,7 @@
             return null;
         }
 
-        // Google Calendar Deep-Link Builder (Used inside Detail Sheet)
+        // Google Calendar Deep-Link Builder (Detail Sheet Only)
         function buildGoogleCalendarUrl(ev) {
             const toGCalDate = (dateStr, addDays = 0) => {
                 const d = new Date(dateStr + 'T00:00:00');
@@ -1286,6 +1105,7 @@
             const eventLink = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(ev.id)}`;
             const details = [
                 ev.description || '',
+                ev.prizePool ? `\nPrize Pool: ${ev.prizePool}` : '',
                 ev.registerUrl ? `\nRegister: ${ev.registerUrl}` : '',
                 `\nDetails: ${eventLink}`
             ].join('').trim();
@@ -1301,7 +1121,7 @@
         }
 
         // ======================================================================
-        // COMPACT 16:9 CARD TEMPLATE (TITLE BELOW FADE + DESKTOP SPOTLIGHT FIX)
+        // COMPACT 16:9 CARD TEMPLATE (SUPPORTS PRIZE POOL, FORMAT & LEVEL)
         // ======================================================================
         function buildHighlightPills(ev) {
             const pills = [];
@@ -1311,13 +1131,18 @@
                 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-black">Free</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 text-[10px] font-black">${escapeHTML(priceLabel)}</span>`);
 
-            if (ev.hasActivityPoints && ev.activityPoints) {
-                pills.push(`<span class="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25 text-[10px] font-black inline-flex items-center gap-1"><i class="fas fa-award text-[9px]"></i> ${escapeHTML(ev.activityPoints)}</span>`);
+            if (ev.prizePool) {
+                pills.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35 text-[10px] font-black inline-flex items-center gap-1"><i class="fas fa-trophy text-[9px]"></i> ${escapeHTML(ev.prizePool)}</span>`);
             }
 
-            const hasCert = ev.eCertificate || (ev.activityPoints && ev.activityPoints.toLowerCase().includes('cert'));
-            if (hasCert) {
+            if (ev.hasActivityPoints && ev.activityPoints) {
+                pills.push(`<span class="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25 text-[10px] font-black inline-flex items-center gap-1"><i class="fas fa-award text-[9px]"></i> ${escapeHTML(ev.activityPoints)}</span>`);
+            } else if (ev.eCertificate) {
                 pills.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[10px] font-black inline-flex items-center gap-1"><i class="fas fa-certificate text-[9px]"></i> E-Certificate</span>`);
+            }
+
+            if (ev.format) {
+                pills.push(`<span class="px-2 py-0.5 rounded-full bg-slate-900/[0.06] dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold">${escapeHTML(ev.format)}</span>`);
             }
 
             return pills.join('');
@@ -1339,8 +1164,10 @@
             const isSaved = savedEventIds.has(ev.id);
 
             const leftPill = ev.official
-                ? `<span class="poster-pill poster-pill-official px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide flex items-center gap-1"><i class="fas fa-bolt text-[9px]"></i> KT Official</span>`
-                : (isFeatured ? `<span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1"><i class="fas fa-star text-amber-300 text-[9px]"></i> Featured</span>` : '');
+                ? `<span class="poster-pill poster-pill-official px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide flex items-center gap-1"><i class="fas fa-bolt text-[9px]"></i> Official</span>`
+                : (ev.level
+                    ? `<span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1">${escapeHTML(ev.level)}</span>`
+                    : (isFeatured ? `<span class="poster-pill px-2.5 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1"><i class="fas fa-star text-amber-300 text-[9px]"></i> Featured</span>` : ''));
 
             const rightPill = buildRightPosterPill(ev);
             const highlightPills = buildHighlightPills(ev);
@@ -1360,7 +1187,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="lg:col-span-5 card-info-dock px-3.5 pb-3.5 pt-2 lg:p-7 flex flex-col justify-between gap-2.5">
+                    <div class="lg:col-span-5 card-info-dock px-3.5 pb-3.5 pt-2.5 lg:p-7 flex flex-col justify-between gap-2.5">
                         <div>
                             <span class="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
                                 <i class="fas fa-sparkles text-[9px]"></i> Featured Spotlight
@@ -1401,7 +1228,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-info-dock px-3.5 pb-3 pt-2 flex-grow flex flex-col justify-between gap-2">
+                <div class="card-info-dock px-3.5 pb-3 pt-2.5 flex-grow flex flex-col justify-between gap-2">
                     <div>
                         <h3 class="text-[14px] font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-2">${escapeHTML(ev.title)}</h3>
                         <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -1436,8 +1263,7 @@
         filterToggleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             haptic(8);
-            const currentlyOpen = filterCapsule.dataset.open === 'true';
-            setFilterOpen(!currentlyOpen);
+            setFilterOpen(filterCapsule.dataset.open !== 'true');
         });
 
         document.addEventListener('click', (e) => {
@@ -1470,7 +1296,9 @@
 
         function matchesFilter(ev) {
             if (activeFilter === 'official' && !ev.official) return false;
+            if (activeFilter === 'prize' && !ev.prizePool) return false;
             if (activeFilter === 'points' && !ev.hasActivityPoints) return false;
+            if (activeFilter === 'gaming' && (ev.category || '').toLowerCase() !== 'gaming') return false;
             if (activeFilter === 'free' && !ev.isFree) return false;
             if (activeFilter === 'online' && (ev.mode || '').toLowerCase() !== 'online') return false;
             if (activeFilter === 'offline' && (ev.mode || '').toLowerCase() !== 'offline') return false;
@@ -1548,6 +1376,7 @@
         }
 
         document.getElementById('toggle-past-btn').addEventListener('click', () => {
+            haptic(6);
             const grid = document.getElementById('past-events-grid');
             const chevron = document.getElementById('past-chevron');
             const opening = grid.classList.contains('hidden');
@@ -1593,8 +1422,8 @@
         });
 
         async function recordEventView(eventId) {
-            if (!eventId || eventId === 'kt-monthly-quiz-dec') return;
-            const key = `kt_ev_viewed_${eventId}`;
+            if (!eventId || eventId === 'monthly-quiz-dec') return;
+            const key = `ev_viewed_${eventId}`;
             if (sessionStorage.getItem(key)) return;
             sessionStorage.setItem(key, '1');
             try {
@@ -1623,8 +1452,11 @@
 
         function openEventSheet(ev, triggerEl = null) {
             currentSheetEvent = ev;
+            accountSession = window.KTUFlow?.getAccountSession?.() || accountSession;
 
-            // Poster-tinted ambient wash
+            const scrollBody = document.getElementById('sheet-scroll-body');
+            if (scrollBody) scrollBody.scrollTop = 0;
+
             sheetWash.style.backgroundImage = ev.poster ? `url('${ev.poster.replace(/'/g, "\\'")}')` : 'none';
 
             const posterImg = document.getElementById('sheet-poster-img');
@@ -1634,7 +1466,11 @@
             const badges = [];
             const urgency = getUrgencyStatus(ev);
             if (urgency) badges.push(`<span class="px-2.5 py-0.5 rounded-full ${urgency.cls} text-white text-[10px] font-black inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>${escapeHTML(urgency.label)}</span>`);
-            if (ev.official) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">KT Official</span>`);
+            if (ev.official) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">Official</span>`);
+            if (ev.category && CATEGORY_LABELS[ev.category]) {
+                badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[10px] font-black">${escapeHTML(CATEGORY_LABELS[ev.category])}</span>`);
+            }
+            if (ev.level) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-black">${escapeHTML(ev.level)}</span>`);
             badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold capitalize">${escapeHTML(ev.mode || 'Online')}</span>`);
             if (ev.eCertificate) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">E-Certificate</span>`);
             if (isEventPast(ev)) badges.push(`<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">Ended</span>`);
@@ -1648,6 +1484,33 @@
             document.getElementById('sheet-points').textContent = ev.activityPoints || 'Not specified';
             document.getElementById('sheet-desc').textContent = ev.description || 'Details will be shared by the organizer.';
 
+            // Prize Pool Tile
+            const prizeTile = document.getElementById('sheet-prize-tile');
+            if (ev.prizePool) {
+                document.getElementById('sheet-prize').textContent = ev.prizePool;
+                prizeTile.classList.remove('hidden');
+            } else {
+                prizeTile.classList.add('hidden');
+            }
+
+            // Format Tile (Individual / Team)
+            const formatTile = document.getElementById('sheet-format-tile');
+            if (ev.format) {
+                document.getElementById('sheet-format').textContent = ev.format;
+                formatTile.classList.remove('hidden');
+            } else {
+                formatTile.classList.add('hidden');
+            }
+
+            // Scheme / Eligibility Note Banner
+            const noteWrap = document.getElementById('sheet-points-note-wrap');
+            if (ev.pointsNote) {
+                document.getElementById('sheet-points-note').textContent = ev.pointsNote;
+                noteWrap.classList.remove('hidden');
+            } else {
+                noteWrap.classList.add('hidden');
+            }
+
             const deadlineWrap = document.getElementById('sheet-deadline-wrap');
             if (ev.deadline) {
                 document.getElementById('sheet-deadline').textContent = `Registration closes: ${ev.deadline}`;
@@ -1656,20 +1519,26 @@
                 deadlineWrap.classList.add('hidden');
             }
 
-            // Add to Google Calendar button (Detail Sheet only)
+            // Add to Google Calendar (Detail Sheet only)
             document.getElementById('sheet-calendar-btn').href = buildGoogleCalendarUrl(ev);
 
-            // Account-aware CTA
+            // Account-aware CTA (Reads shared cross-subdomain session with zero relogin)
             const ctaBtn = document.getElementById('sheet-cta-btn');
             const ctaLabel = document.getElementById('sheet-cta-label');
-            ctaBtn.href = ev.registerUrl || '#';
+            const activeUsername = getActiveUsername();
+            const eventDeepLink = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(ev.id)}`;
+
             if (isEventPast(ev)) {
+                ctaBtn.href = ev.registerUrl || '#';
                 ctaLabel.textContent = 'View Event Page';
-            } else if (ev.official && currentUsername) {
-                ctaLabel.textContent = `Enter as @${currentUsername}`;
-            } else if (ev.official) {
-                ctaLabel.textContent = 'Enter with KT Account';
+            } else if (ev.official && activeUsername) {
+                ctaBtn.href = ev.registerUrl || '#';
+                ctaLabel.textContent = `Enter as @${activeUsername}`;
+            } else if (ev.official && window.KTUFlow?.getAccountLoginUrl) {
+                ctaBtn.href = window.KTUFlow.getAccountLoginUrl({ returnTo: eventDeepLink, from: ev.title || 'Events' });
+                ctaLabel.textContent = 'Sign in with Account';
             } else {
+                ctaBtn.href = ev.registerUrl || '#';
                 ctaLabel.textContent = 'Register Now';
             }
 
@@ -1757,7 +1626,7 @@
         document.getElementById('close-lightbox-btn').addEventListener('click', closeLightbox);
         lightbox.addEventListener('click', closeLightbox);
 
-        // WhatsApp-Formatted Share
+        // WhatsApp-Formatted Share (Includes Prize Pool, Format & Level)
         document.getElementById('sheet-share-btn').addEventListener('click', async () => {
             if (!currentSheetEvent) return;
             haptic(8);
@@ -1765,11 +1634,13 @@
             const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(ev.id)}`;
             const perks = [
                 ev.isFree ? 'Free' : (ev.priceText || 'Paid'),
+                ev.prizePool ? `Prize Pool: ${ev.prizePool}` : null,
+                ev.format ? ev.format : null,
                 ev.hasActivityPoints && ev.activityPoints ? ev.activityPoints : null,
                 ev.eCertificate ? 'E-Certificate' : null
             ].filter(Boolean).join(' · ');
 
-            const shareText = `📌 *${ev.title}*\n🏢 ${ev.provider || 'Kerala Timetable'}\n📅 ${formatDateRange(ev.startDate, ev.endDate)} (${ev.mode === 'offline' ? 'Offline' : 'Online'})\n✨ ${perks}\n\nCheck details & register:\n${shareUrl}`;
+            const shareText = `📌 *${ev.title}*${ev.level ? ` (${ev.level})` : ''}\n🏢 ${ev.provider || 'Kerala Timetable'}\n📅 ${formatDateRange(ev.startDate, ev.endDate)} (${ev.mode === 'offline' ? 'Offline' : 'Online'})\n✨ ${perks}\n\nCheck details & register:\n${shareUrl}`;
 
             if (navigator.share) {
                 try {
@@ -1801,7 +1672,7 @@
         hostOverlay.addEventListener('click', e => { if (e.target === hostOverlay) closeHostSheet(); });
 
         // ======================================================================
-        // AUTH STATE (CLOUD BOOKMARKS + @USERNAME + ADMIN PORTAL)
+        // AUTH STATE (CLOUD BOOKMARKS + ADMIN PORTAL)
         // ======================================================================
         const adminPanel = document.getElementById('admin-panel');
         const adminAuthBox = document.getElementById('admin-auth-box');
@@ -1843,14 +1714,11 @@
 
         onAuthStateChanged(auth, async (user) => {
             currentUser = user || null;
-            currentUsername = '';
 
             if (user) {
-                // Load @username & cloud saved_events
                 try {
                     const snap = await get(ref(db, `users/${user.uid}`));
                     const profile = snap.val();
-                    if (profile?.username) currentUsername = profile.username;
                     if (profile?.saved_events && typeof profile.saved_events === 'object') {
                         Object.keys(profile.saved_events).forEach(id => savedEventIds.add(id));
                         saveLocalSaved();
@@ -1858,7 +1726,6 @@
                     }
                 } catch (_) {}
 
-                // Admin unlock
                 if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
                     adminAuthBox.classList.add('hidden');
                     adminWorkspace.classList.remove('hidden');
@@ -1975,10 +1842,15 @@
                 startDate: document.getElementById('adm-start').value,
                 endDate: document.getElementById('adm-end').value,
                 deadline: document.getElementById('adm-deadline').value.trim(),
+                category: document.getElementById('adm-category').value,
+                prizePool: document.getElementById('adm-prize').value.trim(),
+                format: document.getElementById('adm-format').value,
+                level: document.getElementById('adm-level').value,
                 mode: document.getElementById('adm-mode').value,
                 venue: document.getElementById('adm-venue').value.trim(),
                 priceText: document.getElementById('adm-price').value.trim() || 'Free',
                 activityPoints: document.getElementById('adm-points').value.trim(),
+                pointsNote: document.getElementById('adm-points-note').value.trim(),
                 registerUrl: document.getElementById('adm-url').value.trim(),
                 description: document.getElementById('adm-desc').value.trim(),
                 isFree: document.getElementById('adm-is-free').checked,
@@ -2023,7 +1895,7 @@
                         <img src="${escapeHTML(ev.poster)}" alt="" class="w-16 h-9 rounded-lg object-cover shrink-0 bg-slate-800">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHTML(ev.title)}</p>
-                            <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate">${escapeHTML(ev.provider)} · ${escapeHTML(formatDateRange(ev.startDate, ev.endDate))}</p>
+                            <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate">${escapeHTML(ev.provider)} · ${escapeHTML(formatDateRange(ev.startDate, ev.endDate))}${ev.prizePool ? ` · ${escapeHTML(ev.prizePool)}` : ''}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -2043,10 +1915,15 @@
                     document.getElementById('adm-start').value = ev.startDate || '';
                     document.getElementById('adm-end').value = ev.endDate || '';
                     document.getElementById('adm-deadline').value = ev.deadline || '';
+                    document.getElementById('adm-category').value = ev.category || 'quiz';
+                    document.getElementById('adm-prize').value = ev.prizePool || '';
+                    document.getElementById('adm-format').value = ev.format || '';
+                    document.getElementById('adm-level').value = ev.level || '';
                     document.getElementById('adm-mode').value = ev.mode || 'online';
                     document.getElementById('adm-venue').value = ev.venue || '';
                     document.getElementById('adm-price').value = ev.priceText || 'Free';
                     document.getElementById('adm-points').value = ev.activityPoints || '';
+                    document.getElementById('adm-points-note').value = ev.pointsNote || '';
                     document.getElementById('adm-url').value = ev.registerUrl || '';
                     document.getElementById('adm-desc').value = ev.description || '';
                     document.getElementById('adm-is-free').checked = Boolean(ev.isFree);
