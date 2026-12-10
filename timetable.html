@@ -508,6 +508,7 @@
         const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
         const timetablesData = window.timetablesData || [];
         const PIN_STORAGE_PREFIX = 'kerala_timetable_pinned_tt_v1_';
+        const ICS_API_BASE = 'https://keralatimetable-ktu-papers-api.hf.space';
 
         function escapeHTML(str = '') {
             return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -586,81 +587,40 @@
         }
         window.togglePinExam = togglePinExam;
 
-        // Native .ics export so Realme Calendar, Samsung Calendar & Apple Calendar open directly
-        function formatICSDate(dateStr, addDays = 0) {
-            const d = new Date(dateStr);
-            if (isNaN(d)) return '';
-            d.setDate(d.getDate() + addDays);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}${m}${day}`;
-        }
-
-        function escapeICSText(str = '') {
-            return String(str)
-                .replace(/\\/g, '\\\\')
-                .replace(/\n/g, '\\n')
-                .replace(/,/g, '\\,')
-                .replace(/;/g, '\\;');
-        }
-
-        function downloadExamICS(examId) {
-            haptic(8);
+        // Opens /ics from Hugging Face Space so Android/iOS opens the calendar app chooser directly
+        function openDeviceCalendarDirect(examId) {
+            haptic(10);
             const item = timetablesData.find(t => String(t.id || t.title || '') === String(examId));
             if (!item) return;
 
-            const dtStart = formatICSDate(item.startDate, 0);
-            const dtEnd = formatICSDate(item.endDate || item.startDate, 1);
-            if (!dtStart || !dtEnd) return;
-
-            const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-            const uid = `ktu-${(item.id || dtStart).toString().replace(/[^a-zA-Z0-9_-]/g, '')}@keralatimetable.in`;
             const examUrl = `https://keralatimetable.in/${(item.viewLink || 'timetable.html').replace(/^\/+/, '')}`;
+            const params = new URLSearchParams({
+                title: item.title || 'KTU Examination',
+                start: item.startDate || '',
+                end: item.endDate || item.startDate || '',
+                scheme: item.scheme || 'APJAKTU',
+                uid_key: String(item.id || item.title || 'exam'),
+                url: examUrl
+            });
 
-            const summary = escapeICSText(item.title || 'KTU Examination');
-            const description = escapeICSText(
-                `KTU Exam Timetable (${item.scheme || 'APJAKTU'})\nView full schedule: ${examUrl}`
-            );
+            const httpsIcsUrl = `${ICS_API_BASE}/ics?${params.toString()}`;
+            const isAndroid = /Android/i.test(navigator.userAgent);
 
-            const icsContent = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Kerala Timetable//KTU Exam Radar//EN',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                'BEGIN:VEVENT',
-                `UID:${uid}`,
-                `DTSTAMP:${stamp}`,
-                `DTSTART;VALUE=DATE:${dtStart}`,
-                `DTEND;VALUE=DATE:${dtEnd}`,
-                `SUMMARY:${summary}`,
-                `DESCRIPTION:${description}`,
-                `URL:${examUrl}`,
-                'BEGIN:VALARM',
-                'TRIGGER:-P1D',
-                'ACTION:DISPLAY',
-                `DESCRIPTION:Reminder: ${summary} starts tomorrow`,
-                'END:VALARM',
-                'END:VEVENT',
-                'END:VCALENDAR'
-            ].join('\r\n');
+            window.KTUFlow?.capsule?.('info', 'Opening calendar app...');
 
-            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const safeFile = (item.title || 'KTU_Exam').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 40);
+            if (isAndroid) {
+                const withoutScheme = httpsIcsUrl.replace(/^https?:\/\//i, '');
+                const intentUrl = `intent://${withoutScheme}#Intent;scheme=https;type=text/calendar;end`;
+                window.location.href = intentUrl;
 
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${safeFile}.ics`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            window.KTUFlow?.capsule?.('success', 'Calendar file ready — tap Open to save');
+                setTimeout(() => {
+                    if (!document.hidden) window.location.href = httpsIcsUrl;
+                }, 650);
+            } else {
+                window.location.href = httpsIcsUrl;
+            }
         }
-        window.downloadExamICS = downloadExamICS;
+        window.openDeviceCalendarDirect = openDeviceCalendarDirect;
 
         function toggleFilterDrawer() {
             haptic(6);
@@ -686,7 +646,7 @@
             const sem = (semesterStr || '').toUpperCase();
             if (sem.includes('S1') || sem.includes('S2')) return { bg: 'bg-indigo-100 dark:bg-indigo-500/20', text: 'text-indigo-700 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-400/30' };
             if (sem.includes('S3') || sem.includes('S4')) return { bg: 'bg-emerald-100 dark:bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-400/30' };
-            if (sem.includes('S5') || sem.includes('S6')) return { bg: 'bg-amber-100 dark:bg-amber-500/20', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-400/30' };
+            if (sem.includes('S5') || sem.includes('S6')) return { bg: 'bg-amber-100 dark:bg-amber-500/20', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-indigo-400/30' };
             if (sem.includes('S7') || sem.includes('S8')) return { bg: 'bg-rose-100 dark:bg-rose-500/20', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-400/30' };
             return { bg: 'bg-slate-100 dark:bg-white/10', text: 'text-slate-700 dark:text-slate-200', border: 'border-slate-200 dark:border-white/15' };
         }
@@ -787,7 +747,7 @@
                                     <span>View Timetable</span>
                                     <i class="fas fa-arrow-right text-[10px] opacity-85 transition-transform group-hover:translate-x-0.5"></i>
                                 </a>
-                                <button type="button" onclick="downloadExamICS('${safeId}')" class="shrink-0 w-11 h-11 bg-slate-100/90 dark:bg-white/10 hover:bg-indigo-600 text-slate-600 dark:text-slate-200 hover:text-white flex items-center justify-center rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all text-sm active:scale-95" title="Add to Device Calendar">
+                                <button type="button" onclick="openDeviceCalendarDirect('${safeId}')" class="shrink-0 w-11 h-11 bg-slate-100/90 dark:bg-white/10 hover:bg-indigo-600 text-slate-600 dark:text-slate-200 hover:text-white flex items-center justify-center rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all text-sm active:scale-95" title="Add to Calendar">
                                     <i class="far fa-calendar-plus"></i>
                                 </button>
                                 <button type="button" onclick="togglePinExam('${safeId}')" title="${isPinned ? 'Unpin from My Exams' : 'Pin to My Exams'}"
