@@ -203,6 +203,52 @@
                 0 4px 14px rgba(0, 0, 0, 0.45);
         }
 
+        /* iPhone-Style Liquid Sliding Pill Glider (All Exams / Regular / Supply & Schemes) */
+        .ios-liquid-track {
+            position: relative;
+            isolation: isolate;
+        }
+        .ios-liquid-glider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #ffffff,
+                inset -1px -1px 0 -0.5px rgba(255, 255, 255, 0.8),
+                0 4px 12px -2px rgba(15, 23, 42, 0.14),
+                0 1px 3px rgba(15, 23, 42, 0.06);
+            transform: translate3d(var(--gx, 4px), 0, 0) scale(1);
+            transition:
+                transform 0.44s cubic-bezier(0.22, 1.24, 0.36, 1),
+                width 0.38s cubic-bezier(0.22, 1.15, 0.36, 1);
+            pointer-events: none;
+            z-index: 0;
+            will-change: transform, width;
+        }
+        .ios-liquid-glider.is-gliding {
+            transform: translate3d(var(--gx, 4px), 0, 0) scaleX(1.07) scaleY(0.93);
+        }
+        html.dark .ios-liquid-glider {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.42), rgba(79, 70, 229, 0.42));
+            box-shadow:
+                inset 1.2px 1.2px 0 -0.5px rgba(255, 255, 255, 0.48),
+                inset -1px -1px 0 -0.5px rgba(147, 197, 253, 0.25),
+                0 4px 14px rgba(0, 0, 0, 0.5);
+        }
+        .ios-liquid-btn {
+            position: relative;
+            z-index: 1;
+            transition: color 0.22s ease, transform 0.14s ease;
+        }
+        .ios-liquid-btn:active {
+            transform: scale(0.95);
+        }
+
         /* Specular Glass Containers & Cards */
         .real-glass {
             background: rgba(255, 255, 255, 0.62);
@@ -505,13 +551,13 @@
             </div>
         </div>
 
-        <!-- NEW: MY SEMESTER ONE-TAP SUBJECT BAR (Auto-populated from Account or Saved Browse) -->
+        <!-- MY SEMESTER ONE-TAP SUBJECT BAR (Auto-populated from Account or Saved Browse) -->
         <section id="my-semester-bar" class="hidden w-full max-w-2xl mb-6 z-20">
             <div class="real-glass rounded-2xl p-3.5 sm:p-4">
                 <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
-                        <p id="my-semester-label" class="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">Your Semester Subjects</p>
+                        <p id="my-semester-label" class="text-[11px] font-black tracking-wider text-slate-600 dark:text-slate-300 truncate"></p>
                     </div>
                     <button type="button" onclick="toggleTab('browse'); haptic(6);" class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Change</button>
                 </div>
@@ -519,9 +565,9 @@
             </div>
         </section>
 
-        <!-- Pinned, Recent & Trending Quick Searches -->
+        <!-- Pinned, Recent & Popular Quick Searches -->
         <div id="quick-chips-container" class="w-full max-w-2xl text-center mb-6 z-20">
-            <!-- NEW: Pinned Subjects -->
+            <!-- Pinned Subjects -->
             <div id="pinned-subjects-wrap" class="hidden mb-4">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <p class="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest flex items-center gap-1">
@@ -589,10 +635,10 @@
                 <p class="text-sm font-bold text-slate-600 dark:text-slate-300 animate-pulse font-mono-code">Fetching question papers...</p>
             </div>
 
-            <!-- Results Header & Filters -->
+            <!-- Results Header & Liquid Filters -->
             <div id="results-header" class="w-full flex flex-col gap-3.5 border-b border-slate-200/80 dark:border-white/10 pb-4 mb-6 hidden scroll-mt-20">
 
-                <!-- Top Row: Title, Count, Practiced Progress + Pin, Select All, Share -->
+                <!-- Top Row: Title, Count, Practiced Progress (Login-Only) + Pin, Select All, Share -->
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
@@ -620,26 +666,28 @@
                     </div>
                 </div>
 
-                <!-- Middle Row: Scheme Filters + Regular/Supply Filters + Sort Toggle -->
+                <!-- Middle Row: iPhone Liquid Scheme & Exam-Type Filters + Sort + Study Notes -->
                 <div class="flex flex-wrap items-center justify-between gap-2.5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <!-- Scheme Filters (Shown for broad text searches) -->
-                        <div id="scheme-filters" class="ios-segmented-track overflow-x-auto hide-scrollbar flex gap-1 p-1 rounded-full">
-                            <button type="button" onclick="setSchemeFilter('All')" id="btn-filter-all" class="ot-press px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-blue-600 shadow-sm whitespace-nowrap">All Schemes</button>
-                            <button type="button" onclick="setSchemeFilter('2024')" id="btn-filter-2024" class="ot-press px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">2024</button>
-                            <button type="button" onclick="setSchemeFilter('2019')" id="btn-filter-2019" class="ot-press px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">2019</button>
-                            <button type="button" onclick="setSchemeFilter('2015')" id="btn-filter-2015" class="ot-press px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">2015</button>
+                        <!-- Scheme Filters (Liquid Glider) -->
+                        <div id="scheme-filters" class="ios-segmented-track ios-liquid-track overflow-x-auto hide-scrollbar flex gap-1 p-1 rounded-full">
+                            <span id="scheme-glider" class="ios-liquid-glider" aria-hidden="true"></span>
+                            <button type="button" onclick="setSchemeFilter('All')" id="btn-filter-all" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold text-blue-600 dark:text-blue-300 whitespace-nowrap">All Schemes</button>
+                            <button type="button" onclick="setSchemeFilter('2024')" id="btn-filter-2024" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">2024</button>
+                            <button type="button" onclick="setSchemeFilter('2019')" id="btn-filter-2019" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">2019</button>
+                            <button type="button" onclick="setSchemeFilter('2015')" id="btn-filter-2015" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">2015</button>
                         </div>
 
-                        <!-- NEW: Exam Type Filter (All / Regular / Supply) -->
-                        <div id="examtype-filters" class="ios-segmented-track overflow-x-auto hide-scrollbar flex gap-1 p-1 rounded-full">
-                            <button type="button" onclick="setExamTypeFilter('All')" id="btn-type-all" class="ot-press px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-blue-600 shadow-sm whitespace-nowrap">All Exams</button>
-                            <button type="button" onclick="setExamTypeFilter('Regular')" id="btn-type-regular" class="ot-press px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Regular</button>
-                            <button type="button" onclick="setExamTypeFilter('Supply')" id="btn-type-supply" class="ot-press px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Supply</button>
+                        <!-- Exam Type Filter (iPhone Liquid Sliding Pill) -->
+                        <div id="examtype-filters" class="ios-segmented-track ios-liquid-track overflow-x-auto hide-scrollbar flex gap-1 p-1 rounded-full">
+                            <span id="examtype-glider" class="ios-liquid-glider" aria-hidden="true"></span>
+                            <button type="button" onclick="setExamTypeFilter('All')" id="btn-type-all" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold text-blue-600 dark:text-blue-300 whitespace-nowrap">All Exams</button>
+                            <button type="button" onclick="setExamTypeFilter('Regular')" id="btn-type-regular" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Regular</button>
+                            <button type="button" onclick="setExamTypeFilter('Supply')" id="btn-type-supply" class="ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Supply</button>
                         </div>
                     </div>
 
-                    <!-- Sort + Contextual Ecosystem Links -->
+                    <!-- Sort + Study Notes -->
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-sort-order" onclick="toggleSortOrder()" class="ot-press px-3 py-1.5 rounded-full bg-white/85 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <i class="fas fa-arrow-down-wide-short text-indigo-500"></i>
@@ -649,10 +697,6 @@
                         <a href="/notes.html" class="ot-press px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
                             <i class="fas fa-book-open text-[10px]"></i> Study Notes
                         </a>
-
-                        <a id="ctx-ask-doubt-link" href="/doubts/?ask=1" class="ot-press px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-400/25 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                            <i class="fas fa-comments text-[10px]"></i> Ask a Doubt
-                        </a>
                     </div>
                 </div>
             </div>
@@ -660,7 +704,7 @@
             <!-- Results Grid -->
             <div id="results-grid" class="w-full grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
 
-            <!-- NEW: Missing a Paper? Upload Loop Banner -->
+            <!-- Missing a Paper? Upload Loop Banner -->
             <div id="missing-paper-banner" class="hidden w-full mt-5 real-glass rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm shrink-0">
@@ -1020,10 +1064,90 @@
         let activeExamTypeFilter = 'All';
         let sortOrder = 'newest'; // 'newest' | 'oldest'
         let selectedHandles = new Set();
-        let practicedHandles = new Set(loadPracticedHandles());
+        let practicedHandles = new Set();
 
         // ======================================================================
-        // CATALOG LOADER (Fixed absolute path so /pyq/ never 404s to fallback)
+        // ACCOUNT SESSION & LOGIN-ONLY PRACTICE TRACKER
+        // ======================================================================
+        function getSignedInAccount() {
+            const s = window.KTUFlow?.getAccountSession?.() || null;
+            return (s && (s.username || s.uid || s.displayName)) ? s : null;
+        }
+
+        function getPracticedStorageKey() {
+            const acc = getSignedInAccount();
+            const idPart = acc ? String(acc.uid || acc.username || 'member').toLowerCase() : 'guest';
+            return `${PRACTICED_PAPERS_KEY}_${idPart}`;
+        }
+
+        function loadPracticedHandles() {
+            if (!getSignedInAccount()) return [];
+            try { return JSON.parse(safeGetStorage(getPracticedStorageKey(), '[]')); }
+            catch (_) { return []; }
+        }
+
+        function refreshPracticedForAccount() {
+            practicedHandles = new Set(loadPracticedHandles());
+            updatePracticedProgressUI();
+            if (currentQuery && currentSearchData.length > 0) {
+                renderGrid(currentQuery);
+            }
+        }
+
+        function togglePracticedPaper(handle, cardId) {
+            if (!getSignedInAccount()) {
+                haptic(10);
+                const loginUrl = window.KTUFlow?.getAccountLoginUrl
+                    ? window.KTUFlow.getAccountLoginUrl({ returnTo: window.location.href, from: 'PYQ Practice Tracker' })
+                    : 'https://account.keralatimetable.in/';
+                triggerCapsule('amber', 'Sign in to use the Practice checklist', loginUrl);
+                return;
+            }
+
+            haptic(8);
+            const willMark = !practicedHandles.has(handle);
+            if (willMark) practicedHandles.add(handle);
+            else practicedHandles.delete(handle);
+
+            safeSetStorage(getPracticedStorageKey(), JSON.stringify([...practicedHandles]));
+
+            const card = document.getElementById(cardId);
+            const btn = document.getElementById(`prac-${cardId}`);
+            if (card) card.classList.toggle('practiced-card', willMark);
+            if (btn) {
+                btn.className = willMark
+                    ? 'ot-press px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black flex items-center gap-1 shrink-0'
+                    : 'ot-press px-2.5 py-1 rounded-full bg-slate-900/[0.05] dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:text-emerald-600 text-[10px] font-bold flex items-center gap-1 shrink-0';
+                btn.innerHTML = willMark
+                    ? '<i class="fas fa-circle-check text-[10px]"></i> Practiced'
+                    : '<i class="far fa-circle-check text-[10px]"></i> Practice';
+            }
+            updatePracticedProgressUI();
+        }
+
+        function updatePracticedProgressUI() {
+            const badge = document.getElementById('practiced-progress-badge');
+            if (!badge) return;
+            if (!getSignedInAccount()) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const filtered = getFilteredPapers();
+            if (!filtered.length) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const doneCount = filtered.filter(p => practicedHandles.has(p.handle)).length;
+            if (doneCount > 0) {
+                badge.textContent = `${doneCount}/${filtered.length} Practiced ✓`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ======================================================================
+        // CATALOG LOADER (Absolute path so /pyq/ never 404s to fallback)
         // ======================================================================
         async function fetchCatalogData() {
             if (rawJsonData && !isUsingFallbackCatalog) return true;
@@ -1093,7 +1217,7 @@
         }
 
         // ======================================================================
-        // MY SEMESTER ONE-TAP SUBJECT BAR (Account Session OR Saved Browse)
+        // MY SEMESTER ONE-TAP SUBJECT BAR (Lowercase @username always enforced)
         // ======================================================================
         function renderMySemesterBar() {
             const bar = document.getElementById('my-semester-bar');
@@ -1105,9 +1229,8 @@
                 try { return JSON.parse(safeGetStorage(PROFILE_STORAGE_KEY, 'null')); }
                 catch (_) { return null; }
             })();
-            const session = window.KTUFlow?.getAccountSession?.() || null;
+            const session = getSignedInAccount();
 
-            // Prefer saved browse scheme/branch/sem; otherwise infer from signed-in account
             let scheme = savedBrowse?.scheme || '';
             let branch = savedBrowse?.branch || session?.branch || '';
             let sem = savedBrowse?.sem || session?.sem || '';
@@ -1124,8 +1247,15 @@
             }
 
             const sorted = [...subjects].sort((a, b) => (a.subject_name || '').localeCompare(b.subject_name || ''));
-            const handlePrefix = session?.username ? `@${session.username} · ` : '';
-            label.textContent = `${handlePrefix}${sem} ${branch} (${scheme} Scheme)`;
+            const cleanUsername = session?.username
+                ? session.username.trim().replace(/^@/, '').toLowerCase()
+                : '';
+
+            const handleHTML = cleanUsername
+                ? `<span class="normal-case lowercase font-extrabold text-indigo-600 dark:text-indigo-400">@${escapeHTML(cleanUsername)}</span> <span class="text-slate-400 mx-1">·</span> `
+                : '';
+
+            label.innerHTML = `${handleHTML}<span class="uppercase">${escapeHTML(sem)} ${escapeHTML(branch)} (${escapeHTML(scheme)} Scheme)</span>`;
 
             pillsEl.innerHTML = sorted.map(s => {
                 const code = (s.course_code || '').trim().toUpperCase();
@@ -1145,7 +1275,7 @@
         }
 
         // ======================================================================
-        // PERSISTENT BROWSE DROPDOWNS (Bug-Free: Never reduces subject list)
+        // PERSISTENT BROWSE DROPDOWNS (Bug-Free: Never shrinks subject list)
         // ======================================================================
         function saveBrowseProfile() {
             const profile = {
@@ -1271,7 +1401,6 @@
                 placeholder.disabled = true;
                 frag.appendChild(placeholder);
 
-                // Clone and sort cleanly without ever mutating rawJsonData
                 const subjects = rawSubjects
                     .filter(s => s && s.course_code)
                     .map(s => ({ course_code: s.course_code.trim().toUpperCase(), subject_name: s.subject_name || s.course_code }))
@@ -1291,7 +1420,6 @@
 
         function handleSubjectSelect() {
             haptic(6);
-            // Only save preference — never rebuild or shrink the dropdown options
             saveBrowseProfile();
         }
 
@@ -1402,53 +1530,6 @@
                     <i class="fas fa-history text-[10px] text-blue-400"></i> ${escapeHTML(code)}
                 </button>
             `).join('');
-        }
-
-        // ======================================================================
-        // PRACTICED REVISION TRACKER
-        // ======================================================================
-        function loadPracticedHandles() {
-            try { return JSON.parse(safeGetStorage(PRACTICED_PAPERS_KEY, '[]')); }
-            catch (_) { return []; }
-        }
-
-        function togglePracticedPaper(handle, cardId) {
-            haptic(8);
-            const willMark = !practicedHandles.has(handle);
-            if (willMark) practicedHandles.add(handle);
-            else practicedHandles.delete(handle);
-
-            safeSetStorage(PRACTICED_PAPERS_KEY, JSON.stringify([...practicedHandles]));
-
-            const card = document.getElementById(cardId);
-            const btn = document.getElementById(`prac-${cardId}`);
-            if (card) card.classList.toggle('practiced-card', willMark);
-            if (btn) {
-                btn.className = willMark
-                    ? 'ot-press px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black flex items-center gap-1'
-                    : 'ot-press px-2.5 py-1 rounded-full bg-slate-900/[0.05] dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:text-emerald-600 text-[10px] font-bold flex items-center gap-1';
-                btn.innerHTML = willMark
-                    ? '<i class="fas fa-check-circle text-[10px]"></i> Practiced'
-                    : '<i class="far fa-circle-check text-[10px]"></i> Practice';
-            }
-            updatePracticedProgressUI();
-        }
-
-        function updatePracticedProgressUI() {
-            const badge = document.getElementById('practiced-progress-badge');
-            if (!badge) return;
-            const filtered = getFilteredPapers();
-            if (!filtered.length) {
-                badge.classList.add('hidden');
-                return;
-            }
-            const doneCount = filtered.filter(p => practicedHandles.has(p.handle)).length;
-            if (doneCount > 0) {
-                badge.textContent = `${doneCount}/${filtered.length} Practiced ✓`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
         }
 
         // ======================================================================
@@ -1617,7 +1698,7 @@
         }
 
         // ======================================================================
-        // CORE SEARCH, REGULAR/SUPPLY DETECTION & CHRONOLOGICAL SORTING
+        // CORE SEARCH, LIQUID GLIDER FILTERS & CHRONOLOGICAL SORTING
         // ======================================================================
         function isCourseCode(query) {
             const clean = query.trim().replace(/[-\s]/g, '');
@@ -1651,11 +1732,25 @@
             return year * 100 + month;
         }
 
+        function moveLiquidGlider(gliderId, activeBtnEl, animateStretch = true) {
+            const glider = document.getElementById(gliderId);
+            if (!glider || !activeBtnEl || activeBtnEl.offsetWidth === 0) return;
+
+            glider.style.width = `${activeBtnEl.offsetWidth}px`;
+            glider.style.setProperty('--gx', `${activeBtnEl.offsetLeft}px`);
+
+            if (animateStretch) {
+                glider.classList.add('is-gliding');
+                clearTimeout(glider._stretchTimer);
+                glider._stretchTimer = setTimeout(() => glider.classList.remove('is-gliding'), 140);
+            }
+        }
+
         function setSchemeFilter(filterType) {
             haptic(6);
             activeSchemeFilter = filterType;
             selectedHandles.clear();
-            updateFilterUI();
+            updateFilterUI(true);
             renderGrid(currentQuery);
         }
 
@@ -1663,7 +1758,7 @@
             haptic(6);
             activeExamTypeFilter = type;
             selectedHandles.clear();
-            updateFilterUI();
+            updateFilterUI(true);
             renderGrid(currentQuery);
         }
 
@@ -1674,10 +1769,11 @@
             renderGrid(currentQuery);
         }
 
-        function updateFilterUI() {
-            const activeCls = "ot-press px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-blue-600 shadow-sm whitespace-nowrap";
-            const inactiveCls = "ot-press px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 whitespace-nowrap";
+        function updateFilterUI(animate = true) {
+            const activeCls = "ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold text-blue-600 dark:text-blue-300 whitespace-nowrap";
+            const inactiveCls = "ios-liquid-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white whitespace-nowrap";
 
+            let activeSchemeBtn = null;
             [
                 { id: 'btn-filter-all', val: 'All' },
                 { id: 'btn-filter-2024', val: '2024' },
@@ -1685,18 +1781,32 @@
                 { id: 'btn-filter-2015', val: '2015' }
             ].forEach(({ id, val }) => {
                 const el = document.getElementById(id);
-                if (el) el.className = activeSchemeFilter === val ? activeCls : inactiveCls;
+                if (!el) return;
+                const match = activeSchemeFilter === val;
+                el.className = match ? activeCls : inactiveCls;
+                if (match) activeSchemeBtn = el;
             });
 
+            let activeTypeBtn = null;
             [
                 { id: 'btn-type-all', val: 'All' },
                 { id: 'btn-type-regular', val: 'Regular' },
                 { id: 'btn-type-supply', val: 'Supply' }
             ].forEach(({ id, val }) => {
                 const el = document.getElementById(id);
-                if (el) el.className = activeExamTypeFilter === val ? activeCls : inactiveCls;
+                if (!el) return;
+                const match = activeExamTypeFilter === val;
+                el.className = match ? activeCls : inactiveCls;
+                if (match) activeTypeBtn = el;
+            });
+
+            requestAnimationFrame(() => {
+                moveLiquidGlider('scheme-glider', activeSchemeBtn, animate);
+                moveLiquidGlider('examtype-glider', activeTypeBtn, animate);
             });
         }
+
+        window.addEventListener('resize', () => updateFilterUI(false));
 
         async function executeSearch(e) {
             if (e) {
@@ -1719,7 +1829,6 @@
             updatePinButtonUI();
             renderMySemesterBar();
 
-            // Update contextual links
             const uploadLink = document.getElementById('upload-missing-link');
             if (uploadLink) uploadLink.href = `/upload-notes/?code=${encodeURIComponent(query)}`;
 
@@ -1751,7 +1860,6 @@
                 currentSearchData = data.results || [];
                 activeSchemeFilter = 'All';
                 activeExamTypeFilter = 'All';
-                updateFilterUI();
 
                 schemeFilters.classList.toggle('hidden', isCourseCode(query));
 
@@ -1760,6 +1868,7 @@
                 header.classList.remove('hidden');
                 missingBanner.classList.remove('hidden');
 
+                updateFilterUI(false);
                 renderGrid(query);
                 triggerCapsule('success', `Found ${currentSearchData.length} ${currentSearchData.length === 1 ? 'paper' : 'papers'} for ${query}`);
                 setTimeout(() => header.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
@@ -1862,6 +1971,7 @@
         function renderGrid(query) {
             const grid = document.getElementById('results-grid');
             const filteredData = getFilteredPapers();
+            const loggedIn = Boolean(getSignedInAccount());
 
             document.getElementById('search-term-display').innerText = query;
             document.getElementById('result-count').innerText = `${filteredData.length} ${filteredData.length === 1 ? 'paper' : 'papers'} found`;
@@ -1891,11 +2001,18 @@
 
                 const cardId = `paper-card-${idx}`;
                 const isSelected = selectedHandles.has(paper.handle);
-                const isPracticed = practicedHandles.has(paper.handle);
+                const isPracticed = loggedIn && practicedHandles.has(paper.handle);
                 const safeHandle = escapeHTML(paper.handle || '');
                 const safeCode = escapeHTML(paper.course_code || query || 'KTU');
                 const safeSession = escapeHTML(paper.exam_session || 'University Exam');
                 const safeTitle = escapeHTML(paper.title || 'Question Paper');
+
+                const practiceBtnHTML = loggedIn
+                    ? `<button type="button" id="prac-${cardId}" onclick="togglePracticedPaper('${safeHandle}', '${cardId}')"
+                               class="${isPracticed ? 'ot-press px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black flex items-center gap-1 shrink-0' : 'ot-press px-2.5 py-1 rounded-full bg-slate-900/[0.05] dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:text-emerald-600 text-[10px] font-bold flex items-center gap-1 shrink-0'}">
+                           <i class="${isPracticed ? 'fas' : 'far'} fa-circle-check text-[10px]"></i> ${isPracticed ? 'Practiced' : 'Practice'}
+                       </button>`
+                    : '';
 
                 return `
                     <div id="${cardId}" class="result-glass ${isSelected ? 'selected-card' : ''} ${isPracticed ? 'practiced-card' : ''} rounded-[1.4rem] sm:rounded-[1.6rem] p-4 sm:p-5 flex flex-col justify-between h-full group">
@@ -1909,10 +2026,7 @@
                                     ${schemeBadge}
                                     ${supplyTag}
                                 </div>
-                                <button type="button" id="prac-${cardId}" onclick="togglePracticedPaper('${safeHandle}', '${cardId}')"
-                                        class="${isPracticed ? 'ot-press px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black flex items-center gap-1 shrink-0' : 'ot-press px-2.5 py-1 rounded-full bg-slate-900/[0.05] dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:text-emerald-600 text-[10px] font-bold flex items-center gap-1 shrink-0'}">
-                                    <i class="${isPracticed ? 'fas' : 'far'} fa-circle-check text-[10px]"></i> ${isPracticed ? 'Practiced' : 'Practice'}
-                                </button>
+                                ${practiceBtnHTML}
                             </div>
 
                             <h3 onclick="toggleSelectPaper('${safeHandle}', '${cardId}')" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug mb-2 line-clamp-2 cursor-pointer select-none" title="${safeTitle}">${safeTitle}</h3>
@@ -1980,7 +2094,6 @@
             if (selectedHandles.size === 0) return;
             haptic(12);
 
-            // Auto-sort selected papers chronologically (newest exam session first)
             const handleOrderMap = new Map(
                 currentSearchData.map(p => [p.handle, parseExamTimestamp(p.exam_session || p.title)])
             );
@@ -2050,7 +2163,6 @@
                 const fileName = `KTU_PYQ_${(courseCode || 'PAPER').trim().toUpperCase()}_${(examSession || 'KTU').replace(/\s+/g, '_')}.pdf`;
                 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-                // Mobile Chrome cannot render blob: PDFs cleanly inside an iframe — open directly in a new tab
                 if (isMobile) {
                     const win = window.open(currentPreviewBlobUrl, '_blank');
                     if (!win) {
@@ -2146,6 +2258,7 @@
 
         // On Load
         window.addEventListener('DOMContentLoaded', async () => {
+            practicedHandles = new Set(loadPracticedHandles());
             renderPinnedSubjects();
             renderRecentSearches();
             await fetchCatalogData();
@@ -2164,6 +2277,12 @@
 
         window.addEventListener('pageshow', () => {
             renderMySemesterBar();
+            refreshPracticedForAccount();
+        });
+
+        window.addEventListener('focus', () => {
+            renderMySemesterBar();
+            refreshPracticedForAccount();
         });
     </script>
 </body>
