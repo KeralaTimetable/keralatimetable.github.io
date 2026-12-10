@@ -75,7 +75,7 @@ else:
     print("⚠️ FIREBASE_CREDENTIALS not found in environment variables. Push notifications will be skipped.")
 
 
-def send_push_notification(title, body):
+def send_push_notification(title, body, url="https://keralatimetable.in/timetable.html"):
     """Fetches tokens from Firebase, broadcasts via FCM v1 send_each, and prunes dead tokens."""
     if not firebase_creds_json:
         print("⏭️ Skipping Push: No Firebase credentials found.")
@@ -101,7 +101,15 @@ def send_push_notification(title, body):
             messages = [
                 messaging.Message(
                     notification=messaging.Notification(title=title, body=body),
-                    token=tok
+                    data={"title": title, "body": body, "url": url},
+                    webpush=messaging.WebpushConfig(
+                        notification=messaging.WebpushNotification(
+                            icon="https://keralatimetable.in/icon-192.png",
+                            badge="https://keralatimetable.in/favicon.png",
+                        ),
+                        fcm_options=messaging.WebpushFCMOptions(link=url),
+                    ),
+                    token=tok,
                 )
                 for tok in batch_tokens
             ]
