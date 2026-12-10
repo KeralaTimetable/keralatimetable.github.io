@@ -3,8 +3,8 @@ server.py
 ---------
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
-+ native .ics calendar export + secure Telegram, Gemini, Groq, OpenRouter &
-HF ZeroGPU Vision Brain relay.
++ native .ics calendar export + protected FCM push broadcast + secure Telegram,
+Gemini, Groq, OpenRouter & HF ZeroGPU Vision Brain relay.
 """
 
 from __future__ import annotations
@@ -21,13 +21,15 @@ from urllib.parse import quote
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
+import firebase_admin
+from firebase_admin import credentials as fb_credentials, db as fb_db, messaging as fb_messaging
 import httpx
 from pydantic import BaseModel
 
 import ktu_repo as repo
 import watermark as wm
 
-app = FastAPI(title="KTU Papers API", version="1.7")
+app = FastAPI(title="KTU Papers API", version="1.8")
 
 app.add_middleware(
     CORSMiddleware,
@@ -41,6 +43,23 @@ BRAND_TEXT = os.getenv("BRAND_TEXT", "Downloaded from Keralatimetable.in")
 LOGO_PATH = os.getenv("BRAND_LOGO_PATH", "keralattlogo.png")
 LOGO_BYTES = open(LOGO_PATH, "rb").read() if LOGO_PATH and os.path.exists(LOGO_PATH) else None
 ADMIN_KEY = os.getenv("ADMIN_KEY", "change-me")
+
+# ---- Firebase Admin Setup (Push Broadcasts) ----
+FIREBASE_CREDENTIALS = os.getenv("FIREBASE_CREDENTIALS", "")
+FIREBASE_READY = False
+if FIREBASE_CREDENTIALS:
+    try:
+        if not firebase_admin._apps:
+            cred_dict = json.loads(FIREBASE_CREDENTIALS)
+            firebase_admin.initialize_app(
+                fb_credentials.Certificate(cred_dict),
+                {
+                    "databaseURL": "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app"
+                },
+            )
+        FIREBASE_READY = True
+    except Exception as e:
+        print(f"Firebase init skipped: {e}")
 
 # ---- Telegram & AI Secrets (Stored in Hugging Face Space Secrets, NEVER in GitHub) ----
 TG_BOT_TOKEN = os.getenv("TG_BOT_TOKEN")
@@ -70,6 +89,13 @@ class WatermarkNotesReq(BaseModel):
     logo_scale: float = 0.65
     clean_existing: bool = True
     extra_remove_keywords: list[str] | None = None
+
+
+class SendPushReq(BaseModel):
+    key: str
+    title: str
+    body: str
+    url: str = "https://keralatimetable.in/updates.html"
 
 
 def _fmt_ics_date(date_str: str, add_days: int = 0) -> str:
@@ -377,6 +403,57 @@ async def vision_audit(request: Request):
                     continue
 
     raise HTTPException(503, f"Vision Brain busy or quota reached: {last_error}")
+
+
+@app.post("/admin/send-push")
+def admin_send_push(req: SendPushReq):
+    """Protected endpoint to broadcast FCM push notifications to all subscribers."""
+    if not ADMIN_KEY or ADMIN_KEY == "change-me" or req.key != ADMIN_KEY:
+        raise HTTPException(403, "Invalid admin key")
+    if not FIREBASE_READY:
+        raise HTTPException(500, "FIREBASE_CREDENTIALS not configured in Space Secrets")
+
+    ref = fb_db.reference("subscribers")
+    subscribers = ref.get()
+    if not subscribers:
+        return {"sent": 0, "failed": 0, "pruned": 0, "detail": "No subscribers"}
+
+    tokens = list(subscribers.keys())
+    success_total = 0
+    failure_total = 0
+    stale_tokens = []
+
+    for i in range(0, len(tokens), 500):
+        batch = tokens[i:i + 500]
+        messages = [
+            fb_messaging.Message(
+                notification=fb_messaging.Notification(title=req.title, body=req.body),
+                data={"title": req.title, "body": req.body, "url": req.url},
+                webpush=fb_messaging.WebpushConfig(
+                    notification=fb_messaging.WebpushNotification(
+                        icon="https://keralatimetable.in/icon-192.png",
+                        badge="https://keralatimetable.in/favicon.png",
+                    ),
+                    fcm_options=fb_messaging.WebpushFCMOptions(link=req.url),
+                ),
+                token=tok,
+            )
+            for tok in batch
+        ]
+        res = fb_messaging.send_each(messages)
+        success_total += res.success_count
+        failure_total += res.failure_count
+
+        for tok, send_res in zip(batch, res.responses):
+            if not send_res.success and send_res.exception:
+                err_str = str(send_res.exception).upper()
+                if "UNREGISTERED" in err_str or "NOT_FOUND" in err_str or "INVALID" in err_str:
+                    stale_tokens.append(tok)
+
+    for dead_tok in stale_tokens:
+        ref.child(dead_tok).delete()
+
+    return {"sent": success_total, "failed": failure_total, "pruned": len(stale_tokens)}
 
 
 @app.post("/admin/harvest")
