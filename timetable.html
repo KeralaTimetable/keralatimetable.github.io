@@ -4,21 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
-    
+
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7313827303298932" crossorigin="anonymous"></script>
-    
+
     <title>KTU Timetable | Live Timetable Dashboard</title>
     <link rel="canonical" href="https://keralatimetable.in/timetable.html" />
 
     <meta name="description" content="The ultimate live KTU Exam Timetable dashboard. Track ongoing exams, upcoming exam countdowns, and download B.Tech semester-wise PDF timetables instantly.">
     <meta name="keywords" content="ktu exam timetable, ktu btech timetable, ktu s3 timetable 2026, ktu s5 timetable 2026, ktu live updates, ktu exam countdown, kerala technological university timetable">
     <meta name="robots" content="index, follow">
-    
-    <script src="/tailwind-local.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
+
+    <!-- Tailwind Local with Class-Based Dark Mode Sync -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
             --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -29,7 +34,7 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
-        
+
         .font-sporty {
             font-family: 'Orbitron', monospace, sans-serif;
             letter-spacing: 0.06em;
@@ -37,12 +42,11 @@
         }
 
         /* ==========================================================================
-           APPLE HIG LIQUID GLASS SYSTEM (LIGHT MODE)
-           (Dark Mode is automatically handled at 120FPS by components.js)
+           APPLE HIG LIQUID GLASS SYSTEM (GPU-Friendly Light & Dark Mode)
            ========================================================================== */
         .bg-mesh {
             background-color: #eef2f9;
-            background-image: 
+            background-image:
                 radial-gradient(at 8% 12%, rgba(99, 102, 241, 0.20) 0px, transparent 48%),
                 radial-gradient(at 92% 8%, rgba(14, 165, 233, 0.19) 0px, transparent 48%),
                 radial-gradient(at 50% 45%, rgba(244, 114, 182, 0.10) 0px, transparent 55%),
@@ -50,146 +54,171 @@
                 radial-gradient(at 15% 88%, rgba(251, 146, 60, 0.11) 0px, transparent 48%);
             background-attachment: fixed;
         }
+        html.dark .bg-mesh {
+            background-color: #020617;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
+                radial-gradient(at 90% 12%, rgba(14, 165, 233, 0.16) 0px, transparent 48%),
+                radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
+        }
 
-        /* Primary Liquid Glass Surface (Control Centers, Drawers, Banners) */
         .real-glass {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
-            backdrop-filter: blur(32px) saturate(210%);
-            -webkit-backdrop-filter: blur(32px) saturate(210%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%);
+            backdrop-filter: blur(18px) saturate(190%);
+            -webkit-backdrop-filter: blur(18px) saturate(190%);
             border: 1px solid rgba(255, 255, 255, 0.88);
-            box-shadow: 
+            box-shadow:
                 inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.98),
                 inset 0 -1px 1px 0 rgba(255, 255, 255, 0.45),
-                0 22px 48px -12px rgba(15, 23, 42, 0.08),
-                0 4px 12px -2px rgba(15, 23, 42, 0.03);
+                0 20px 42px -12px rgba(15, 23, 42, 0.08);
+        }
+        html.dark .real-glass {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.6);
         }
 
-        /* Recessed Fluid Glass Well (Pills, Docks, Search Wells) */
         .inner-glass {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(248, 250, 252, 0.78) 100%);
-            backdrop-filter: blur(20px) saturate(190%);
-            -webkit-backdrop-filter: blur(20px) saturate(190%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(248, 250, 252, 0.82) 100%);
             border: 1px solid rgba(255, 255, 255, 0.92);
-            box-shadow: 
+            box-shadow:
                 inset 0 1px 2px rgba(15, 23, 42, 0.04),
-                0 4px 14px -4px rgba(15, 23, 42, 0.04);
+                0 4px 12px -4px rgba(15, 23, 42, 0.04);
+        }
+        html.dark .inner-glass {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: none;
         }
 
-        /* Spotlight-Style Glass Input */
         .glass-input {
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(18px) saturate(180%);
-            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            background: rgba(255, 255, 255, 0.82);
             border: 1.5px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 
+            box-shadow:
                 inset 0 1px 2px rgba(15, 23, 42, 0.04),
                 0 4px 16px -4px rgba(15, 23, 42, 0.05);
-            transition: all 0.28s var(--apple-spring);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        html.dark .glass-input {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
         }
         .glass-input:focus {
             background: rgba(255, 255, 255, 0.96);
             border-color: rgba(99, 102, 241, 0.65);
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15), 0 8px 20px -4px rgba(79, 70, 229, 0.10);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
             outline: none;
+        }
+        html.dark .glass-input:focus {
+            background: rgba(15, 23, 42, 0.96);
         }
 
         /* Floating VisionOS Liquid Glass Card */
         .timetable-card {
             position: relative;
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(255, 255, 255, 0.72) 100%);
-            backdrop-filter: blur(28px) saturate(200%);
-            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.76) 100%);
+            backdrop-filter: blur(14px) saturate(185%);
+            -webkit-backdrop-filter: blur(14px) saturate(185%);
             border: 1.5px solid rgba(255, 255, 255, 0.92);
-            box-shadow: 
+            box-shadow:
                 inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 1),
                 inset 0 -1px 1px 0 rgba(255, 255, 255, 0.55),
-                0 18px 40px -12px rgba(15, 23, 42, 0.08),
-                0 2px 6px -1px rgba(15, 23, 42, 0.03);
-            transition: transform 0.42s var(--apple-spring), box-shadow 0.42s var(--apple-spring), border-color 0.3s ease;
+                0 16px 36px -12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.34s var(--apple-spring), box-shadow 0.34s var(--apple-spring), border-color 0.25s ease;
+        }
+        html.dark .timetable-card {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.65);
         }
 
-        /* Subtle Diagonal Specular Sheen on Light-Mode Cards */
         html:not(.dark) .timetable-card::before {
             content: "";
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background: linear-gradient(125deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 60%);
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 60%);
             pointer-events: none;
             z-index: 1;
         }
 
-        .timetable-card:hover {
-            transform: translateY(-6px) scale(1.008);
-            border-color: rgba(129, 140, 248, 0.65);
-            box-shadow: 
-                inset 0 1.5px 2px 0 rgba(255, 255, 255, 1),
-                0 28px 54px -12px rgba(79, 70, 229, 0.16),
-                0 8px 20px -4px rgba(15, 23, 42, 0.06);
+        @media (hover: hover) {
+            .timetable-card:hover {
+                transform: translateY(-5px) scale(1.006);
+                border-color: rgba(129, 140, 248, 0.65);
+                box-shadow: 0 24px 48px -12px rgba(79, 70, 229, 0.16);
+            }
         }
 
-        /* High-Gloss Liquid CTA Button */
         .liquid-cta-btn {
             background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            box-shadow: 
+            box-shadow:
                 inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
                 0 10px 20px -6px rgba(79, 70, 229, 0.45);
-            transition: all 0.28s var(--apple-spring);
+            transition: transform 0.22s var(--apple-spring), box-shadow 0.22s ease;
         }
         .liquid-cta-btn:hover {
             background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
-            box-shadow: 
+            box-shadow:
                 inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
-                0 14px 26px -6px rgba(79, 70, 229, 0.6);
+                0 14px 26px -6px rgba(79, 70, 229, 0.58);
         }
 
-        /* Ambient Orbs (Auto-disabled in Dark Mode by components.js for 120FPS) */
         .ambient-orb {
             filter: blur(72px);
             -webkit-filter: blur(72px);
             pointer-events: none;
         }
-        
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         @keyframes fadeUpEntry {
-            0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+            0% { opacity: 0; transform: translateY(16px) scale(0.985); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .animate-fade-up { opacity: 0; animation: fadeUpEntry 0.6s var(--apple-spring) forwards; }
-        
-        @keyframes slideDownIn {
-            0% { opacity: 0; transform: translateY(-12px) scale(0.98); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-slide-down { animation: slideDownIn 0.5s var(--apple-spring) forwards; }
+        .animate-fade-up { opacity: 0; animation: fadeUpEntry 0.52s var(--apple-spring) forwards; }
 
-        .delay-100 { animation-delay: 60ms; }
-        .delay-200 { animation-delay: 120ms; }
-        .delay-300 { animation-delay: 180ms; }
+        @keyframes slideDownIn {
+            0% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-slide-down { animation: slideDownIn 0.45s var(--apple-spring) forwards; }
+
+        .delay-100 { animation-delay: 50ms; }
+        .delay-200 { animation-delay: 100ms; }
+        .delay-300 { animation-delay: 150ms; }
     </style>
+
     <link rel="icon" href="/favicon.png" type="image/png">
     <meta property="og:site_name" content="Kerala Timetable">
     <meta property="og:image" content="https://www.keralatimetable.in/social-preview.png">
     <meta property="og:type" content="website">
 </head>
 
-<body class="bg-mesh text-slate-800 antialiased flex flex-col min-h-screen relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+<body class="bg-mesh text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
 
-    <!-- Soft Ambient Multi-Color Liquid Orbs (Light Mode Refraction) -->
-    <div class="ambient-orb fixed -top-28 -left-24 w-[26rem] h-[26rem] bg-indigo-400/25 rounded-full -z-10"></div>
-    <div class="ambient-orb fixed top-1/4 -right-28 w-[24rem] h-[24rem] bg-sky-400/20 rounded-full -z-10"></div>
-    <div class="ambient-orb fixed bottom-10 left-1/3 w-[22rem] h-[22rem] bg-rose-300/15 rounded-full -z-10"></div>
+    <!-- Soft Ambient Multi-Color Liquid Orbs -->
+    <div class="ambient-orb fixed -top-28 -left-24 w-[26rem] h-[26rem] bg-indigo-400/25 rounded-full -z-10" aria-hidden="true"></div>
+    <div class="ambient-orb fixed top-1/4 -right-28 w-[24rem] h-[24rem] bg-sky-400/20 rounded-full -z-10" aria-hidden="true"></div>
+    <div class="ambient-orb fixed bottom-10 left-1/3 w-[22rem] h-[22rem] bg-rose-300/15 rounded-full -z-10" aria-hidden="true"></div>
 
     <!-- Depth-Layered Sticky Frosted Navigation Bar -->
-    <div id="navigation-container" class="min-h-[64px] sm:min-h-[73px] w-full"></div>
+    <div id="navigation-container" class="min-h-[64px] sm:min-h-[73px] w-full sticky top-0 z-50"></div>
+
+    <!-- ColorOS Live Capsule -->
+    <div id="coloros-live-capsule"></div>
 
     <main class="flex-grow w-full pb-16 sm:pb-24">
-        
+
         <!-- Apple HIG Hero Header -->
         <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-11 pb-5 sm:pb-8 text-center relative z-20">
-            
+
             <!-- Floating Specular Radar Capsule -->
             <div class="animate-fade-up inline-flex items-center gap-2 px-4 py-1.5 sm:px-4.5 sm:py-2 rounded-full bg-slate-900/90 backdrop-blur-xl border border-white/20 text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-wider mb-4 sm:mb-5 shadow-[0_8px_24px_-4px_rgba(15,23,42,0.25),inset_0_1px_0_0_rgba(255,255,255,0.25)]">
                 <span class="relative flex h-2 w-2">
@@ -199,24 +228,24 @@
                 <span>Live Exam Radar</span>
                 <span id="total-active-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] text-cyan-300 font-black tracking-normal">0 Active</span>
             </div>
-            
-            <h1 class="text-3xl sm:text-5xl md:text-[54px] font-black text-slate-900 tracking-tight leading-[1.1] mb-3 sm:mb-4">
+
+            <h1 class="text-3xl sm:text-5xl md:text-[54px] font-black text-slate-900 dark:text-white tracking-tight leading-[1.1] mb-3 sm:mb-4">
                 KTU Timetable <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">Dashboard</span>
             </h1>
-            
-            <p class="text-slate-600 font-medium text-xs sm:text-base md:text-lg max-w-xl mx-auto mb-3 sm:mb-4 leading-relaxed px-2">
-                Official APJAKTU examination schedules, real-time countdowns & instant cloud PDF mirrors.
+
+            <p class="text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-base md:text-lg max-w-xl mx-auto mb-3 sm:mb-4 leading-relaxed px-2">
+                Official APJAKTU examination schedules, real-time countdowns &amp; instant cloud PDF mirrors.
             </p>
-            
+
             <!-- Frosted System Clock Pill -->
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full inner-glass text-[10px] sm:text-xs font-extrabold text-slate-600 tracking-wider uppercase">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full inner-glass text-[10px] sm:text-xs font-extrabold text-slate-600 dark:text-slate-300 tracking-wider uppercase">
                 <i class="far fa-clock text-indigo-500"></i>
                 <span id="live-clock">Syncing system time...</span>
             </div>
         </div>
 
         <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 relative z-20">
-            
+
             <!-- Floating Liquid Glass "JUST OUT" Notification Island -->
             <div id="new-timetable-banner" class="hidden mb-6 sm:mb-7 animate-slide-down delay-100 max-w-4xl mx-auto">
                 <div class="real-glass rounded-[1.5rem] p-3 sm:p-4 flex items-center justify-between gap-3">
@@ -225,24 +254,41 @@
                             <i class="fas fa-bolt text-amber-300"></i>
                             <span>JUST OUT</span>
                         </div>
-                        <div id="banner-titles" class="flex flex-col sm:flex-row sm:flex-wrap gap-1 sm:gap-x-5 text-xs sm:text-sm font-extrabold text-slate-800 w-full truncate"></div>
+                        <div id="banner-titles" class="flex flex-col sm:flex-row sm:flex-wrap gap-1 sm:gap-x-5 text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 w-full truncate"></div>
                     </div>
-                    <button onclick="dismissNewBanner()" aria-label="Dismiss banner" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-500 hover:text-rose-500 border border-slate-200/70 flex items-center justify-center shrink-0 transition-all active:scale-90 shadow-sm">
+                    <button onclick="dismissNewBanner()" aria-label="Dismiss banner" class="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white text-slate-500 dark:text-slate-300 hover:text-rose-500 border border-slate-200/70 dark:border-white/10 flex items-center justify-center shrink-0 transition-all active:scale-90 shadow-sm">
                         <i class="fas fa-times text-xs"></i>
                     </button>
+                </div>
+            </div>
+
+            <!-- Guest Account Nudge (Shown when not signed in) -->
+            <div id="guest-account-nudge" class="hidden mb-6 max-w-2xl mx-auto animate-fade-up delay-100">
+                <div class="real-glass rounded-2xl md:rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0">
+                            <i class="fas fa-thumbtack"></i>
+                        </span>
+                        <p class="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                            Sign in to pin your semester &amp; supply exams at the top
+                        </p>
+                    </div>
+                    <a id="guest-login-btn" href="https://account.keralatimetable.in/" class="px-3.5 py-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-extrabold shrink-0 transition active:scale-95">
+                        Sign In
+                    </a>
                 </div>
             </div>
 
             <!-- Apple HIG Spotlight Search & Filter Trigger Bar -->
             <div class="flex flex-col items-center mb-7 sm:mb-9 animate-fade-up delay-200 w-full">
                 <div class="flex items-center justify-center gap-2.5 w-full sm:w-auto">
-                    <button type="button" onclick="toggleFilterDrawer()" id="filter-toggle-btn" class="real-glass inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 text-slate-800 hover:text-indigo-600 rounded-full text-xs sm:text-sm font-extrabold transition-all group active:scale-95 cursor-pointer">
+                    <button type="button" onclick="toggleFilterDrawer()" id="filter-toggle-btn" class="real-glass inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 text-slate-800 dark:text-slate-100 hover:text-indigo-600 rounded-full text-xs sm:text-sm font-extrabold transition-all group active:scale-95 cursor-pointer">
                         <i class="fas fa-search text-indigo-500 text-xs sm:text-sm transition-transform group-hover:scale-110"></i>
-                        <span>Search & Filter Timetables</span>
+                        <span>Search &amp; Filter Timetables</span>
                         <i id="filter-chevron" class="fas fa-chevron-down text-[10px] ml-0.5 text-slate-400 group-hover:text-indigo-500 transition-transform duration-300"></i>
                     </button>
 
-                    <button type="button" id="quick-reset-btn" onclick="resetAllFilters()" class="hidden items-center gap-1.5 px-4 py-3 rounded-full bg-rose-50/90 backdrop-blur-md text-rose-600 border border-rose-200/80 text-xs font-extrabold hover:bg-rose-100 transition-all active:scale-95 shadow-sm">
+                    <button type="button" id="quick-reset-btn" onclick="resetAllFilters()" class="hidden items-center gap-1.5 px-4 py-3 rounded-full bg-rose-50/90 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-400/25 text-xs font-extrabold hover:bg-rose-100 transition-all active:scale-95 shadow-sm">
                         <i class="fas fa-undo-alt text-[10px]"></i>
                         <span>Reset</span>
                     </button>
@@ -251,17 +297,17 @@
                 <!-- Liquid Glass Control Center Drawer -->
                 <div id="filter-drawer" class="w-full max-w-3xl max-h-0 opacity-0 overflow-hidden transition-all duration-300 ease-in-out pointer-events-none">
                     <div class="real-glass rounded-[2rem] p-4 sm:p-6 mt-4 w-full flex flex-col items-center gap-4">
-                        
+
                         <!-- Spotlight Search Input -->
                         <div class="relative w-full">
                             <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-xs sm:text-sm pointer-events-none"></i>
-                            <input 
-                                type="text" 
-                                id="timetable-search-input" 
-                                placeholder="Search semester (S3, S5), scheme (2024, 2019), or degree..." 
-                                class="glass-input w-full pl-11 pr-10 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 placeholder-slate-400"
+                            <input
+                                type="text"
+                                id="timetable-search-input"
+                                placeholder="Search semester (S3, S5), scheme (2024, 2019), or degree..."
+                                class="glass-input w-full pl-11 pr-10 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white placeholder-slate-400"
                             />
-                            <button type="button" id="clear-search-btn" onclick="clearSearchInput()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 items-center justify-center text-[10px] transition-colors">
+                            <button type="button" id="clear-search-btn" onclick="clearSearchInput()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200/80 dark:bg-white/15 hover:bg-slate-300 text-slate-600 dark:text-slate-200 items-center justify-center text-[10px] transition-colors">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
@@ -269,41 +315,69 @@
                         <!-- Segmented Course Pills -->
                         <div class="flex overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 w-full justify-start sm:justify-center px-0.5" id="course-filters">
                             <button class="course-btn active bg-indigo-600 text-white font-extrabold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm shadow-sm active:scale-95" data-course="ALL">All Programs</button>
-                            <button class="course-btn bg-white/80 text-slate-700 border border-slate-200/80 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="BTECH">B.Tech</button>
-                            <button class="course-btn bg-white/80 text-slate-700 border border-slate-200/80 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="MTECH">M.Tech</button>
-                            <button class="course-btn bg-white/80 text-slate-700 border border-slate-200/80 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="MCA">MCA</button>
-                            <button class="course-btn bg-white/80 text-slate-700 border border-slate-200/80 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="MBA">MBA</button>
-                            <button class="course-btn bg-white/80 text-slate-700 border border-slate-200/80 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="OTHER">Others</button>
+                            <button class="course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="BTECH">B.Tech</button>
+                            <button class="course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="MTECH">M.Tech</button>
+                            <button class="course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="MCA">MCA</button>
+                            <button class="course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="MBA">MBA</button>
+                            <button class="course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95" data-course="OTHER">Others</button>
                         </div>
 
                         <!-- Segmented Semester Pills -->
                         <div class="flex overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10 w-full justify-start sm:justify-center px-0.5" id="semester-filters">
-                            <button class="sem-btn active bg-slate-900 text-white font-extrabold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="ALL">All Semesters</button>
-                            <button class="sem-btn bg-white/80 text-slate-600 border border-slate-200/80 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S1/S2">S1 / S2</button>
-                            <button class="sem-btn bg-white/80 text-slate-600 border border-slate-200/80 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S3/S4">S3 / S4</button>
-                            <button class="sem-btn bg-white/80 text-slate-600 border border-slate-200/80 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S5/S6">S5 / S6</button>
-                            <button class="sem-btn bg-white/80 text-slate-600 border border-slate-200/80 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S7/S8">S7 / S8</button>
+                            <button class="sem-btn active bg-slate-900 dark:bg-indigo-600 text-white font-extrabold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="ALL">All Semesters</button>
+                            <button class="sem-btn bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S1/S2">S1 / S2</button>
+                            <button class="sem-btn bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S3/S4">S3 / S4</button>
+                            <button class="sem-btn bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S5/S6">S5 / S6</button>
+                            <button class="sem-btn bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95" data-filter="S7/S8">S7 / S8</button>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- NEW: ACCOUNT-AWARE "MY EXAMS" SPOTLIGHT (Matched Semester + Pinned Watchlist) -->
+            <section id="my-exams-section" class="hidden animate-fade-up delay-200 mb-10 sm:mb-14">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 border-b border-indigo-200/70 dark:border-indigo-500/20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-2xl bg-indigo-500/15 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-sm">
+                            <i class="fas fa-user-check text-sm"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none flex items-center gap-2 flex-wrap">
+                                <span>For <span id="my-exams-handle" class="normal-case lowercase text-indigo-600 dark:text-indigo-400">@student</span></span>
+                                <span id="my-exams-sem-pill" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-black uppercase"></span>
+                            </h2>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Matched to your semester &amp; pinned supply watchlist</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <a id="my-exams-notes-link" href="/notes.html" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold inline-flex items-center gap-1.5 transition active:scale-95">
+                            <i class="fas fa-book-open text-[10px]"></i> My Notes
+                        </a>
+                        <a href="/pyq/" class="px-3 py-1.5 rounded-full bg-purple-50 dark:bg-purple-500/15 border border-purple-200/70 dark:border-purple-400/25 text-purple-700 dark:text-purple-300 text-[11px] font-extrabold inline-flex items-center gap-1.5 transition active:scale-95">
+                            <i class="fas fa-file-alt text-[10px]"></i> PYQs
+                        </a>
+                    </div>
+                </div>
+                <div id="my-exams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+            </section>
+
             <!-- Ongoing Exams Section -->
             <div id="ongoing-section" class="animate-fade-up delay-300 mb-10 sm:mb-14 hidden">
                 <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 border-b border-slate-200/70 dark:border-white/10">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center shadow-sm">
+                        <div class="w-9 h-9 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200/80 dark:border-rose-400/25 flex items-center justify-center shadow-sm">
                             <span class="relative flex h-3 w-3">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
                             </span>
                         </div>
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">Ongoing Examinations</h2>
-                            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-1">Currently active university exam sessions</p>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none">Ongoing Examinations</h2>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Currently active university exam sessions</p>
                         </div>
                     </div>
-                    <span id="ongoing-count-pill" class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-600 text-xs font-extrabold shadow-sm">0 Live</span>
+                    <span id="ongoing-count-pill" class="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200/80 dark:border-rose-400/25 text-rose-600 dark:text-rose-300 text-xs font-extrabold shadow-sm">0 Live</span>
                 </div>
                 <div id="ongoing-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
             </div>
@@ -312,26 +386,26 @@
             <div id="upcoming-section" class="animate-fade-up delay-300 mb-12 sm:mb-16 hidden">
                 <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 border-b border-slate-200/70 dark:border-white/10">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 shadow-sm">
+                        <div class="w-9 h-9 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-400/25 flex items-center justify-center text-amber-500 shadow-sm">
                             <i class="fas fa-hourglass-half text-sm"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">Upcoming Examinations</h2>
-                            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-1">Live countdowns to scheduled KTU exams</p>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none">Upcoming Examinations</h2>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Live countdowns to scheduled KTU exams</p>
                         </div>
                     </div>
-                    <span id="upcoming-count-pill" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-extrabold shadow-sm">0 Scheduled</span>
+                    <span id="upcoming-count-pill" class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-400/25 text-amber-700 dark:text-amber-300 text-xs font-extrabold shadow-sm">0 Scheduled</span>
                 </div>
                 <div id="upcoming-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
             </div>
 
             <!-- Empty Search Fallback -->
             <div id="empty-state" class="hidden text-center py-14 sm:py-20 real-glass rounded-[2.25rem] px-4 max-w-xl mx-auto">
-                <div class="w-16 h-16 rounded-3xl bg-indigo-50 border border-indigo-100 text-indigo-500 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                <div class="w-16 h-16 rounded-3xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-100 dark:border-indigo-400/25 text-indigo-500 flex items-center justify-center mx-auto mb-4 shadow-sm">
                     <i class="fas fa-folder-open text-2xl"></i>
                 </div>
-                <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">No Matching Timetables</h3>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">We couldn't find any ongoing or upcoming exams matching your current filter selection.</p>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-white">No Matching Timetables</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-sm mx-auto leading-relaxed">We couldn't find any ongoing or upcoming exams matching your current filter selection.</p>
                 <button type="button" onclick="resetAllFilters()" class="liquid-cta-btn mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-white text-xs sm:text-sm font-extrabold active:scale-95">
                     <i class="fas fa-sync-alt text-xs"></i>
                     <span>Reset All Filters</span>
@@ -342,17 +416,18 @@
     </main>
 
     <!-- Frosted Liquid Glass Footer -->
-    <footer class="mt-auto border-t border-white/60 bg-white/50 backdrop-blur-2xl py-8 text-center">
+    <footer class="mt-auto border-t border-white/60 dark:border-white/10 bg-white/50 dark:bg-slate-950/60 backdrop-blur-xl py-8 text-center">
         <div class="max-w-3xl mx-auto px-4">
-            <h3 class="text-slate-800 font-extrabold text-base sm:text-lg mb-1.5">Kerala Timetable</h3>
-            <p class="text-slate-500 text-xs sm:text-sm leading-relaxed max-w-lg mx-auto">
+            <h3 class="text-slate-800 dark:text-white font-extrabold text-base sm:text-lg mb-1.5">Kerala Timetable</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-lg mx-auto">
                 Providing fast, liquid-smooth access to university resources for 6,000+ KTU students.
             </p>
-            <div class="mt-4 flex items-center justify-center gap-5">
-                <a href="/notes.html" class="text-indigo-600 text-xs font-extrabold hover:underline">Study Notes</a>
-                <a href="/pyq.html" class="text-indigo-600 text-xs font-extrabold hover:underline">PYQ Papers</a>
-                <a href="/about.html" class="text-indigo-600 text-xs font-extrabold hover:underline">About Us</a>
-                <a href="/contact-us.html" class="text-indigo-600 text-xs font-extrabold hover:underline">Contact</a>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-5">
+                <a href="/notes.html" class="text-indigo-600 dark:text-indigo-400 text-xs font-extrabold hover:underline">Study Notes</a>
+                <a href="/pyq/" class="text-indigo-600 dark:text-indigo-400 text-xs font-extrabold hover:underline">PYQ Papers</a>
+                <a href="/events/" class="text-indigo-600 dark:text-indigo-400 text-xs font-extrabold hover:underline">Events</a>
+                <a href="/about.html" class="text-indigo-600 dark:text-indigo-400 text-xs font-extrabold hover:underline">About Us</a>
+                <a href="/contact-us.html" class="text-indigo-600 dark:text-indigo-400 text-xs font-extrabold hover:underline">Contact</a>
             </div>
         </div>
     </footer>
@@ -365,7 +440,7 @@
             </div>
             <div>
                 <h4 class="font-black text-sm sm:text-base md:text-lg tracking-tight text-white mb-0.5" id="push-title">KTU Instant Exam Alerts</h4>
-                <p class="text-[11px] sm:text-xs text-slate-300 font-medium leading-snug" id="push-desc">Get notified the second a new timetable or exam notice drops.</p>
+                <p class="text-[11px] sm:text-xs text-slate-300 font-medium leading-snug" id="push-desc">Get mobile alerts the second a new timetable or exam notice drops.</p>
             </div>
         </div>
         <div class="flex gap-2.5 w-full md:w-auto shrink-0" id="push-buttons">
@@ -374,15 +449,92 @@
         </div>
     </div>
 
-    <script src="components.js?v=12"></script>
+    <script src="/components.js?v=20" onerror="this.onerror=null;this.src='components.js';"></script>
     <script src="timetable-config.js"></script>
 
     <script>
-        loadNavigation('timetable', '', false);
+        if (typeof loadNavigation === 'function') {
+            loadNavigation('timetable', '', false);
+        }
 
+        const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
         const timetablesData = window.timetablesData || [];
+        const PIN_STORAGE_PREFIX = 'kerala_timetable_pinned_tt_v1_';
+
+        function escapeHTML(str = '') {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function getSignedInAccount() {
+            const s = window.KTUFlow?.getAccountSession?.() || null;
+            return (s && (s.username || s.uid || s.displayName)) ? s : null;
+        }
+
+        function getPinKey() {
+            const acc = getSignedInAccount();
+            const idPart = acc ? String(acc.uid || acc.username || 'member').toLowerCase() : 'guest';
+            return `${PIN_STORAGE_PREFIX}${idPart}`;
+        }
+
+        function getPinnedIds() {
+            if (!getSignedInAccount()) return [];
+            try { return JSON.parse(localStorage.getItem(getPinKey()) || '[]'); }
+            catch (_) { return []; }
+        }
+
+        function savePinnedIds(ids) {
+            try { localStorage.setItem(getPinKey(), JSON.stringify(ids)); } catch (_) {}
+        }
+
+        function togglePinExam(examId) {
+            const acc = getSignedInAccount();
+            if (!acc) {
+                haptic(10);
+                const loginUrl = window.KTUFlow?.getAccountLoginUrl
+                    ? window.KTUFlow.getAccountLoginUrl({ returnTo: window.location.href, from: 'Timetable Dashboard' })
+                    : 'https://account.keralatimetable.in/';
+                window.KTUFlow?.capsule?.('amber', 'Sign in to pin exams to your watchlist', loginUrl);
+                return;
+            }
+
+            haptic(8);
+            let pins = getPinnedIds();
+            const exists = pins.includes(examId);
+            if (exists) {
+                pins = pins.filter(id => id !== examId);
+                window.KTUFlow?.capsule?.('amber', 'Removed from My Exams');
+            } else {
+                pins = [examId, ...pins];
+                window.KTUFlow?.capsule?.('success', 'Pinned to My Exams!');
+            }
+            savePinnedIds(pins);
+            renderDashboard();
+        }
+        window.togglePinExam = togglePinExam;
+
+        function buildGoogleCalendarUrl(item) {
+            const toGCalDate = (dateStr, addDays = 0) => {
+                const d = new Date(dateStr);
+                if (isNaN(d)) return '';
+                d.setDate(d.getDate() + addDays);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}${m}${day}`;
+            };
+            const start = toGCalDate(item.startDate, 0);
+            const end = toGCalDate(item.endDate || item.startDate, 1);
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: item.title || 'KTU Examination',
+                dates: `${start}/${end}`,
+                details: `KTU Exam Timetable (${item.scheme || ''})\nView schedule: https://keralatimetable.in/${item.viewLink || 'timetable.html'}`
+            });
+            return `https://calendar.google.com/calendar/render?${params.toString()}`;
+        }
 
         function toggleFilterDrawer() {
+            haptic(6);
             const drawer = document.getElementById('filter-drawer');
             const chevron = document.getElementById('filter-chevron');
             if (!drawer) return;
@@ -391,25 +543,23 @@
             if (isOpen) {
                 drawer.classList.remove('max-h-[440px]', 'opacity-100');
                 drawer.classList.add('max-h-0', 'opacity-0', 'pointer-events-none');
-                if (chevron) chevron.classList.remove('rotate-180');
+                chevron?.classList.remove('rotate-180');
             } else {
                 drawer.classList.remove('max-h-0', 'opacity-0', 'pointer-events-none');
                 drawer.classList.add('max-h-[440px]', 'opacity-100');
-                if (chevron) chevron.classList.add('rotate-180');
-                setTimeout(() => {
-                    document.getElementById('timetable-search-input')?.focus();
-                }, 180);
+                chevron?.classList.add('rotate-180');
+                setTimeout(() => document.getElementById('timetable-search-input')?.focus(), 180);
             }
         }
         window.toggleFilterDrawer = toggleFilterDrawer;
 
         function getSemesterStyles(semesterStr) {
             const sem = (semesterStr || '').toUpperCase();
-            if (sem.includes('S1') || sem.includes('S2')) return { bg: 'bg-indigo-100', text: 'text-indigo-700', border: 'border-indigo-200' };
-            if (sem.includes('S3') || sem.includes('S4')) return { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-200' };
-            if (sem.includes('S5') || sem.includes('S6')) return { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200' };
-            if (sem.includes('S7') || sem.includes('S8')) return { bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-200' };
-            return { bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200' };
+            if (sem.includes('S1') || sem.includes('S2')) return { bg: 'bg-indigo-100 dark:bg-indigo-500/20', text: 'text-indigo-700 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-400/30' };
+            if (sem.includes('S3') || sem.includes('S4')) return { bg: 'bg-emerald-100 dark:bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-400/30' };
+            if (sem.includes('S5') || sem.includes('S6')) return { bg: 'bg-amber-100 dark:bg-amber-500/20', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-400/30' };
+            if (sem.includes('S7') || sem.includes('S8')) return { bg: 'bg-rose-100 dark:bg-rose-500/20', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-400/30' };
+            return { bg: 'bg-slate-100 dark:bg-white/10', text: 'text-slate-700 dark:text-slate-200', border: 'border-slate-200 dark:border-white/15' };
         }
 
         function getCourseFromTitle(title) {
@@ -421,23 +571,37 @@
             return 'OTHER';
         }
 
-        function generateCardHTML(item, statusText = '', isCountdown = false) {
+        function matchesUserSemester(item, userSem) {
+            if (!userSem) return false;
+            const semUpper = userSem.trim().toUpperCase();
+            if (!/^S[1-8]$/.test(semUpper)) return false;
+            const course = getCourseFromTitle(item.title);
+            if (course !== 'BTECH') return false;
+            const combined = `${item.semester || ''} ${item.categoryBadge || ''} ${item.title || ''}`.toUpperCase();
+            return new RegExp(`\\b${semUpper}\\b`).test(combined);
+        }
+
+        function generateCardHTML(item, statusText = '', isCountdown = false, isPinnedSection = false) {
             const styles = getSemesterStyles(item.semester || '');
             const startObj = new Date(item.startDate);
             const endObj = new Date(item.endDate);
-            
+
             const dateOptions = { month: 'short', day: 'numeric' };
-            const dateString = `${startObj.toLocaleDateString('en-US', dateOptions)} – ${endObj.toLocaleDateString('en-US', dateOptions)}`;
-            
+            const dateString = `${startObj.toLocaleDateString('en-IN', dateOptions)} – ${endObj.toLocaleDateString('en-IN', dateOptions)}`;
+
             const courseTag = getCourseFromTitle(item.title);
-            
             let courseDisplay = 'KTU';
             if (courseTag === 'BTECH') courseDisplay = 'B.Tech';
             else if (courseTag === 'MTECH') courseDisplay = 'M.Tech';
             else if (courseTag === 'MCA') courseDisplay = 'MCA';
             else if (courseTag === 'MBA') courseDisplay = 'MBA';
-            else if (item.title.toUpperCase().includes('BHMCT')) courseDisplay = 'BHMCT';
-            else if (item.title.toUpperCase().includes('PLANNING')) courseDisplay = 'M.Plan';
+            else if ((item.title || '').toUpperCase().includes('BHMCT')) courseDisplay = 'BHMCT';
+            else if ((item.title || '').toUpperCase().includes('PLANNING')) courseDisplay = 'M.Plan';
+
+            const acc = getSignedInAccount();
+            const isPinned = Boolean(acc && getPinnedIds().includes(item.id));
+            const safeId = escapeHTML(item.id || item.title || '');
+            const gcalUrl = buildGoogleCalendarUrl(item);
 
             let statusHTML = '';
             if (statusText === 'LIVE') {
@@ -448,68 +612,73 @@
                     </div>`;
             } else if (isCountdown) {
                 statusHTML = `
-                    <div class="w-full bg-amber-50/85 border-t border-amber-200/75 px-4 py-3 text-center relative z-10">
-                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-700 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1.5">
+                    <div class="w-full bg-amber-50/85 dark:bg-amber-500/10 border-t border-amber-200/75 dark:border-amber-400/20 px-4 py-3 text-center relative z-10">
+                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-700 dark:text-amber-300 uppercase tracking-widest mb-0.5 flex items-center justify-center gap-1.5">
                             <i class="far fa-clock text-[9px]"></i>
                             <span>Starts In</span>
                         </div>
-                        <div class="countdown-target font-sporty text-amber-600 text-base sm:text-xl md:text-[21px] tracking-wider font-black drop-shadow-sm" data-date="${item.startDate}">00:00:00:00</div>
+                        <div class="countdown-target font-sporty text-amber-600 dark:text-amber-400 text-base sm:text-xl md:text-[21px] tracking-wider font-black" data-date="${escapeHTML(item.startDate)}">00:00:00:00</div>
                     </div>`;
-            } else if (statusText === 'PAST') {
-                statusHTML = `<div class="w-full bg-slate-100/80 border-t border-slate-200 p-3 text-center text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest relative z-10">Exam Completed</div>`;
             }
 
-            const catAttr = (item.categoryBadge || item.semester || '').toUpperCase();
-            const semAttr = (item.semester || '').toUpperCase();
-            const searchableText = `${item.title || ''} ${item.semester || ''} ${item.scheme || ''} ${item.type || ''}`.toUpperCase();
+            const catAttr = escapeHTML((item.categoryBadge || item.semester || '').toUpperCase());
+            const semAttr = escapeHTML((item.semester || '').toUpperCase());
+            const searchableText = escapeHTML(`${item.title || ''} ${item.semester || ''} ${item.scheme || ''} ${item.type || ''}`.toUpperCase());
+
+            const pinButtonHTML = acc ? `
+                <button type="button" onclick="togglePinExam('${safeId}')" title="${isPinned ? 'Unpin exam' : 'Pin to My Exams'}"
+                        class="w-8 h-8 rounded-xl ${isPinned ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-400/40' : 'bg-slate-900/[0.05] dark:bg-white/10 text-slate-400 hover:text-indigo-500 border-transparent'} border flex items-center justify-center transition active:scale-90 shrink-0">
+                    <i class="fas fa-thumbtack text-[11px]"></i>
+                </button>` : '';
 
             return `
-                <div class="timetable-card hybrid-card rounded-[2rem] flex flex-col relative overflow-hidden h-full group" data-category="${catAttr}" data-sem="${semAttr}" data-course="${courseTag}" data-search="${searchableText}">
-                    
-                    <!-- Subtle Glass Watermark -->
-                    <div class="absolute top-2 right-4 text-5xl sm:text-7xl font-black text-slate-900 opacity-[0.06] pointer-events-none select-none z-0 leading-none tracking-tighter">
-                        ${item.semester}
+                <div class="timetable-card hybrid-card rounded-[2rem] flex flex-col relative overflow-hidden h-full group ${isPinnedSection ? 'ring-1 ring-indigo-500/25' : ''}" data-category="${catAttr}" data-sem="${semAttr}" data-course="${courseTag}" data-search="${searchableText}">
+
+                    <div class="absolute top-2 right-4 text-5xl sm:text-7xl font-black text-slate-900 dark:text-white opacity-[0.06] pointer-events-none select-none z-0 leading-none tracking-tighter">
+                        ${escapeHTML(item.semester || '')}
                     </div>
 
                     <div class="p-5 sm:p-6 flex-grow relative z-10 flex flex-col">
-                        <!-- Top Specular Badges -->
-                        <div class="flex items-center flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
-                            <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 text-white shadow-sm">${courseDisplay}</span>
-                            <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider border ${styles.bg} ${styles.text} ${styles.border}">${item.semester}</span>
-                            <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-slate-100/90 text-slate-600 border border-slate-200/80">${item.type}</span>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                                <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm">${courseDisplay}</span>
+                                <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider border ${styles.bg} ${styles.text} ${styles.border}">${escapeHTML(item.semester || '')}</span>
+                                <span class="px-2.5 py-1 rounded-xl text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-slate-100/90 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">${escapeHTML(item.type || '')}</span>
+                            </div>
+                            ${pinButtonHTML}
                         </div>
-                        
-                        <!-- Card Title -->
-                        <a href="${item.viewLink}" class="block group-hover:text-indigo-600 transition-colors">
-                            <h3 class="text-base sm:text-[19px] font-extrabold text-slate-900 leading-snug mb-3 line-clamp-2 pr-2" title="${item.title}">${item.title}</h3>
+
+                        <a href="${escapeHTML(item.viewLink || '#')}" class="block group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            <h3 class="text-base sm:text-[19px] font-extrabold text-slate-900 dark:text-white leading-snug mb-3 line-clamp-2 pr-2" title="${escapeHTML(item.title || '')}">${escapeHTML(item.title || '')}</h3>
                         </a>
-                        
-                        <!-- Recessed Glass Metadata Pills -->
+
                         <div class="flex flex-wrap items-center gap-2 mb-5">
-                            <span class="inner-glass inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-slate-600">
+                            <span class="inner-glass inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 dark:text-slate-300">
                                 <i class="fas fa-layer-group text-indigo-500 text-[10px]"></i>
-                                <span>${item.scheme}</span>
+                                <span>${escapeHTML(item.scheme || '')}</span>
                             </span>
-                            <span class="inner-glass inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold text-slate-700">
+                            <span class="inner-glass inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
                                 <i class="far fa-calendar-alt text-indigo-500 text-[10px]"></i>
-                                <span>${dateString}</span>
+                                <span>${escapeHTML(dateString)}</span>
                             </span>
                         </div>
-                        
-                        <!-- Bottom Action Dock -->
+
                         <div class="mt-auto pt-3.5 border-t border-slate-200/60 dark:border-white/10">
-                            <div class="flex items-center gap-2.5">
-                                <a href="${item.viewLink}" class="liquid-cta-btn flex-grow text-white text-center font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm active:scale-95 flex items-center justify-center gap-2">
+                            <div class="flex items-center gap-2">
+                                <a href="${escapeHTML(item.viewLink || '#')}" class="liquid-cta-btn flex-grow text-white text-center font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm active:scale-95 flex items-center justify-center gap-2">
                                     <span>View Timetable</span>
                                     <i class="fas fa-arrow-right text-[10px] opacity-85 transition-transform group-hover:translate-x-0.5"></i>
                                 </a>
-                                <a href="${item.pdfLink}" target="_blank" rel="noopener" class="shrink-0 w-11 h-11 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center rounded-2xl border border-indigo-200/80 transition-all text-sm active:scale-95 shadow-sm" title="Direct PDF Download">
+                                <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 w-11 h-11 bg-slate-100/90 dark:bg-white/10 hover:bg-indigo-600 text-slate-600 dark:text-slate-200 hover:text-white flex items-center justify-center rounded-2xl border border-slate-200/80 dark:border-white/10 transition-all text-sm active:scale-95" title="Add to Google Calendar">
+                                    <i class="far fa-calendar-plus"></i>
+                                </a>
+                                <a href="${escapeHTML(item.pdfLink || '#')}" target="_blank" rel="noopener noreferrer" class="shrink-0 w-11 h-11 bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-600 text-indigo-600 dark:text-indigo-300 hover:text-white flex items-center justify-center rounded-2xl border border-indigo-200/80 dark:border-indigo-400/25 transition-all text-sm active:scale-95 shadow-sm" title="Direct PDF Download">
                                     <i class="fas fa-file-pdf"></i>
                                 </a>
                             </div>
                         </div>
                     </div>
-                    
+
                     ${statusHTML}
                 </div>
             `;
@@ -525,45 +694,84 @@
             const now = new Date();
             const ongoingGrid = document.getElementById('ongoing-grid');
             const upcomingGrid = document.getElementById('upcoming-grid');
-            
+            const myExamsSection = document.getElementById('my-exams-section');
+            const myExamsGrid = document.getElementById('my-exams-grid');
+            const guestNudge = document.getElementById('guest-account-nudge');
+            const guestLoginBtn = document.getElementById('guest-login-btn');
+
             let ongoingItems = [];
             let upcomingItems = [];
 
             const validData = timetablesData.filter(item => {
                 const end = new Date(item.endDate);
                 if (isNaN(end)) return true;
-                const diffHours = (now - end) / (1000 * 60 * 60);
-                return diffHours <= 24;
+                return (now - end) / (1000 * 60 * 60) <= 24;
             });
 
             validData.forEach(item => {
                 const start = new Date(item.startDate);
                 const end = new Date(item.endDate);
-                
-                if (now >= start && now <= end) {
-                    ongoingItems.push(item);
-                } 
-                else if (now < start) {
-                    upcomingItems.push(item);
-                }
+                if (now >= start && now <= end) ongoingItems.push(item);
+                else if (now < start) upcomingItems.push(item);
             });
-            
+
             const prioritySort = (a, b) => {
-                const aIsBtech = a.title.toUpperCase().includes('B.TECH');
-                const bIsBtech = b.title.toUpperCase().includes('B.TECH');
-                
+                const aIsBtech = (a.title || '').toUpperCase().includes('B.TECH');
+                const bIsBtech = (b.title || '').toUpperCase().includes('B.TECH');
                 if (aIsBtech && !bIsBtech) return -1;
                 if (!aIsBtech && bIsBtech) return 1;
-                
                 return new Date(a.startDate) - new Date(b.startDate);
             };
 
-            const chronologicalSort = (a, b) => {
-                 return new Date(a.startDate) - new Date(b.startDate);
-            };
-
             ongoingItems.sort(prioritySort);
-            upcomingItems.sort(chronologicalSort); 
+            upcomingItems.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+            // Account-Aware "My Exams" Spotlight
+            const acc = getSignedInAccount();
+            if (acc) {
+                guestNudge?.classList.add('hidden');
+                const cleanHandle = acc.username
+                    ? `@${acc.username.trim().replace(/^@/, '').toLowerCase()}`
+                    : (acc.displayName || 'student');
+                document.getElementById('my-exams-handle').textContent = cleanHandle;
+
+                const semPill = document.getElementById('my-exams-sem-pill');
+                const acadText = [acc.sem, acc.branch].filter(Boolean).join(' · ');
+                if (acadText && semPill) {
+                    semPill.textContent = acadText;
+                    semPill.classList.remove('hidden');
+                }
+
+                const notesLink = document.getElementById('my-exams-notes-link');
+                if (notesLink && acc.branch && acc.sem) {
+                    notesLink.href = `/KTU/${encodeURIComponent(acc.branch)}/${encodeURIComponent(acc.sem)}/notes/`;
+                }
+
+                const pinnedIds = getPinnedIds();
+                const allActive = [...ongoingItems, ...upcomingItems];
+                const myMatched = allActive.filter(item =>
+                    pinnedIds.includes(item.id) || matchesUserSemester(item, acc.sem)
+                );
+
+                if (myMatched.length > 0 && myExamsSection && myExamsGrid) {
+                    myExamsGrid.innerHTML = myMatched.map(item => {
+                        const isLive = ongoingItems.some(o => o.id === item.id);
+                        return generateCardHTML(item, isLive ? 'LIVE' : '', !isLive, true);
+                    }).join('');
+                    myExamsSection.classList.remove('hidden');
+                } else {
+                    myExamsSection?.classList.add('hidden');
+                }
+            } else {
+                myExamsSection?.classList.add('hidden');
+                if (guestLoginBtn && window.KTUFlow?.getAccountLoginUrl) {
+                    guestLoginBtn.href = window.KTUFlow.getAccountLoginUrl({
+                        returnTo: window.location.href,
+                        from: 'Timetable Dashboard'
+                    });
+                }
+                guestNudge?.classList.remove('hidden');
+            }
 
             ongoingGrid.innerHTML = ongoingItems.map(item => generateCardHTML(item, 'LIVE', false)).join('');
             upcomingGrid.innerHTML = upcomingItems.map(item => generateCardHTML(item, '', true)).join('');
@@ -575,7 +783,8 @@
                 totalBadge.classList.remove('hidden');
             }
 
-            applyCombinedFilters(); 
+            applyCombinedFilters();
+            updateCountdowns();
         }
 
         function applyCombinedFilters() {
@@ -584,7 +793,7 @@
             const searchInput = document.getElementById('timetable-search-input');
             const clearSearchBtn = document.getElementById('clear-search-btn');
             const quickResetBtn = document.getElementById('quick-reset-btn');
-            
+
             const activeCourse = activeCourseBtn ? activeCourseBtn.getAttribute('data-course') : 'ALL';
             const activeSem = activeSemBtn ? activeSemBtn.getAttribute('data-filter') : 'ALL';
             const searchQuery = (searchInput ? searchInput.value : '').trim().toUpperCase();
@@ -601,7 +810,6 @@
             }
 
             const targetSemesters = activeSem !== 'ALL' ? activeSem.split('/').map(s => s.trim().toUpperCase()) : [];
-
             const ongoingGrid = document.getElementById('ongoing-grid');
             const upcomingGrid = document.getElementById('upcoming-grid');
             const emptyState = document.getElementById('empty-state');
@@ -618,29 +826,20 @@
                     const cardCourseStr = (card.getAttribute('data-course') || "").toUpperCase();
                     const cardSearchStr = (card.getAttribute('data-search') || "").toUpperCase();
 
-                    let courseMatch = false;
-                    if (activeCourse === 'ALL') {
-                        courseMatch = true;
-                    } else if (activeCourse === 'OTHER') {
-                        courseMatch = !['BTECH', 'MTECH', 'MCA', 'MBA'].includes(cardCourseStr);
-                    } else {
-                        courseMatch = cardCourseStr === activeCourse;
-                    }
+                    let courseMatch = activeCourse === 'ALL'
+                        ? true
+                        : (activeCourse === 'OTHER'
+                            ? !['BTECH', 'MTECH', 'MCA', 'MBA'].includes(cardCourseStr)
+                            : cardCourseStr === activeCourse);
 
-                    let semMatch = true;
-                    if (activeSem !== 'ALL') {
-                        semMatch = targetSemesters.some(sem => {
-                            return cardCategoryStr.includes(sem) || cardSemStr.includes(sem);
-                        });
-                    }
+                    let semMatch = activeSem === 'ALL' || targetSemesters.some(sem =>
+                        cardCategoryStr.includes(sem) || cardSemStr.includes(sem)
+                    );
 
-                    let textMatch = true;
-                    if (searchQuery.length > 0) {
-                        textMatch = cardSearchStr.includes(searchQuery);
-                    }
+                    let textMatch = searchQuery.length === 0 || cardSearchStr.includes(searchQuery);
 
                     if (courseMatch && semMatch && textMatch) {
-                        card.style.display = 'flex'; 
+                        card.style.display = 'flex';
                         visibleCount++;
                     } else {
                         card.style.display = 'none';
@@ -659,20 +858,13 @@
 
             if (ongoingCountPill) ongoingCountPill.textContent = `${ongoingCount} Live`;
             if (upcomingCountPill) upcomingCountPill.textContent = `${upcomingCount} Scheduled`;
-
-            if (ongoingSection) {
-                ongoingSection.style.display = ongoingCount > 0 ? 'block' : 'none';
-            }
-            if (upcomingSection) {
-                upcomingSection.style.display = upcomingCount > 0 ? 'block' : 'none';
-            }
-
-            if (emptyState) {
-                emptyState.style.display = (ongoingCount === 0 && upcomingCount === 0) ? 'block' : 'none';
-            }
+            if (ongoingSection) ongoingSection.style.display = ongoingCount > 0 ? 'block' : 'none';
+            if (upcomingSection) upcomingSection.style.display = upcomingCount > 0 ? 'block' : 'none';
+            if (emptyState) emptyState.style.display = (ongoingCount === 0 && upcomingCount === 0) ? 'block' : 'none';
         }
 
         function clearSearchInput() {
+            haptic(6);
             const searchInput = document.getElementById('timetable-search-input');
             if (searchInput) {
                 searchInput.value = '';
@@ -683,6 +875,7 @@
         window.clearSearchInput = clearSearchInput;
 
         function resetAllFilters() {
+            haptic(8);
             const courseBtns = document.querySelectorAll('.course-btn');
             const semBtns = document.querySelectorAll('.sem-btn');
             const searchInput = document.getElementById('timetable-search-input');
@@ -691,27 +884,20 @@
 
             courseBtns.forEach(b => {
                 const isAll = b.getAttribute('data-course') === 'ALL';
-                b.classList.toggle('bg-indigo-600', isAll);
-                b.classList.toggle('text-white', isAll);
-                b.classList.toggle('shadow-sm', isAll);
-                b.classList.toggle('active', isAll);
-                b.classList.toggle('bg-white/80', !isAll);
-                b.classList.toggle('text-slate-700', !isAll);
+                b.className = isAll
+                    ? 'course-btn active bg-indigo-600 text-white font-extrabold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm shadow-sm active:scale-95'
+                    : 'course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95';
             });
 
             semBtns.forEach(b => {
                 const isAll = b.getAttribute('data-filter') === 'ALL';
-                b.classList.toggle('bg-slate-900', isAll);
-                b.classList.toggle('text-white', isAll);
-                b.classList.toggle('active', isAll);
-                b.classList.toggle('bg-white/80', !isAll);
-                b.classList.toggle('text-slate-600', !isAll);
+                b.className = isAll
+                    ? 'sem-btn active bg-slate-900 dark:bg-indigo-600 text-white font-extrabold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95'
+                    : 'sem-btn bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95';
             });
 
             applyCombinedFilters();
-            if (typeof window.triggerCapsule === 'function') {
-                window.triggerCapsule('info', 'Showing all exam timetables');
-            }
+            window.KTUFlow?.capsule?.('info', 'Showing all exam timetables');
         }
         window.resetAllFilters = resetAllFilters;
 
@@ -722,90 +908,77 @@
 
             courseBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
+                    haptic(6);
                     courseBtns.forEach(b => {
-                        b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm', 'active');
-                        b.classList.add('bg-white/80', 'text-slate-700');
+                        b.className = 'course-btn bg-white/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm active:scale-95';
                     });
-                    btn.classList.remove('bg-white/80', 'text-slate-700');
-                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm', 'active');
-                    
+                    btn.className = 'course-btn active bg-indigo-600 text-white font-extrabold px-4 py-2 rounded-xl whitespace-nowrap transition-all text-xs sm:text-sm shadow-sm active:scale-95';
                     applyCombinedFilters();
                 });
             });
 
             semBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
+                    haptic(6);
                     semBtns.forEach(b => {
-                        b.classList.remove('bg-slate-900', 'text-white', 'active');
-                        b.classList.add('bg-white/80', 'text-slate-600');
+                        b.className = 'sem-btn bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95';
                     });
-                    btn.classList.remove('bg-white/80', 'text-slate-600');
-                    btn.classList.add('bg-slate-900', 'text-white', 'active');
-                    
+                    btn.className = 'sem-btn active bg-slate-900 dark:bg-indigo-600 text-white font-extrabold px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-xl whitespace-nowrap transition-all text-[11px] sm:text-xs active:scale-95';
                     applyCombinedFilters();
                 });
             });
 
-            searchInput?.addEventListener('input', () => {
-                applyCombinedFilters();
-            });
+            searchInput?.addEventListener('input', applyCombinedFilters);
         }
 
         function updateCountdowns() {
             const timers = document.querySelectorAll('.countdown-target');
-            const now = new Date().getTime();
+            const now = Date.now();
 
             timers.forEach(timer => {
                 const targetDate = new Date(timer.getAttribute('data-date')).getTime();
                 const distance = targetDate - now;
-
                 if (distance < 0) {
                     timer.innerHTML = "STARTED";
                     return;
                 }
-
                 const days = Math.floor(distance / (1000 * 60 * 60 * 24));
                 const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                 const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                timer.innerHTML = `${days}d : ${hours.toString().padStart(2, '0')}h : ${minutes.toString().padStart(2, '0')}m : ${seconds.toString().padStart(2, '0')}s`;
+                timer.innerHTML = `${days}d : ${String(hours).padStart(2, '0')}h : ${String(minutes).padStart(2, '0')}m : ${String(seconds).padStart(2, '0')}s`;
             });
         }
 
         function updateLiveClock() {
             const clockEl = document.getElementById('live-clock');
+            if (!clockEl) return;
             const now = new Date();
-            const options = { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-            clockEl.innerHTML = `${now.toLocaleDateString('en-IN', options)}`;
+            clockEl.textContent = now.toLocaleDateString('en-IN', {
+                weekday: 'short', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
         }
 
         function checkLatestUpdates() {
             if (!window.timetablesData || window.timetablesData.length === 0) return;
-
             const banner = document.getElementById('new-timetable-banner');
             if (!banner) return;
 
             const now = new Date();
             const newUpdates = [];
-            
             const bottomItems = [...window.timetablesData].reverse().slice(0, 10);
 
             for (const item of bottomItems) {
                 const dateMatch = item.pdfLink ? item.pdfLink.match(/(\d{4}-\d{2}-\d{2})/) : null;
-                
                 if (dateMatch) {
-                    const publishDate = new Date(dateMatch[1]);
-                    const daysSincePublish = (now - publishDate) / (1000 * 60 * 60 * 24);
-
-                    if (daysSincePublish >= 0 && daysSincePublish <= 4) {
-                        newUpdates.push(item);
-                    }
+                    const daysSincePublish = (now - new Date(dateMatch[1])) / (1000 * 60 * 60 * 24);
+                    if (daysSincePublish >= 0 && daysSincePublish <= 4) newUpdates.push(item);
                 }
             }
 
-            const displayItems = newUpdates.length > 0 
-                ? newUpdates.slice(0, 2) 
+            const displayItems = newUpdates.length > 0
+                ? newUpdates.slice(0, 2)
                 : bottomItems.filter(i => new Date(i.startDate) > now).slice(0, 2);
 
             if (displayItems.length === 0) return;
@@ -813,11 +986,10 @@
             const batchId = displayItems.map(item => item.id).join('_');
             if (localStorage.getItem(`dismissed_new_${batchId}`)) return;
 
-            const titlesContainer = document.getElementById('banner-titles');
-            titlesContainer.innerHTML = displayItems.map(item => 
-                `<a href="${item.viewLink}" class="truncate hover:text-indigo-600 transition-colors flex items-center gap-2">
+            document.getElementById('banner-titles').innerHTML = displayItems.map(item =>
+                `<a href="${escapeHTML(item.viewLink)}" class="truncate hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
-                    <span class="truncate underline decoration-indigo-300 underline-offset-4">${item.title}</span>
+                    <span class="truncate underline decoration-indigo-300 underline-offset-4">${escapeHTML(item.title)}</span>
                 </a>`
             ).join('');
 
@@ -826,37 +998,36 @@
         }
 
         window.dismissNewBanner = function() {
+            haptic(6);
             const banner = document.getElementById('new-timetable-banner');
             const batchId = banner.getAttribute('data-batch-id');
-            
-            if(batchId) {
-                localStorage.setItem(`dismissed_new_${batchId}`, 'true');
-            }
+            if (batchId) localStorage.setItem(`dismissed_new_${batchId}`, 'true');
 
             banner.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
             banner.style.opacity = '0';
             banner.style.transform = 'translateY(-10px)';
-            setTimeout(() => {
-                banner.style.display = 'none';
-            }, 300);
-        }
+            setTimeout(() => { banner.style.display = 'none'; }, 300);
+        };
 
         document.addEventListener('DOMContentLoaded', () => {
             renderDashboard();
             setupFilters();
             updateLiveClock();
             updateCountdowns();
-            checkLatestUpdates(); 
-            setInterval(updateCountdowns, 1000); 
+            checkLatestUpdates();
+            setInterval(updateCountdowns, 1000);
             setInterval(updateLiveClock, 1000);
         });
+
+        window.addEventListener('pageshow', renderDashboard);
+        window.addEventListener('focus', renderDashboard);
     </script>
 
-    <!-- Firebase Push Messaging Module -->
+    <!-- Firebase Push Messaging Module (Verified Root SW + Foreground Handler + Account Tagging) -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-        import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
@@ -868,79 +1039,95 @@
             appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        
-        let messaging;
-        try {
-            messaging = getMessaging(app);
-        } catch (e) {
-            console.log("Push messaging is not supported in this browser environment.", e);
-        }
-
         const VAPID_KEY = "BCXy6JKM4MiYTvrHVYo5eJ1aj2vBwYUtDybZ6HUL_n0VpQhF8bHEY6XlrFidLLJBLyQ_FtJ6LyFGTYfr6WAwLZU";
 
-        setTimeout(() => {
-            if (!localStorage.getItem('push_prompted') && Notification.permission !== 'denied' && Notification.permission !== 'granted') {
-                const banner = document.getElementById('push-notification-banner');
-                if(banner) {
-                    banner.classList.remove('translate-y-[200%]'); 
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
+
+        let messaging = null;
+
+        async function initPushSupport() {
+            const supported = await isSupported().catch(() => false);
+            if (!supported || !('Notification' in window) || !('serviceWorker' in navigator)) return;
+
+            messaging = getMessaging(app);
+
+            // Foreground handler: shows alert if the student currently has timetable.html open
+            onMessage(messaging, (payload) => {
+                const title = payload.notification?.title || payload.data?.title || 'Kerala Timetable Alert';
+                const body = payload.notification?.body || payload.data?.body || '';
+                const link = payload.fcmOptions?.link || payload.data?.url || '/timetable.html';
+                window.KTUFlow?.capsule?.('alert', `${title}${body ? ' — ' + body : ''}`, link);
+            });
+
+            // Show opt-in banner only if not yet prompted/granted/denied
+            setTimeout(() => {
+                if (!localStorage.getItem('push_prompted') && Notification.permission === 'default') {
+                    document.getElementById('push-notification-banner')?.classList.remove('translate-y-[200%]');
                 }
-            }
-        }, 4000);
+            }, 4000);
+        }
+
+        initPushSupport();
 
         window.dismissPushBanner = function() {
-            document.getElementById('push-notification-banner').classList.add('translate-y-[200%]');
-            localStorage.setItem('push_prompted', 'dismissed'); 
-        }
+            haptic(6);
+            document.getElementById('push-notification-banner')?.classList.add('translate-y-[200%]');
+            localStorage.setItem('push_prompted', 'dismissed');
+        };
 
         window.enablePushNotifications = async function() {
+            haptic(10);
             try {
-                if (!messaging) throw new Error("Messaging not supported");
-                
+                if (!messaging) throw new Error("Push notifications are not supported in this browser.");
+
                 const permission = await Notification.requestPermission();
-                
-                if (permission === 'granted') {
-                    const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-                    await navigator.serviceWorker.ready;
-                    
-                    const token = await getToken(messaging, { 
-                        vapidKey: VAPID_KEY,
-                        serviceWorkerRegistration: registration 
-                    });
-                    
-                    if (token) {
-                        const tokenRef = ref(db, 'subscribers/' + token);
-                        await set(tokenRef, {
-                            joinedAt: new Date().toISOString(),
-                            platform: navigator.platform
-                        });
-                        
-                        localStorage.setItem('push_prompted', 'subscribed');
-                        document.getElementById('push-buttons').style.display = 'none';
-                        
-                        const iconContainer = document.getElementById('push-icon-container');
-                        iconContainer.className = "bg-emerald-500/20 p-3 rounded-2xl border border-emerald-500/30 shrink-0";
-                        
-                        const icon = document.getElementById('push-icon');
-                        icon.className = "fas fa-check-circle text-xl sm:text-2xl text-emerald-400";
-                        
-                        document.getElementById('push-title').innerText = "You're All Set!";
-                        document.getElementById('push-desc').innerText = "We'll notify you instantly when new updates drop.";
-                        
-                        setTimeout(() => {
-                            document.getElementById('push-notification-banner').classList.add('translate-y-[200%]');
-                        }, 3000);
-                    }
-                } else {
+                if (permission !== 'granted') {
                     window.dismissPushBanner();
+                    return;
                 }
+
+                // Register at root scope so mobile & desktop background pushes always resolve
+                const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
+                await navigator.serviceWorker.ready;
+
+                const token = await getToken(messaging, {
+                    vapidKey: VAPID_KEY,
+                    serviceWorkerRegistration: registration
+                });
+
+                if (!token) throw new Error("Could not generate push token.");
+
+                const session = window.KTUFlow?.getAccountSession?.() || null;
+                const cleanUser = session?.username
+                    ? session.username.trim().replace(/^@/, '').toLowerCase()
+                    : '';
+
+                await set(ref(db, `subscribers/${token}`), {
+                    joinedAt: Date.now(),
+                    sem: session?.sem || '',
+                    branch: session?.branch || '',
+                    username: cleanUser,
+                    ua: navigator.userAgent.slice(0, 100)
+                });
+
+                localStorage.setItem('push_prompted', 'subscribed');
+                document.getElementById('push-buttons').style.display = 'none';
+                document.getElementById('push-icon-container').className = "bg-emerald-500/20 p-3 rounded-2xl border border-emerald-500/30 shrink-0";
+                document.getElementById('push-icon').className = "fas fa-check-circle text-xl sm:text-2xl text-emerald-400";
+                document.getElementById('push-title').innerText = "You're All Set!";
+                document.getElementById('push-desc').innerText = "You'll get mobile alerts the moment new timetables drop.";
+
+                setTimeout(() => {
+                    document.getElementById('push-notification-banner')?.classList.add('translate-y-[200%]');
+                }, 2600);
             } catch (error) {
                 console.error("Subscription error:", error);
-                alert("Please ensure notifications are enabled in your browser settings.");
+                window.KTUFlow?.capsule?.('error', 'Could not enable notifications');
                 window.dismissPushBanner();
             }
-        }
+        };
     </script>
 </body>
 </html>
