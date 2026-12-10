@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Push Notification Tester | Kerala Timetable</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            max-width: 560px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.5;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 0.6rem;
+        }
+        .btn-primary { background: #4f46e5; color: #fff; }
+        .btn-green { background: #059669; color: #fff; }
+        .btn-slate { background: #334155; color: #f8fafc; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: #0f172a;
+            color: #38bdf8;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: monospace;
+            font-size: 0.78rem;
+            resize: none;
+            margin-top: 0.6rem;
+        }
+        #log {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h2>Push Notification Tester</h2>
+
+    <div class="card">
+        <div><strong>Permission:</strong> <span id="perm-status">Checking...</span></div>
+        <button id="btn-enable" class="btn-primary">1. Enable Push &amp; Get FCM Token</button>
+        <button id="btn-local" class="btn-green" disabled>2. Test Local Notification (Phone/PC Tray)</button>
+    </div>
+
+    <div class="card">
+        <strong>Your Device FCM Token</strong>
+        <textarea id="token-box" rows="4" readonly placeholder="Click Step 1 to generate token..."></textarea>
+        <button id="btn-copy" class="btn-slate" disabled>Copy Token for Firebase Console</button>
+    </div>
+
+    <div class="card">
+        <strong>Live Debug Log</strong>
+        <div id="log">Ready.</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "kerala-timetable-db.firebaseapp.com",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        };
+
+        const VAPID_KEY = "BCXy6JKM4MiYTvrHVYo5eJ1aj2vBwYUtDybZ6HUL_n0VpQhF8bHEY6XlrFidLLJBLyQ_FtJ6LyFGTYfr6WAwLZU";
+
+        const app = initializeApp(firebaseConfig);
+        const permEl = document.getElementById('perm-status');
+        const tokenBox = document.getElementById('token-box');
+        const logEl = document.getElementById('log');
+        const btnEnable = document.getElementById('btn-enable');
+        const btnLocal = document.getElementById('btn-local');
+        const btnCopy = document.getElementById('btn-copy');
+
+        let swReg = null;
+        let messaging = null;
+
+        function log(msg) {
+            const time = new Date().toLocaleTimeString('en-IN');
+            logEl.textContent = `[${time}] ${msg}\n` + logEl.textContent;
+        }
+
+        function refreshPerm() {
+            permEl.textContent = ('Notification' in window) ? Notification.permission : 'Not Supported';
+        }
+        refreshPerm();
+
+        btnEnable.addEventListener('click', async () => {
+            try {
+                const supported = await isSupported();
+                if (!supported) throw new Error('FCM is not supported in this browser.');
+
+                const permission = await Notification.requestPermission();
+                refreshPerm();
+                if (permission !== 'granted') throw new Error('Notification permission denied.');
+
+                log('Registering /firebase-messaging-sw.js...');
+                swReg = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
+                await navigator.serviceWorker.ready;
+                log('Service Worker active.');
+
+                messaging = getMessaging(app);
+
+                // Foreground message listener (fires when this tab is open)
+                onMessage(messaging, (payload) => {
+                    log('Foreground push received: ' + JSON.stringify(payload));
+                    const title = payload.notification?.title || payload.data?.title || 'Foreground Push';
+                    const body = payload.notification?.body || payload.data?.body || 'Received while tab was open';
+                    swReg.showNotification(title, {
+                        body,
+                        icon: '/favicon.png',
+                        data: { url: payload.data?.url || 'https://keralatimetable.in/timetable.html' }
+                    });
+                });
+
+                const token = await getToken(messaging, {
+                    vapidKey: VAPID_KEY,
+                    serviceWorkerRegistration: swReg
+                });
+
+                if (!token) throw new Error('No token returned.');
+                tokenBox.value = token;
+                btnLocal.disabled = false;
+                btnCopy.disabled = false;
+                log('FCM Token generated successfully.');
+            } catch (err) {
+                log('ERROR: ' + err.message);
+            }
+        });
+
+        // Uses swReg.showNotification() because Android Chrome blocks `new Notification()`
+        btnLocal.addEventListener('click', async () => {
+            try {
+                if (!swReg) throw new Error('Run Step 1 first.');
+                await swReg.showNotification('Local Test Working!', {
+                    body: 'Your device tray and Service Worker are configured properly.',
+                    icon: '/favicon.png',
+                    badge: '/favicon.png',
+                    data: { url: 'https://keralatimetable.in/timetable.html' }
+                });
+                log('Local notification dispatched to OS tray.');
+            } catch (err) {
+                log('Local test error: ' + err.message);
+            }
+        });
+
+        btnCopy.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(tokenBox.value);
+            log('Token copied to clipboard.');
+        });
+    </script>
+</body>
+</html>
