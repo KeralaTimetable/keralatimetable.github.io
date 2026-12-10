@@ -522,6 +522,18 @@
                     <textarea id="formDetails" rows="3" placeholder="Briefly explain the notice changes, registration deadlines, or subject codes affected..." class="glass-input w-full rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></textarea>
                 </div>
 
+                <!-- Mobile Push Broadcast Control -->
+                <div class="inner-glass rounded-xl p-3 space-y-2.5">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="formSendPush" checked class="w-4 h-4 rounded accent-indigo-600">
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                            Send Mobile Push Notification to Subscribers
+                        </span>
+                    </label>
+                    <input type="password" id="formAdminPushKey" placeholder="Admin Push Key (saved on this device)"
+                           class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+
                 <button type="submit" id="btnSubmitNotice" class="liquid-cta-btn w-full text-white font-bold py-3 rounded-xl transition-all active:scale-[0.98] text-xs sm:text-sm flex items-center justify-center gap-2 mt-2">
                     <i class="fas fa-check"></i> Publish to Feed
                 </button>
@@ -565,6 +577,7 @@
 
         const ADMIN_EMAIL = "keralatimetable@gmail.com";
         const SAVE_STORAGE_PREFIX = "kerala_timetable_saved_notices_v1_";
+        const PUSH_API_URL = "https://keralatimetable-ktu-papers-api.hf.space/admin/send-push";
 
         const app = initializeApp(noticesFirebaseConfig);
         const db = getDatabase(app);
@@ -752,7 +765,8 @@
                     return;
                 }
 
-                const permission = await Notification.requestPermission();
+                const alreadyGranted = Notification.permission === 'granted';
+                const permission = alreadyGranted ? 'granted' : await Notification.requestPermission();
                 if (permission !== 'granted') {
                     window.dismissPushBanner();
                     return;
@@ -784,6 +798,11 @@
 
                 localStorage.setItem('push_prompted', 'subscribed');
                 updatePushButtonUI(true);
+
+                if (alreadyGranted) {
+                    window.KTUFlow?.capsule?.('success', 'Alerts already active (token synced)');
+                    return;
+                }
 
                 document.getElementById('push-buttons').style.display = 'none';
                 document.getElementById('push-icon-container').className = "bg-emerald-500/20 p-3 rounded-2xl border border-emerald-500/30 shrink-0";
@@ -841,6 +860,14 @@
                         window.KTUFlow?.capsule?.('success', `${allNotices.length} Official Notices Ready`);
                     }
                 }
+            }, (err) => {
+                console.error("Firebase read failed, falling back to local notices:", err);
+                if (window.KTU_NOTICES && window.KTU_NOTICES.length > 0) {
+                    allNotices = window.KTU_NOTICES.map((n, i) => ({ id: `local-${i}`, ...n }));
+                    allNotices.sort((a, b) => new Date(b.date) - new Date(a.date));
+                }
+                initialLoadComplete = true;
+                filterAndRender();
             });
         }
 
@@ -1075,6 +1102,8 @@
                 document.getElementById('formDate').value = new Date().toISOString().split('T')[0];
                 document.getElementById('editorModalTitle').innerHTML = `<i class="fas fa-plus text-indigo-600"></i> Post New Announcement`;
             }
+            document.getElementById('formAdminPushKey').value = localStorage.getItem('ktu_admin_push_key') || '';
+            document.getElementById('formSendPush').checked = !isEdit;
         };
 
         window.closeNoticeEditor = function() {
@@ -1095,6 +1124,8 @@
 
             const tagStr = Array.isArray(target.tags) ? target.tags.join(', ') : target.tags;
             document.getElementById('formTags').value = tagStr || '';
+            document.getElementById('formAdminPushKey').value = localStorage.getItem('ktu_admin_push_key') || '';
+            document.getElementById('formSendPush').checked = false;
 
             document.getElementById('editorModalTitle').innerHTML = `<i class="fas fa-pen text-indigo-600"></i> Edit Announcement`;
             document.getElementById('editorModal').classList.remove('hidden');
@@ -1114,6 +1145,8 @@
             const link = document.getElementById('formLink').value.trim();
             const details = document.getElementById('formDetails').value.trim();
             const tagsInput = document.getElementById('formTags').value.trim();
+            const shouldPush = document.getElementById('formSendPush')?.checked;
+            const pushKey = document.getElementById('formAdminPushKey')?.value.trim();
 
             const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(Boolean) : [document.getElementById('formPrimaryTag').value];
 
@@ -1134,7 +1167,33 @@
                     await set(newRef, { ...noticeData, createdAt: new Date().toISOString() });
                 }
                 closeNoticeEditor();
-                window.KTUFlow?.capsule?.('alert', title);
+
+                if (shouldPush && pushKey) {
+                    try {
+                        const pushRes = await fetch(PUSH_API_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                key: pushKey,
+                                title: '🔔 New KTU Update',
+                                body: title,
+                                url: 'https://keralatimetable.in/updates.html'
+                            })
+                        });
+                        const pushData = await pushRes.json();
+                        if (pushRes.ok) {
+                            localStorage.setItem('ktu_admin_push_key', pushKey);
+                            window.KTUFlow?.capsule?.('success', `Published & pushed to ${pushData.sent} device(s)!`);
+                        } else {
+                            window.KTUFlow?.capsule?.('amber', pushData.detail || 'Notice saved, but push failed');
+                        }
+                    } catch (pushErr) {
+                        console.error('Push relay error:', pushErr);
+                        window.KTUFlow?.capsule?.('amber', 'Notice saved, but push server unreachable');
+                    }
+                } else {
+                    window.KTUFlow?.capsule?.('alert', title);
+                }
             } catch (err) {
                 console.error("Error saving notice:", err);
                 window.KTUFlow?.toast?.("Failed to publish notice", "error");
@@ -1228,7 +1287,7 @@
             isAdminLoggedIn = true;
             document.getElementById('admin-actions-bar').classList.remove('hidden');
             document.getElementById('admin-panel').classList.add('hidden');
-            filterAndRender();
+            if (initialLoadComplete) filterAndRender();
         }
 
         // --- FILTER PILL CLICK HANDLERS ---
@@ -1251,8 +1310,15 @@
         });
 
         document.getElementById('searchInput').addEventListener('input', filterAndRender);
-        window.addEventListener('focus', () => { syncAccountUI(); filterAndRender(); });
-        window.addEventListener('pageshow', () => { syncAccountUI(); filterAndRender(); });
+
+        window.addEventListener('focus', () => {
+            syncAccountUI();
+            if (initialLoadComplete) filterAndRender();
+        });
+        window.addEventListener('pageshow', () => {
+            syncAccountUI();
+            if (initialLoadComplete) filterAndRender();
+        });
 
         listenToNotices();
     </script>
