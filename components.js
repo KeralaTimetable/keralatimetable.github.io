@@ -7,13 +7,14 @@ const MAIN_ORIGIN = IS_KT_SUBDOMAIN ? 'https://keralatimetable.in' : '';
 const ACCOUNT_ORIGIN = 'https://account.keralatimetable.in';
 
 // ==============================================================================
-// 0. FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Account Sync)
+// 0. FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Account & Theme Sync)
 // ==============================================================================
 window.KTUFlow = (function() {
     const PROFILE_KEY = 'ktu_flow_profile_v2';
     const RECENT_KEY = 'ktu_flow_recent_v2';
     const CATALOG_CACHE_KEY = 'ktu_flow_catalog_cache_v2';
     const SESSION_COOKIE_NAME = 'keralatimetable_session_v1';
+    const THEME_COOKIE_NAME = 'kt_theme_v1';
     const RETURN_STORAGE_KEY = 'keralatimetable_pending_return_v1';
     const FIREBASE_NOTICES_URL = 'https://keralatimetable-5e155-default-rtdb.asia-southeast1.firebasedatabase.app/ktu_notices.json';
 
@@ -46,6 +47,27 @@ window.KTUFlow = (function() {
             return '; domain=.keralatimetable.in';
         }
         return '';
+    }
+
+    function readCookie(name) {
+        try {
+            const pairs = document.cookie ? document.cookie.split('; ') : [];
+            const prefix = `${name}=`;
+            for (let i = 0; i < pairs.length; i++) {
+                if (pairs[i].startsWith(prefix)) {
+                    return decodeURIComponent(pairs[i].slice(prefix.length));
+                }
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    function writeSharedCookie(name, value, maxAgeSeconds) {
+        try {
+            const encoded = encodeURIComponent(value);
+            const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `${name}=${encoded}; path=/${getCookieDomainAttr()}; max-age=${maxAgeSeconds}; SameSite=Lax${secureAttr}`;
+        } catch (_) {}
     }
 
     function ensureCapsuleMounted() {
@@ -113,19 +135,51 @@ window.KTUFlow = (function() {
         ensureCapsuleMounted,
 
         // ======================================================================
+        // UNIVERSAL CROSS-SUBDOMAIN THEME SYNC (keralatimetable.in <-> *.keralatimetable.in)
+        // ======================================================================
+        getTheme() {
+            const cookieTheme = readCookie(THEME_COOKIE_NAME);
+            if (cookieTheme === 'dark' || cookieTheme === 'light') {
+                return cookieTheme;
+            }
+            const localTheme = localStorage.getItem('kt_theme');
+            if (localTheme === 'dark' || localTheme === 'light') {
+                writeSharedCookie(THEME_COOKIE_NAME, localTheme, 60 * 60 * 24 * 365);
+                return localTheme;
+            }
+            return 'light';
+        },
+
+        setTheme(theme) {
+            const nextTheme = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+            try { localStorage.setItem('kt_theme', nextTheme); } catch (_) {}
+            writeSharedCookie(THEME_COOKIE_NAME, nextTheme, 60 * 60 * 24 * 365);
+            window.dispatchEvent(new CustomEvent('ktu:theme-changed', { detail: nextTheme }));
+            return nextTheme;
+        },
+
+        syncThemeFromShared() {
+            const sharedTheme = this.getTheme();
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            if ((sharedTheme === 'dark') !== isCurrentlyDark) {
+                document.documentElement.classList.toggle('dark', sharedTheme === 'dark');
+                try { localStorage.setItem('kt_theme', sharedTheme); } catch (_) {}
+                window.dispatchEvent(new CustomEvent('ktu:theme-changed', { detail: sharedTheme }));
+            }
+            return sharedTheme;
+        },
+
+        // ======================================================================
         // UNIVERSAL CROSS-SUBDOMAIN ACCOUNT SESSION & RETURN REDIRECT HELPERS
         // ======================================================================
         getAccountSession() {
             try {
-                const pairs = document.cookie ? document.cookie.split('; ') : [];
-                const prefix = `${SESSION_COOKIE_NAME}=`;
-                for (let i = 0; i < pairs.length; i++) {
-                    if (pairs[i].startsWith(prefix)) {
-                        const raw = decodeURIComponent(pairs[i].slice(prefix.length));
-                        const parsed = JSON.parse(raw);
-                        if (parsed && (parsed.username || parsed.uid || parsed.displayName)) {
-                            return parsed;
-                        }
+                const raw = readCookie(SESSION_COOKIE_NAME);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && (parsed.username || parsed.uid || parsed.displayName)) {
+                        return parsed;
                     }
                 }
             } catch (_) {}
@@ -143,10 +197,7 @@ window.KTUFlow = (function() {
                     sem: String(profile.sem || '').slice(0, 12),
                     updatedAt: Date.now()
                 };
-                const encoded = encodeURIComponent(JSON.stringify(payload));
-                const maxAge = 60 * 60 * 24 * 30; // 30 days
-                const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
-                document.cookie = `${SESSION_COOKIE_NAME}=${encoded}; path=/${getCookieDomainAttr()}; max-age=${maxAge}; SameSite=Lax${secureAttr}`;
+                writeSharedCookie(SESSION_COOKIE_NAME, JSON.stringify(payload), 60 * 60 * 24 * 30);
                 window.dispatchEvent(new CustomEvent('ktu:account-session-changed', { detail: payload }));
             } catch (_) {}
         },
@@ -160,7 +211,6 @@ window.KTUFlow = (function() {
             } catch (_) {}
         },
 
-        // Use from ANY page (Doubts, Quizzes, Events, etc.) to route to Account Login/Register
         getAccountLoginUrl({ returnTo = window.location.href, from = '' } = {}) {
             const safeTarget = isSafeReturnUrl(returnTo) ? returnTo : window.location.href;
             const url = new URL(ACCOUNT_ORIGIN + '/');
@@ -169,7 +219,6 @@ window.KTUFlow = (function() {
             return url.toString();
         },
 
-        // Called on account.keralatimetable.in to remember where the user came from
         capturePendingReturn() {
             try {
                 const params = new URLSearchParams(window.location.search);
@@ -190,7 +239,6 @@ window.KTUFlow = (function() {
                 if (!raw) return null;
                 const data = JSON.parse(raw);
                 if (!data?.returnTo || !isSafeReturnUrl(data.returnTo)) return null;
-                // Expire stale return prompts after 30 minutes
                 if (Date.now() - (data.savedAt || 0) > 30 * 60 * 1000) {
                     sessionStorage.removeItem(RETURN_STORAGE_KEY);
                     return null;
@@ -292,7 +340,13 @@ window.KTUFlow = (function() {
             document.addEventListener('visibilitychange', () => {
                 this.isPaused = document.hidden;
                 document.documentElement.classList.toggle('ktu-tab-paused', document.hidden);
+                if (!document.hidden) {
+                    this.syncThemeFromShared();
+                }
             });
+            window.addEventListener('focus', () => this.syncThemeFromShared());
+            window.addEventListener('pageshow', () => this.syncThemeFromShared());
+
             document.addEventListener('focusin', (e) => {
                 if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) {
                     this.isInputFocused = true;
@@ -308,6 +362,10 @@ window.KTUFlow = (function() {
             const waPopup = document.getElementById('ktu-wa-popup');
             if (waPopup) {
                 waPopup.style.bottom = isActive ? '5.5rem' : '1.25rem';
+            }
+            const pushPopup = document.getElementById('ktu-push-popup');
+            if (pushPopup) {
+                pushPopup.style.bottom = isActive ? '5.5rem' : '1.25rem';
             }
             if (isActive && window.KTULiquidGlass && typeof window.KTULiquidGlass.refreshDocks === 'function') {
                 window.KTULiquidGlass.refreshDocks();
@@ -559,6 +617,90 @@ window.showToast = function(message, type = 'info') {
 };
 
 // ==============================================================================
+// 0B. GLOBAL CHROME WEB APP (PWA) INSTALL ENGINE
+//     - Auto-injects manifest.json + theme-color on main domain
+//     - Captures beforeinstallprompt and reveals Install App buttons cleanly
+// ==============================================================================
+window.KTUPWA = (function() {
+    let deferredPrompt = null;
+
+    function isStandalone() {
+        return window.matchMedia?.('(display-mode: standalone)')?.matches
+            || window.navigator.standalone === true;
+    }
+
+    // Auto-inject manifest & theme-color so every page on keralatimetable.in is installable
+    if (!IS_KT_SUBDOMAIN && document.head) {
+        if (!document.querySelector('link[rel="manifest"]')) {
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = '/manifest.json';
+            document.head.appendChild(manifestLink);
+        }
+        if (!document.querySelector('meta[name="theme-color"]')) {
+            const themeMeta = document.createElement('meta');
+            themeMeta.name = 'theme-color';
+            themeMeta.content = '#4f46e5';
+            document.head.appendChild(themeMeta);
+        }
+    }
+
+    function syncInstallButtons() {
+        const canInstall = Boolean(deferredPrompt) && !isStandalone() && !IS_KT_SUBDOMAIN;
+        document.querySelectorAll('.ktu-install-app-btn').forEach(btn => {
+            if (canInstall) {
+                btn.classList.remove('hidden');
+                if (btn.dataset.displayType === 'flex') {
+                    btn.classList.add('flex');
+                }
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        });
+    }
+
+    async function triggerInstall() {
+        if (!deferredPrompt) return false;
+        const promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        syncInstallButtons();
+
+        try {
+            promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice?.outcome === 'accepted') {
+                window.KTUFlow?.capsule?.('success', 'Installing Kerala Timetable App...');
+                return true;
+            }
+        } catch (err) {
+            console.error('PWA install prompt error:', err);
+        }
+        return false;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        if (IS_KT_SUBDOMAIN || isStandalone()) return;
+        e.preventDefault();
+        deferredPrompt = e;
+        syncInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        syncInstallButtons();
+        window.KTUFlow?.capsule?.('success', 'Kerala Timetable App Installed!');
+    });
+
+    return {
+        isStandalone,
+        canInstall: () => Boolean(deferredPrompt) && !isStandalone() && !IS_KT_SUBDOMAIN,
+        syncInstallButtons,
+        triggerInstall
+    };
+})();
+
+// ==============================================================================
 // 1. OPENBLAST OPTICAL LIQUID GLASS ENGINE (120FPS OPTIMIZED)
 //    - Half-scale smooth normal map (75% less CPU/GPU work, zero visual loss)
 //    - Debounced ResizeObserver + Dimension-Equality Short-Circuit
@@ -633,7 +775,6 @@ window.KTULiquidGlass = (function() {
         return svgRoot;
     }
 
-    // Generate smooth normal map at 0.5x raster resolution (4x faster, bilinearly stretched by feImage)
     function createNormalMapDataURL(w, h, r, bevel) {
         const scale = (w * h > 16000) ? 0.5 : 1;
         const cw = Math.max(8, Math.round(w * scale));
@@ -726,7 +867,6 @@ window.KTULiquidGlass = (function() {
             const rawRadius = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 22;
             const r = Math.round(Math.min(rawRadius, w / 2, h / 2));
 
-            // Short-circuit if geometry hasn't changed (eliminates redundant rebuilds)
             if (w === lastW && h === lastH && r === lastR) return;
             lastW = w; lastH = h; lastR = r;
 
@@ -746,7 +886,6 @@ window.KTULiquidGlass = (function() {
             debounceTimer = setTimeout(() => requestAnimationFrame(updateLens), 90);
         };
 
-        // Defer initial build by 1 frame so first paint is never blocked
         requestAnimationFrame(updateLens);
         const ro = new ResizeObserver(scheduleUpdate);
         ro.observe(el);
@@ -776,7 +915,8 @@ window.KTULiquidGlass = (function() {
                 '#floating-merge-dock',
                 '#floating-points-dock',
                 '#search-wrapper > div',
-                '#ktu-wa-popup'
+                '#ktu-wa-popup',
+                '#ktu-push-popup'
             ];
             dockSelectors.forEach(sel => {
                 document.querySelectorAll(sel).forEach(el => attachLiquidPill(el, 18, 20));
@@ -808,12 +948,11 @@ window.KTULiquidGlass = (function() {
 // 2. OPENBLAST LIQUID GLASS CSS + 120FPS SMOOTH RENDERING & DARK MODE ENGINE
 // ==============================================================================
 (function initTheme() {
-    // Sync Tailwind dark: utilities with html.dark instead of OS prefers-color-scheme
     if (window.tailwind) {
         window.tailwind.config = { ...(window.tailwind.config || {}), darkMode: 'class' };
     }
 
-    const savedTheme = localStorage.getItem('kt_theme') || 'light';
+    const savedTheme = window.KTUFlow ? window.KTUFlow.getTheme() : (localStorage.getItem('kt_theme') || 'light');
     if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
     } else {
@@ -843,18 +982,15 @@ window.KTULiquidGlass = (function() {
                 --glassMaterialInnerStrokeAlpha: 0.24;
             }
 
-            /* Keep scroll background on scroll layer to avoid full-screen repaint */
             body, body.bg-mesh, .bg-mesh {
                 background-attachment: scroll !important;
             }
 
-            /* Promote fixed ambient background orbs once so they never repaint on scroll */
             .ambient-orb, .ambient-orb-1, .ambient-orb-2, .orb-pulse {
                 transform: translateZ(0);
                 backface-visibility: hidden;
             }
 
-            /* Off-screen GPU culling: skips layout, paint & blur on off-screen cards */
             .result-glass,
             .hybrid-card,
             .timetable-card,
@@ -873,7 +1009,8 @@ window.KTULiquidGlass = (function() {
             }
             #floating-merge-dock.glass-pill,
             #floating-points-dock.glass-pill,
-            #ktu-wa-popup.glass-pill {
+            #ktu-wa-popup.glass-pill,
+            #ktu-push-popup.glass-pill {
                 position: fixed !important;
             }
             #group-detail-view > div.inner-glass.sticky.glass-pill {
@@ -1101,12 +1238,14 @@ window.KTULiquidGlass = (function() {
                     color 0.2s ease;
             }
 
-            #mobile-menu a.drawer-anim-item .drawer-icon-box {
+            #mobile-menu a.drawer-anim-item .drawer-icon-box,
+            #mobile-menu button.drawer-anim-item .drawer-icon-box {
                 transform: scale(0.8) rotate(-6deg);
                 opacity: 0;
                 transition: transform 0.2s ease, opacity 0.18s ease;
             }
-            #mobile-menu.drawer-is-open a.drawer-anim-item .drawer-icon-box {
+            #mobile-menu.drawer-is-open a.drawer-anim-item .drawer-icon-box,
+            #mobile-menu.drawer-is-open button.drawer-anim-item .drawer-icon-box {
                 transform: scale(1) rotate(0deg);
                 opacity: 1;
                 transition:
@@ -1114,13 +1253,15 @@ window.KTULiquidGlass = (function() {
                     opacity 0.32s ease calc(var(--stagger, 0) * 26ms + 70ms);
             }
 
-            #mobile-menu a.drawer-anim-item .drawer-item-text {
+            #mobile-menu a.drawer-anim-item .drawer-item-text,
+            #mobile-menu button.drawer-anim-item .drawer-item-text {
                 display: inline-block;
                 opacity: 0;
                 transform: translate3d(-10px, 0, 0);
                 transition: transform 0.2s ease, opacity 0.18s ease;
             }
-            #mobile-menu.drawer-is-open a.drawer-anim-item .drawer-item-text {
+            #mobile-menu.drawer-is-open a.drawer-anim-item .drawer-item-text,
+            #mobile-menu.drawer-is-open button.drawer-anim-item .drawer-item-text {
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
                 transition:
@@ -1129,11 +1270,14 @@ window.KTULiquidGlass = (function() {
             }
 
             #mobile-menu.drawer-is-open a.drawer-anim-item:hover .drawer-item-text,
-            #mobile-menu.drawer-is-open a.drawer-anim-item:active .drawer-item-text {
+            #mobile-menu.drawer-is-open a.drawer-anim-item:active .drawer-item-text,
+            #mobile-menu.drawer-is-open button.drawer-anim-item:hover .drawer-item-text,
+            #mobile-menu.drawer-is-open button.drawer-anim-item:active .drawer-item-text {
                 transform: translate3d(4px, 0, 0);
                 transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
             }
-            #mobile-menu.drawer-is-open a.drawer-anim-item:hover .drawer-icon-box {
+            #mobile-menu.drawer-is-open a.drawer-anim-item:hover .drawer-icon-box,
+            #mobile-menu.drawer-is-open button.drawer-anim-item:hover .drawer-icon-box {
                 transform: scale(1.08);
                 transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1);
             }
@@ -1142,7 +1286,9 @@ window.KTULiquidGlass = (function() {
                 #mobile-menu .drawer-brand-wrap,
                 #mobile-menu .drawer-anim-item,
                 #mobile-menu a.drawer-anim-item .drawer-icon-box,
-                #mobile-menu a.drawer-anim-item .drawer-item-text {
+                #mobile-menu a.drawer-anim-item .drawer-item-text,
+                #mobile-menu button.drawer-anim-item .drawer-icon-box,
+                #mobile-menu button.drawer-anim-item .drawer-item-text {
                     transition: none !important;
                     transform: none !important;
                     opacity: 1 !important;
@@ -1296,7 +1442,7 @@ window.KTULiquidGlass = (function() {
             html.dark body.bg-mesh,
             html.dark .bg-mesh {
                 background-color: #060913 !important;
-                background-image: 
+                background-image:
                     radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.14) 0px, transparent 48%),
                     radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 48%),
                     radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.10) 0px, transparent 55%) !important;
@@ -1567,6 +1713,7 @@ window.KTULiquidGlass = (function() {
                 color: #ffffff;
             }
             html.dark .theme-toggle-btn,
+            html.dark header .ktu-install-app-btn,
             html.dark header a[aria-label="Notifications"],
             html.dark header a[aria-label="My Account"]:not(.bg-indigo-600) {
                 background-color: rgba(255, 255, 255, 0.08) !important;
@@ -1574,6 +1721,7 @@ window.KTULiquidGlass = (function() {
                 color: #f1f5f9 !important;
             }
             html.dark .theme-toggle-btn:hover,
+            html.dark header .ktu-install-app-btn:hover,
             html.dark header a[aria-label="Notifications"]:hover,
             html.dark header a[aria-label="My Account"]:not(.bg-indigo-600):hover {
                 background-color: rgba(255, 255, 255, 0.16) !important;
@@ -1678,7 +1826,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <span class="drawer-item-text">Activity Points</span>
                 </a>
 
-                <p style="--stagger: 6;" class="drawer-anim-item nav-section-label px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase">Community & Updates</p>
+                <p style="--stagger: 6;" class="drawer-anim-item nav-section-label px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase">Community &amp; Updates</p>
 
                 <a href="${ACCOUNT_ORIGIN}" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('account')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-user-circle text-xs"></i></span>
@@ -1687,12 +1835,12 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
                 <a href="${MAIN_ORIGIN}/events/" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('events')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-xs"></i></span>
-                    <span class="drawer-item-text">Events & Quizzes</span>
+                    <span class="drawer-item-text">Events &amp; Quizzes</span>
                 </a>
 
                 <a href="${MAIN_ORIGIN}/doubts/" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-comments text-xs"></i></span>
-                    <span class="drawer-item-text">Q&A Hub</span>
+                    <span class="drawer-item-text">Q&amp;A Hub</span>
                 </a>
 
                 <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
@@ -1719,6 +1867,13 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-info-circle text-xs"></i></span>
                     <span class="drawer-item-text">About</span>
                 </a>
+
+                <!-- Chrome Web App (PWA) Install Button (Auto-shows only when installable) -->
+                <button type="button" data-display-type="flex" style="--stagger: 15;"
+                        class="ktu-install-app-btn hidden drawer-anim-item mt-2 w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left">
+                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0 !bg-indigo-600 !border-indigo-600 !text-white"><i class="fas fa-download text-xs"></i></span>
+                    <span class="drawer-item-text">Install App</span>
+                </button>
             </nav>
         </div>
 
@@ -1755,7 +1910,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     </a>
 
                     <a href="${MAIN_ORIGIN}/doubts/" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
-                        <i class="fas fa-comments text-[10px]"></i> Q&A
+                        <i class="fas fa-comments text-[10px]"></i> Q&amp;A
                     </a>
 
                     <div class="w-px h-5 bg-slate-200 dark:bg-white/10 mx-1"></div>
@@ -1763,6 +1918,11 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <a href="${MAIN_ORIGIN}/updates.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'updates' ? 'font-bold text-white bg-indigo-600 shadow-md' : 'font-bold text-slate-600 bg-white/70 dark:bg-white/10 hover:bg-indigo-600 hover:text-white'}">
                         <i class="fas fa-bullhorn text-[10px]"></i> Notice Board
                     </a>
+
+                    <button type="button" data-display-type="flex" aria-label="Install App" title="Install Kerala Timetable App"
+                            class="ktu-install-app-btn hidden w-9 h-9 rounded-full items-center justify-center bg-indigo-50/90 text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-200 transition-colors active:scale-95 focus:outline-none">
+                        <i class="fas fa-download text-[12px]"></i>
+                    </button>
 
                     <a href="${ACCOUNT_ORIGIN}" aria-label="My Account" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 border ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100/85 text-slate-600 hover:bg-indigo-600 hover:text-white border-slate-200'}">
                         <i class="fas fa-user text-[12px]"></i>
@@ -1773,8 +1933,12 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     </button>
                 </div>
 
-                <!-- Mobile Top Bar Actions: Theme + Account -->
+                <!-- Mobile Top Bar Actions: Install (when ready) + Theme + Account -->
                 <div class="lg:hidden flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-display-type="flex" aria-label="Install App" title="Install App"
+                            class="ktu-install-app-btn hidden w-9 h-9 items-center justify-center bg-indigo-50/90 text-indigo-600 rounded-full border border-indigo-200 shadow-sm transition-colors active:scale-95 focus:outline-none">
+                        <i class="fas fa-download text-[12px]"></i>
+                    </button>
                     <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-colors active:scale-95 focus:outline-none" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
@@ -1811,13 +1975,13 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
     }
 
     updateThemeIconsAndLogo();
+    window.addEventListener('ktu:theme-changed', updateThemeIconsAndLogo);
 
     themeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            const isDark = document.documentElement.classList.contains('dark');
-            localStorage.setItem('kt_theme', isDark ? 'dark' : 'light');
-            updateThemeIconsAndLogo();
+            const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            window.KTUFlow.setTheme(nextTheme);
+            const isDark = nextTheme === 'dark';
             window.KTUFlow.capsule(isDark ? 'success' : 'amber', isDark ? 'Dark Theme enabled' : 'Light Theme enabled');
         });
     });
@@ -1827,11 +1991,10 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
     const menu = document.getElementById('mobile-menu');
     const overlay = document.getElementById('menu-overlay');
 
-    if (!menu || !overlay) return;
-
     let menuTransitionTimeout = null;
 
     function setMenuState(isOpen) {
+        if (!menu || !overlay) return;
         clearTimeout(menuTransitionTimeout);
 
         if (isOpen) {
@@ -1869,6 +2032,17 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
             }, 340);
         }
     }
+
+    // Wire PWA Install buttons (Header + Drawer) and sync visibility immediately
+    document.querySelectorAll('.ktu-install-app-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (btn.closest('#mobile-menu')) setMenuState(false);
+            window.KTUPWA?.triggerInstall();
+        });
+    });
+    window.KTUPWA?.syncInstallButtons();
+
+    if (!menu || !overlay) return;
 
     openBtn?.addEventListener('click', () => setMenuState(true));
     closeBtn?.addEventListener('click', () => setMenuState(false));
@@ -1936,7 +2110,7 @@ function injectGlobalAd() {
 }
 
 // ==============================================================================
-// 6. AUTHENTIC LIQUID GLASS WHATSAPP CHANNEL PROMPT
+// 6. AUTHENTIC LIQUID GLASS WHATSAPP CHANNEL PROMPT + CHAINED PUSH ALERTS POPUP
 // ==============================================================================
 function initWhatsAppPopup() {
     if (IS_KT_SUBDOMAIN) return;
@@ -1948,6 +2122,7 @@ function initWhatsAppPopup() {
 
     const cooldownUntil = localStorage.getItem(STORAGE_KEY);
     if (cooldownUntil && Date.now() < parseInt(cooldownUntil, 10)) {
+        initPushNotificationPopup(4500);
         return;
     }
 
@@ -1982,7 +2157,7 @@ function initWhatsAppPopup() {
                     </div>
 
                     <p class="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed pl-0.5">
-                        Follow our channel for latest <strong class="text-sky-300 font-bold">KTU Updates</strong>, alerts & verified <strong class="text-emerald-300 font-bold">Study Notes</strong>.
+                        Follow our channel for latest <strong class="text-sky-300 font-bold">KTU Updates</strong>, alerts &amp; verified <strong class="text-emerald-300 font-bold">Study Notes</strong>.
                     </p>
 
                     <div class="grid grid-cols-2 gap-3 pt-1">
@@ -2009,20 +2184,257 @@ function initWhatsAppPopup() {
             popup.classList.remove('translate-y-12', 'opacity-0');
         });
 
-        function dismissPopup(days) {
+        function dismissPopup(days, waitForTabReturn = false) {
             const expireDate = Date.now() + days * 24 * 60 * 60 * 1000;
             localStorage.setItem(STORAGE_KEY, expireDate.toString());
 
             popup.classList.add('translate-y-12', 'opacity-0');
             setTimeout(() => {
                 popup.remove();
+
+                if (waitForTabReturn && document.hidden) {
+                    const onReturn = () => {
+                        if (!document.hidden) {
+                            document.removeEventListener('visibilitychange', onReturn);
+                            initPushNotificationPopup(700);
+                        }
+                    };
+                    document.addEventListener('visibilitychange', onReturn);
+                } else {
+                    initPushNotificationPopup(900);
+                }
             }, 350);
         }
 
-        closeBtn?.addEventListener('click', () => dismissPopup(CANCEL_DAYS));
-        laterBtn?.addEventListener('click', () => dismissPopup(CANCEL_DAYS));
-        followBtn?.addEventListener('click', () => dismissPopup(FOLLOW_DAYS));
+        closeBtn?.addEventListener('click', () => dismissPopup(CANCEL_DAYS, false));
+        laterBtn?.addEventListener('click', () => dismissPopup(CANCEL_DAYS, false));
+        followBtn?.addEventListener('click', () => dismissPopup(FOLLOW_DAYS, true));
     }, 3500);
+}
+
+// ==============================================================================
+// 6B. SITE-WIDE 2-STEP LIQUID GLASS PUSH NOTIFICATION POPUP (FCM)
+// ==============================================================================
+function initPushNotificationPopup(delayMs = 900) {
+    if (IS_KT_SUBDOMAIN) return;
+    if (document.getElementById('push-notification-banner')) return;
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+    if (Notification.permission !== 'default') return;
+
+    const PUSH_COOLDOWN_KEY = 'ktu_push_popup_cooldown_until';
+    const DISMISS_DAYS = 3;
+
+    if (localStorage.getItem('ktu_push_subscribed') === '1') return;
+    const cooldownUntil = localStorage.getItem(PUSH_COOLDOWN_KEY);
+    if (cooldownUntil && Date.now() < parseInt(cooldownUntil, 10)) return;
+
+    setTimeout(() => {
+        if (document.getElementById('ktu-push-popup') || document.getElementById('ktu-wa-popup')) return;
+        if (Notification.permission !== 'default') return;
+
+        if (!document.getElementById('ktu-push-popup-styles')) {
+            const animStyle = document.createElement('style');
+            animStyle.id = 'ktu-push-popup-styles';
+            animStyle.textContent = `
+                @keyframes ktuBellRing {
+                    0%, 100% { transform: rotate(0deg); }
+                    12% { transform: rotate(16deg); }
+                    24% { transform: rotate(-14deg); }
+                    36% { transform: rotate(10deg); }
+                    48% { transform: rotate(-8deg); }
+                    60% { transform: rotate(4deg); }
+                    72% { transform: rotate(0deg); }
+                }
+                .ktu-bell-ring {
+                    animation: ktuBellRing 2.6s ease-in-out 0.5s infinite;
+                    transform-origin: top center;
+                }
+                #ktu-push-popup {
+                    transition:
+                        transform 0.52s cubic-bezier(0.22, 1.25, 0.36, 1),
+                        opacity 0.38s ease,
+                        bottom 0.3s ease;
+                }
+                #ktu-push-popup.push-popup-hidden {
+                    transform: translate3d(-50%, 36px, 0) scale(0.94);
+                    opacity: 0;
+                    pointer-events: none;
+                }
+                @media (min-width: 640px) {
+                    #ktu-push-popup.push-popup-hidden {
+                        transform: translate3d(0, 36px, 0) scale(0.94);
+                    }
+                }
+            `;
+            document.head.appendChild(animStyle);
+        }
+
+        const hasActiveDock = Boolean(
+            document.querySelector('#floating-merge-dock.dock-active, #floating-points-dock.dock-active')
+        );
+
+        const pushPopupHTML = `
+            <div id="ktu-push-popup" class="push-popup-hidden fixed left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-[101] w-[calc(100%-2rem)] max-w-[430px] p-5 sm:p-6 rounded-[2rem] text-white shadow-2xl overflow-hidden"
+                 style="
+                    bottom: ${hasActiveDock ? '5.5rem' : '1.25rem'};
+                    background: rgba(18, 22, 40, 0.90);
+                    backdrop-filter: blur(18px) saturate(185%);
+                    -webkit-backdrop-filter: blur(18px) saturate(185%);
+                    border: 1px solid rgba(129, 140, 248, 0.28);
+                    box-shadow: inset 1.5px 1.5px 0 -0.5px #fff9, inset -1.5px -1.5px 0 -0.5px #ffffff4d, 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+                 ">
+                <div class="relative z-10 flex flex-col gap-3.5 sm:gap-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div id="ktu-push-icon-box" class="relative w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-300 text-xl shadow-inner shrink-0 transition-colors duration-300">
+                                <i id="ktu-push-icon" class="fas fa-bell ktu-bell-ring"></i>
+                                <span id="ktu-push-dot" class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border-2 border-[#121628] animate-pulse"></span>
+                            </div>
+                            <div>
+                                <h3 id="ktu-push-title" class="font-extrabold text-white text-base sm:text-lg tracking-tight leading-snug">Instant KTU Alerts</h3>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300/90">Mobile Push Notifications</span>
+                            </div>
+                        </div>
+
+                        <button id="ktu-push-close-btn" aria-label="Close" class="text-slate-400 hover:text-white transition-colors p-1 rounded-full hover:bg-white/10 focus:outline-none shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <p id="ktu-push-desc" class="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed pl-0.5">
+                        Get instant alerts on your phone the second a new <strong class="text-indigo-300 font-bold">Exam Timetable</strong> or <strong class="text-emerald-300 font-bold">KTU Circular</strong> drops.
+                    </p>
+
+                    <div id="ktu-push-actions" class="grid grid-cols-2 gap-3 pt-1">
+                        <button type="button" id="ktu-push-later-btn" class="w-full py-3 px-4 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs sm:text-sm transition-colors border border-white/10 active:scale-95 text-center">
+                            Not Now
+                        </button>
+                        <button type="button" id="ktu-push-allow-btn" class="w-full py-3 px-4 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-indigo-500/35 flex items-center justify-center gap-2 active:scale-95 text-center">
+                            <i class="fas fa-bell text-xs"></i>
+                            <span>Turn On</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', pushPopupHTML);
+
+        const popup = document.getElementById('ktu-push-popup');
+        const closeBtn = document.getElementById('ktu-push-close-btn');
+        const laterBtn = document.getElementById('ktu-push-later-btn');
+        const allowBtn = document.getElementById('ktu-push-allow-btn');
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                popup.classList.remove('push-popup-hidden');
+            });
+        });
+
+        function dismissPushPopup(days = DISMISS_DAYS) {
+            if (days > 0) {
+                const expireDate = Date.now() + days * 24 * 60 * 60 * 1000;
+                localStorage.setItem(PUSH_COOLDOWN_KEY, expireDate.toString());
+            }
+            popup.classList.add('push-popup-hidden');
+            setTimeout(() => popup.remove(), 420);
+        }
+
+        closeBtn?.addEventListener('click', () => dismissPushPopup(DISMISS_DAYS));
+        laterBtn?.addEventListener('click', () => dismissPushPopup(DISMISS_DAYS));
+
+        allowBtn?.addEventListener('click', async () => {
+            allowBtn.disabled = true;
+            allowBtn.innerHTML = `<i class="fas fa-circle-notch fa-spin text-xs"></i><span>Enabling...</span>`;
+
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') {
+                    dismissPushPopup(DISMISS_DAYS);
+                    return;
+                }
+
+                const [
+                    { initializeApp, getApps },
+                    { getDatabase, ref, set },
+                    { getMessaging, getToken, isSupported }
+                ] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js'),
+                    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js')
+                ]);
+
+                const supported = await isSupported().catch(() => false);
+                if (!supported) throw new Error('FCM unsupported in this browser');
+
+                const pushFirebaseConfig = {
+                    apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+                    authDomain: "kerala-timetable-db.firebaseapp.com",
+                    databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+                    projectId: "kerala-timetable-db",
+                    storageBucket: "kerala-timetable-db.firebasestorage.app",
+                    messagingSenderId: "527439836518",
+                    appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+                };
+                const VAPID_KEY = "BCXy6JKM4MiYTvrHVYo5eJ1aj2vBwYUtDybZ6HUL_n0VpQhF8bHEY6XlrFidLLJBLyQ_FtJ6LyFGTYfr6WAwLZU";
+
+                const existingApp = getApps().find(a => a.name === 'globalPushApp');
+                const pushApp = existingApp || initializeApp(pushFirebaseConfig, 'globalPushApp');
+                const pushDb = getDatabase(pushApp);
+                const messaging = getMessaging(pushApp);
+
+                const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
+                await navigator.serviceWorker.ready;
+
+                const token = await getToken(messaging, {
+                    vapidKey: VAPID_KEY,
+                    serviceWorkerRegistration: registration
+                });
+                if (!token) throw new Error('Could not generate FCM token');
+
+                const session = window.KTUFlow?.getAccountSession?.() || null;
+                const profile = window.KTUFlow?.getProfile?.() || {};
+                const cleanUser = session?.username
+                    ? session.username.trim().replace(/^@/, '').toLowerCase()
+                    : '';
+
+                await set(ref(pushDb, `subscribers/${token}`), {
+                    joinedAt: Date.now(),
+                    sem: session?.sem || profile.sem || '',
+                    branch: session?.branch || profile.branch || '',
+                    username: cleanUser,
+                    source: window.location.pathname || '/',
+                    ua: navigator.userAgent.slice(0, 100)
+                });
+
+                localStorage.setItem('ktu_push_subscribed', '1');
+                localStorage.setItem('push_prompted', 'subscribed');
+
+                const iconBox = document.getElementById('ktu-push-icon-box');
+                const iconEl = document.getElementById('ktu-push-icon');
+                const dotEl = document.getElementById('ktu-push-dot');
+                const titleEl = document.getElementById('ktu-push-title');
+                const descEl = document.getElementById('ktu-push-desc');
+                const actionsEl = document.getElementById('ktu-push-actions');
+
+                if (dotEl) dotEl.remove();
+                if (iconBox) iconBox.className = 'w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 text-2xl shadow-inner shrink-0 transition-colors duration-300';
+                if (iconEl) iconEl.className = 'fas fa-check-circle';
+                if (titleEl) titleEl.textContent = "You're All Set!";
+                if (descEl) descEl.textContent = "You'll receive instant alerts whenever new KTU timetables or circulars drop.";
+                if (actionsEl) actionsEl.style.display = 'none';
+
+                window.KTUFlow?.capsule?.('success', 'KTU Notice Alerts Enabled!');
+                setTimeout(() => dismissPushPopup(0), 1800);
+            } catch (err) {
+                console.error('Global push subscribe error:', err);
+                window.KTUFlow?.capsule?.('amber', 'Could not enable alerts right now');
+                dismissPushPopup(DISMISS_DAYS);
+            }
+        });
+    }, delayMs);
 }
 
 // ==============================================================================
@@ -2037,6 +2449,9 @@ function runInitializers() {
     }
     if (window.KTUFlow && typeof window.KTUFlow.initNoticeWatcher === 'function') {
         window.KTUFlow.initNoticeWatcher();
+    }
+    if (window.KTUPWA && typeof window.KTUPWA.syncInstallButtons === 'function') {
+        window.KTUPWA.syncInstallButtons();
     }
     injectGlobalAd();
     initWhatsAppPopup();
