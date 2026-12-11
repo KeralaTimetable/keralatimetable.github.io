@@ -18,6 +18,9 @@ window.KTUFlow = (function() {
     const RETURN_STORAGE_KEY = 'keralatimetable_pending_return_v1';
     const FIREBASE_NOTICES_URL = 'https://keralatimetable-5e155-default-rtdb.asia-southeast1.firebasedatabase.app/ktu_notices.json';
 
+    const THEME_COLOR_LIGHT = '#eef2ff';
+    const THEME_COLOR_DARK = '#060913';
+
     let memoryCatalog = null;
     let prefetchedUrls = new Set();
     let capsuleHideTimeout = null;
@@ -68,6 +71,18 @@ window.KTUFlow = (function() {
             const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
             document.cookie = `${name}=${encoded}; path=/${getCookieDomainAttr()}; max-age=${maxAgeSeconds}; SameSite=Lax${secureAttr}`;
         } catch (_) {}
+    }
+
+    // Sync Chrome toolbar & Android PWA status bar colour with active site theme
+    function syncBrowserThemeColor(isDark) {
+        if (!document.head) return;
+        let meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'theme-color';
+            document.head.appendChild(meta);
+        }
+        meta.setAttribute('content', isDark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
     }
 
     function ensureCapsuleMounted() {
@@ -133,6 +148,7 @@ window.KTUFlow = (function() {
 
     const engine = {
         ensureCapsuleMounted,
+        syncBrowserThemeColor,
 
         // ======================================================================
         // UNIVERSAL CROSS-SUBDOMAIN THEME SYNC (keralatimetable.in <-> *.keralatimetable.in)
@@ -152,7 +168,9 @@ window.KTUFlow = (function() {
 
         setTheme(theme) {
             const nextTheme = theme === 'dark' ? 'dark' : 'light';
-            document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+            const isDark = nextTheme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            syncBrowserThemeColor(isDark);
             try { localStorage.setItem('kt_theme', nextTheme); } catch (_) {}
             writeSharedCookie(THEME_COOKIE_NAME, nextTheme, 60 * 60 * 24 * 365);
             window.dispatchEvent(new CustomEvent('ktu:theme-changed', { detail: nextTheme }));
@@ -161,9 +179,11 @@ window.KTUFlow = (function() {
 
         syncThemeFromShared() {
             const sharedTheme = this.getTheme();
+            const isDark = sharedTheme === 'dark';
             const isCurrentlyDark = document.documentElement.classList.contains('dark');
-            if ((sharedTheme === 'dark') !== isCurrentlyDark) {
-                document.documentElement.classList.toggle('dark', sharedTheme === 'dark');
+            syncBrowserThemeColor(isDark);
+            if (isDark !== isCurrentlyDark) {
+                document.documentElement.classList.toggle('dark', isDark);
                 try { localStorage.setItem('kt_theme', sharedTheme); } catch (_) {}
                 window.dispatchEvent(new CustomEvent('ktu:theme-changed', { detail: sharedTheme }));
             }
@@ -618,8 +638,8 @@ window.showToast = function(message, type = 'info') {
 
 // ==============================================================================
 // 0B. GLOBAL CHROME WEB APP (PWA) INSTALL ENGINE
-//     - Auto-injects manifest.json + theme-color on main domain
-//     - Captures beforeinstallprompt and reveals Install App buttons cleanly
+//     - Auto-injects manifest.json on main domain
+//     - Captures beforeinstallprompt for the mobile drawer Install App button
 // ==============================================================================
 window.KTUPWA = (function() {
     let deferredPrompt = null;
@@ -629,19 +649,13 @@ window.KTUPWA = (function() {
             || window.navigator.standalone === true;
     }
 
-    // Auto-inject manifest & theme-color so every page on keralatimetable.in is installable
+    // Auto-inject manifest so every page on keralatimetable.in is installable
     if (!IS_KT_SUBDOMAIN && document.head) {
         if (!document.querySelector('link[rel="manifest"]')) {
             const manifestLink = document.createElement('link');
             manifestLink.rel = 'manifest';
             manifestLink.href = '/manifest.json';
             document.head.appendChild(manifestLink);
-        }
-        if (!document.querySelector('meta[name="theme-color"]')) {
-            const themeMeta = document.createElement('meta');
-            themeMeta.name = 'theme-color';
-            themeMeta.content = '#4f46e5';
-            document.head.appendChild(themeMeta);
         }
     }
 
@@ -953,10 +967,10 @@ window.KTULiquidGlass = (function() {
     }
 
     const savedTheme = window.KTUFlow ? window.KTUFlow.getTheme() : (localStorage.getItem('kt_theme') || 'light');
-    if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-    } else {
-        document.documentElement.classList.remove('dark');
+    const isDark = savedTheme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    if (window.KTUFlow && typeof window.KTUFlow.syncBrowserThemeColor === 'function') {
+        window.KTUFlow.syncBrowserThemeColor(isDark);
     }
 
     function mountDarkStyles() {
@@ -1713,7 +1727,6 @@ window.KTULiquidGlass = (function() {
                 color: #ffffff;
             }
             html.dark .theme-toggle-btn,
-            html.dark header .ktu-install-app-btn,
             html.dark header a[aria-label="Notifications"],
             html.dark header a[aria-label="My Account"]:not(.bg-indigo-600) {
                 background-color: rgba(255, 255, 255, 0.08) !important;
@@ -1721,7 +1734,6 @@ window.KTULiquidGlass = (function() {
                 color: #f1f5f9 !important;
             }
             html.dark .theme-toggle-btn:hover,
-            html.dark header .ktu-install-app-btn:hover,
             html.dark header a[aria-label="Notifications"]:hover,
             html.dark header a[aria-label="My Account"]:not(.bg-indigo-600):hover {
                 background-color: rgba(255, 255, 255, 0.16) !important;
@@ -1868,7 +1880,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <span class="drawer-item-text">About</span>
                 </a>
 
-                <!-- Chrome Web App (PWA) Install Button (Auto-shows only when installable) -->
+                <!-- Chrome Web App (PWA) Install Button (Drawer only, auto-shows when installable) -->
                 <button type="button" data-display-type="flex" style="--stagger: 15;"
                         class="ktu-install-app-btn hidden drawer-anim-item mt-2 w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0 !bg-indigo-600 !border-indigo-600 !text-white"><i class="fas fa-download text-xs"></i></span>
@@ -1919,11 +1931,6 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                         <i class="fas fa-bullhorn text-[10px]"></i> Notice Board
                     </a>
 
-                    <button type="button" data-display-type="flex" aria-label="Install App" title="Install Kerala Timetable App"
-                            class="ktu-install-app-btn hidden w-9 h-9 rounded-full items-center justify-center bg-indigo-50/90 text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-200 transition-colors active:scale-95 focus:outline-none">
-                        <i class="fas fa-download text-[12px]"></i>
-                    </button>
-
                     <a href="${ACCOUNT_ORIGIN}" aria-label="My Account" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 border ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100/85 text-slate-600 hover:bg-indigo-600 hover:text-white border-slate-200'}">
                         <i class="fas fa-user text-[12px]"></i>
                     </a>
@@ -1933,12 +1940,8 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     </button>
                 </div>
 
-                <!-- Mobile Top Bar Actions: Install (when ready) + Theme + Account -->
+                <!-- Mobile Top Bar Actions: Theme + Account -->
                 <div class="lg:hidden flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-display-type="flex" aria-label="Install App" title="Install App"
-                            class="ktu-install-app-btn hidden w-9 h-9 items-center justify-center bg-indigo-50/90 text-indigo-600 rounded-full border border-indigo-200 shadow-sm transition-colors active:scale-95 focus:outline-none">
-                        <i class="fas fa-download text-[12px]"></i>
-                    </button>
                     <button class="theme-toggle-btn w-9 h-9 flex items-center justify-center bg-slate-100/85 text-slate-600 rounded-full border border-slate-200 shadow-sm transition-colors active:scale-95 focus:outline-none" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
@@ -2033,7 +2036,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         }
     }
 
-    // Wire PWA Install buttons (Header + Drawer) and sync visibility immediately
+    // Wire PWA Install button inside the mobile drawer and sync visibility
     document.querySelectorAll('.ktu-install-app-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.closest('#mobile-menu')) setMenuState(false);
