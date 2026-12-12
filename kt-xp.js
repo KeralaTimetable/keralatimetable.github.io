@@ -1,9 +1,13 @@
-// kt-xp.js — Registered-Only XP Engine + Site-Wide Animated XP Toast
+// kt-xp.js — Registered-Only XP Engine + Bottom OpenBlast Liquid Glass Toast + Auto Daily Check-In
 import { ref, update, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 function getISTDate() {
     const istString = new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
     return new Date(istString);
+}
+
+export function getTodayISTKey() {
+    return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // "YYYY-MM-DD"
 }
 
 export function getCurrentMonthKey(date = getISTDate()) {
@@ -29,7 +33,33 @@ export const XP_REWARDS = {
 };
 
 // =========================================================================
-// 1. SITE-WIDE LIQUID GLASS XP CELEBRATION TOAST (Auto-Injects CSS)
+// CROSS-SUBDOMAIN COOKIE HELPERS (Prevents double XP across subdomains)
+// =========================================================================
+function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"));
+    return match ? decodeURIComponent(match[1]) : "";
+}
+
+function setCrossDomainCookie(name, value, maxAgeSeconds = 172800) {
+    const isKT = location.hostname === "keralatimetable.in" || location.hostname.endsWith(".keralatimetable.in");
+    const domainPart = isKT ? "; domain=.keralatimetable.in" : "";
+    const securePart = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=/${domainPart}; max-age=${maxAgeSeconds}; SameSite=Lax${securePart}`;
+}
+
+function triggerHaptic(type = "success") {
+    try {
+        if (typeof window.KTUFlow?.haptic === "function") {
+            window.KTUFlow.haptic(type);
+            return;
+        }
+        const patterns = { soft: 4, tap: 7, select: 10, success: [10, 28, 16] };
+        navigator.vibrate?.(patterns[type] ?? 10);
+    } catch (_) {}
+}
+
+// =========================================================================
+// BOTTOM-DOCKED OPENBLAST LIQUID GLASS XP TOAST
 // =========================================================================
 let xpStylesInjected = false;
 
@@ -40,14 +70,23 @@ function injectXPStyles() {
     const style = document.createElement("style");
     style.id = "kt-xp-toast-styles";
     style.textContent = `
-        @keyframes ktXpSpringIn {
-            0%   { opacity: 0; transform: translate3d(-50%, -28px, 0) scale(0.84); }
-            60%  { opacity: 1; transform: translate3d(-50%, 6px, 0) scale(1.04); }
+        :root {
+            --glassMaterialBackground: rgba(248, 250, 252, 0.62);
+            --glassMaterialShadowColor: rgba(15, 23, 42, 0.14);
+        }
+        html.dark, [data-appearance="dark"] {
+            --glassMaterialBackground: rgba(38, 38, 40, 0.65);
+            --glassMaterialShadowColor: rgba(0, 0, 0, 0.55);
+        }
+
+        @keyframes ktXpBottomIn {
+            0%   { opacity: 0; transform: translate3d(-50%, 34px, 0) scale(0.86); }
+            60%  { opacity: 1; transform: translate3d(-50%, -6px, 0) scale(1.03); }
             100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
         }
-        @keyframes ktXpFadeOut {
+        @keyframes ktXpBottomOut {
             0%   { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
-            100% { opacity: 0; transform: translate3d(-50%, -18px, 0) scale(0.92); }
+            100% { opacity: 0; transform: translate3d(-50%, 26px, 0) scale(0.92); }
         }
         @keyframes ktXpShimmer {
             0%   { transform: translateX(-140%) skewX(-20deg); }
@@ -65,41 +104,78 @@ function injectXPStyles() {
 
         .kt-xp-toast {
             position: fixed;
-            top: 76px;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translate3d(-50%, 0, 0);
             z-index: 9999;
+            isolation: isolate;
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 10px 16px 10px 11px;
+            padding: 10px 18px 10px 11px;
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(22px) saturate(190%);
-            -webkit-backdrop-filter: blur(22px) saturate(190%);
-            border: 1.5px solid rgba(99, 102, 241, 0.35);
-            box-shadow: 0 18px 40px -10px rgba(79, 70, 229, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
             font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
             overflow: visible;
             cursor: pointer;
             user-select: none;
             max-width: calc(100vw - 28px);
-            animation: ktXpSpringIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: ktXpBottomIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        html.dark .kt-xp-toast {
-            background: rgba(15, 23, 42, 0.88);
-            border-color: rgba(129, 140, 248, 0.4);
-            box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.65), 0 0 24px -4px rgba(99, 102, 241, 0.35);
+        .kt-xp-toast.kt-xp-lifted {
+            bottom: calc(86px + env(safe-area-inset-bottom, 0px));
         }
         .kt-xp-toast.kt-xp-leaving {
-            animation: ktXpFadeOut 0.32s ease forwards;
+            animation: ktXpBottomOut 0.32s ease forwards;
         }
+
+        /* OpenBlast Liquid Glass Fallback + Active State */
+        .kt-xp-toast::before,
+        .kt-xp-toast::after {
+            content: "";
+            border-radius: inherit;
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+        }
+        .kt-xp-toast::before {
+            z-index: -1;
+            background-color: var(--glassMaterialBackground);
+            -webkit-backdrop-filter: saturate(1.9) blur(28px);
+            backdrop-filter: saturate(1.9) blur(28px);
+            box-shadow: 0 16px 44px var(--glassMaterialShadowColor);
+            background-image: linear-gradient(#ffffff14, #0000 55%);
+        }
+        .kt-xp-toast[data-liquid]::before {
+            -webkit-backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
+            backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
+            background-color: color-mix(in srgb, var(--glassMaterialBackground) 52%, transparent) !important;
+            background-image: linear-gradient(#ffffff1a, #0000 45%) !important;
+            box-shadow: 0 16px 44px var(--glassMaterialShadowColor) !important;
+        }
+        .kt-xp-toast::after,
+        .kt-xp-toast[data-liquid]::after {
+            z-index: 2;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff2,
+                inset -1.5px -1.5px 0 -0.5px #fff9,
+                inset 0 0 0 0.5px #00000014,
+                inset 0 0 14px #fff3 !important;
+        }
+        html.dark .kt-xp-toast::after,
+        html.dark .kt-xp-toast[data-liquid]::after {
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fff9,
+                inset -1.5px -1.5px 0 -0.5px #ffffff4d,
+                inset 0 0 14px #ffffff12 !important;
+        }
+
         .kt-xp-shimmer-wrap {
             position: absolute;
             inset: 0;
             border-radius: inherit;
             overflow: hidden;
             pointer-events: none;
+            z-index: 1;
         }
         .kt-xp-shimmer-wrap::after {
             content: "";
@@ -111,6 +187,7 @@ function injectXPStyles() {
         }
         .kt-xp-pill {
             position: relative;
+            z-index: 3;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -126,6 +203,8 @@ function injectXPStyles() {
             white-space: nowrap;
         }
         .kt-xp-text-wrap {
+            position: relative;
+            z-index: 3;
             display: flex;
             flex-direction: column;
             min-width: 0;
@@ -143,16 +222,17 @@ function injectXPStyles() {
         .kt-xp-sub {
             font-size: 11px;
             font-weight: 600;
-            color: #64748b;
+            color: #475569;
             line-height: 1.25;
             margin-top: 1px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        html.dark .kt-xp-sub { color: #94a3b8; }
+        html.dark .kt-xp-sub { color: #cbd5e1; }
         .kt-xp-spark {
             position: absolute;
+            z-index: 4;
             width: 7px;
             height: 7px;
             border-radius: 9999px;
@@ -164,19 +244,23 @@ function injectXPStyles() {
 }
 
 /**
- * Triggers the site-wide animated XP notification.
- * Clicking it takes the student to the live leaderboard.
+ * Triggers the bottom-docked OpenBlast Liquid Glass XP notification + haptics.
  */
 export function showXPNotification(points, label = "XP Claimed!", subtext = "Rank updated · Tap to view") {
     injectXPStyles();
-
-    // Remove any existing XP toast so rapid claims don't stack awkwardly
     document.querySelectorAll(".kt-xp-toast").forEach(el => el.remove());
 
-    try { navigator.vibrate?.([12, 35, 18]); } catch (_) {}
+    triggerHaptic("success");
 
     const toast = document.createElement("div");
-    toast.className = "kt-xp-toast";
+    toast.className = "kt-xp-toast glass-pill";
+
+    // Auto-lift above bottom docks (e.g., leaderboard pinned rank bar or return dock)
+    const hasBottomDock =
+        (document.getElementById("pinned-rank-dock") && !document.getElementById("pinned-rank-dock").classList.contains("hidden")) ||
+        (document.getElementById("return-flow-dock") && !document.getElementById("return-flow-dock").classList.contains("hidden"));
+    if (hasBottomDock) toast.classList.add("kt-xp-lifted");
+
     toast.setAttribute("role", "status");
     toast.innerHTML = `
         <div class="kt-xp-shimmer-wrap"></div>
@@ -190,7 +274,7 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
     toast.querySelector(".kt-xp-title").textContent = label;
     toast.querySelector(".kt-xp-sub").textContent = subtext;
 
-    // Spawn 10 celebratory burst sparks around the XP pill
+    // 10 celebratory burst sparks
     const colors = ["#6366f1", "#a855f7", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"];
     for (let i = 0; i < 10; i++) {
         const spark = document.createElement("span");
@@ -205,34 +289,35 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
         toast.appendChild(spark);
     }
 
+    document.body.appendChild(toast);
+
+    // Attach OpenBlast Liquid Glass refraction if engine is available on the page
+    let detachLiquid = null;
+    if (typeof window.LiquidGlass?.attach === "function") {
+        detachLiquid = window.LiquidGlass.attach(toast, { bevel: 18, depth: 18, chromatic: false });
+    } else if (typeof window.KTULiquidGlass?.attachLiquidPill === "function") {
+        window.KTULiquidGlass.attachLiquidPill(toast, 18, 18);
+    }
+
     toast.addEventListener("click", () => {
+        triggerHaptic("select");
         window.location.href = "https://keralatimetable.in/leaderboard.html";
     });
 
-    document.body.appendChild(toast);
-
     setTimeout(() => {
         toast.classList.add("kt-xp-leaving");
-        setTimeout(() => toast.remove(), 340);
-    }, 3400);
+        setTimeout(() => {
+            if (typeof detachLiquid === "function") detachLiquid();
+            toast.remove();
+        }, 340);
+    }, 3600);
 }
 
 // =========================================================================
-// 2. REGISTERED-ONLY ATOMIC XP AWARDER
+// REGISTERED-ONLY ATOMIC XP AWARDER
 // =========================================================================
-/**
- * Atomically awards XP to weekly, monthly, and lifetime leaderboards.
- * Strictly blocks guests (requires registered @username + active auth).
- *
- * @param {object} db          - Firebase RTDB instance
- * @param {object} auth        - Firebase Auth instance (pass `auth` to enforce registered-only)
- * @param {object} profile     - { username, name, sem, branch, avatar }
- * @param {number} points      - Positive integer (<= 50 for client writes)
- * @param {object} [options]   - { actionKey, label, subtext, silent }
- */
 export async function awardXP(db, auth, profile, points, options = {}) {
     try {
-        // Hard gate: Registered & signed-in users ONLY (no guests)
         const currentUser = auth?.currentUser;
         const username = String(profile?.username || "").trim().toLowerCase();
         if (!currentUser || !username) {
@@ -262,7 +347,7 @@ export async function awardXP(db, auth, profile, points, options = {}) {
         const monthKey = getCurrentMonthKey();
 
         const snapshotMeta = {
-            name: profile.name || username,
+            name: profile.name || profile.displayName || username,
             sem: profile.sem || "",
             branch: profile.branch || "",
             avatar: profile.avatar || { style: "notionists", seed: username, bg: "indigo", frame: "glass" },
@@ -300,4 +385,31 @@ export async function awardXP(db, auth, profile, points, options = {}) {
         console.error("awardXP failed:", err);
         return { ok: false, error: err.message || "Permission denied or network error" };
     }
+}
+
+// =========================================================================
+// AUTOMATIC DAILY CHECK-IN (Called by components.js on first visit/day)
+// =========================================================================
+export async function runAutoDailyCheckIn(db, auth, profile) {
+    const username = String(profile?.username || "").trim().toLowerCase();
+    if (!auth?.currentUser || !username) return { ok: false, guest: true };
+
+    const todayKey = getTodayISTKey();
+    const cookieName = `kt_xp_checkin_${username}`;
+
+    // Already claimed today on any subdomain
+    if (getCookie(cookieName) === todayKey) {
+        return { ok: true, skipped: true };
+    }
+
+    const res = await awardXP(db, auth, profile, XP_REWARDS.DAILY_CHECKIN, {
+        actionKey: `checkin_${todayKey}`,
+        label: "Daily Visit Bonus!",
+        subtext: `@${username} · Tap to see your live rank`
+    });
+
+    if (res.ok) {
+        setCrossDomainCookie(cookieName, todayKey, 172800);
+    }
+    return res;
 }
