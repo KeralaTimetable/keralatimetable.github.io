@@ -194,14 +194,14 @@
                            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Toast Title</label>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Toast &amp; History Title</label>
                     <input id="manual-xp-title" type="text" value="Bonus XP!" maxlength="40" required
                            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500">
                 </div>
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subtext (Optional)</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subtext / Reason (Optional)</label>
                 <input id="manual-xp-sub" type="text" placeholder="e.g. Verified notes contribution" maxlength="60"
                        class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500">
             </div>
@@ -217,7 +217,7 @@
     <div id="admin-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-extrabold shadow-2xl border backdrop-blur-xl"></div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
         import { getDatabase, ref, get, update, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
         import { awardXP, XP_REWARDS } from "https://keralatimetable.in/kt-xp.js";
@@ -233,7 +233,7 @@
             appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getDatabase(app);
 
@@ -389,7 +389,9 @@
                                     ${statusPill}
                                 </div>
                                 <p class="text-xs font-bold text-indigo-300 mt-1">
-                                    ${escapeHtml(item.name || item.username)} <span class="text-slate-400 font-semibold">(@${escapeHtml(item.username)})</span>
+                                    ${escapeHtml(item.name || item.username)}
+                                    <a href="https://account.keralatimetable.in/?u=${encodeURIComponent(item.username || "")}" target="_blank" rel="noopener noreferrer"
+                                       class="text-slate-400 hover:text-indigo-300 font-semibold hover:underline">(@${escapeHtml(item.username)})</a>
                                     ${item.college ? `<span class="text-slate-500"> • ${escapeHtml(item.college)}</span>` : ""}
                                 </p>
                             </div>
@@ -431,6 +433,7 @@
 
                     const xpInput = queueListEl.querySelector(`[data-xp-input="${subId}"]`);
                     const xp = Math.max(1, Math.floor(Number(xpInput?.value) || XP_REWARDS.NOTES_UPLOAD_APPROVED));
+                    const noteDetail = `${item.subject || "KTU Notes"} (${item.module || "Verified"})`;
 
                     haptic(10);
                     btn.disabled = true;
@@ -442,8 +445,13 @@
                         const profile = userSnap.exists() ? userSnap.val() : { username: item.username, name: item.name };
                         profile.username = item.username;
 
-                        // 2. Atomically award XP to Weekly, Monthly & Lifetime
-                        const res = await awardXP(db, auth, profile, xp, { silent: true });
+                        // 2. Atomically award XP to Weekly, Monthly, Lifetime + log xpHistory
+                        const res = await awardXP(db, auth, profile, xp, {
+                            silent: true,
+                            type: "notes",
+                            label: "Notes Approved",
+                            detail: noteDetail
+                        });
                         if (!res.ok) throw new Error(res.error || "XP write failed");
 
                         // 3. Mark submission Approved
@@ -457,7 +465,7 @@
                         await set(push(ref(db, `users/${item.uid}/pendingXP`)), {
                             xp,
                             label: "Notes Approved!",
-                            subtext: `${item.subject || "KTU Notes"} (${item.module || "Verified"})`,
+                            subtext: noteDetail,
                             createdAt: Date.now()
                         });
 
@@ -548,7 +556,7 @@
                 const handle = document.getElementById("manual-handle").value.trim().replace(/^@/, "").toLowerCase();
                 const pts = Math.max(1, Math.floor(Number(document.getElementById("manual-xp-pts").value) || 0));
                 const title = document.getElementById("manual-xp-title").value.trim() || "Bonus XP!";
-                const sub = document.getElementById("manual-xp-sub").value.trim() || `@${handle} · Rank updated`;
+                const sub = document.getElementById("manual-xp-sub").value.trim() || "Admin reward";
 
                 const uidSnap = await get(ref(db, `usernames/${handle}`));
                 if (!uidSnap.exists()) throw new Error(`@${handle} not found`);
@@ -558,7 +566,12 @@
                 const profile = userSnap.exists() ? userSnap.val() : { username: handle, name: handle };
                 profile.username = handle;
 
-                const res = await awardXP(db, auth, profile, pts, { silent: true });
+                const res = await awardXP(db, auth, profile, pts, {
+                    silent: true,
+                    type: "bonus",
+                    label: title,
+                    detail: sub
+                });
                 if (!res.ok) throw new Error(res.error || "XP write failed");
 
                 await set(push(ref(db, `users/${uid}/pendingXP`)), {
