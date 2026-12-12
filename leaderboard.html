@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Live Student Leaderboard | Kerala Timetable</title>
+    <meta name="description" content="Live Weekly, Monthly, and Lifetime KTU student rankings on Kerala Timetable. Earn XP through notes uploads, quizzes, and study streaks.">
+    <link rel="canonical" href="https://keralatimetable.in/leaderboard.html" />
+    <meta name="theme-color" content="#eef2ff">
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <!-- Shared Tailwind + Class-Based Dark Mode Sync -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .bg-mesh {
+            background-color: #f1f5f9;
+            background-image:
+                radial-gradient(at 8% 8%, rgba(99, 102, 241, 0.14) 0px, transparent 48%),
+                radial-gradient(at 92% 14%, rgba(168, 85, 247, 0.12) 0px, transparent 46%),
+                radial-gradient(at 50% 96%, rgba(16, 185, 129, 0.10) 0px, transparent 52%);
+        }
+
+        @keyframes fadeUpEntry {
+            0% { opacity: 0; transform: translateY(14px) scale(0.99); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-fade-up { animation: fadeUpEntry 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Segmented Tab Pills */
+        .lb-tab { transition: all 0.2s ease; }
+        html body .lb-tab[data-active="true"],
+        html.dark body .lb-tab[data-active="true"] {
+            background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 18px -5px rgba(79, 70, 229, 0.5) !important;
+        }
+
+        /* Avatar Box */
+        .kt-avatar-box {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        .kt-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Podium Glows */
+        .podium-gold {
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.18) 0%, rgba(255, 255, 255, 0.72) 100%);
+            border: 1.5px solid rgba(245, 158, 11, 0.45);
+            box-shadow: 0 18px 36px -12px rgba(245, 158, 11, 0.25);
+        }
+        html.dark .podium-gold {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(15, 23, 42, 0.78) 100%);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .podium-silver {
+            background: linear-gradient(180deg, rgba(148, 163, 184, 0.18) 0%, rgba(255, 255, 255, 0.72) 100%);
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+        }
+        html.dark .podium-silver {
+            background: linear-gradient(180deg, rgba(148, 163, 184, 0.18) 0%, rgba(15, 23, 42, 0.76) 100%);
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .podium-bronze {
+            background: linear-gradient(180deg, rgba(249, 115, 22, 0.15) 0%, rgba(255, 255, 255, 0.72) 100%);
+            border: 1.5px solid rgba(234, 88, 12, 0.38);
+        }
+        html.dark .podium-bronze {
+            background: linear-gradient(180deg, rgba(234, 88, 12, 0.18) 0%, rgba(15, 23, 42, 0.76) 100%);
+            border-color: rgba(251, 146, 60, 0.35);
+        }
+
+        /* Current User Highlight Row */
+        .lb-row-me {
+            border-color: rgba(99, 102, 241, 0.55) !important;
+            background: rgba(99, 102, 241, 0.08) !important;
+        }
+        html.dark .lb-row-me {
+            border-color: rgba(129, 140, 248, 0.55) !important;
+            background: rgba(99, 102, 241, 0.18) !important;
+        }
+    </style>
+</head>
+
+<body class="bg-mesh text-slate-800 antialiased flex flex-col min-h-screen relative">
+
+    <!-- Shared Navigation -->
+    <div id="navigation-container" class="sticky top-0 z-50"></div>
+
+    <!-- Ambient Orbs (Desktop) -->
+    <div class="hidden md:block fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <div class="ambient-orb absolute top-14 -left-24 w-80 h-80 bg-indigo-400/30 rounded-full mix-blend-multiply filter blur-[85px]"></div>
+        <div class="ambient-orb absolute bottom-10 -right-24 w-96 h-96 bg-purple-400/25 rounded-full mix-blend-multiply filter blur-[95px]"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-9 pb-32 flex-grow relative z-10 space-y-6">
+
+        <!-- Hero Header -->
+        <section class="text-center max-w-2xl mx-auto animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Live KTU Student Rankings</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                Kerala Timetable <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500">Leaderboard</span>
+            </h1>
+            <p class="text-xs sm:text-sm font-medium text-slate-500 mt-2 leading-relaxed">
+                Climb the ranks by uploading verified study notes, acing quizzes, helping peers in Q&amp;A, and keeping your study streak alive.
+            </p>
+        </section>
+
+        <!-- Period Tabs + Reset Countdown -->
+        <section class="real-glass rounded-[2rem] p-3.5 sm:p-4 animate-fade-up">
+            <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl inner-glass">
+                <button type="button" data-period="weekly" data-active="true" class="lb-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 flex items-center justify-center gap-1.5">
+                    <i class="fas fa-bolt text-[11px]"></i>
+                    <span>Weekly</span>
+                </button>
+                <button type="button" data-period="monthly" data-active="false" class="lb-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 flex items-center justify-center gap-1.5">
+                    <i class="fas fa-calendar-alt text-[11px]"></i>
+                    <span>Monthly</span>
+                </button>
+                <button type="button" data-period="lifetime" data-active="false" class="lb-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 flex items-center justify-center gap-1.5">
+                    <i class="fas fa-crown text-[11px]"></i>
+                    <span>Lifetime</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 text-[11px] font-bold text-slate-500">
+                <span id="lb-bucket-label" class="flex items-center gap-1.5">
+                    <i class="fas fa-fire text-amber-500"></i>
+                    <span>Loading period...</span>
+                </span>
+                <span id="lb-reset-timer" class="text-indigo-600 font-extrabold"></span>
+            </div>
+        </section>
+
+        <!-- Top 3 Podium -->
+        <section id="lb-podium-section" class="hidden animate-fade-up">
+            <div id="lb-podium-grid" class="grid grid-cols-3 gap-2.5 sm:gap-4 items-end"></div>
+        </section>
+
+        <!-- Full Top 50 Rankings List -->
+        <section class="real-glass rounded-[2.25rem] p-4 sm:p-6 animate-fade-up">
+            <div class="flex items-center justify-between gap-2 mb-4 px-1">
+                <h2 class="text-sm sm:text-base font-black text-slate-900 tracking-tight">Top 50 Students</h2>
+                <span id="lb-total-shown" class="text-[11px] font-bold text-slate-400">Syncing...</span>
+            </div>
+
+            <!-- Loading Skeleton -->
+            <div id="lb-loading" class="space-y-2.5">
+                <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+                <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+                <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+                <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="lb-empty" class="hidden text-center py-10 px-4">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3 class="text-base font-black text-slate-900">Be the first #1 this period!</h3>
+                <p class="text-xs font-medium text-slate-500 mt-1 max-w-sm mx-auto">
+                    No XP has been claimed in this bucket yet. Upload notes or complete a quiz to claim the crown.
+                </p>
+                <a href="https://keralatimetable.in/upload-notes/" class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md shadow-indigo-500/20 transition active:scale-95">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Upload Notes (+50 XP)</span>
+                </a>
+            </div>
+
+            <!-- Rows Container -->
+            <div id="lb-rows-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- How to Earn XP Guide -->
+        <section class="real-glass rounded-[2.25rem] p-5 sm:p-6 animate-fade-up">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600">Registered Members Only</span>
+                    <h2 class="text-base font-black text-slate-900 tracking-tight mt-0.5">How to Earn XP</h2>
+                </div>
+                <a href="https://account.keralatimetable.in/" class="text-xs font-extrabold text-indigo-600 hover:underline">Your Account</a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-2xl inner-glass">
+                    <span class="inline-block px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-black mb-2">+50 XP</span>
+                    <p class="text-xs font-extrabold text-slate-900">Verified Notes</p>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">Per approved study note upload.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl inner-glass">
+                    <span class="inline-block px-2 py-0.5 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-black mb-2">+25 XP</span>
+                    <p class="text-xs font-extrabold text-slate-900">Quiz High Score</p>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">Score 80%+ in member quizzes.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl inner-glass">
+                    <span class="inline-block px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-black mb-2">+15 XP</span>
+                    <p class="text-xs font-extrabold text-slate-900">Quiz &amp; Q&amp;A</p>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">Join quizzes or answer doubts.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl inner-glass">
+                    <span class="inline-block px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-black mb-2">+5 XP</span>
+                    <p class="text-xs font-extrabold text-slate-900">Daily Streak</p>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">Daily check-in &amp; PYQ progress.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- PINNED BOTTOM USER RANK BAR (REGISTERED / GUEST)        -->
+    <!-- ======================================================= -->
+    <div id="pinned-rank-dock" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[80] w-[calc(100%-1.5rem)] max-w-3xl">
+        <!-- Registered User View -->
+        <div id="pinned-user-card" class="hidden real-glass !bg-white/90 dark:!bg-slate-900/92 rounded-2xl sm:rounded-full px-4 py-3 shadow-2xl border border-indigo-400/40 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="pinned-rank-num" class="min-w-[38px] h-9 px-2 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-xs font-black flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+                    #—
+                </span>
+                <div id="pinned-avatar-wrap" class="kt-avatar-box w-9 h-9 rounded-xl shrink-0"></div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-black text-slate-900 truncate flex items-center gap-1.5">
+                        <span id="pinned-user-name">You</span>
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[9px] font-extrabold uppercase">You</span>
+                    </p>
+                    <p id="pinned-user-handle" class="text-[11px] font-bold text-slate-500 truncate">@username</p>
+                </div>
+            </div>
+            <div class="text-right shrink-0">
+                <span id="pinned-user-xp" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-black shadow-sm">
+                    0 XP
+                </span>
+            </div>
+        </div>
+
+        <!-- Guest View (Sign-In CTA) -->
+        <div id="pinned-guest-card" class="hidden real-glass !bg-white/90 dark:!bg-slate-900/92 rounded-2xl sm:rounded-full px-4 py-3 shadow-2xl border border-indigo-300/40 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm shrink-0">
+                    <i class="fas fa-user-lock"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Want your @username on the board?</p>
+                    <p class="text-[11px] font-medium text-slate-500 truncate">XP &amp; live rankings are for registered students.</p>
+                </div>
+            </div>
+            <a id="pinned-signin-btn" href="https://account.keralatimetable.in/" class="px-4 py-2 rounded-xl sm:rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-extrabold shadow-md shadow-indigo-500/25 shrink-0 transition active:scale-95">
+                Sign In
+            </a>
+        </div>
+    </div>
+
+    <!-- Shared components.js v23 -->
+    <script src="/components.js?v=23" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=23';"></script>
+    <script>
+        if (typeof loadNavigation === 'function') {
+            loadNavigation('leaderboard', '', false);
+        }
+    </script>
+
+    <!-- Live Firebase RTDB Leaderboard Controller -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, query, orderByChild, limitToLast, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getCurrentWeekKey, getCurrentMonthKey } from "https://keralatimetable.in/kt-xp.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "auth.keralatimetable.in",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // ======================================================================
+        // AVATAR RENDERER (Matches account.keralatimetable.in)
+        // ======================================================================
+        const AVATAR_BG = {
+            indigo:  "linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%)",
+            ocean:   "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)",
+            aurora:  "linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)",
+            sunset:  "linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)",
+            emerald: "linear-gradient(135deg, #059669 0%, #14b8a6 100%)",
+            amber:   "linear-gradient(135deg, #d97706 0%, #f59e0b 100%)",
+            noir:    "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+            frost:   "linear-gradient(135deg, #64748b 0%, #94a3b8 100%)"
+        };
+
+        function escapeHTML(str = "") {
+            return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+        }
+
+        function getInitials(name = "ST") {
+            const p = name.trim().split(/\s+/).filter(Boolean);
+            if (!p.length) return "ST";
+            return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
+        }
+
+        function avatarInnerHTML(avatar, name = "ST", username = "student") {
+            const style = avatar?.style || "notionists";
+            const seed = avatar?.seed || username || "student";
+            if (style === "monogram") {
+                return `<span class="text-white font-black text-sm tracking-tight">${escapeHTML(getInitials(name))}</span>`;
+            }
+            const url = `https://api.dicebear.com/9.x/${encodeURIComponent(style)}/svg?seed=${encodeURIComponent(seed)}&backgroundType=solid&backgroundColor=transparent`;
+            return `<img src="${url}" alt="${escapeHTML(username)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'text-white font-black text-xs',textContent:'${escapeHTML(getInitials(name))}'}))">`;
+        }
+
+        function getBgCss(bgId) {
+            return AVATAR_BG[bgId] || AVATAR_BG.indigo;
+        }
+
+        // ======================================================================
+        // SESSION DETECTION (Cross-Subdomain Cookie from account.keralatimetable.in)
+        // ======================================================================
+        const session = window.KTUFlow?.getAccountSession?.() || null;
+        const myHandle = (session?.username || "").trim().toLowerCase();
+
+        const pinnedUserCard = document.getElementById("pinned-user-card");
+        const pinnedGuestCard = document.getElementById("pinned-guest-card");
+        const pinnedSigninBtn = document.getElementById("pinned-signin-btn");
+
+        if (myHandle) {
+            pinnedUserCard.classList.remove("hidden");
+            document.getElementById("pinned-user-name").textContent = session.displayName || myHandle;
+            document.getElementById("pinned-user-handle").textContent = `@${myHandle}`;
+            const pAvatar = document.getElementById("pinned-avatar-wrap");
+            pAvatar.style.background = getBgCss("indigo");
+            pAvatar.innerHTML = avatarInnerHTML(null, session.displayName || myHandle, myHandle);
+        } else {
+            pinnedGuestCard.classList.remove("hidden");
+            const returnUrl = encodeURIComponent(window.location.href);
+            pinnedSigninBtn.href = `https://account.keralatimetable.in/?returnTo=${returnUrl}&from=Leaderboard`;
+        }
+
+        // ======================================================================
+        // LIVE LEADERBOARD STATE & SUBSCRIPTION
+        // ======================================================================
+        let activePeriod = "weekly";
+        let activeUnsub = null;
+
+        const loadingEl = document.getElementById("lb-loading");
+        const emptyEl = document.getElementById("lb-empty");
+        const podiumSec = document.getElementById("lb-podium-section");
+        const podiumGrid = document.getElementById("lb-podium-grid");
+        const rowsList = document.getElementById("lb-rows-list");
+        const totalShownEl = document.getElementById("lb-total-shown");
+        const bucketLabelEl = document.getElementById("lb-bucket-label");
+        const resetTimerEl = document.getElementById("lb-reset-timer");
+
+        function getBucketInfo(period) {
+            const weekKey = getCurrentWeekKey();
+            const monthKey = getCurrentMonthKey();
+
+            if (period === "weekly") {
+                return {
+                    path: `leaderboards/weekly/${weekKey}`,
+                    label: `Week ${weekKey.split("-W")[1]} · Live Rankings`,
+                    resetText: getResetCountdown("weekly")
+                };
+            }
+            if (period === "monthly") {
+                const monthName = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+                return {
+                    path: `leaderboards/monthly/${monthKey}`,
+                    label: `${monthName} · Monthly Race`,
+                    resetText: getResetCountdown("monthly")
+                };
+            }
+            return {
+                path: "leaderboards/lifetime",
+                label: "All-Time Hall of Fame",
+                resetText: "Never resets"
+            };
+        }
+
+        function getResetCountdown(period) {
+            const istNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+            let nextReset;
+            if (period === "weekly") {
+                const daysUntilMonday = (8 - (istNow.getDay() || 7)) % 7 || 7;
+                nextReset = new Date(istNow.getFullYear(), istNow.getMonth(), istNow.getDate() + daysUntilMonday, 0, 0, 0);
+            } else {
+                nextReset = new Date(istNow.getFullYear(), istNow.getMonth() + 1, 1, 0, 0, 0);
+            }
+            const diffHrs = Math.max(1, Math.floor((nextReset - istNow) / 3600000));
+            const days = Math.floor(diffHrs / 24);
+            const hrs = diffHrs % 24;
+            return days > 0 ? `Resets in ${days}d ${hrs}h` : `Resets in ${hrs}h`;
+        }
+
+        function subscribeToLeaderboard(period) {
+            if (activeUnsub) {
+                activeUnsub();
+                activeUnsub = null;
+            }
+
+            activePeriod = period;
+            const info = getBucketInfo(period);
+            bucketLabelEl.innerHTML = `<i class="fas fa-fire text-amber-500"></i> <span>${escapeHTML(info.label)}</span>`;
+            resetTimerEl.textContent = info.resetText;
+
+            loadingEl.classList.remove("hidden");
+            emptyEl.classList.add("hidden");
+            podiumSec.classList.add("hidden");
+            rowsList.innerHTML = "";
+            totalShownEl.textContent = "Syncing...";
+
+            const q = query(ref(db, info.path), orderByChild("xp"), limitToLast(50));
+
+            activeUnsub = onValue(q, async (snapshot) => {
+                loadingEl.classList.add("hidden");
+
+                const entries = [];
+                snapshot.forEach(child => {
+                    const val = child.val();
+                    if (val && Number(val.xp) > 0) {
+                        entries.push({ username: child.key, ...val, xp: Number(val.xp) || 0 });
+                    }
+                });
+
+                // Firebase returns ascending order; reverse for highest XP first
+                entries.sort((a, b) => b.xp - a.xp);
+
+                if (entries.length === 0) {
+                    emptyEl.classList.remove("hidden");
+                    podiumSec.classList.add("hidden");
+                    rowsList.innerHTML = "";
+                    totalShownEl.textContent = "0 ranked";
+                    updatePinnedRank(null, info.path);
+                    return;
+                }
+
+                emptyEl.classList.add("hidden");
+                totalShownEl.textContent = `Showing Top ${entries.length}`;
+
+                renderPodium(entries.slice(0, 3));
+                renderRows(entries);
+
+                // Find logged-in student in Top 50 or fetch their own entry
+                const myIdx = myHandle ? entries.findIndex(e => e.username.toLowerCase() === myHandle) : -1;
+                if (myIdx >= 0) {
+                    updatePinnedRank({ rank: myIdx + 1, ...entries[myIdx] }, info.path);
+                } else {
+                    updatePinnedRank(null, info.path);
+                }
+            }, (err) => {
+                console.error("Leaderboard read error:", err);
+                loadingEl.classList.add("hidden");
+                emptyEl.classList.remove("hidden");
+                totalShownEl.textContent = "Offline";
+            });
+        }
+
+        function renderPodium(top3) {
+            if (!top3.length) {
+                podiumSec.classList.add("hidden");
+                return;
+            }
+            podiumSec.classList.remove("hidden");
+
+            // Visual order: #2 (left), #1 (center, tallest), #3 (right)
+            const slots = [
+                { entry: top3[1], rank: 2, cls: "podium-silver", badge: "bg-slate-200 text-slate-700", height: "pt-4 pb-4", avatarSize: "w-12 h-12 sm:w-14 sm:h-14" },
+                { entry: top3[0], rank: 1, cls: "podium-gold",   badge: "bg-amber-400 text-amber-950", height: "pt-6 pb-5 -mt-2", avatarSize: "w-14 h-14 sm:w-16 sm:h-16" },
+                { entry: top3[2], rank: 3, cls: "podium-bronze", badge: "bg-orange-200 text-orange-800", height: "pt-4 pb-4", avatarSize: "w-12 h-12 sm:w-14 sm:h-14" }
+            ];
+
+            podiumGrid.innerHTML = slots.map(s => {
+                if (!s.entry) {
+                    return `<div class="rounded-3xl inner-glass p-4 text-center opacity-40 min-h-[140px] flex items-center justify-center text-xs font-bold text-slate-400">#${s.rank} Open</div>`;
+                }
+                const e = s.entry;
+                const isMe = myHandle && e.username.toLowerCase() === myHandle;
+                return `
+                    <div class="${s.cls} ${s.height} px-2.5 sm:px-4 rounded-3xl text-center relative flex flex-col items-center justify-end transition-transform hover:-translate-y-1">
+                        ${s.rank === 1 ? `<span class="absolute -top-3 text-amber-500 text-lg drop-shadow-sm"><i class="fas fa-crown"></i></span>` : ""}
+                        <div class="relative mb-2.5">
+                            <div class="kt-avatar-box ${s.avatarSize} rounded-2xl shadow-md border-2 border-white dark:border-slate-900" style="background: ${getBgCss(e.avatar?.bg)};">
+                                ${avatarInnerHTML(e.avatar, e.name, e.username)}
+                            </div>
+                            <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg ${s.badge} text-[11px] font-black flex items-center justify-center shadow-sm border border-white/80">
+                                ${s.rank}
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-black text-slate-900 truncate w-full">${escapeHTML(e.name || e.username)}${isMe ? " (You)" : ""}</p>
+                        <p class="text-[10px] sm:text-[11px] font-bold text-indigo-600 truncate w-full">@${escapeHTML(e.username)}</p>
+                        <span class="mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/5 dark:bg-white/10 text-[11px] font-black text-slate-800 dark:text-slate-100">
+                            ${e.xp.toLocaleString("en-IN")} XP
+                        </span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderRows(entries) {
+            rowsList.innerHTML = entries.map((e, idx) => {
+                const rank = idx + 1;
+                const isMe = myHandle && e.username.toLowerCase() === myHandle;
+                const rankBadgeClass =
+                    rank === 1 ? "bg-amber-100 text-amber-700" :
+                    rank === 2 ? "bg-slate-200 text-slate-700" :
+                    rank === 3 ? "bg-orange-100 text-orange-700" :
+                    "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300";
+
+                const metaTags = [e.sem, e.branch].filter(Boolean).join(" · ");
+
+                return `
+                    <div class="inner-glass ${isMe ? "lb-row-me" : ""} rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-xl ${rankBadgeClass} text-xs font-black flex items-center justify-center shrink-0">
+                                #${rank}
+                            </span>
+                            <div class="kt-avatar-box w-10 h-10 rounded-xl shadow-sm" style="background: ${getBgCss(e.avatar?.bg)};">
+                                ${avatarInnerHTML(e.avatar, e.name, e.username)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHTML(e.name || e.username)}</p>
+                                    ${isMe ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-extrabold uppercase shrink-0">You</span>` : ""}
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-500 truncate">
+                                    <span class="text-indigo-500">@${escapeHTML(e.username)}</span>${metaTags ? ` · ${escapeHTML(metaTags)}` : ""}
+                                </p>
+                            </div>
+                        </div>
+
+                        <span class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-black shrink-0">
+                            ${e.xp.toLocaleString("en-IN")} XP
+                        </span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function updatePinnedRank(foundEntry, bucketPath) {
+            if (!myHandle) return;
+
+            const rankEl = document.getElementById("pinned-rank-num");
+            const xpEl = document.getElementById("pinned-user-xp");
+            const nameEl = document.getElementById("pinned-user-name");
+            const avatarEl = document.getElementById("pinned-avatar-wrap");
+
+            if (foundEntry) {
+                rankEl.textContent = `#${foundEntry.rank}`;
+                xpEl.textContent = `${foundEntry.xp.toLocaleString("en-IN")} XP`;
+                nameEl.textContent = foundEntry.name || myHandle;
+                avatarEl.style.background = getBgCss(foundEntry.avatar?.bg);
+                avatarEl.innerHTML = avatarInnerHTML(foundEntry.avatar, foundEntry.name, myHandle);
+                return;
+            }
+
+            // Outside Top 50: fetch user's individual node for this period
+            try {
+                const snap = await get(ref(db, `${bucketPath}/${myHandle}`));
+                if (snap.exists() && Number(snap.val().xp) > 0) {
+                    const data = snap.val();
+                    rankEl.textContent = "50+";
+                    xpEl.textContent = `${Number(data.xp).toLocaleString("en-IN")} XP`;
+                    nameEl.textContent = data.name || session?.displayName || myHandle;
+                    avatarEl.style.background = getBgCss(data.avatar?.bg);
+                    avatarEl.innerHTML = avatarInnerHTML(data.avatar, data.name, myHandle);
+                } else {
+                    rankEl.textContent = "—";
+                    xpEl.textContent = "0 XP";
+                }
+            } catch (_) {
+                rankEl.textContent = "—";
+                xpEl.textContent = "0 XP";
+            }
+        }
+
+        // Tab Switching
+        document.querySelectorAll(".lb-tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const period = btn.dataset.period;
+                if (period === activePeriod) return;
+                try { navigator.vibrate?.(6); } catch (_) {}
+                document.querySelectorAll(".lb-tab").forEach(b => b.dataset.active = String(b === btn));
+                subscribeToLeaderboard(period);
+            });
+        });
+
+        // Initial Load
+        subscribeToLeaderboard("weekly");
+    </script>
+</body>
+</html>
