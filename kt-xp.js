@@ -1,5 +1,5 @@
-// kt-xp.js — Registered-Only XP Engine + Bottom OpenBlast Liquid Glass Toast + Auto Daily Check-In
-import { ref, update, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+// kt-xp.js — Registered-Only XP Engine + XP Activity History + Bottom OpenBlast Liquid Glass Toast + Auto Daily Check-In
+import { ref, update, push, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 function getISTDate() {
     const istString = new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
@@ -26,6 +26,7 @@ export function getCurrentWeekKey(date = getISTDate()) {
 export const XP_REWARDS = {
     DAILY_CHECKIN: 5,
     PYQ_COMPLETE: 5,
+    POLL_VOTE: 10,
     QUIZ_PARTICIPATE: 15,
     QUIZ_HIGH_SCORE: 25,
     DOUBT_ANSWER: 15,
@@ -314,7 +315,7 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
 }
 
 // =========================================================================
-// REGISTERED-ONLY ATOMIC XP AWARDER
+// REGISTERED-ONLY ATOMIC XP AWARDER + XP ACTIVITY HISTORY LOGGER
 // =========================================================================
 export async function awardXP(db, auth, profile, points, options = {}) {
     try {
@@ -333,6 +334,8 @@ export async function awardXP(db, auth, profile, points, options = {}) {
             actionKey = "",
             label = "XP Claimed!",
             subtext = `@${username} · Live rank updated`,
+            detail = "",
+            type = "xp", // "daily" | "notes" | "poll" | "quiz" | "pyq" | "bonus" | "xp"
             silent = false
         } = options;
 
@@ -370,6 +373,16 @@ export async function awardXP(db, auth, profile, points, options = {}) {
             updates[`${basePath}/updatedAt`] = snapshotMeta.updatedAt;
         }
 
+        // Append chronological entry to public read-only xpHistory/{username}
+        const histKey = push(ref(db, `xpHistory/${username}`)).key;
+        updates[`xpHistory/${username}/${histKey}`] = {
+            xp,
+            label: String(label).slice(0, 50),
+            detail: String(detail || subtext).slice(0, 90),
+            type: String(type).slice(0, 16),
+            createdAt: serverTimestamp()
+        };
+
         await update(ref(db), updates);
 
         if (actionKey) {
@@ -390,6 +403,8 @@ export async function awardXP(db, auth, profile, points, options = {}) {
 // =========================================================================
 // AUTOMATIC DAILY CHECK-IN (Called by components.js on first visit/day)
 // =========================================================================
+let dailyCheckInInFlight = false;
+
 export async function runAutoDailyCheckIn(db, auth, profile) {
     const username = String(profile?.username || "").trim().toLowerCase();
     if (!auth?.currentUser || !username) return { ok: false, guest: true };
@@ -397,19 +412,26 @@ export async function runAutoDailyCheckIn(db, auth, profile) {
     const todayKey = getTodayISTKey();
     const cookieName = `kt_xp_checkin_${username}`;
 
-    // Already claimed today on any subdomain
-    if (getCookie(cookieName) === todayKey) {
+    // Prevent double claim across tabs/subdomains or slow connections
+    if (dailyCheckInInFlight || getCookie(cookieName) === todayKey) {
         return { ok: true, skipped: true };
     }
 
-    const res = await awardXP(db, auth, profile, XP_REWARDS.DAILY_CHECKIN, {
-        actionKey: `checkin_${todayKey}`,
-        label: "Daily Visit Bonus!",
-        subtext: `@${username} · Tap to see your live rank`
-    });
+    dailyCheckInInFlight = true;
+    try {
+        const res = await awardXP(db, auth, profile, XP_REWARDS.DAILY_CHECKIN, {
+            actionKey: `checkin_${todayKey}`,
+            type: "daily",
+            label: "Daily Visit Bonus",
+            detail: "First visit of the day",
+            subtext: `@${username} · Tap to see your live rank`
+        });
 
-    if (res.ok) {
-        setCrossDomainCookie(cookieName, todayKey, 172800);
+        if (res.ok) {
+            setCrossDomainCookie(cookieName, todayKey, 172800);
+        }
+        return res;
+    } finally {
+        dailyCheckInInFlight = false;
     }
-    return res;
 }
