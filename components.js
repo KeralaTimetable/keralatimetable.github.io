@@ -664,7 +664,7 @@ window.showToast = function(message, type = 'info') {
 // ==============================================================================
 // 0B. GLOBAL CHROME WEB APP (PWA) INSTALL ENGINE
 //     - Auto-injects manifest.json on main domain
-//     - Captures beforeinstallprompt for the mobile drawer Install App button
+//     - Captures beforeinstallprompt for the drawer Install App button
 // ==============================================================================
 window.KTUPWA = (function() {
     let deferredPrompt = null;
@@ -1199,7 +1199,7 @@ window.KTULiquidGlass = (function() {
                 }
             }
 
-            /* Full-Screen Mobile Drawer (Mounted on document.body) */
+            /* Full-Screen Slide-Out Drawer (Mobile & Desktop — Mounted on document.body) */
             #mobile-menu {
                 position: fixed !important;
                 top: 0 !important;
@@ -1247,7 +1247,7 @@ window.KTULiquidGlass = (function() {
                 color: #ffffff;
             }
 
-            /* ==================== FLUID MOBILE MENU ANIMATIONS (ZERO IDLE VRAM) ==================== */
+            /* ==================== FLUID DRAWER ANIMATIONS (ZERO IDLE VRAM) ==================== */
             #mobile-menu .drawer-brand-wrap {
                 opacity: 0;
                 transform: translate3d(-12px, 0, 0);
@@ -1791,7 +1791,7 @@ window.KTULiquidGlass = (function() {
 })();
 
 // ==============================================================================
-// 4. RESPONSIVE NAVIGATION LOADER (Mounts Full-Screen Drawer to document.body)
+// 4. RESPONSIVE NAVIGATION LOADER (Mobile + Desktop Slide-Out Drawer)
 // ==============================================================================
 function loadNavigation(activePage, basePath = '', isBlog = false) {
     const container = document.getElementById('navigation-container');
@@ -1825,19 +1825,19 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
     const drawerAndOverlayHTML = `
         <div id="mobile-menu" aria-hidden="true" style="visibility: hidden;"
-             class="fixed inset-y-0 left-0 w-72 transform -translate-x-full z-[80] flex flex-col">
+             class="fixed inset-y-0 left-0 w-72 sm:w-80 transform -translate-x-full z-[80] flex flex-col">
 
             <div class="drawer-header p-5 flex justify-between items-center shrink-0">
                 <div class="drawer-brand-wrap flex items-center gap-2">
                     <img src="${initialLogoSrc}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 object-contain shrink-0" width="24" height="24" />
                     <span class="text-base font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">Kerala <span class="text-indigo-600">Timetable</span></span>
                 </div>
-                <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-colors rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none">
+                <button id="close-menu-btn" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-colors rounded-full bg-white/70 dark:bg-white/10 shadow-sm active:scale-95 focus:outline-none cursor-pointer">
                     <i class="fas fa-times text-base"></i>
                 </button>
             </div>
 
-            <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden">
+            <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden [scrollbar-width:thin]">
                 <p style="--stagger: 0;" class="drawer-anim-item nav-section-label px-3 pt-1 pb-1 text-[10px] font-extrabold uppercase">Academics</p>
 
                 <a href="${MAIN_ORIGIN}/index.html" style="--stagger: 1;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('home')}">
@@ -1914,7 +1914,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
                 <!-- Chrome Web App (PWA) Install Button (Drawer only, auto-shows when installable) -->
                 <button type="button" data-display-type="flex" style="--stagger: 16;"
-                        class="ktu-install-app-btn hidden drawer-anim-item mt-2 w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left">
+                        class="ktu-install-app-btn hidden drawer-anim-item mt-2 w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left cursor-pointer">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0 !bg-indigo-600 !border-indigo-600 !text-white"><i class="fas fa-download text-xs"></i></span>
                     <span class="drawer-item-text">Install App</span>
                 </button>
@@ -1930,7 +1930,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         <header class="kt-frosted-header glass-pill w-full z-40">
             <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2">
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <button id="open-menu-btn" aria-label="Open menu" class="p-1.5 -ml-1 text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10 rounded-lg transition-colors focus:outline-none lg:hidden shrink-0">
+                    <button id="open-menu-btn" aria-label="Open menu" class="p-1.5 -ml-1 text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10 rounded-lg transition-colors active:scale-95 focus:outline-none shrink-0 cursor-pointer">
                         <i class="fas fa-bars text-lg sm:text-xl"></i>
                     </button>
                     <a href="${MAIN_ORIGIN}/index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity min-w-0">
@@ -1971,7 +1971,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                         <i class="fas fa-user text-[12px]"></i>
                     </a>
 
-                    <button class="theme-toggle-btn w-9 h-9 rounded-full flex items-center justify-center bg-slate-100/85 text-slate-600 hover:bg-slate-200 border border-slate-200 transition-colors active:scale-95 shadow-inner focus:outline-none" aria-label="Toggle Theme">
+                    <button class="theme-toggle-btn w-9 h-9 rounded-full flex items-center justify-center bg-slate-100/85 text-slate-600 hover:bg-slate-200 border border-slate-200 transition-colors active:scale-95 shadow-inner focus:outline-none cursor-pointer" aria-label="Toggle Theme">
                         <i class="fas fa-moon text-[13px]"></i>
                     </button>
                 </div>
@@ -2075,7 +2075,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         }
     }
 
-    // Wire PWA Install button inside the mobile drawer and sync visibility
+    // Wire PWA Install button inside the drawer and sync visibility
     document.querySelectorAll('.ktu-install-app-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             window.KTUFlow.haptic('select');
@@ -2483,7 +2483,7 @@ function initPushNotificationPopup(delayMs = 900) {
 }
 
 // ==============================================================================
-// 6C. AUTO DAILY CHECK-IN (+5 XP on First Visit of the Day — Registered Only)
+// 6C. AUTO DAILY CHECK-IN (+5 XP) + DEFERRED APPROVED-NOTES XP TOAST
 // ==============================================================================
 function initAutoDailyCheckIn() {
     if (window._ktAutoCheckInStarted) return;
@@ -2495,19 +2495,17 @@ function initAutoDailyCheckIn() {
 
     const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const cookieName = `kt_xp_checkin_${username}`;
-    const alreadyClaimed = document.cookie
+    const alreadyClaimedDaily = document.cookie
         .split('; ')
         .some(row => row === `${cookieName}=${todayIST}`);
-
-    if (alreadyClaimed) return; // Already claimed today across subdomains
 
     setTimeout(async () => {
         try {
             const [
                 { initializeApp, getApps, getApp },
                 { getAuth, onAuthStateChanged },
-                { getDatabase, ref, get },
-                { runAutoDailyCheckIn }
+                { getDatabase, ref, get, remove },
+                { runAutoDailyCheckIn, showXPNotification }
             ] = await Promise.all([
                 import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
                 import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
@@ -2535,21 +2533,50 @@ function initAutoDailyCheckIn() {
                 unsub();
                 if (!user) return; // Requires active Firebase Auth session on this origin
 
-                let profile = {
-                    username,
-                    name: session.displayName || username,
-                    sem: session.sem || '',
-                    branch: session.branch || ''
-                };
-                try {
-                    const snap = await get(ref(db, `users/${user.uid}`));
-                    if (snap.exists()) profile = snap.val();
-                } catch (_) {}
+                let playedDailyToast = false;
 
-                await runAutoDailyCheckIn(db, auth, profile);
+                // 1. Auto Daily Visit Bonus (+5 XP, once per IST day)
+                if (!alreadyClaimedDaily) {
+                    let profile = {
+                        username,
+                        name: session.displayName || username,
+                        sem: session.sem || '',
+                        branch: session.branch || ''
+                    };
+                    try {
+                        const snap = await get(ref(db, `users/${user.uid}`));
+                        if (snap.exists()) profile = snap.val();
+                    } catch (_) {}
+
+                    const res = await runAutoDailyCheckIn(db, auth, profile);
+                    if (res?.ok && !res?.skipped) playedDailyToast = true;
+                }
+
+                // 2. Check for admin-approved XP notifications (e.g. +50 XP Notes Approved)
+                try {
+                    const pendingRef = ref(db, `users/${user.uid}/pendingXP`);
+                    const pendingSnap = await get(pendingRef);
+                    if (pendingSnap.exists()) {
+                        const items = Object.values(pendingSnap.val() || {});
+                        const totalXP = items.reduce((sum, it) => sum + (Number(it.xp) || 0), 0);
+                        const latest = items[items.length - 1] || {};
+                        await remove(pendingRef);
+
+                        if (totalXP > 0) {
+                            const delay = playedDailyToast ? 4200 : 300;
+                            setTimeout(() => {
+                                showXPNotification(
+                                    totalXP,
+                                    items.length > 1 ? `${items.length} Rewards Approved!` : (latest.label || 'Notes Approved!'),
+                                    latest.subtext || `@${username} · Live rank updated`
+                                );
+                            }, delay);
+                        }
+                    }
+                } catch (_) {}
             });
         } catch (err) {
-            console.warn('Auto daily XP check-in skipped:', err);
+            console.warn('Auto XP check skipped:', err);
         }
     }, 1300);
 }
