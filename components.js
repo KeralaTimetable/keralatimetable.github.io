@@ -7,7 +7,7 @@ const MAIN_ORIGIN = IS_KT_SUBDOMAIN ? 'https://keralatimetable.in' : '';
 const ACCOUNT_ORIGIN = 'https://account.keralatimetable.in';
 
 // ==============================================================================
-// 0. FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Account & Theme Sync)
+// 0. FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Haptics, Account & Theme Sync)
 // ==============================================================================
 window.KTUFlow = (function() {
     const PROFILE_KEY = 'ktu_flow_profile_v2';
@@ -20,6 +20,14 @@ window.KTUFlow = (function() {
 
     const THEME_COLOR_LIGHT = '#eef2ff';
     const THEME_COLOR_DARK = '#060913';
+
+    const HAPTIC_PATTERNS = {
+        soft:    4,
+        tap:     7,
+        select:  10,
+        success: [10, 28, 16],
+        error:   [16, 40, 16]
+    };
 
     let memoryCatalog = null;
     let prefetchedUrls = new Set();
@@ -149,6 +157,18 @@ window.KTUFlow = (function() {
     const engine = {
         ensureCapsuleMounted,
         syncBrowserThemeColor,
+
+        // ======================================================================
+        // UNIVERSAL HAPTIC FEEDBACK HELPER
+        // ======================================================================
+        haptic(type = 'tap') {
+            try {
+                if (!navigator.vibrate) return;
+                const pattern = HAPTIC_PATTERNS[type]
+                    ?? (typeof type === 'number' || Array.isArray(type) ? type : HAPTIC_PATTERNS.tap);
+                navigator.vibrate(pattern);
+            } catch (_) {}
+        },
 
         // ======================================================================
         // UNIVERSAL CROSS-SUBDOMAIN THEME SYNC (keralatimetable.in <-> *.keralatimetable.in)
@@ -387,6 +407,9 @@ window.KTUFlow = (function() {
             if (pushPopup) {
                 pushPopup.style.bottom = isActive ? '5.5rem' : '1.25rem';
             }
+            document.querySelectorAll('.kt-xp-toast').forEach(el => {
+                el.classList.toggle('kt-xp-lifted', Boolean(isActive));
+            });
             if (isActive && window.KTULiquidGlass && typeof window.KTULiquidGlass.refreshDocks === 'function') {
                 window.KTULiquidGlass.refreshDocks();
             }
@@ -495,12 +518,14 @@ window.KTUFlow = (function() {
                 if (closeBtn) {
                     closeBtn.onclick = (e) => {
                         e.stopPropagation();
+                        this.haptic('soft');
                         this.capsule('hide');
                     };
                 }
 
                 capsule.onclick = (e) => {
                     if (e.target.closest('#capsule-open-btn') || e.target.closest('#capsule-close-btn')) return;
+                    this.haptic('tap');
 
                     if (!capsule.classList.contains('capsule-paused')) {
                         clearTimeout(capsuleHideTimeout);
@@ -649,7 +674,6 @@ window.KTUPWA = (function() {
             || window.navigator.standalone === true;
     }
 
-    // Auto-inject manifest so every page on keralatimetable.in is installable
     if (!IS_KT_SUBDOMAIN && document.head) {
         if (!document.querySelector('link[rel="manifest"]')) {
             const manifestLink = document.createElement('link');
@@ -684,6 +708,7 @@ window.KTUPWA = (function() {
             promptEvent.prompt();
             const choice = await promptEvent.userChoice;
             if (choice?.outcome === 'accepted') {
+                window.KTUFlow?.haptic?.('success');
                 window.KTUFlow?.capsule?.('success', 'Installing Kerala Timetable App...');
                 return true;
             }
@@ -703,6 +728,7 @@ window.KTUPWA = (function() {
     window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
         syncInstallButtons();
+        window.KTUFlow?.haptic?.('success');
         window.KTUFlow?.capsule?.('success', 'Kerala Timetable App Installed!');
     });
 
@@ -1024,7 +1050,8 @@ window.KTULiquidGlass = (function() {
             #floating-merge-dock.glass-pill,
             #floating-points-dock.glass-pill,
             #ktu-wa-popup.glass-pill,
-            #ktu-push-popup.glass-pill {
+            #ktu-push-popup.glass-pill,
+            .kt-xp-toast.glass-pill {
                 position: fixed !important;
             }
             #group-detail-view > div.inner-glass.sticky.glass-pill {
@@ -1845,43 +1872,48 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <span class="drawer-item-text">My Account</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/events/" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('events')}">
+                <a href="${MAIN_ORIGIN}/leaderboard.html" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('leaderboard')}">
+                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-trophy text-xs"></i></span>
+                    <span class="drawer-item-text">Leaderboard</span>
+                </a>
+
+                <a href="${MAIN_ORIGIN}/events/" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('events')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-xs"></i></span>
                     <span class="drawer-item-text">Events &amp; Quizzes</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/doubts/" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
+                <a href="${MAIN_ORIGIN}/doubts/" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-comments text-xs"></i></span>
                     <span class="drawer-item-text">Q&amp;A Hub</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
+                <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-bullhorn text-xs"></i></span>
                     <span class="drawer-item-text">Latest Updates</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/blog/index.html" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('blog')}">
+                <a href="${MAIN_ORIGIN}/blog/index.html" style="--stagger: 12;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('blog')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-feather-alt text-xs"></i></span>
                     <span class="drawer-item-text">Blog</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/status.html" style="--stagger: 12;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('status')}">
+                <a href="${MAIN_ORIGIN}/status.html" style="--stagger: 13;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('status')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-server text-xs"></i></span>
                     <span class="drawer-item-text">Server Status</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/contact-us.html" style="--stagger: 13;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('contact')}">
+                <a href="${MAIN_ORIGIN}/contact-us.html" style="--stagger: 14;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('contact')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-envelope text-xs"></i></span>
                     <span class="drawer-item-text">Contact Us</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/about.html" style="--stagger: 14;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('about')}">
+                <a href="${MAIN_ORIGIN}/about.html" style="--stagger: 15;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('about')}">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-info-circle text-xs"></i></span>
                     <span class="drawer-item-text">About</span>
                 </a>
 
                 <!-- Chrome Web App (PWA) Install Button (Drawer only, auto-shows when installable) -->
-                <button type="button" data-display-type="flex" style="--stagger: 15;"
+                <button type="button" data-display-type="flex" style="--stagger: 16;"
                         class="ktu-install-app-btn hidden drawer-anim-item mt-2 w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left">
                     <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0 !bg-indigo-600 !border-indigo-600 !text-white"><i class="fas fa-download text-xs"></i></span>
                     <span class="drawer-item-text">Install App</span>
@@ -1909,19 +1941,23 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
                 <!-- Desktop Navigation -->
                 <div class="hidden lg:flex gap-1.5 items-center shrink-0">
-                    <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
-                        <i class="fas fa-book-open text-[10px]"></i> Study Notes
+                    <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                        <i class="fas fa-book-open text-[10px]"></i> Notes
                     </a>
 
-                    <a href="${MAIN_ORIGIN}/pyq.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'pyq' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/pyq.html" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'pyq' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-file-alt text-[10px]"></i> PYQs
                     </a>
 
-                    <a href="${MAIN_ORIGIN}/events/" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'events' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/leaderboard.html" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'leaderboard' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                        <i class="fas fa-trophy text-[10px]"></i> Ranks
+                    </a>
+
+                    <a href="${MAIN_ORIGIN}/events/" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'events' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-calendar-check text-[10px]"></i> Events
                     </a>
 
-                    <a href="${MAIN_ORIGIN}/doubts/" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/doubts/" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'qa' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-comments text-[10px]"></i> Q&amp;A
                     </a>
 
@@ -1982,6 +2018,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
     themeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
+            window.KTUFlow.haptic('select');
             const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
             window.KTUFlow.setTheme(nextTheme);
             const isDark = nextTheme === 'dark';
@@ -2001,6 +2038,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         clearTimeout(menuTransitionTimeout);
 
         if (isOpen) {
+            window.KTUFlow.haptic('tap');
             menu.style.visibility = 'visible';
             overlay.style.visibility = 'visible';
             menu.style.willChange = 'transform';
@@ -2018,6 +2056,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
             overlay.classList.add('opacity-100', 'pointer-events-auto');
             document.body.style.overflow = 'hidden';
         } else {
+            window.KTUFlow.haptic('soft');
             menu.classList.remove('drawer-is-open');
             menu.classList.add('-translate-x-full');
             menu.setAttribute('aria-hidden', 'true');
@@ -2039,6 +2078,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
     // Wire PWA Install button inside the mobile drawer and sync visibility
     document.querySelectorAll('.ktu-install-app-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+            window.KTUFlow.haptic('select');
             if (btn.closest('#mobile-menu')) setMenuState(false);
             window.KTUPWA?.triggerInstall();
         });
@@ -2209,9 +2249,9 @@ function initWhatsAppPopup() {
             }, 350);
         }
 
-        closeBtn?.addEventListener('click', () => dismissPopup(CANCEL_DAYS, false));
-        laterBtn?.addEventListener('click', () => dismissPopup(CANCEL_DAYS, false));
-        followBtn?.addEventListener('click', () => dismissPopup(FOLLOW_DAYS, true));
+        closeBtn?.addEventListener('click', () => { window.KTUFlow.haptic('soft'); dismissPopup(CANCEL_DAYS, false); });
+        laterBtn?.addEventListener('click', () => { window.KTUFlow.haptic('soft'); dismissPopup(CANCEL_DAYS, false); });
+        followBtn?.addEventListener('click', () => { window.KTUFlow.haptic('select'); dismissPopup(FOLLOW_DAYS, true); });
     }, 3500);
 }
 
@@ -2345,10 +2385,11 @@ function initPushNotificationPopup(delayMs = 900) {
             setTimeout(() => popup.remove(), 420);
         }
 
-        closeBtn?.addEventListener('click', () => dismissPushPopup(DISMISS_DAYS));
-        laterBtn?.addEventListener('click', () => dismissPushPopup(DISMISS_DAYS));
+        closeBtn?.addEventListener('click', () => { window.KTUFlow.haptic('soft'); dismissPushPopup(DISMISS_DAYS); });
+        laterBtn?.addEventListener('click', () => { window.KTUFlow.haptic('soft'); dismissPushPopup(DISMISS_DAYS); });
 
         allowBtn?.addEventListener('click', async () => {
+            window.KTUFlow.haptic('select');
             allowBtn.disabled = true;
             allowBtn.innerHTML = `<i class="fas fa-circle-notch fa-spin text-xs"></i><span>Enabling...</span>`;
 
@@ -2429,6 +2470,7 @@ function initPushNotificationPopup(delayMs = 900) {
                 if (descEl) descEl.textContent = "You'll receive instant alerts whenever new KTU timetables or circulars drop.";
                 if (actionsEl) actionsEl.style.display = 'none';
 
+                window.KTUFlow?.haptic?.('success');
                 window.KTUFlow?.capsule?.('success', 'KTU Notice Alerts Enabled!');
                 setTimeout(() => dismissPushPopup(0), 1800);
             } catch (err) {
@@ -2438,6 +2480,78 @@ function initPushNotificationPopup(delayMs = 900) {
             }
         });
     }, delayMs);
+}
+
+// ==============================================================================
+// 6C. AUTO DAILY CHECK-IN (+5 XP on First Visit of the Day — Registered Only)
+// ==============================================================================
+function initAutoDailyCheckIn() {
+    if (window._ktAutoCheckInStarted) return;
+    window._ktAutoCheckInStarted = true;
+
+    const session = window.KTUFlow?.getAccountSession?.();
+    const username = String(session?.username || '').trim().toLowerCase();
+    if (!username) return; // Guests exit immediately (0 KB loaded)
+
+    const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const cookieName = `kt_xp_checkin_${username}`;
+    const alreadyClaimed = document.cookie
+        .split('; ')
+        .some(row => row === `${cookieName}=${todayIST}`);
+
+    if (alreadyClaimed) return; // Already claimed today across subdomains
+
+    setTimeout(async () => {
+        try {
+            const [
+                { initializeApp, getApps, getApp },
+                { getAuth, onAuthStateChanged },
+                { getDatabase, ref, get },
+                { runAutoDailyCheckIn }
+            ] = await Promise.all([
+                import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+                import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
+                import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js'),
+                import('https://keralatimetable.in/kt-xp.js')
+            ]);
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+                authDomain: "auth.keralatimetable.in",
+                databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "kerala-timetable-db",
+                storageBucket: "kerala-timetable-db.firebasestorage.app",
+                messagingSenderId: "527439836518",
+                appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+            };
+
+            const app = getApps().find(a => a.name === 'kt-xp-app')
+                || (getApps().length ? getApp() : initializeApp(firebaseConfig, 'kt-xp-app'));
+
+            const auth = getAuth(app);
+            const db = getDatabase(app);
+
+            const unsub = onAuthStateChanged(auth, async (user) => {
+                unsub();
+                if (!user) return; // Requires active Firebase Auth session on this origin
+
+                let profile = {
+                    username,
+                    name: session.displayName || username,
+                    sem: session.sem || '',
+                    branch: session.branch || ''
+                };
+                try {
+                    const snap = await get(ref(db, `users/${user.uid}`));
+                    if (snap.exists()) profile = snap.val();
+                } catch (_) {}
+
+                await runAutoDailyCheckIn(db, auth, profile);
+            });
+        } catch (err) {
+            console.warn('Auto daily XP check-in skipped:', err);
+        }
+    }, 1300);
 }
 
 // ==============================================================================
@@ -2458,6 +2572,7 @@ function runInitializers() {
     }
     injectGlobalAd();
     initWhatsAppPopup();
+    initAutoDailyCheckIn();
 }
 
 if (document.readyState === 'loading') {
