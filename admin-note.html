@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#060913">
+    <title>Admin Notes Review Queue | Kerala Timetable</title>
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>if (window.tailwind) tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background:
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.16) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.10) 0px, transparent 48%),
+                #060913;
+        }
+        .font-mono-code { font-family: 'Fira Code', monospace; }
+        .admin-card {
+            background: linear-gradient(145deg, rgba(22, 28, 46, 0.90) 0%, rgba(12, 16, 28, 0.94) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px -10px rgba(0, 0, 0, 0.65);
+        }
+        .tab-btn[data-active="true"] {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            box-shadow: 0 8px 18px -5px rgba(79, 70, 229, 0.55);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen antialiased pb-20">
+
+    <!-- Top Admin Bar -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white text-sm shadow-md shrink-0">
+                    <i class="fas fa-shield-halved"></i>
+                </span>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-black text-white tracking-tight truncate">Notes Review Queue</h1>
+                    <p id="admin-email-label" class="text-[11px] font-semibold text-slate-400 truncate">Admin Only</p>
+                </div>
+            </div>
+
+            <div id="admin-top-actions" class="hidden flex items-center gap-2 shrink-0">
+                <button type="button" id="open-manual-xp-btn"
+                        class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-300 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fas fa-bolt text-amber-300 text-[11px]"></i>
+                    <span class="hidden sm:inline">Manual XP</span>
+                </button>
+                <a href="https://keralatimetable.in/leaderboard.html" target="_blank"
+                   class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold transition">
+                    <i class="fas fa-trophy text-amber-400"></i>
+                </a>
+                <button type="button" id="signout-btn"
+                        class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/25 text-rose-300 text-xs font-extrabold transition active:scale-95">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-6 space-y-5">
+
+        <!-- VIEW 1: LOGIN GATE -->
+        <section id="login-view" class="max-w-md mx-auto mt-14 admin-card rounded-3xl p-7 text-center space-y-4 fade-up">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 flex items-center justify-center mx-auto text-2xl">
+                <i class="fas fa-lock"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-black text-white">Admin Sign-In Required</h2>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    Sign in with <strong class="text-slate-200">keralatimetable@gmail.com</strong> to review student note submissions and grant XP.
+                </p>
+            </div>
+            <button id="login-btn"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
+                <i class="fab fa-google"></i>
+                <span>Continue with Google</span>
+            </button>
+        </section>
+
+        <!-- VIEW 2: LIVE REVIEW QUEUE -->
+        <section id="queue-view" class="hidden space-y-5 fade-up">
+
+            <!-- Stats Strip -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="admin-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Under Review</p>
+                    <p id="stat-pending" class="text-2xl font-black text-white mt-0.5">0</p>
+                </div>
+                <div class="admin-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Approved</p>
+                    <p id="stat-approved" class="text-2xl font-black text-white mt-0.5">0</p>
+                </div>
+                <div class="admin-card rounded-2xl p-4 text-center">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400">Rejected</p>
+                    <p id="stat-rejected" class="text-2xl font-black text-white mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Filter Tabs + Search -->
+            <div class="admin-card rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-950/80 border border-white/10">
+                    <button type="button" data-filter="under_review" data-active="true" class="tab-btn py-2 px-2.5 rounded-lg text-[11px] font-extrabold text-slate-400 transition">Pending</button>
+                    <button type="button" data-filter="approved" data-active="false" class="tab-btn py-2 px-2.5 rounded-lg text-[11px] font-extrabold text-slate-400 transition">Approved</button>
+                    <button type="button" data-filter="rejected" data-active="false" class="tab-btn py-2 px-2.5 rounded-lg text-[11px] font-extrabold text-slate-400 transition">Rejected</button>
+                    <button type="button" data-filter="all" data-active="false" class="tab-btn py-2 px-2.5 rounded-lg text-[11px] font-extrabold text-slate-400 transition">All</button>
+                </div>
+
+                <div class="relative flex-1 sm:max-w-xs">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                    <input id="queue-search" type="text" placeholder="Search @user, subject, Queue ID..."
+                           class="w-full bg-slate-950/90 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <!-- Submissions List -->
+            <div id="queue-list" class="space-y-3">
+                <div class="admin-card rounded-2xl p-6 text-center text-xs text-slate-400">
+                    <i class="fas fa-circle-notch fa-spin mr-1.5 text-indigo-400"></i> Loading live submissions...
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- REJECT REASON MODAL -->
+    <div id="reject-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="admin-card rounded-3xl w-full max-w-md p-6 space-y-4 fade-up">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-white">Reject Submission</h3>
+                <button type="button" id="close-reject-modal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 flex items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+            <p id="reject-target-label" class="text-xs font-semibold text-slate-400"></p>
+
+            <!-- Quick Reason Chips -->
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="js-reason-chip px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[11px] font-bold text-slate-300">Blurry / unreadable scan</button>
+                <button type="button" class="js-reason-chip px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[11px] font-bold text-slate-300">Already uploaded</button>
+                <button type="button" class="js-reason-chip px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[11px] font-bold text-slate-300">Drive link not public</button>
+                <button type="button" class="js-reason-chip px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[11px] font-bold text-slate-300">Wrong syllabus / subject</button>
+            </div>
+
+            <input id="reject-reason-input" type="text" maxlength="100" placeholder="Optional reason shown to student..."
+                   class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-rose-500">
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="cancel-reject-btn" class="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-extrabold text-slate-300">Cancel</button>
+                <button type="button" id="confirm-reject-btn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shadow-lg shadow-rose-500/25">Confirm Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MANUAL XP GRANT MODAL -->
+    <div id="manual-xp-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <form id="manual-xp-form" class="admin-card rounded-3xl w-full max-w-md p-6 space-y-4 fade-up">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-white">Manual XP Grant</h3>
+                <button type="button" id="close-manual-modal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 flex items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Student @Username</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-3.5 flex items-center text-indigo-400 font-black">@</span>
+                    <input id="manual-handle" type="text" required placeholder="arjun_dev" autocomplete="off"
+                           class="w-full bg-slate-950 border border-white/15 rounded-xl pl-8 pr-3 py-2.5 text-xs font-bold text-white lowercase focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">XP Points</label>
+                    <input id="manual-xp-pts" type="number" min="1" max="1000" value="50" required
+                           class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Toast Title</label>
+                    <input id="manual-xp-title" type="text" value="Bonus XP!" maxlength="40" required
+                           class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subtext (Optional)</label>
+                <input id="manual-xp-sub" type="text" placeholder="e.g. Verified notes contribution" maxlength="60"
+                       class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <button type="submit" id="manual-grant-submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 text-white text-xs font-black shadow-lg active:scale-[0.98] transition">
+                <i class="fas fa-bolt text-amber-300 mr-1"></i> Grant XP &amp; Queue Toast
+            </button>
+        </form>
+    </div>
+
+    <!-- Bottom Status Toast -->
+    <div id="admin-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-extrabold shadow-2xl border backdrop-blur-xl"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getDatabase, ref, get, update, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { awardXP, XP_REWARDS } from "https://keralatimetable.in/kt-xp.js";
+
+        const ADMIN_EMAIL = "keralatimetable@gmail.com";
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "auth.keralatimetable.in",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const loginView = document.getElementById("login-view");
+        const queueView = document.getElementById("queue-view");
+        const topActions = document.getElementById("admin-top-actions");
+        const adminEmailLabel = document.getElementById("admin-email-label");
+        const queueListEl = document.getElementById("queue-list");
+        const searchInput = document.getElementById("queue-search");
+        const toastEl = document.getElementById("admin-toast");
+
+        let allSubmissions = [];
+        let activeFilter = "under_review";
+        let queueUnsub = null;
+        let toastTimer = null;
+        let pendingRejectItem = null;
+
+        const haptic = (p = 8) => { try { navigator.vibrate?.(p); } catch (_) {} };
+        const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+
+        function showToast(msg, type = "success") {
+            clearTimeout(toastTimer);
+            toastEl.textContent = msg;
+            toastEl.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-extrabold shadow-2xl border backdrop-blur-xl fade-up ${
+                type === "error"
+                    ? "bg-rose-950/90 border-rose-500/40 text-rose-200"
+                    : "bg-emerald-950/90 border-emerald-500/40 text-emerald-200"
+            }`;
+            toastEl.classList.remove("hidden");
+            toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3200);
+        }
+
+        // =====================================================================
+        // AUTH GATE
+        // =====================================================================
+        document.getElementById("login-btn").addEventListener("click", () => {
+            haptic(10);
+            signInWithPopup(auth, new GoogleAuthProvider()).catch(err => showToast(err.message, "error"));
+        });
+        document.getElementById("signout-btn").addEventListener("click", () => {
+            haptic(8);
+            if (queueUnsub) { queueUnsub(); queueUnsub = null; }
+            signOut(auth);
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email === ADMIN_EMAIL) {
+                adminEmailLabel.textContent = user.email;
+                loginView.classList.add("hidden");
+                queueView.classList.remove("hidden");
+                topActions.classList.remove("hidden");
+                subscribeQueue();
+            } else {
+                if (user) {
+                    showToast("Access restricted to admin email", "error");
+                    signOut(auth);
+                }
+                if (queueUnsub) { queueUnsub(); queueUnsub = null; }
+                adminEmailLabel.textContent = "Admin Only";
+                loginView.classList.remove("hidden");
+                queueView.classList.add("hidden");
+                topActions.classList.add("hidden");
+            }
+        });
+
+        // =====================================================================
+        // LIVE QUEUE SUBSCRIPTION & RENDER
+        // =====================================================================
+        function subscribeQueue() {
+            if (queueUnsub) queueUnsub();
+            queueUnsub = onValue(ref(db, "noteSubmissions"), (snap) => {
+                const list = [];
+                snap.forEach(child => list.push({ id: child.key, ...child.val() }));
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                allSubmissions = list;
+                updateStats();
+                renderQueue();
+            }, (err) => {
+                console.error(err);
+                queueListEl.innerHTML = `<div class="admin-card rounded-2xl p-6 text-center text-xs text-rose-400">Failed to load queue: ${escapeHtml(err.message)}</div>`;
+            });
+        }
+
+        function updateStats() {
+            document.getElementById("stat-pending").textContent  = allSubmissions.filter(x => (x.status || "under_review") === "under_review").length;
+            document.getElementById("stat-approved").textContent = allSubmissions.filter(x => x.status === "approved").length;
+            document.getElementById("stat-rejected").textContent = allSubmissions.filter(x => x.status === "rejected").length;
+        }
+
+        function renderQueue() {
+            const q = (searchInput.value || "").trim().toLowerCase();
+            const filtered = allSubmissions.filter(item => {
+                const st = item.status || "under_review";
+                if (activeFilter !== "all" && st !== activeFilter) return false;
+                if (!q) return true;
+                return [item.id, item.username, item.name, item.subject, item.semester, item.branch, item.module]
+                    .some(v => String(v || "").toLowerCase().includes(q));
+            });
+
+            if (!filtered.length) {
+                queueListEl.innerHTML = `
+                    <div class="admin-card rounded-2xl p-10 text-center">
+                        <i class="fas fa-inbox text-2xl text-slate-600 mb-2"></i>
+                        <p class="text-sm font-extrabold text-slate-300">No submissions in this view</p>
+                        <p class="text-xs text-slate-500 mt-1">New registered student uploads appear here live.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            queueListEl.innerHTML = filtered.map(item => {
+                const st = item.status || "under_review";
+                const timeStr = item.createdAt
+                    ? new Date(item.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+                    : "";
+
+                const statusPill =
+                    st === "approved"
+                        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-black"><i class="fas fa-check-circle mr-1"></i>Approved (+${item.xpAwarded || 50} XP)</span>`
+                    : st === "rejected"
+                        ? `<span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-black"><i class="fas fa-times-circle mr-1"></i>Rejected</span>`
+                        : `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-black"><i class="fas fa-clock mr-1"></i>Under Review</span>`;
+
+                const actionRow = st === "under_review"
+                    ? `
+                        <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2">
+                                <label class="text-[11px] font-bold text-slate-400">XP:</label>
+                                <input type="number" min="1" max="500" value="${XP_REWARDS.NOTES_UPLOAD_APPROVED}"
+                                       data-xp-input="${escapeHtml(item.id)}"
+                                       class="w-20 bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-black text-white text-center focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" data-reject-id="${escapeHtml(item.id)}"
+                                        class="js-reject-btn px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/25 text-xs font-extrabold transition active:scale-95">
+                                    <i class="fas fa-times mr-1"></i> Reject
+                                </button>
+                                <button type="button" data-approve-id="${escapeHtml(item.id)}"
+                                        class="js-approve-btn px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 hover:brightness-110 text-white text-xs font-black shadow-md shadow-emerald-500/20 transition active:scale-95">
+                                    <i class="fas fa-check mr-1"></i> Approve &amp; Grant XP
+                                </button>
+                            </div>
+                        </div>
+                    `
+                    : (item.adminNote ? `<p class="mt-2.5 text-[11px] font-semibold text-rose-300/90">Reason: ${escapeHtml(item.adminNote)}</p>` : "");
+
+                return `
+                    <article class="admin-card rounded-2xl p-4 sm:p-5 fade-up">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm sm:text-base font-black text-white">${escapeHtml(item.subject || "KTU Notes")}</h3>
+                                    ${statusPill}
+                                </div>
+                                <p class="text-xs font-bold text-indigo-300 mt-1">
+                                    ${escapeHtml(item.name || item.username)} <span class="text-slate-400 font-semibold">(@${escapeHtml(item.username)})</span>
+                                    ${item.college ? `<span class="text-slate-500"> • ${escapeHtml(item.college)}</span>` : ""}
+                                </p>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-500 shrink-0">${escapeHtml(timeStr)}</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-slate-300">${escapeHtml(item.scheme || "")}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/20 text-[11px] font-bold text-indigo-300">${escapeHtml(item.semester || "")} · ${escapeHtml(item.branch || "")}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-slate-300">${escapeHtml(item.module || "")} (${escapeHtml(item.noteType || "")})</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-emerald-300">${escapeHtml(item.fileSummary || "")}</span>
+                            <button type="button" data-copy-id="${escapeHtml(item.id)}" class="js-copy-id px-2 py-1 rounded-lg bg-slate-950 border border-white/10 font-mono-code text-[10px] text-slate-400 hover:text-white">
+                                ID: ${escapeHtml(item.id.slice(-8))} <i class="fas fa-copy ml-1 text-[9px]"></i>
+                            </button>
+                        </div>
+
+                        ${actionRow}
+                    </article>
+                `;
+            }).join("");
+
+            bindCardActions();
+        }
+
+        function bindCardActions() {
+            queueListEl.querySelectorAll(".js-copy-id").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    haptic(6);
+                    navigator.clipboard?.writeText(btn.dataset.copyId);
+                    showToast("Copied Queue ID");
+                });
+            });
+
+            queueListEl.querySelectorAll(".js-approve-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const subId = btn.dataset.approveId;
+                    const item = allSubmissions.find(x => x.id === subId);
+                    if (!item) return;
+
+                    const xpInput = queueListEl.querySelector(`[data-xp-input="${subId}"]`);
+                    const xp = Math.max(1, Math.floor(Number(xpInput?.value) || XP_REWARDS.NOTES_UPLOAD_APPROVED));
+
+                    haptic(10);
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i> Approving...';
+
+                    try {
+                        // 1. Fetch fresh profile (for latest avatar/sem/branch)
+                        const userSnap = await get(ref(db, `users/${item.uid}`));
+                        const profile = userSnap.exists() ? userSnap.val() : { username: item.username, name: item.name };
+                        profile.username = item.username;
+
+                        // 2. Atomically award XP to Weekly, Monthly & Lifetime
+                        const res = await awardXP(db, auth, profile, xp, { silent: true });
+                        if (!res.ok) throw new Error(res.error || "XP write failed");
+
+                        // 3. Mark submission Approved
+                        await update(ref(db, `noteSubmissions/${subId}`), {
+                            status: "approved",
+                            xpAwarded: xp,
+                            reviewedAt: Date.now()
+                        });
+
+                        // 4. Queue student's next-visit bottom Liquid Glass XP toast
+                        await set(push(ref(db, `users/${item.uid}/pendingXP`)), {
+                            xp,
+                            label: "Notes Approved!",
+                            subtext: `${item.subject || "KTU Notes"} (${item.module || "Verified"})`,
+                            createdAt: Date.now()
+                        });
+
+                        haptic([10, 28, 16]);
+                        showToast(`Approved! +${xp} XP granted to @${item.username}`);
+                    } catch (err) {
+                        console.error(err);
+                        showToast(`Approve failed: ${err.message}`, "error");
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-check mr-1"></i> Approve &amp; Grant XP';
+                    }
+                });
+            });
+
+            queueListEl.querySelectorAll(".js-reject-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const item = allSubmissions.find(x => x.id === btn.dataset.rejectId);
+                    if (!item) return;
+                    haptic(8);
+                    pendingRejectItem = item;
+                    document.getElementById("reject-target-label").textContent = `${item.subject} by @${item.username}`;
+                    document.getElementById("reject-reason-input").value = "";
+                    document.getElementById("reject-modal").classList.remove("hidden");
+                });
+            });
+        }
+
+        // =====================================================================
+        // REJECT MODAL LOGIC
+        // =====================================================================
+        const rejectModal = document.getElementById("reject-modal");
+        const rejectInput = document.getElementById("reject-reason-input");
+        const closeRejectModal = () => { pendingRejectItem = null; rejectModal.classList.add("hidden"); };
+
+        document.getElementById("close-reject-modal").addEventListener("click", closeRejectModal);
+        document.getElementById("cancel-reject-btn").addEventListener("click", closeRejectModal);
+        rejectModal.addEventListener("click", (e) => { if (e.target === rejectModal) closeRejectModal(); });
+
+        document.querySelectorAll(".js-reason-chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                haptic(6);
+                rejectInput.value = chip.textContent.trim();
+            });
+        });
+
+        document.getElementById("confirm-reject-btn").addEventListener("click", async () => {
+            if (!pendingRejectItem) return;
+            const confirmBtn = document.getElementById("confirm-reject-btn");
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = "Rejecting...";
+            try {
+                await update(ref(db, `noteSubmissions/${pendingRejectItem.id}`), {
+                    status: "rejected",
+                    adminNote: rejectInput.value.trim(),
+                    reviewedAt: Date.now()
+                });
+                haptic(10);
+                showToast(`Marked @${pendingRejectItem.username}'s upload as Rejected`);
+                closeRejectModal();
+            } catch (err) {
+                showToast(`Reject failed: ${err.message}`, "error");
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "Confirm Reject";
+            }
+        });
+
+        // =====================================================================
+        // MANUAL XP MODAL LOGIC
+        // =====================================================================
+        const manualModal = document.getElementById("manual-xp-modal");
+        const closeManualModal = () => manualModal.classList.add("hidden");
+
+        document.getElementById("open-manual-xp-btn").addEventListener("click", () => {
+            haptic(8);
+            manualModal.classList.remove("hidden");
+        });
+        document.getElementById("close-manual-modal").addEventListener("click", closeManualModal);
+        manualModal.addEventListener("click", (e) => { if (e.target === manualModal) closeManualModal(); });
+
+        document.getElementById("manual-xp-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById("manual-grant-submit");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Granting...";
+
+            try {
+                const handle = document.getElementById("manual-handle").value.trim().replace(/^@/, "").toLowerCase();
+                const pts = Math.max(1, Math.floor(Number(document.getElementById("manual-xp-pts").value) || 0));
+                const title = document.getElementById("manual-xp-title").value.trim() || "Bonus XP!";
+                const sub = document.getElementById("manual-xp-sub").value.trim() || `@${handle} · Rank updated`;
+
+                const uidSnap = await get(ref(db, `usernames/${handle}`));
+                if (!uidSnap.exists()) throw new Error(`@${handle} not found`);
+
+                const uid = uidSnap.val();
+                const userSnap = await get(ref(db, `users/${uid}`));
+                const profile = userSnap.exists() ? userSnap.val() : { username: handle, name: handle };
+                profile.username = handle;
+
+                const res = await awardXP(db, auth, profile, pts, { silent: true });
+                if (!res.ok) throw new Error(res.error || "XP write failed");
+
+                await set(push(ref(db, `users/${uid}/pendingXP`)), {
+                    xp: pts,
+                    label: title,
+                    subtext: sub,
+                    createdAt: Date.now()
+                });
+
+                haptic([10, 28, 16]);
+                showToast(`Granted +${pts} XP to @${handle}`);
+                e.target.reset();
+                document.getElementById("manual-xp-pts").value = 50;
+                document.getElementById("manual-xp-title").value = "Bonus XP!";
+                closeManualModal();
+            } catch (err) {
+                showToast(err.message, "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-bolt text-amber-300 mr-1"></i> Grant XP &amp; Queue Toast';
+            }
+        });
+
+        // =====================================================================
+        // FILTER TABS & SEARCH
+        // =====================================================================
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                haptic(6);
+                activeFilter = btn.dataset.filter;
+                document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = String(b === btn));
+                renderQueue();
+            });
+        });
+
+        searchInput.addEventListener("input", renderQueue);
+    </script>
+</body>
+</html>
