@@ -300,8 +300,8 @@
                 </div>
                 <div class="p-3.5 rounded-2xl inner-glass">
                     <span class="inline-block px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-black mb-2">+5 XP</span>
-                    <p class="text-xs font-extrabold text-slate-900">Daily Streak</p>
-                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">Daily check-in &amp; PYQ progress.</p>
+                    <p class="text-xs font-extrabold text-slate-900">Daily Visit</p>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">Auto daily bonus &amp; PYQ progress.</p>
                 </div>
             </div>
         </section>
@@ -354,8 +354,8 @@
         </div>
     </div>
 
-    <!-- Shared components.js v23 -->
-    <script src="/components.js?v=23" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=23';"></script>
+    <!-- Shared components.js v25 -->
+    <script src="/components.js?v=25" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=25';"></script>
     <script>
         if (typeof loadNavigation === 'function') {
             loadNavigation('leaderboard', '', false);
@@ -561,9 +561,9 @@
         window.LiquidGlass.attach(document.getElementById('lb-tabs-bar'),  { bevel: 20, depth: 20, chromatic: false });
     </script>
 
-    <!-- Live Firebase RTDB Leaderboard + Haptics Controller -->
+    <!-- Live Firebase RTDB Leaderboard + Profile Redirects + Haptics Controller -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getDatabase, ref, query, orderByChild, limitToLast, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
         import { getCurrentWeekKey, getCurrentMonthKey } from "https://keralatimetable.in/kt-xp.js";
 
@@ -577,7 +577,7 @@
             appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
         // ======================================================================
@@ -826,7 +826,8 @@
                 const e = s.entry;
                 const isMe = myHandle && e.username.toLowerCase() === myHandle;
                 return `
-                    <div data-copy-handle="${escapeHTML(e.username)}" class="js-copy-user ${s.cls} ${s.height} px-2.5 sm:px-4 rounded-3xl text-center relative flex flex-col items-center justify-end transition-transform hover:-translate-y-1 active:scale-[0.97] cursor-pointer">
+                    <div data-profile-handle="${escapeHTML(e.username)}" title="View @${escapeHTML(e.username)}'s profile"
+                         class="js-profile-card ${s.cls} ${s.height} px-2.5 sm:px-4 rounded-3xl text-center relative flex flex-col items-center justify-end transition-transform hover:-translate-y-1 active:scale-[0.97] cursor-pointer">
                         ${s.rank === 1 ? `<span class="absolute -top-3 text-amber-500 text-lg drop-shadow-sm"><i class="fas fa-crown"></i></span>` : ""}
                         <div class="relative mb-2.5">
                             <div class="kt-avatar-box ${s.avatarSize} rounded-2xl shadow-md border-2 border-white dark:border-slate-900" style="background: ${getBgCss(e.avatar?.bg)};">
@@ -845,7 +846,7 @@
                 `;
             }).join("");
 
-            bindCopyHandleHaptics(podiumGrid);
+            bindProfileRedirects(podiumGrid);
         }
 
         function renderRows(entries) {
@@ -861,8 +862,8 @@
                 const metaTags = [e.sem, e.branch].filter(Boolean).join(" · ");
 
                 return `
-                    <div ${isMe ? 'id="lb-row-current-user"' : ""} data-copy-handle="${escapeHTML(e.username)}"
-                         class="js-copy-user inner-glass ${isMe ? "lb-row-me" : ""} rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 transition active:scale-[0.99] cursor-pointer">
+                    <div ${isMe ? 'id="lb-row-current-user"' : ""} data-profile-handle="${escapeHTML(e.username)}" title="View @${escapeHTML(e.username)}'s profile"
+                         class="js-profile-card inner-glass ${isMe ? "lb-row-me" : ""} rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 transition hover:border-indigo-400/50 active:scale-[0.99] cursor-pointer">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="w-8 h-8 rounded-xl ${rankBadgeClass} text-xs font-black flex items-center justify-center shrink-0">
                                 #${rank}
@@ -881,24 +882,26 @@
                             </div>
                         </div>
 
-                        <span class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-black shrink-0">
-                            ${e.xp.toLocaleString("en-IN")} XP
-                        </span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-black">
+                                ${e.xp.toLocaleString("en-IN")} XP
+                            </span>
+                            <i class="fas fa-chevron-right text-[10px] text-slate-400 hidden sm:inline"></i>
+                        </div>
                     </div>
                 `;
             }).join("");
 
-            bindCopyHandleHaptics(rowsList);
+            bindProfileRedirects(rowsList);
         }
 
-        function bindCopyHandleHaptics(container) {
-            container.querySelectorAll(".js-copy-user").forEach(card => {
+        function bindProfileRedirects(container) {
+            container.querySelectorAll(".js-profile-card").forEach(card => {
                 card.addEventListener("click", () => {
-                    const handle = card.dataset.copyHandle;
+                    const handle = card.dataset.profileHandle;
                     if (!handle) return;
-                    triggerHaptic("soft");
-                    navigator.clipboard?.writeText(`@${handle}`).catch(() => {});
-                    window.KTUFlow?.capsule?.("success", `Copied @${handle}`);
+                    triggerHaptic("select");
+                    window.location.href = `https://account.keralatimetable.in/?u=${encodeURIComponent(handle)}`;
                 });
             });
         }
