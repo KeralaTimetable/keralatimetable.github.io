@@ -7,16 +7,23 @@
     <meta name="description" content="Upload your B.Tech certificates and calculate your KTU Activity Points and percentage progress based on official KTU 2024 & 2019 Handbook rules.">
     <link rel="canonical" href="https://keralatimetable.in/activity-points-ai.html" />
     <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4f46e5">
 
-    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body { 
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             overflow-x: hidden;
-            background: 
+            background:
                 radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.68) 0px, transparent 52%),
                 radial-gradient(at 100% 0%, rgba(209, 250, 229, 0.58) 0px, transparent 52%),
                 radial-gradient(at 100% 100%, rgba(219, 234, 254, 0.58) 0px, transparent 52%),
@@ -25,6 +32,14 @@
             min-height: 100vh;
             letter-spacing: -0.01em;
         }
+        html.dark body {
+            background:
+                radial-gradient(at 10% 10%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
+                radial-gradient(at 90% 12%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
+                #060913;
+        }
+
+        .font-mono-code { font-family: 'Fira Code', monospace; }
 
         @keyframes orbDrift1 {
             0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
@@ -50,6 +65,11 @@
                 -webkit-backdrop-filter: blur(24px) saturate(180%);
             }
         }
+        html.dark .real-glass {
+            background: rgba(15, 23, 42, 0.78);
+            border-color: rgba(255, 255, 255, 0.11);
+            box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.45);
+        }
 
         .result-glass {
             background: rgba(255, 255, 255, 0.94);
@@ -63,16 +83,31 @@
             border-color: rgba(79, 70, 229, 0.42);
             box-shadow: 0 18px 36px -8px rgba(79, 70, 229, 0.13);
         }
+        html.dark .result-glass {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: rgba(255, 255, 255, 0.10);
+        }
+        html.dark .result-glass:hover {
+            background: rgba(30, 41, 59, 0.92);
+        }
 
         .inner-glass {
             background: rgba(255, 255, 255, 0.88);
             border: 1.5px solid rgba(15, 23, 42, 0.10);
+        }
+        html.dark .inner-glass {
+            background: rgba(15, 23, 42, 0.72);
+            border-color: rgba(255, 255, 255, 0.10);
         }
 
         .beta-pill {
             background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(16, 185, 129, 0.12));
             border: 1px solid rgba(79, 70, 229, 0.28);
             box-shadow: 0 2px 10px -2px rgba(79, 70, 229, 0.16);
+        }
+        html.dark .beta-pill {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(16, 185, 129, 0.16));
+            border-color: rgba(129, 140, 248, 0.35);
         }
 
         .glass-input {
@@ -87,6 +122,11 @@
             border-color: #4f46e5;
             box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
         }
+        html.dark .glass-input {
+            background: rgba(15, 23, 42, 0.88);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+        }
 
         .dropzone-border {
             border: 2px dashed rgba(79, 70, 229, 0.38);
@@ -95,6 +135,9 @@
         .dropzone-border:hover, .dropzone-border.drag-over {
             border-color: #4f46e5;
             background: rgba(255, 255, 255, 0.95);
+        }
+        html.dark .dropzone-border:hover, html.dark .dropzone-border.drag-over {
+            background: rgba(30, 41, 59, 0.88);
         }
 
         @keyframes springFadeUp {
@@ -112,7 +155,7 @@
     </style>
 </head>
 
-<body class="antialiased min-h-screen flex flex-col relative text-slate-800 selection:bg-indigo-600 selection:text-white">
+<body class="antialiased min-h-screen flex flex-col relative text-slate-800 dark:text-slate-100 selection:bg-indigo-600 selection:text-white">
 
     <!-- Hidden on mobile (<768px) to prevent Android Chrome GPU Low-Memory Killer when opening File Picker -->
     <div class="hidden md:block fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
@@ -131,54 +174,56 @@
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-20 w-full flex-grow relative z-10">
 
+        <!-- Top Bar: Back + Active Account Pill -->
         <div class="flex items-center justify-between gap-3 mb-5 spring-enter">
-            <a href="/activity-points.html" class="inner-glass inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-indigo-600 hover:-translate-y-0.5 shadow-sm transition-all active:scale-95">
+            <a href="/activity-points.html" class="inner-glass inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 hover:-translate-y-0.5 shadow-sm transition-all active:scale-95">
                 <i class="fas fa-arrow-left text-indigo-500 text-xs"></i>
                 <span>Back to Manual Calculator</span>
             </a>
 
-            <div id="user-session-pill" class="hidden inner-glass inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700">
+            <div id="user-session-pill" class="hidden inner-glass inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span id="user-session-label">Signed In</span>
+                <span id="user-session-label" class="lowercase">@student</span>
             </div>
         </div>
 
+        <!-- Hero Heading -->
         <div class="text-center mb-7 max-w-2xl mx-auto spring-enter">
             <div class="inline-flex items-center gap-2 beta-pill px-3.5 py-1 rounded-full mb-3">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
-                <span class="text-[11px] font-extrabold tracking-widest uppercase text-indigo-700">Beta</span>
-                <span class="text-slate-300 text-xs">•</span>
-                <span class="text-[11px] font-semibold text-slate-600">KTU 2024 &amp; 2019 Handbook</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse"></span>
+                <span class="text-[11px] font-extrabold tracking-widest uppercase text-indigo-700 dark:text-indigo-300">Beta</span>
+                <span class="text-slate-300 dark:text-slate-600 text-xs">•</span>
+                <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">APJAKTU Handbook Rules</span>
             </div>
 
-            <h1 class="text-2xl sm:text-4xl md:text-[2.6rem] font-extrabold text-slate-900 tracking-tight leading-tight mb-2.5">
+            <h1 class="text-2xl sm:text-4xl md:text-[2.6rem] font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-2.5">
                 AI <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500">Activity Points</span> Calculator
             </h1>
-            <p class="text-slate-600 text-xs sm:text-base leading-relaxed">
-                Upload your B.Tech certificates to automatically map official APJAKTU Handbook rules, enforce group caps and duplicate checks, and track your graduation progress.
+            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-base font-medium leading-relaxed">
+                Upload your B.Tech certificates to automatically map official KTU Handbook rules, enforce group limits and duplicate checks, and sync directly with your activity points tracker.
             </p>
         </div>
 
         <!-- ==================== AUTH CHECKING STATE ==================== -->
         <section id="auth-loading-section" class="real-glass rounded-[2rem] p-8 sm:p-12 text-center mb-7 spring-enter">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mx-auto mb-3 text-lg">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-500/30 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="fas fa-circle-notch fa-spin"></i>
             </div>
-            <p class="text-xs sm:text-sm font-bold text-slate-700">Checking your Kerala Timetable account...</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">Checking your Kerala Timetable account...</p>
         </section>
 
         <!-- ==================== LOGIN GATE (LOGGED-OUT USERS) ==================== -->
         <section id="auth-gate-section" class="hidden real-glass rounded-[2rem] p-7 sm:p-12 text-center max-w-xl mx-auto mb-7 spring-enter">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-50 to-emerald-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center mx-auto mb-4 text-2xl shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-50 to-emerald-50 dark:from-indigo-500/20 dark:to-emerald-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-500/30 flex items-center justify-center mx-auto mb-4 text-2xl shadow-sm">
                 <i class="fas fa-user-lock"></i>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold uppercase tracking-wider mb-2.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-[10px] font-extrabold uppercase tracking-wider mb-2.5">
                 Member Beta Access
             </div>
-            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-2">
+            <h2 class="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
                 Sign in to use AI Activity Points
             </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6 max-w-md mx-auto">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 max-w-md mx-auto">
                 Automated certificate verification is currently in Beta and available exclusively to signed-in Kerala Timetable student accounts.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -186,7 +231,7 @@
                     <i class="fas fa-right-to-bracket"></i>
                     <span>Sign In with Student Account</span>
                 </a>
-                <a href="/activity-points.html" class="w-full sm:w-auto inner-glass px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-700 hover:text-indigo-600 transition-all">
+                <a href="/activity-points.html" class="w-full sm:w-auto inner-glass px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 transition-all">
                     Use Manual Calculator
                 </a>
             </div>
@@ -197,18 +242,18 @@
 
             <!-- UPLOAD & SETTINGS -->
             <section class="real-glass rounded-[2rem] p-4 sm:p-7 mb-7 spring-enter">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-5 mb-5 border-b border-slate-200/70">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-5 mb-5 border-b border-slate-200/70 dark:border-white/10">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">KTU Scheme</label>
-                        <select id="ai-scheme" onchange="recalculateAuditMath()" class="glass-input w-full rounded-xl px-4 py-3 text-xs sm:text-sm font-bold cursor-pointer">
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 ml-1">KTU Scheme</label>
+                        <select id="ai-scheme" onchange="handleSettingsChange()" class="glass-input w-full rounded-xl px-4 py-3 text-xs sm:text-sm font-bold cursor-pointer">
                             <option value="2024" selected>2024 Scheme (120 Points)</option>
                             <option value="2019">2019 Scheme (100 Points)</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">Student Category</label>
-                        <select id="ai-category" onchange="recalculateAuditMath()" class="glass-input w-full rounded-xl px-4 py-3 text-xs sm:text-sm font-bold cursor-pointer">
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Student Category</label>
+                        <select id="ai-category" onchange="handleSettingsChange()" class="glass-input w-full rounded-xl px-4 py-3 text-xs sm:text-sm font-bold cursor-pointer">
                             <option value="regular" selected>Regular Student (120 Pts • 40/Group)</option>
                             <option value="lateral">Lateral Entry (90 Pts • 30/Group)</option>
                             <option value="pwd">PwD Student (60 Pts • 20/Group)</option>
@@ -218,14 +263,14 @@
 
                 <div id="cert-dropzone" onclick="document.getElementById('cert-file-input').click()" class="dropzone-border inner-glass rounded-2xl p-7 sm:p-10 text-center cursor-pointer group">
                     <input type="file" id="cert-file-input" accept="image/*,application/pdf" multiple class="hidden" onchange="handleFilesSelected(this.files); this.value='';">
-                    
-                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center mx-auto mb-3.5 text-2xl shadow-sm group-hover:scale-110 transition-transform">
+
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30 flex items-center justify-center mx-auto mb-3.5 text-2xl shadow-sm group-hover:scale-110 transition-transform">
                         <i class="fas fa-file-arrow-up"></i>
                     </div>
-                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1">
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
                         Select or Drop Official Certificates Here
                     </h3>
-                    <p class="text-xs text-slate-500 max-w-md mx-auto">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                         Supports PDFs, JPG, PNG, and WebP (up to 30 files at once). Non-certificate files such as posters or screenshots are filtered out automatically.
                     </p>
                 </div>
@@ -233,27 +278,27 @@
                 <!-- Upload Rendering Progress -->
                 <div id="upload-progress-wrap" class="hidden mt-4 inner-glass rounded-2xl p-4">
                     <div class="flex items-center justify-between text-xs font-bold mb-2">
-                        <span id="upload-status-text" class="text-indigo-600 flex items-center gap-2">
+                        <span id="upload-status-text" class="text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
                             <i class="fas fa-circle-notch fa-spin"></i> <span>Preparing previews...</span>
                         </span>
-                        <span id="upload-pct-text" class="text-slate-800 font-extrabold">0%</span>
+                        <span id="upload-pct-text" class="text-slate-800 dark:text-slate-200 font-extrabold font-mono-code">0%</span>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div id="upload-progress-bar" class="progress-bar-fill h-full bg-indigo-600 rounded-full" style="width: 0%"></div>
                     </div>
                 </div>
 
                 <!-- Queued Thumbnails -->
-                <div id="queued-files-section" class="hidden mt-5 pt-5 border-t border-slate-200/70">
+                <div id="queued-files-section" class="hidden mt-5 pt-5 border-t border-slate-200/70 dark:border-white/10">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                        <span class="text-xs font-bold text-slate-700">
-                            Uploaded Certificates (<span id="queued-count">0</span>/30)
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">
+                            Uploaded Certificates (<span id="queued-count" class="font-mono-code">0</span>/30)
                         </span>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="document.getElementById('cert-file-input').click()" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-50">
+                            <button type="button" onclick="document.getElementById('cert-file-input').click()" class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                                 <i class="fas fa-plus text-indigo-500 mr-1"></i> Add More
                             </button>
-                            <button type="button" onclick="clearQueuedFiles()" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold hover:bg-rose-100">
+                            <button type="button" onclick="clearQueuedFiles()" class="px-3.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-500/25 transition-colors">
                                 Clear All
                             </button>
                         </div>
@@ -264,12 +309,12 @@
                     <!-- Live Analysis Progress Ticker -->
                     <div id="scan-progress-wrap" class="hidden mt-4 inner-glass rounded-2xl p-4">
                         <div class="flex items-center justify-between text-xs font-bold mb-2">
-                            <span id="scan-status-text" class="text-indigo-600 flex items-center gap-2">
+                            <span id="scan-status-text" class="text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
                                 <i class="fas fa-circle-notch fa-spin"></i> <span>Verifying certificates against KTU Handbook rules...</span>
                             </span>
-                            <span id="scan-pct-text" class="text-slate-800 font-extrabold">0%</span>
+                            <span id="scan-pct-text" class="text-slate-800 dark:text-slate-200 font-extrabold font-mono-code">0%</span>
                         </div>
-                        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                             <div id="scan-progress-bar" class="progress-bar-fill h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full" style="width: 0%"></div>
                         </div>
                     </div>
@@ -284,22 +329,22 @@
             <!-- RESULTS -->
             <section id="audit-results-section" class="hidden space-y-6">
                 <div class="real-glass rounded-[2rem] p-5 sm:p-7">
-                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200/70">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200/70 dark:border-white/10">
                         <div class="w-full md:w-auto">
                             <div class="flex items-center gap-2 mb-1.5">
-                                <span class="text-xs font-bold text-slate-500">Total Eligible Points</span>
-                                <span id="audit-overall-pct-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-xs font-bold border border-emerald-500/25">
+                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Total Eligible Points</span>
+                                <span id="audit-overall-pct-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-500/25">
                                     0% Completed
                                 </span>
                             </div>
                             <div class="flex items-baseline gap-2 mb-2">
-                                <span id="audit-total-pts" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">0</span>
-                                <span class="text-sm font-semibold text-slate-500">/ <span id="audit-target-pts">120</span> pts (<span id="audit-overall-pct-inline" class="text-indigo-600 font-bold">0%</span>)</span>
+                                <span id="audit-total-pts" class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight font-mono-code">0</span>
+                                <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">/ <span id="audit-target-pts" class="font-mono-code">120</span> pts (<span id="audit-overall-pct-inline" class="text-indigo-600 dark:text-indigo-400 font-bold">0%</span>)</span>
                             </div>
-                            <div class="w-full md:w-80 h-2.5 bg-slate-200/80 rounded-full overflow-hidden mb-2">
+                            <div class="w-full md:w-80 h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mb-2">
                                 <div id="audit-overall-bar" class="progress-bar-fill h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full" style="width: 0%"></div>
                             </div>
-                            <p id="audit-counts-summary" class="text-xs text-slate-500 font-medium">
+                            <p id="audit-counts-summary" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
                                 0 Accepted • 0 Duplicate/Capped • 0 Ineligible
                             </p>
                         </div>
@@ -313,30 +358,30 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                         <div class="inner-glass rounded-2xl p-4">
                             <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-                                <span class="text-slate-800">Group I</span>
-                                <span id="audit-g1-text" class="text-blue-600">0 / 40 (0%)</span>
+                                <span class="text-slate-800 dark:text-slate-200">Group I</span>
+                                <span id="audit-g1-text" class="text-blue-600 dark:text-blue-400 font-mono-code">0 / 40 (0%)</span>
                             </div>
-                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                                 <div id="audit-g1-bar" class="progress-bar-fill h-full bg-blue-600 rounded-full" style="width: 0%"></div>
                             </div>
                         </div>
 
                         <div class="inner-glass rounded-2xl p-4">
                             <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-                                <span class="text-slate-800">Group II</span>
-                                <span id="audit-g2-text" class="text-purple-600">0 / 40 (0%)</span>
+                                <span class="text-slate-800 dark:text-slate-200">Group II</span>
+                                <span id="audit-g2-text" class="text-purple-600 dark:text-purple-400 font-mono-code">0 / 40 (0%)</span>
                             </div>
-                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                                 <div id="audit-g2-bar" class="progress-bar-fill h-full bg-purple-600 rounded-full" style="width: 0%"></div>
                             </div>
                         </div>
 
                         <div class="inner-glass rounded-2xl p-4">
                             <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-                                <span class="text-slate-800">Group III</span>
-                                <span id="audit-g3-text" class="text-emerald-600">0 / 40 (0%)</span>
+                                <span class="text-slate-800 dark:text-slate-200">Group III</span>
+                                <span id="audit-g3-text" class="text-emerald-600 dark:text-emerald-400 font-mono-code">0 / 40 (0%)</span>
                             </div>
-                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                                 <div id="audit-g3-bar" class="progress-bar-fill h-full bg-emerald-600 rounded-full" style="width: 0%"></div>
                             </div>
                         </div>
@@ -345,8 +390,8 @@
 
                 <div class="space-y-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                        <h2 class="text-sm sm:text-base font-bold text-slate-900">Certificate Breakdown</h2>
-                        <span class="text-[11px] font-semibold text-slate-500">Highest point per rule code applied • Duplicates excluded</span>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Certificate Breakdown</h2>
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Official APJAKTU caps &amp; Guideline (i) rules applied</span>
                     </div>
                     <div id="audit-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
                 </div>
@@ -355,16 +400,18 @@
         </div>
     </main>
 
-    <footer class="mt-auto border-t border-slate-200/60 bg-white/60 backdrop-blur-md py-6 text-center relative z-10">
+    <footer class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md py-6 text-center relative z-10">
         <div class="max-w-3xl mx-auto px-4">
-            <h3 class="text-slate-800 font-bold text-sm sm:text-base mb-1">Kerala Timetable</h3>
-            <p class="text-slate-500 text-xs leading-relaxed max-w-lg mx-auto">
-                Beta Tool • Official APJAKTU 2024 &amp; 2019 Activity Points Handbook Engine. Results are estimates—verify final points with your faculty advisor.
+            <h3 class="text-slate-800 dark:text-white font-bold text-sm sm:text-base mb-1">Kerala Timetable</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed max-w-lg mx-auto">
+                Beta Tool • Official APJAKTU 2024 &amp; 2019 Activity Points Handbook Rules Engine. Results are estimates—verify final points with your Senior Faculty Advisor (SFA).
             </p>
         </div>
     </footer>
 
-    <script src="/components.js?v=18" onerror="this.onerror=null;this.src='components.js';"></script>
+    <!-- Shared Site Components + Standalone KTU Rules Engine -->
+    <script src="/components.js?v=22" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script src="/ktu-activity-engine.js?v=1" onerror="this.onerror=null;this.src='ktu-activity-engine.js';"></script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -375,11 +422,14 @@
 
         const API_BASE_URL     = "https://keralatimetable-ktu-papers-api.hf.space";
         const VISION_PROXY_URL = `${API_BASE_URL}/vision-audit`;
-        const STORAGE_KEY      = 'ktu_activity_points_tracker_v2';
-        const LOGIN_URL        = `https://account.keralatimetable.in/?next=${encodeURIComponent(window.location.href)}`;
 
+        // Sync Login Button URL with KTUFlow helper if available
         const loginBtn = document.getElementById('btn-login-redirect');
-        if (loginBtn) loginBtn.href = LOGIN_URL;
+        if (loginBtn) {
+            loginBtn.href = window.KTUFlow?.getAccountLoginUrl
+                ? window.KTUFlow.getAccountLoginUrl({ returnTo: window.location.href, from: 'AI Activity Points' })
+                : `https://account.keralatimetable.in/?next=${encodeURIComponent(window.location.href)}`;
+        }
 
         // --- FIREBASE SETUP ---
         let db = null;
@@ -399,7 +449,7 @@
         }
 
         // =========================================================================
-        // STUDENT ACCOUNT AUTH GATE (Syncs with account.keralatimetable.in & Firebase)
+        // STUDENT ACCOUNT AUTH GATE (Matches activity-points.html & components.js)
         // =========================================================================
         let activeStudent = null;
 
@@ -409,18 +459,17 @@
         }
 
         function detectLocalStudentSession() {
-            // 1. Check KTUFlow / components.js synced account state
-            const flowUser = window.KTUFlow?.user || window.KTUFlow?.account || (typeof window.KTUFlow?.getUser === 'function' ? window.KTUFlow.getUser() : null);
-            if (flowUser && (flowUser.uid || flowUser.username || flowUser.email)) {
-                return {
-                    uid: flowUser.uid || flowUser.username,
-                    label: flowUser.username ? `@${flowUser.username.replace(/^@/, '')}` : (flowUser.displayName || flowUser.email || 'Signed In')
-                };
+            // 1. Primary: Exact KTUFlow.getAccountSession() used across keralatimetable.in
+            const flowSession = window.KTUFlow?.getAccountSession?.() || null;
+            if (flowSession && (flowSession.username || flowSession.uid || flowSession.displayName)) {
+                const handle = flowSession.username
+                    ? `@${String(flowSession.username).trim().replace(/^@/, '').toLowerCase()}`
+                    : (flowSession.displayName || 'student');
+                return { uid: flowSession.uid || flowSession.username, label: handle };
             }
 
-            // 2. Check cross-subdomain cookies set by account.keralatimetable.in
-            const cookieKeys = ['kt_username', 'kt_user', 'ktu_user', 'kt_uid', 'ktu_uid'];
-            for (const key of cookieKeys) {
+            // 2. Fallback: Cross-subdomain cookies set by account.keralatimetable.in
+            for (const key of ['kt_username', 'kt_user', 'ktu_user', 'kt_uid', 'ktu_uid']) {
                 const raw = readCookie(key);
                 if (!raw) continue;
                 try {
@@ -428,20 +477,19 @@
                     if (obj && (obj.uid || obj.username || obj.email)) {
                         return {
                             uid: obj.uid || obj.username,
-                            label: obj.username ? `@${String(obj.username).replace(/^@/, '')}` : (obj.name || 'Signed In')
+                            label: obj.username ? `@${String(obj.username).replace(/^@/, '').toLowerCase()}` : (obj.name || 'student')
                         };
                     }
                 } catch {
                     if (raw.trim().length > 1) {
-                        const clean = raw.trim().replace(/^@/, '');
-                        return { uid: clean, label: key.includes('username') ? `@${clean}` : 'Signed In' };
+                        const clean = raw.trim().replace(/^@/, '').toLowerCase();
+                        return { uid: clean, label: key.includes('username') ? `@${clean}` : 'student' };
                     }
                 }
             }
 
-            // 3. Check localStorage account keys
-            const storageKeys = ['kt_user', 'kt_profile', 'ktu_user', 'kt_account', 'kt_username'];
-            for (const key of storageKeys) {
+            // 3. Fallback: localStorage session keys
+            for (const key of ['kt_user', 'kt_profile', 'ktu_user', 'kt_account', 'kt_username']) {
                 const raw = localStorage.getItem(key);
                 if (!raw) continue;
                 try {
@@ -449,13 +497,13 @@
                     if (obj && (obj.uid || obj.username || obj.email)) {
                         return {
                             uid: obj.uid || obj.username,
-                            label: obj.username ? `@${String(obj.username).replace(/^@/, '')}` : (obj.displayName || 'Signed In')
+                            label: obj.username ? `@${String(obj.username).replace(/^@/, '').toLowerCase()}` : (obj.displayName || 'student')
                         };
                     }
                 } catch {
                     if (raw.trim().length > 1 && raw !== 'null' && raw !== 'undefined') {
-                        const clean = raw.trim().replace(/^@/, '');
-                        return { uid: clean, label: key.includes('username') ? `@${clean}` : 'Signed In' };
+                        const clean = raw.trim().replace(/^@/, '').toLowerCase();
+                        return { uid: clean, label: key.includes('username') ? `@${clean}` : 'student' };
                     }
                 }
             }
@@ -476,8 +524,14 @@
                 gateEl.classList.add('hidden');
                 appEl.classList.remove('hidden');
                 if (pillEl && labelEl) {
-                    labelEl.innerText = session.label || 'Signed In';
+                    labelEl.innerText = session.label || '@student';
                     pillEl.classList.remove('hidden');
+                }
+                // Auto-match user's saved KTU scheme if available
+                const profile = window.KTUFlow?.getProfile?.() || {};
+                if (profile.scheme && String(profile.scheme).includes('2019')) {
+                    document.getElementById('ai-scheme').value = '2019';
+                    updateCategoryDropdownLabels();
                 }
             } else {
                 appEl.classList.add('hidden');
@@ -509,7 +563,7 @@
                         const local = detectLocalStudentSession();
                         applyAuthUI({
                             uid: fbUser.uid,
-                            label: local?.label || fbUser.displayName || fbUser.email?.split('@')[0] || 'Signed In'
+                            label: local?.label || fbUser.displayName || fbUser.email?.split('@')[0] || 'student'
                         });
                     } else {
                         applyAuthUI(detectLocalStudentSession());
@@ -519,6 +573,10 @@
         }
 
         initAuthGate();
+        window.addEventListener('focus', () => {
+            const s = detectLocalStudentSession();
+            if (s && !activeStudent) applyAuthUI(s);
+        });
 
         // Lazy-load pdf.js ONLY when a PDF is selected (prevents Android Chrome Low-Memory kills)
         let pdfJsLoadedPromise = null;
@@ -539,88 +597,34 @@
             return pdfJsLoadedPromise;
         }
 
-        // =========================================================================
-        // COMPLETE OFFICIAL 2024 APJAKTU HANDBOOK TABLE (ALL 59 CODES: 1.1 TO 3.17)
-        // =========================================================================
-        const KTU_RULES_2024 = {
-            // GROUP I (1.1 to 1.21)
-            "1.1":  { group: "Group I", max: 40, block: "G1_SPORTS_ARTS", blockMax: 40, eventFamily: "FAM_SPORTS_ARTS", name: "Sports/Games/Arts Participation" },
-            "1.2":  { group: "Group I", max: 40, block: "G1_SPORTS_ARTS", blockMax: 40, eventFamily: "FAM_SPORTS_ARTS", name: "Sports/Games/Arts Winner (Single)" },
-            "1.3":  { group: "Group I", max: 40, block: "G1_SPORTS_ARTS", blockMax: 40, eventFamily: "FAM_SPORTS_ARTS", name: "Sports/Games/Arts Winner (Group)" },
-            "1.4":  { group: "Group I", max: 20, block: "1.4",            blockMax: 20, eventFamily: "1.4",             name: "Publication in College Magazine" },
-            "1.5":  { group: "Group I", max: 5,  block: "1.5",            blockMax: 5,  eventFamily: "1.5",             name: "Four-Wheeler Driving License (LMV)" },
-            "1.6":  { group: "Group I", max: 10, block: "G1_COMM_SERV",   blockMax: 10, eventFamily: "FAM_COMM_SERV",   name: "Community Service & Allied (2 Days)" },
-            "1.7":  { group: "Group I", max: 10, block: "G1_COMM_SERV",   blockMax: 10, eventFamily: "FAM_COMM_SERV",   name: "Community Service & Allied (1 Week)" },
-            "1.8":  { group: "Group I", max: 10, block: "1.8",            blockMax: 10, eventFamily: "1.8",             name: "Blood Donation" },
-            "1.9":  { group: "Group I", max: 20, block: "1.9",            blockMax: 20, eventFamily: "1.9",             name: "THRIVE Project (Min 5 Days/Sem)" },
-            "1.10": { group: "Group I", max: 5,  block: "1.10",           blockMax: 5,  eventFamily: "1.10",            name: "Tree Geo-Tagging (University NSS Cell)" },
-            "1.11": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.11",            name: "NSS Volunteer (2 Years Completed)" },
-            "1.12": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.12",            name: "University Leadership Camp (100 Hrs)" },
-            "1.13": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.13",            name: "State NSS Festival / Meet Winner" },
-            "1.14": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.14",            name: "NSS/NCC Special Service Appreciation" },
-            "1.15": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.15",            name: "NSS/NCC State or National Award" },
-            "1.16": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.16",            name: "Approved National Camp (NIC/NYF/Pre-RDC)" },
-            "1.17": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.17",            name: "10-Day (50 Hrs) Official State Service" },
-            "1.18": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.18",            name: "RDC / IDC / International NSS-NCC Event" },
-            "1.19": { group: "Group I", max: 40, block: "G1_NSS_NCC",     blockMax: 40, eventFamily: "1.19",            name: "NCC Certificate (1Yr / B / C)" },
-            "1.20": { group: "Group I", max: 10, block: "G1_LIFE_SKILLS", blockMax: 10, eventFamily: "1.20",            name: "First Aid / CPR / BLS / Fire Safety" },
-            "1.21": { group: "Group I", max: 10, block: "G1_LIFE_SKILLS", blockMax: 10, eventFamily: "1.21",            name: "Basic Swimming Proficiency" },
-
-            // GROUP II (2.1 to 2.25)
-            "2.1":  { group: "Group II", max: 40, block: "G2_TECH_COMP",  blockMax: 40, eventFamily: "FAM_TECH_FEST",   name: "Tech-Fest / Hackathon Participation" },
-            "2.2":  { group: "Group II", max: 40, block: "G2_TECH_COMP",  blockMax: 40, eventFamily: "FAM_TECH_FEST",   name: "Tech-Fest Winner" },
-            "2.3":  { group: "Group II", max: 40, block: "G2_TECH_COMP",  blockMax: 40, eventFamily: "FAM_PROF_COMP",   name: "Professional Society Competition Participation" },
-            "2.4":  { group: "Group II", max: 40, block: "G2_TECH_COMP",  blockMax: 40, eventFamily: "FAM_PROF_COMP",   name: "Professional Society Competition Winner" },
-            "2.5":  { group: "Group II", max: 15, block: "2.5",           blockMax: 15, eventFamily: "2.5",             name: "Workshop/Seminar at IIT/NIT/INI/NIRF Top 100" },
-            "2.6":  { group: "Group II", max: 40, block: "G2_PAPERS",     blockMax: 40, eventFamily: "2.6",             name: "Poster Presentation Participation" },
-            "2.7":  { group: "Group II", max: 40, block: "G2_PAPERS",     blockMax: 40, eventFamily: "FAM_PAPER_PREM",  name: "Paper Presentation (KTU/IIT/NIT/NIRF Top 100)" },
-            "2.8":  { group: "Group II", max: 40, block: "G2_PAPERS",     blockMax: 40, eventFamily: "FAM_PAPER_PREM",  name: "Paper Presentation Winner (KTU/IIT/NIT/NIRF)" },
-            "2.9":  { group: "Group II", max: 40, block: "G2_PAPERS",     blockMax: 40, eventFamily: "FAM_PAPER_COLL",  name: "Paper Presentation (KTU Affiliated College)" },
-            "2.10": { group: "Group II", max: 40, block: "G2_PAPERS",     blockMax: 40, eventFamily: "FAM_PAPER_COLL",  name: "Paper Presentation Winner (KTU College)" },
-            "2.11": { group: "Group II", max: 15, block: "2.11",          blockMax: 15, eventFamily: "2.11",            name: "Student Professional Society Role (IEEE/IET/ACM)" },
-            "2.12": { group: "Group II", max: 30, block: "2.12",          blockMax: 30, eventFamily: "2.12",            name: "College / University Union Member or Bearer" },
-            "2.13": { group: "Group II", max: 10, block: "2.13",          blockMax: 10, eventFamily: "2.13",            name: "Department Student Association Role" },
-            "2.14": { group: "Group II", max: 10, block: "2.14",          blockMax: 10, eventFamily: "2.14",            name: "Class Representative (CR)" },
-            "2.15": { group: "Group II", max: 5,  block: "2.15",          blockMax: 5,  eventFamily: "2.15",            name: "Industrial Visit Coordinator (Min 6 Days)" },
-            "2.16": { group: "Group II", max: 10, block: "2.16",          blockMax: 10, eventFamily: "2.16",            name: "Placement Cell (CGPU) Member/Coordinator" },
-            "2.17": { group: "Group II", max: 10, block: "2.17",          blockMax: 10, eventFamily: "2.17",            name: "IEDC Cell Execom / Office Bearer / Coordinator" },
-            "2.18": { group: "Group II", max: 10, block: "2.18",          blockMax: 10, eventFamily: "2.18",            name: "YIP (K-DISC) Student Coordinator" },
-            "2.19": { group: "Group II", max: 20, block: "2.19",          blockMax: 20, eventFamily: "2.19",            name: "STRIDE (K-DISC) Volunteer / Leadership Role" },
-            "2.20": { group: "Group II", max: 10, block: "2.20",          blockMax: 10, eventFamily: "2.20",            name: "College Magazine Editorial Board Member" },
-            "2.21": { group: "Group II", max: 10, block: "2.21",          blockMax: 10, eventFamily: "2.21",            name: "Hobby Club Execom Member / Convenor" },
-            "2.22": { group: "Group II", max: 20, block: "2.22",          blockMax: 20, eventFamily: "2.22",            name: "ICFOSS / FOSS Club Activity & Contributions" },
-            "2.23": { group: "Group II", max: 10, block: "2.23",          blockMax: 10, eventFamily: "2.23",            name: "Short-Term Internship (>= 2 Weeks / 10 Days)" },
-            "2.24": { group: "Group II", max: 30, block: "2.24",          blockMax: 30, eventFamily: "2.24",            name: "English Proficiency (TOEFL/IELTS/PTE/BEC)" },
-            "2.25": { group: "Group II", max: 30, block: "2.25",          blockMax: 30, eventFamily: "2.25",            name: "Aptitude Proficiency (GRE/GATE/CAT/GMAT)" },
-
-            // GROUP III (3.1 to 3.17)
-            "3.1":  { group: "Group III", max: 20, block: "G3_IND_PROJ",  blockMax: 20, eventFamily: "3.1",             name: "Industrial Visit Report (Min 4 Industries)" },
-            "3.2":  { group: "Group III", max: 20, block: "G3_IND_PROJ",  blockMax: 20, eventFamily: "3.2",             name: "Best Mini Project / Best Project / Best Seminar" },
-            "3.3":  { group: "Group III", max: 20, block: "G3_IND_PROJ",  blockMax: 20, eventFamily: "3.3",             name: "Long-Term Internship (Min 3.5 Months)" },
-            "3.4":  { group: "Group III", max: 30, block: "3.4",          blockMax: 30, eventFamily: "3.4",             name: "LEAP – IIT Madras Incubation Cell" },
-            "3.5":  { group: "Group III", max: 35, block: "3.5",          blockMax: 35, eventFamily: "3.5",             name: "YIP – Young Innovators Programme (K-DISC)" },
-            "3.6":  { group: "Group III", max: 35, block: "3.6",          blockMax: 35, eventFamily: "3.6",             name: "STRIDE Innovation Programme (K-DISC)" },
-            "3.7":  { group: "Group III", max: 35, block: "3.7",          blockMax: 35, eventFamily: "3.7",             name: "GDC AI Workforce Internship (AICTE/NHM)" },
-            "3.8":  { group: "Group III", max: 25, block: "3.8",          blockMax: 25, eventFamily: "3.8",             name: "ICFOSS Certified Working FOSS Solution" },
-            "3.9":  { group: "Group III", max: 40, block: "G3_IPR_INNOV", blockMax: 40, eventFamily: "3.9",             name: "Legally Registered Start-up Company" },
-            "3.10": { group: "Group III", max: 40, block: "G3_IPR_INNOV", blockMax: 40, eventFamily: "3.10",            name: "Patents (Filed / Published / Granted / Licensed)" },
-            "3.11": { group: "Group III", max: 40, block: "G3_IPR_INNOV", blockMax: 40, eventFamily: "3.11",            name: "Validated Prototype / Industry Adopted Tech" },
-            "3.12": { group: "Group III", max: 40, block: "G3_IPR_INNOV", blockMax: 40, eventFamily: "3.12",            name: "Venture Capital / Angel Funding" },
-            "3.13": { group: "Group III", max: 40, block: "G3_IPR_INNOV", blockMax: 40, eventFamily: "3.13",            name: "Validated Societal Innovation" },
-            "3.14": { group: "Group III", max: 40, block: "3.14",         blockMax: 40, eventFamily: "3.14",            name: "Research Publication in SCI/Scopus Journal" },
-            "3.15": { group: "Group III", max: 40, block: "3.15",         blockMax: 40, eventFamily: "3.15",            name: "National Hackathon Winner (SIH/KAVACH/MoE/AICTE)" },
-            "3.16": { group: "Group III", max: 40, block: "3.16",         blockMax: 40, eventFamily: "3.16",            name: "International Hackathon (NASA/Imagine Cup/etc.)" },
-            "3.17": { group: "Group III", max: 40, block: "3.17",         blockMax: 40, eventFamily: "3.17",            name: "University Approved Skilling Course (1 Pt/Hr)" }
-        };
-
         let queuedCerts = [];
         let rawAIResults = [];
         let processedAuditItems = [];
 
         function notifyUI(msg, type = 'info') {
-            if (window.KTUFlow?.toast) window.KTUFlow.toast(msg, type);
-            else if (window.KTUFlow?.capsule) window.KTUFlow.capsule(type, msg);
+            if (window.KTUFlow?.capsule) window.KTUFlow.capsule(type, msg);
+            else if (window.KTUFlow?.toast) window.KTUFlow.toast(msg, type);
         }
+
+        function updateCategoryDropdownLabels() {
+            const scheme = document.getElementById('ai-scheme').value;
+            const catEl = document.getElementById('ai-category');
+            if (!catEl) return;
+            if (scheme === '2024') {
+                catEl.options[0].text = 'Regular Student (120 Pts • 40/Group)';
+                catEl.options[1].text = 'Lateral Entry (90 Pts • 30/Group)';
+                catEl.options[2].text = 'PwD Student (60 Pts • 20/Group)';
+            } else {
+                catEl.options[0].text = 'Regular Student (100 Pts Total)';
+                catEl.options[1].text = 'Lateral Entry (75 Pts Total)';
+                catEl.options[2].text = 'PwD Student (50 Pts Total)';
+            }
+        }
+
+        window.handleSettingsChange = function() {
+            updateCategoryDropdownLabels();
+            recalculateAuditMath();
+        };
 
         function createLiveProgressController(barEl, pctEl) {
             let currentPct = 0, targetPct = 0, maxCrawl = 0, timer = null;
@@ -785,8 +789,8 @@
                     <button type="button" onclick="removeQueuedCert('${c.id}')" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/70 text-white text-[10px] flex items-center justify-center hover:bg-rose-600 transition-colors">
                         <i class="fas fa-times"></i>
                     </button>
-                    <img src="${c.canvasDataUrl}" alt="${c.name}" class="w-full h-16 object-cover rounded-lg mb-1.5 bg-white border border-slate-200">
-                    <span class="text-[10px] font-bold text-slate-700 truncate block">#${idx + 1} ${c.name}</span>
+                    <img src="${c.canvasDataUrl}" alt="${c.name}" class="w-full h-16 object-cover rounded-lg mb-1.5 bg-white border border-slate-200 dark:border-white/10">
+                    <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate block">#${idx + 1} ${c.name}</span>
                 </div>
             `).join('');
         }
@@ -798,6 +802,8 @@
 
         window.clearQueuedFiles = function() {
             queuedCerts = [];
+            rawAIResults = [];
+            processedAuditItems = [];
             renderQueuedGrid();
             document.getElementById('audit-results-section').classList.add('hidden');
         };
@@ -887,6 +893,10 @@
                 return;
             }
             if (queuedCerts.length === 0) return;
+            if (!window.KTUActivityEngine) {
+                notifyUI('Rules engine failed to load. Please refresh the page.', 'error');
+                return;
+            }
 
             const btn = document.getElementById('btn-run-audit');
             const progWrap = document.getElementById('scan-progress-wrap');
@@ -901,6 +911,7 @@
             ticker.start(12, 95);
 
             try {
+                const scheme = document.getElementById('ai-scheme').value;
                 const itemsWithIndex = queuedCerts.map((c, i) => ({ ...c, globalIndex: i + 1 }));
                 const allResults = [];
 
@@ -921,8 +932,9 @@
                     ).join("\n");
 
                     const payloadObj = {
+                        scheme,
                         sheets: b64Images,
-                        pdfSummary: pdfSummary,
+                        pdfSummary,
                         totalCerts: batch.length
                     };
 
@@ -959,161 +971,43 @@
         };
 
         // =========================================================================
-        // EXACT 2024 KTU MATH ENGINE
+        // DELEGATED TO STANDALONE /ktu-activity-engine.js
         // =========================================================================
         window.recalculateAuditMath = function() {
-            if (!rawAIResults.length) return;
+            if (!rawAIResults.length || !window.KTUActivityEngine) return;
 
             const scheme = document.getElementById('ai-scheme').value;
             const category = document.getElementById('ai-category').value;
-            const groupCap = scheme === '2024' ? (category === 'lateral' ? 30 : category === 'pwd' ? 20 : 40) : 100;
-            const totalTarget = scheme === '2024' ? (category === 'lateral' ? 90 : category === 'pwd' ? 60 : 120) : (category === 'lateral' ? 75 : category === 'pwd' ? 50 : 100);
 
-            const indexed = rawAIResults.map((r, i) => ({
-                ...r,
-                originalOrder: i,
-                certObj: queuedCerts[(r.certIndex || (i + 1)) - 1] || queuedCerts[i]
-            }));
-
-            const bestOrderByCode = {};
-            const bestPtsByCode = {};
-            const bestOrderByFamily = {};
-            const bestPtsByFamily = {};
-
-            indexed.forEach(item => {
-                const code = String(item.code || '').replace(/^#/, '').trim();
-                const rule = KTU_RULES_2024[code];
-                const pts = Number(item.points) || 0;
-                if (!item.eligible || !rule || pts <= 0) return;
-
-                if (bestPtsByCode[code] === undefined || pts > bestPtsByCode[code]) {
-                    bestPtsByCode[code] = pts;
-                    bestOrderByCode[code] = item.originalOrder;
-                }
-
-                const fam = rule.eventFamily || code;
-                if (bestPtsByFamily[fam] === undefined || pts > bestPtsByFamily[fam]) {
-                    bestPtsByFamily[fam] = pts;
-                    bestOrderByFamily[fam] = item.originalOrder;
-                }
+            const report = window.KTUActivityEngine.evaluateCertificates(rawAIResults, {
+                scheme,
+                category,
+                certMap: queuedCerts
             });
 
-            const blockEarned = {};
-            const processedByOrder = new Array(indexed.length);
-            const sortedForScoring = [...indexed].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
+            processedAuditItems = report.items;
 
-            sortedForScoring.forEach(item => {
-                const code = String(item.code || '').replace(/^#/, '').trim();
-                const rule = KTU_RULES_2024[code];
-                const pts = Number(item.points) || 0;
+            document.getElementById('audit-total-pts').innerText = report.total;
+            document.getElementById('audit-target-pts').innerText = report.target;
+            document.getElementById('audit-overall-pct-badge').innerText = `${report.overallPct}% Completed`;
+            document.getElementById('audit-overall-pct-inline').innerText = `${report.overallPct}%`;
+            document.getElementById('audit-overall-bar').style.width = `${report.overallPct}%`;
+            document.getElementById('audit-counts-summary').innerText =
+                `${report.counts.accepted} Accepted • ${report.counts.capped} Duplicate/Capped • ${report.counts.rejected} Ineligible`;
 
-                if (!item.eligible || !rule || pts <= 0) {
-                    processedByOrder[item.originalOrder] = {
-                        ...item,
-                        code,
-                        status: 'rejected',
-                        awardedPoints: 0,
-                        group: rule?.group || 'Ineligible',
-                        note: item.reason || 'Does not meet KTU 2024 Handbook eligibility criteria.'
-                    };
-                    return;
-                }
+            const cap = report.groupCap;
+            const g1Label = scheme === '2024' ? `${report.groups.g1.pts} / ${cap} (${report.groups.g1.pct}%)` : `${report.groups.g1.raw} pts`;
+            const g2Label = scheme === '2024' ? `${report.groups.g2.pts} / ${cap} (${report.groups.g2.pct}%)` : `${report.groups.g2.raw} pts`;
+            const g3Label = scheme === '2024' ? `${report.groups.g3.pts} / ${cap} (${report.groups.g3.pct}%)` : `${report.groups.g3.raw} pts`;
 
-                const fam = rule.eventFamily || code;
+            document.getElementById('audit-g1-text').innerText = g1Label;
+            document.getElementById('audit-g1-bar').style.width = `${report.groups.g1.pct}%`;
+            document.getElementById('audit-g2-text').innerText = g2Label;
+            document.getElementById('audit-g2-bar').style.width = `${report.groups.g2.pct}%`;
+            document.getElementById('audit-g3-text').innerText = g3Label;
+            document.getElementById('audit-g3-bar').style.width = `${report.groups.g3.pct}%`;
 
-                if (bestOrderByCode[code] !== item.originalOrder) {
-                    processedByOrder[item.originalOrder] = {
-                        ...item,
-                        code,
-                        status: 'capped',
-                        awardedPoints: 0,
-                        group: rule.group,
-                        note: `Superseded (No Duplicate Points): Highest achievement (${bestPtsByCode[code]} pts) for Code #${code} (${rule.name}) is already counted.`
-                    };
-                    return;
-                }
-
-                if (bestOrderByFamily[fam] !== item.originalOrder) {
-                    processedByOrder[item.originalOrder] = {
-                        ...item,
-                        code,
-                        status: 'capped',
-                        awardedPoints: 0,
-                        group: rule.group,
-                        note: `Superseded per KTU Guideline (i): Participation and winning points cannot be combined—highest achievement (${bestPtsByFamily[fam]} pts) is already counted.`
-                    };
-                    return;
-                }
-
-                const blkKey = rule.block || code;
-                const blkMax = rule.blockMax || rule.max;
-                const currentBlk = blockEarned[blkKey] || 0;
-
-                if (currentBlk >= blkMax) {
-                    processedByOrder[item.originalOrder] = {
-                        ...item,
-                        code,
-                        status: 'capped',
-                        awardedPoints: 0,
-                        group: rule.group,
-                        note: `Maximum sub-block limit (${blkMax} pts) reached for ${rule.name}.`
-                    };
-                    return;
-                }
-
-                const award = Math.min(pts, rule.max, blkMax - currentBlk);
-                blockEarned[blkKey] = currentBlk + award;
-
-                processedByOrder[item.originalOrder] = {
-                    ...item,
-                    code,
-                    status: 'accepted',
-                    awardedPoints: award,
-                    group: rule.group,
-                    note: item.reason || `Verified under Code #${code} (${rule.name}).`
-                };
-            });
-
-            processedAuditItems = processedByOrder;
-
-            let g1 = 0, g2 = 0, g3 = 0;
-            let acc = 0, cap = 0, rej = 0;
-
-            processedAuditItems.forEach(p => {
-                if (p.status === 'accepted') {
-                    acc++;
-                    if (p.group === 'Group I') g1 += p.awardedPoints;
-                    else if (p.group === 'Group II') g2 += p.awardedPoints;
-                    else if (p.group === 'Group III') g3 += p.awardedPoints;
-                } else if (p.status === 'capped') cap++;
-                else rej++;
-            });
-
-            const cG1 = scheme === '2024' ? Math.min(g1, groupCap) : g1;
-            const cG2 = scheme === '2024' ? Math.min(g2, groupCap) : g2;
-            const cG3 = scheme === '2024' ? Math.min(g3, groupCap) : g3;
-            const total = scheme === '2024' ? (cG1 + cG2 + cG3) : Math.min(g1 + g2 + g3, totalTarget);
-
-            const overallPct = Math.min(100, Math.round((total / totalTarget) * 100));
-            const g1Pct = Math.min(100, Math.round((cG1 / groupCap) * 100));
-            const g2Pct = Math.min(100, Math.round((cG2 / groupCap) * 100));
-            const g3Pct = Math.min(100, Math.round((cG3 / groupCap) * 100));
-
-            document.getElementById('audit-total-pts').innerText = total;
-            document.getElementById('audit-target-pts').innerText = totalTarget;
-            document.getElementById('audit-overall-pct-badge').innerText = `${overallPct}% Completed`;
-            document.getElementById('audit-overall-pct-inline').innerText = `${overallPct}%`;
-            document.getElementById('audit-overall-bar').style.width = `${overallPct}%`;
-            document.getElementById('audit-counts-summary').innerText = `${acc} Accepted • ${cap} Duplicate/Capped • ${rej} Ineligible`;
-
-            document.getElementById('audit-g1-text').innerText = `${cG1} / ${groupCap} (${g1Pct}%)`;
-            document.getElementById('audit-g1-bar').style.width = `${g1Pct}%`;
-            document.getElementById('audit-g2-text').innerText = `${cG2} / ${groupCap} (${g2Pct}%)`;
-            document.getElementById('audit-g2-bar').style.width = `${g2Pct}%`;
-            document.getElementById('audit-g3-text').innerText = `${cG3} / ${groupCap} (${g3Pct}%)`;
-            document.getElementById('audit-g3-bar').style.width = `${g3Pct}%`;
-
-            renderCards(totalTarget);
+            renderCards(report.target);
         };
 
         function renderCards(totalTarget) {
@@ -1123,13 +1017,13 @@
                 let badge = '', border = '';
 
                 if (item.status === 'accepted') {
-                    badge = `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 text-xs font-bold">+${item.awardedPoints} pts (${item.group} • ${sharePct}%)</span>`;
+                    badge = `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold font-mono-code">+${item.awardedPoints} pts (${item.group} • ${sharePct}%)</span>`;
                     border = 'border-emerald-500/35';
                 } else if (item.status === 'capped') {
-                    badge = `<span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 text-xs font-bold">0 pts (Duplicate / Capped)</span>`;
+                    badge = `<span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">0 pts (Duplicate / Capped)</span>`;
                     border = 'border-amber-500/35';
                 } else {
-                    badge = `<span class="px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-700 text-xs font-bold">0 pts (Rejected)</span>`;
+                    badge = `<span class="px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold">0 pts (Rejected)</span>`;
                     border = 'border-rose-500/35';
                 }
 
@@ -1138,19 +1032,19 @@
                 return `
                     <div class="result-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 border ${border}">
                         <div class="flex items-start gap-3">
-                            ${thumb ? `<img src="${thumb}" class="w-14 h-14 object-cover rounded-xl border border-slate-200 shrink-0 bg-white">` : ''}
+                            ${thumb ? `<img src="${thumb}" class="w-14 h-14 object-cover rounded-xl border border-slate-200 dark:border-white/10 shrink-0 bg-white">` : ''}
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[11px] font-bold font-mono-code">
                                         ${item.code && item.code !== 'none' ? `Code #${item.code}` : 'Rejected'}
                                     </span>
                                     ${badge}
                                 </div>
-                                <h3 class="text-sm font-bold text-slate-900 leading-snug truncate mb-0.5">${item.detectedTitle || item.certObj?.name}</h3>
-                                ${item.detectedLogo && item.detectedLogo !== 'None' ? `<span class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200"><i class="fas fa-certificate mr-1 text-indigo-500"></i>Issuer: ${item.detectedLogo}</span>` : ''}
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug truncate mb-0.5">${item.detectedTitle || item.certObj?.name}</h3>
+                                ${item.detectedLogo && item.detectedLogo !== 'None' ? `<span class="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30"><i class="fas fa-certificate mr-1 text-indigo-500"></i>Issuer: ${item.detectedLogo}</span>` : ''}
                             </div>
                         </div>
-                        <p class="text-xs text-slate-600 bg-slate-100/80 p-2.5 rounded-xl leading-relaxed">
+                        <p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/70 p-2.5 rounded-xl leading-relaxed">
                             ${item.note}
                         </p>
                     </div>
@@ -1181,22 +1075,29 @@
 
             const scheme = document.getElementById('ai-scheme').value;
             const category = document.getElementById('ai-category').value;
+            const storageKey = window.KTUActivityEngine?.getStorageKey?.() || 'ktu_activity_points_tracker_v2';
 
             let existing = [];
-            try { existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').items || []; } catch (e) {}
+            try { existing = JSON.parse(localStorage.getItem(storageKey) || '{}').items || []; } catch (e) {}
 
             const otherItems = existing.filter(i => i.scheme !== scheme);
             const newItems = accepted.map(it => ({
                 id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 code: String(it.code),
-                title: it.detectedTitle,
+                title: it.detectedTitle || it.rule?.title || it.certObj?.name,
                 group: it.group,
                 points: it.awardedPoints,
                 scheme
             }));
 
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ scheme, category, items: [...otherItems, ...newItems] }));
-            notifyUI(`Saved ${accepted.length} verified certificates!`, 'success');
+            localStorage.setItem(storageKey, JSON.stringify({
+                scheme,
+                category,
+                items: [...otherItems, ...newItems],
+                updatedAt: Date.now()
+            }));
+
+            notifyUI(`Saved ${accepted.length} verified certificate(s)!`, 'success');
             setTimeout(() => { window.location.href = '/activity-points.html'; }, 900);
         };
     </script>
