@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
 
-    <title>Upload KTU Notes & Top Contributors | Kerala Timetable</title>
+    <title>Upload KTU Notes &amp; Top Contributors | Kerala Timetable</title>
     <link rel="canonical" href="https://keralatimetable.in/upload-notes/" />
     <meta name="description" content="Share your KTU B.Tech handwritten or printed study notes with 2 Lakh+ students. Earn +50 XP per approved note and climb the Leaderboard.">
     <meta name="keywords" content="upload ktu notes, share ktu study materials, ktu notes contributors, kerala timetable upload notes, ktu 2024 scheme notes">
@@ -103,6 +103,28 @@
             background-position: right 1rem center;
             background-size: 0.65rem auto;
             padding-right: 2.4rem;
+        }
+
+        /* Avatar Box (Matches leaderboard.html & account.keralatimetable.in) */
+        .kt-avatar-box {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        .kt-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Current User Highlight Row */
+        .contrib-row-me {
+            border: 1px solid rgba(99, 102, 241, 0.50) !important;
+            background: rgba(99, 102, 241, 0.08) !important;
+        }
+        html.dark .contrib-row-me {
+            border-color: rgba(129, 140, 248, 0.50) !important;
+            background: rgba(99, 102, 241, 0.18) !important;
         }
 
         /* APPLE iOS LIQUID GLASS SLIDING SEGMENTED PILL */
@@ -458,7 +480,7 @@
                         <label class="flex items-start gap-2.5 cursor-pointer select-none px-1">
                             <input type="checkbox" id="confirmOriginal" required class="w-4 h-4 mt-0.5 rounded accent-indigo-600 cursor-pointer shrink-0">
                             <span class="text-xs font-semibold text-slate-600 leading-relaxed">
-                                I confirm these notes are clear, helpful for KTU students, and safe to publish on Kerala Timetable.
+                                I confirm these notes are clear, watermark-free, and safe to publish on Kerala Timetable.
                             </span>
                         </label>
 
@@ -492,14 +514,17 @@
         </section>
 
         <!-- ==================================================================
-             TAB 2: TOP CONTRIBUTORS HALL OF FAME TABLE
+             TAB 2: LIVE TOP CONTRIBUTORS HALL OF FAME (REAL FIREBASE DATA)
              ================================================================== -->
         <section id="panel-contributors" class="hidden">
             <div id="contributors-list-card" class="real-glass rounded-[2rem] p-5 sm:p-7">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200/70 dark:border-white/10">
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-slate-900">Hall of Fame Rankings</h2>
-                        <p id="contributors-subtitle" class="text-[11px] font-semibold text-slate-500">Updated after each approved notes upload</p>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Hall of Fame Rankings</h2>
+                        </div>
+                        <p id="contributors-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">Syncing live contributors...</p>
                     </div>
                     <button type="button" onclick="switchTab('upload')" class="ot-press px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm">
                         <i class="fas fa-plus text-[9px]"></i>
@@ -507,7 +532,12 @@
                     </button>
                 </div>
 
-                <div id="contributors-full-list" class="space-y-2.5"></div>
+                <!-- Live Contributors List -->
+                <div id="contributors-full-list" class="space-y-2.5">
+                    <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+                    <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+                    <div class="h-16 rounded-2xl inner-glass animate-pulse"></div>
+                </div>
             </div>
         </section>
 
@@ -521,9 +551,8 @@
         </div>
     </footer>
 
-    <!-- Global Site Components & Contributors Config -->
+    <!-- Global Site Components -->
     <script src="/components.js?v=25" onerror="this.onerror=null;this.src='../components.js';"></script>
-    <script src="./contributors-config.js?v=1"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -560,6 +589,43 @@
         let currentUser = null;
         let currentProfile = null;
         let submissionsUnsub = null;
+
+        const session = window.KTUFlow?.getAccountSession?.() || null;
+        const mySessionHandle = (session?.username || '').trim().toLowerCase();
+
+        // =====================================================================
+        // AVATAR RENDERER (Exact Match with leaderboard.html & account page)
+        // =====================================================================
+        const AVATAR_BG = {
+            indigo:  "linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%)",
+            ocean:   "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)",
+            aurora:  "linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)",
+            sunset:  "linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)",
+            emerald: "linear-gradient(135deg, #059669 0%, #14b8a6 100%)",
+            amber:   "linear-gradient(135deg, #d97706 0%, #f59e0b 100%)",
+            noir:    "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+            frost:   "linear-gradient(135deg, #64748b 0%, #94a3b8 100%)"
+        };
+
+        function getBgCss(bgId) {
+            return AVATAR_BG[bgId] || AVATAR_BG.indigo;
+        }
+
+        function getInitials(name = "ST") {
+            const p = String(name).trim().split(/\s+/).filter(Boolean);
+            if (!p.length) return "ST";
+            return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
+        }
+
+        function avatarInnerHTML(avatar, name = "ST", username = "student") {
+            const style = avatar?.style || "notionists";
+            const seed = avatar?.seed || username || "student";
+            if (style === "monogram") {
+                return `<span class="text-white font-black text-sm tracking-tight">${escapeHtml(getInitials(name))}</span>`;
+            }
+            const url = `https://api.dicebear.com/9.x/${encodeURIComponent(style)}/svg?seed=${encodeURIComponent(seed)}&backgroundType=solid&backgroundColor=transparent`;
+            return `<img src="${url}" alt="${escapeHtml(username)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'text-white font-black text-xs',textContent:'${escapeHtml(getInitials(name))}'}))">`;
+        }
 
         // Consume #kt_auth_token from account.keralatimetable.in redirect if present
         (async function consumeRedirectToken() {
@@ -673,7 +739,6 @@
                     identityLoggedIn.classList.remove('hidden');
                     identityGuest.classList.add('hidden');
 
-                    // Auto-fill Semester & Branch from account profile
                     const semEl = document.getElementById('noteSemester');
                     const brEl = document.getElementById('noteBranch');
                     if (currentProfile.sem && semEl.querySelector(`option[value="${currentProfile.sem}"]`)) semEl.value = currentProfile.sem;
@@ -981,7 +1046,6 @@
             const noteType = document.getElementById('noteType').value;
             const descRaw = document.getElementById('noteDescription').value.trim();
 
-            // Pre-generate submission ID for logged-in users so Telegram & Admin Queue match
             const newSubRef = isRegistered ? push(ref(db, 'noteSubmissions')) : null;
             const subId = newSubRef ? newSubRef.key : '';
 
@@ -1039,7 +1103,6 @@
 
                 if (!response || !response.ok) throw new Error('Telegram API rejected upload');
 
-                // Log "under_review" entry in Firebase RTDB for registered users
                 if (isRegistered && newSubRef) {
                     await set(newSubRef, {
                         uid: currentUser.uid,
@@ -1077,7 +1140,7 @@
         }
 
         // =====================================================================
-        // 5. TOP CONTRIBUTORS TABLE RENDERER
+        // 5. LIVE FIREBASE TOP CONTRIBUTORS + AVATARS + PROFILE PEEK
         // =====================================================================
         function getTierBadge(uploads) {
             if (uploads >= 6) return { label: 'KTU Legend', cls: 'bg-amber-100 text-amber-700 border-amber-200' };
@@ -1085,54 +1148,133 @@
             return { label: 'Contributor', cls: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
         }
 
-        function renderContributorsLeaderboard() {
-            const raw = Array.isArray(window.KTU_TOP_CONTRIBUTORS) ? window.KTU_TOP_CONTRIBUTORS : [];
-            const sorted = [...raw].sort((a, b) => (b.uploads || 0) - (a.uploads || 0) || (a.name || '').localeCompare(b.name || ''));
-            const totalUploads = sorted.reduce((sum, c) => sum + (c.uploads || 0), 0);
+        function subscribeLiveContributors() {
             const subtitleEl = document.getElementById('contributors-subtitle');
             const listEl = document.getElementById('contributors-full-list');
 
-            if (subtitleEl && sorted.length) {
-                subtitleEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'Contributor' : 'Contributors'} • ${totalUploads} Approved ${totalUploads === 1 ? 'Note' : 'Notes'}`;
-            }
+            onValue(ref(db, 'contributors'), async (snap) => {
+                const rawList = [];
+                snap.forEach(child => {
+                    const val = child.val();
+                    if (val && Number(val.uploads) > 0) {
+                        const cleanHandle = String(val.username || child.key || '').trim().replace(/^@/, '').toLowerCase();
+                        if (cleanHandle) {
+                            rawList.push({
+                                username: cleanHandle,
+                                name: val.name || cleanHandle,
+                                college: val.college || '',
+                                branch: val.branch || '',
+                                sem: val.sem || '',
+                                highlight: val.highlight || '',
+                                uploads: Number(val.uploads) || 0,
+                                avatar: val.avatar || null,
+                                updatedAt: Number(val.updatedAt) || 0
+                            });
+                        }
+                    }
+                });
 
-            if (!sorted.length) {
-                listEl.innerHTML = `
-                    <div class="text-center py-10">
-                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3 text-2xl border border-amber-200">
-                            <i class="fas fa-trophy"></i>
+                rawList.sort((a, b) => b.uploads - a.uploads || b.updatedAt - a.updatedAt);
+
+                if (!rawList.length) {
+                    if (subtitleEl) subtitleEl.textContent = 'Updated live after each approved upload';
+                    listEl.innerHTML = `
+                        <div class="text-center py-10">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3 text-2xl border border-amber-200">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <h3 class="text-base font-black text-slate-800">Be Our #1 Top Contributor!</h3>
+                            <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">Share your first set of clean KTU study notes to earn +50 XP and claim the #1 spot.</p>
+                            <button type="button" onclick="switchTab('upload')" class="ot-press px-5 py-2.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold shadow-md">Upload Notes Now</button>
                         </div>
-                        <h3 class="text-base font-black text-slate-800">Be Our #1 Top Contributor!</h3>
-                        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">Share your first set of KTU study notes to earn +50 XP and claim the #1 spot.</p>
-                        <button type="button" onclick="switchTab('upload')" class="ot-press px-5 py-2.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold shadow-md">Upload Notes Now</button>
-                    </div>
-                `;
-                return;
-            }
+                    `;
+                    return;
+                }
 
-            listEl.innerHTML = sorted.map((c, idx) => {
-                const rank = idx + 1;
-                const tier = getTierBadge(c.uploads || 0);
-                const rankBadge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-                return `
-                    <div class="inner-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-8 h-8 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-xs font-black text-slate-700 shrink-0">${rankBadge}</span>
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <h4 class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtml(c.name)}</h4>
-                                    <span class="px-2 py-0.5 rounded-full border text-[9px] font-extrabold ${tier.cls}">${tier.label}</span>
+                // Fetch fresh live avatar & name from leaderboards/lifetime/{username} just like leaderboard.html
+                const enriched = await Promise.all(rawList.map(async (c) => {
+                    try {
+                        const lbSnap = await get(ref(db, `leaderboards/lifetime/${c.username}`));
+                        if (lbSnap.exists()) {
+                            const lb = lbSnap.val();
+                            return {
+                                ...c,
+                                name: lb.name || c.name,
+                                branch: lb.branch || c.branch,
+                                sem: lb.sem || c.sem,
+                                avatar: lb.avatar || c.avatar
+                            };
+                        }
+                    } catch (_) {}
+                    return c;
+                }));
+
+                const totalUploads = enriched.reduce((sum, c) => sum + c.uploads, 0);
+                if (subtitleEl) {
+                    subtitleEl.textContent = `${enriched.length} ${enriched.length === 1 ? 'Contributor' : 'Contributors'} • ${totalUploads} Approved ${totalUploads === 1 ? 'Note' : 'Notes'}`;
+                }
+
+                const activeHandle = (currentProfile?.username || mySessionHandle || '').toLowerCase();
+
+                listEl.innerHTML = enriched.map((c, idx) => {
+                    const rank = idx + 1;
+                    const tier = getTierBadge(c.uploads);
+                    const isMe = activeHandle && c.username === activeHandle;
+                    const rankBadgeClass =
+                        rank === 1 ? 'bg-amber-100 text-amber-700' :
+                        rank === 2 ? 'bg-slate-200 text-slate-700' :
+                        rank === 3 ? 'bg-orange-100 text-orange-700' :
+                        'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300';
+
+                    const metaLine = [c.college, c.sem, c.branch, c.highlight].filter(Boolean).join(' · ');
+
+                    return `
+                        <div data-profile-handle="${escapeHtml(c.username)}" title="View @${escapeHtml(c.username)}'s profile"
+                             class="js-contrib-profile inner-glass ${isMe ? 'contrib-row-me' : ''} rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 transition hover:border-indigo-400/50 active:scale-[0.99] cursor-pointer">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-xl ${rankBadgeClass} text-xs font-black flex items-center justify-center shrink-0">
+                                    #${rank}
+                                </span>
+                                <div class="kt-avatar-box w-10 h-10 rounded-xl shadow-sm" style="background: ${getBgCss(c.avatar?.bg)};">
+                                    ${avatarInnerHTML(c.avatar, c.name, c.username)}
                                 </div>
-                                <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml([c.college, c.branch, c.highlight].filter(Boolean).join(' • '))}</p>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
+                                        ${isMe ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-extrabold uppercase shrink-0">You</span>` : ''}
+                                        <span class="px-2 py-0.5 rounded-full border text-[9px] font-extrabold ${tier.cls} shrink-0">${tier.label}</span>
+                                    </div>
+                                    <p class="text-[11px] font-bold text-slate-500 truncate mt-0.5">
+                                        <span class="text-indigo-500">@${escapeHtml(c.username)}</span>${metaLine ? ` · ${escapeHtml(metaLine)}` : ''}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="text-right">
+                                    <span class="px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono-code text-xs font-black">
+                                        ${c.uploads} ${c.uploads === 1 ? 'Note' : 'Notes'}
+                                    </span>
+                                </div>
+                                <i class="fas fa-chevron-right text-[10px] text-slate-400 hidden sm:inline"></i>
                             </div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <span class="font-mono-code text-xs sm:text-sm font-black text-indigo-600 dark:text-indigo-400">${c.uploads || 0}</span>
-                            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Approved</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+
+                listEl.querySelectorAll('.js-contrib-profile').forEach(row => {
+                    row.addEventListener('click', () => {
+                        const handle = row.dataset.profileHandle;
+                        if (!handle) return;
+                        window.KTUFlow?.haptic?.('select');
+                        window.location.href = `https://account.keralatimetable.in/?u=${encodeURIComponent(handle)}`;
+                    });
+                });
+            }, (err) => {
+                console.error('Contributors read error:', err);
+                if (subtitleEl) subtitleEl.textContent = 'Offline';
+                listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Could not load live contributors right now.</p>`;
+            });
         }
 
         // Expose handlers for inline HTML attributes
@@ -1197,7 +1339,7 @@
 
             document.addEventListener('click', (e) => { if (!acWrap.contains(e.target)) acList.classList.add('hidden'); });
 
-            renderContributorsLeaderboard();
+            subscribeLiveContributors();
 
             const params = new URLSearchParams(window.location.search);
             if (params.get('tab') === 'contributors') switchTab('contributors', false);
