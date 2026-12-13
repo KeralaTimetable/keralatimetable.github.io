@@ -4,7 +4,7 @@ server.py
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
 + native .ics calendar export + protected FCM push broadcast + secure Telegram,
-Gemini, Groq, OpenRouter & HF ZeroGPU Vision Brain relay.
+Gemini, Groq, OpenRouter & Vision Audit relay.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import io
 import json
 import os
 import random
+import re
 import time
 from urllib.parse import quote
 
@@ -29,7 +30,7 @@ from pydantic import BaseModel
 import ktu_repo as repo
 import watermark as wm
 
-app = FastAPI(title="KTU Papers API", version="1.8")
+app = FastAPI(title="KTU Papers API", version="1.9")
 
 app.add_middleware(
     CORSMiddleware,
@@ -71,10 +72,31 @@ HF_TOKEN = os.getenv("HF_TOKEN", "")
 
 # ---- Hugging Face URLs ----
 DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archive/resolve/main"
-VISION_BRAIN_URLS_RAW = os.getenv(
-    "VISION_BRAIN_URLS",
-    "https://keralatimetable-ktu-vision-brain.hf.space/gradio_api/call/audit",
-)
+
+# ---- KTU 2024 Vision Auditor Prompt ----
+GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+VISION_SYSTEM_PROMPT = """You are a strict APJAKTU (KTU) 2024 Activity Points Forensic Auditor.
+Inspect each labeled certificate image (CERT #1, CERT #2, etc.) and any PDF text provided.
+
+RULES:
+1. Reject non-certificates (standalone logos, posters, blank pages, screenshots without recipient name, issuer, and signature/QR/seal).
+2. Map valid certificates to the exact official KTU 2024 Handbook Rule Code ("1.1" to "3.17").
+3. Return ONLY a valid JSON object with a "results" array. No markdown, no extra text.
+
+EXACT JSON SCHEMA:
+{
+  "results": [
+    {
+      "certIndex": 1,
+      "eligible": true,
+      "code": "2.1",
+      "points": 10,
+      "detectedTitle": "Short Event/Certificate Title",
+      "detectedLogo": "Issuer Name (e.g., IEEE, IIT Madras, KTU) or None",
+      "reason": "1-sentence verification reason citing recipient/issuer/rule."
+    }
+  ]
+}"""
 
 
 class DownloadReq(BaseModel):
@@ -346,63 +368,67 @@ async def gemini_auth(request: Request):
 
 @app.post("/vision-audit")
 async def vision_audit(request: Request):
-    """Authenticated Server Relay to KeralaTimetable/ktu-vision-brain (Qwen3-VL-8B on ZeroGPU)."""
-    payload = await request.json()
-    payload_str = json.dumps(payload)
-    hf_keys = [k.strip() for k in HF_TOKEN.split(",") if k.strip()]
-    random.shuffle(hf_keys)
-    token_candidates = hf_keys if hf_keys else [""]
-    brain_urls = [u.strip() for u in VISION_BRAIN_URLS_RAW.split(",") if u.strip()]
-    random.shuffle(brain_urls)
-    client_ip = request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")
-    last_error = "Vision Brain relay failed"
+    """Fast KTU 2024 certificate forensic auditor powered by Groq Vision (qwen/qwen3.8-27b)."""
+    gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
+    if not gr_keys:
+        raise HTTPException(500, "GROQ_API_KEY secret not configured in Space")
 
-    async with httpx.AsyncClient(timeout=90.0, follow_redirects=True) as client:
-        for api_url in brain_urls:
-            for token in token_candidates:
-                headers = {"Content-Type": "application/json"}
-                if token:
-                    headers["Authorization"] = f"Bearer {token}"
-                elif client_ip:
-                    headers["X-Forwarded-For"] = client_ip
-                try:
-                    init_res = await client.post(
-                        api_url, headers=headers, json={"data": [payload_str]}
-                    )
-                    if init_res.status_code != 200:
-                        last_error = f"Queue HTTP {init_res.status_code}: {init_res.text}"
-                        continue
-                    event_id = init_res.json().get("event_id")
-                    if not event_id:
-                        last_error = "Missing event_id from Vision Brain Space"
-                        continue
-                    stream_url = f"{api_url}/{event_id}"
-                    sse_res = await client.get(stream_url, headers=headers)
-                    if sse_res.status_code != 200:
-                        last_error = f"Stream HTTP {sse_res.status_code}: {sse_res.text}"
-                        continue
-                    if "event: error" in sse_res.text:
-                        last_error = f"ZeroGPU error/quota: {sse_res.text}"
-                        continue
-                    last_data_line = None
-                    for line in sse_res.text.splitlines():
-                        if line.startswith("data:"):
-                            last_data_line = line[5:].strip()
-                    if not last_data_line or last_data_line == "null":
-                        last_error = "Empty stream from Vision Brain Space"
-                        continue
-                    parsed_arr = json.loads(last_data_line)
-                    if isinstance(parsed_arr, list) and len(parsed_arr) > 0:
-                        inner = parsed_arr[0]
-                        if isinstance(inner, str):
-                            return json.loads(inner)
-                        return inner
-                    return {"status": "ok", "results": parsed_arr}
-                except Exception as e:
-                    last_error = str(e)
+    body = await request.json()
+    sheets = body.get("sheets", [])
+    pdf_summary = body.get("pdfSummary", "")
+    total_certs = body.get("totalCerts", len(sheets))
+
+    if not sheets:
+        raise HTTPException(400, "No certificate images provided")
+
+    content = [
+        {
+            "type": "text",
+            "text": f"Audit these {total_certs} certificate(s).\nPDF Layer Text:\n{pdf_summary}",
+        }
+    ]
+    for b64 in sheets[:3]:  # qwen/qwen3.8-27b supports up to 3 images per request
+        content.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:image/jpeg;base64,{b64}"},
+        })
+
+    payload = {
+        "model": GROQ_VISION_MODEL,
+        "messages": [
+            {"role": "system", "content": VISION_SYSTEM_PROMPT},
+            {"role": "user", "content": content},
+        ],
+        "temperature": 0.1,
+        "response_format": {"type": "json_object"},
+    }
+
+    random.shuffle(gr_keys)
+    last_error = "Groq Vision audit failed"
+
+    async with httpx.AsyncClient(timeout=45.0) as client:
+        for api_key in gr_keys:
+            try:
+                res = await client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json=payload,
+                )
+                if res.status_code != 200:
+                    last_error = f"Groq HTTP {res.status_code}: {res.text}"
                     continue
 
-    raise HTTPException(503, f"Vision Brain busy or quota reached: {last_error}")
+                raw = res.json()["choices"][0]["message"]["content"]
+                cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw, flags=re.IGNORECASE)
+                cleaned = re.sub(r"```json|```", "", cleaned, flags=re.IGNORECASE).strip()
+                data = json.loads(cleaned)
+                results = data.get("results", data) if isinstance(data, dict) else data
+                return {"status": "ok", "provider": "groq", "results": results}
+            except Exception as e:
+                last_error = str(e)
+                continue
+
+    raise HTTPException(502, f"Groq Vision error: {last_error}")
 
 
 @app.post("/admin/send-push")
