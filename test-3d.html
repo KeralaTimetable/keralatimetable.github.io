@@ -3,24 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>Liquid Silk v3 Lab | Kerala Timetable</title>
+    <title>3D Fluid Background Lab | Kerala Timetable</title>
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#eef2ff">
 
-    <!-- Tailwind Local with CDN Fallback -->
-    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Tailwind Local with Class-Based Dark Mode Sync -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>if (window.tailwind) tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --ot-ease-emph: cubic-bezier(0.2, 0, 0, 1);
             --ot-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-            --glassMaterialBackground: rgba(255, 255, 255, 0.64);
-            --glassMaterialShadowColor: rgba(15, 23, 42, 0.10);
+            --glassMaterialBackground: rgba(255, 255, 255, 0.68);
+            --glassMaterialShadowColor: rgba(15, 23, 42, 0.09);
         }
 
         html.dark {
-            --glassMaterialBackground: rgba(14, 20, 36, 0.66);
+            --glassMaterialBackground: rgba(14, 20, 38, 0.68);
             --glassMaterialShadowColor: rgba(0, 0, 0, 0.60);
         }
 
@@ -30,24 +34,23 @@
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #ebf2ff;
+            background-color: #f5f8ff;
             background-image:
-                radial-gradient(at 0% 0%, hsla(245, 95%, 86%, 0.90) 0px, transparent 52%),
-                radial-gradient(at 100% 0%, hsla(195, 95%, 84%, 0.85) 0px, transparent 52%),
-                radial-gradient(at 100% 100%, hsla(215, 95%, 88%, 0.88) 0px, transparent 52%),
-                radial-gradient(at 0% 100%, hsla(165, 85%, 86%, 0.82) 0px, transparent 52%);
+                radial-gradient(at 0% 0%, hsla(230, 95%, 90%, 0.72) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, hsla(200, 95%, 89%, 0.68) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, hsla(220, 95%, 92%, 0.65) 0px, transparent 52%);
             min-height: 100vh;
         }
 
         html.dark body {
-            background-color: #050816;
+            background-color: #060913;
             background-image: none;
         }
 
         .font-mono-code { font-family: 'Fira Code', monospace; }
 
         /* ==========================================================================
-           THREE.JS FIXED BACKGROUND CANVAS (Mobile Tile-Safe + Smooth)
+           FIXED 3D THREE.JS CANVAS (Zero Scroll Jank, Mobile URL-Bar Safe)
            ========================================================================== */
         #three-bg-canvas {
             position: fixed;
@@ -59,42 +62,40 @@
             z-index: 0;
             pointer-events: none;
             display: block;
-            transform: translate3d(0, 0, 0);
-            will-change: transform;
+            transform: translateZ(0);
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
             opacity: 0;
             transition: opacity 0.45s ease;
         }
-        #three-bg-canvas.canvas-ready {
-            opacity: 1;
-        }
-        #three-bg-canvas.canvas-hidden {
-            opacity: 0 !important;
-        }
+        #three-bg-canvas.canvas-ready { opacity: 1; }
+        #three-bg-canvas.canvas-hidden { opacity: 0 !important; }
 
-        /* Light Mode: Higher Milky Opacity + Lush Frosted Blur */
+        /* ==========================================================================
+           GPU-FRIENDLY LIQUID GLASS CARDS (12px Blur = Butter-Smooth 120fps Scroll)
+           ========================================================================== */
         .glass-panel {
-            background-color: rgba(255, 255, 255, 0.62);
-            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 58%);
-            backdrop-filter: blur(22px) saturate(195%);
-            -webkit-backdrop-filter: blur(22px) saturate(195%);
+            background-color: rgba(255, 255, 255, 0.66);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.08) 58%);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
             border: none;
+            contain: layout style;
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fffffff6,
                 inset -1.5px -1.5px 0 -0.5px #fffa,
-                inset 0 0 0 0.5px #00000014,
-                inset 0 0 16px #fff4,
-                0 16px 40px -10px rgba(15, 23, 42, 0.09);
-            transition: transform 0.34s var(--ot-ease-settle), box-shadow 0.3s ease, background-color 0.25s ease;
+                inset 0 0 0 0.5px #00000012,
+                0 14px 36px -10px rgba(15, 23, 42, 0.08);
+            transition: transform 0.28s var(--ot-ease-settle), background-color 0.2s ease;
         }
 
         .hybrid-card {
-            background-color: rgba(255, 255, 255, 0.68);
-            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.10) 58%);
-            backdrop-filter: blur(20px) saturate(195%);
-            -webkit-backdrop-filter: blur(20px) saturate(195%);
+            background-color: rgba(255, 255, 255, 0.72);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.10) 58%);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
             border: none;
+            contain: layout style;
             border-radius: 1.25rem;
             padding: 0.95rem;
             display: flex;
@@ -105,41 +106,38 @@
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fffffff6,
                 inset -1.5px -1.5px 0 -0.5px #fffa,
-                inset 0 0 0 0.5px #00000014,
-                inset 0 0 14px #fff4,
-                0 10px 24px -6px rgba(15, 23, 42, 0.07);
-            transition: transform 0.34s var(--ot-ease-settle), background-color 0.22s ease, box-shadow 0.28s ease;
+                inset 0 0 0 0.5px #00000012,
+                0 8px 22px -6px rgba(15, 23, 42, 0.07);
+            transition: transform 0.28s var(--ot-ease-settle), background-color 0.2s ease;
         }
         @media (min-width: 768px) {
-            .glass-panel {
-                backdrop-filter: blur(26px) saturate(200%);
-                -webkit-backdrop-filter: blur(26px) saturate(200%);
-            }
             .hybrid-card {
                 flex-direction: row;
                 justify-content: space-between;
                 text-align: left;
                 padding: 1rem 1.25rem;
                 border-radius: 1.5rem;
-                backdrop-filter: blur(22px) saturate(200%);
-                -webkit-backdrop-filter: blur(22px) saturate(200%);
             }
         }
 
-        /* Dark Mode: Smooth Frosted Obsidian Glass */
+        /* Dark Mode: Translucent Obsidian Glass Letting 3D Sapphire Waves Glow Through */
         html.dark .glass-panel-3d-peek {
-            background: linear-gradient(145deg, rgba(14, 20, 38, 0.64) 0%, rgba(8, 12, 26, 0.72) 100%) !important;
-            backdrop-filter: blur(20px) saturate(165%) !important;
-            -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+            background: linear-gradient(145deg, rgba(14, 21, 40, 0.68) 0%, rgba(8, 13, 28, 0.78) 100%) !important;
+            backdrop-filter: blur(10px) saturate(155%) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(155%) !important;
+            box-shadow:
+                inset 1.2px 1.2px 0 -0.5px rgba(255, 255, 255, 0.18),
+                inset -1px -1px 0 -0.5px rgba(99, 102, 241, 0.14),
+                0 16px 38px -10px rgba(0, 0, 0, 0.62) !important;
         }
         html.dark .hybrid-card {
-            background: linear-gradient(145deg, rgba(16, 23, 42, 0.66) 0%, rgba(10, 14, 28, 0.74) 100%);
-            backdrop-filter: blur(18px) saturate(165%);
-            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            background: linear-gradient(145deg, rgba(16, 24, 44, 0.70) 0%, rgba(10, 15, 30, 0.80) 100%) !important;
+            backdrop-filter: blur(10px) saturate(155%) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(155%) !important;
             box-shadow:
-                inset 1px 1px 0 0 rgba(255, 255, 255, 0.11),
-                inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
-                0 12px 28px -8px rgba(0, 0, 0, 0.48);
+                inset 1px 1px 0 0 rgba(255, 255, 255, 0.14),
+                inset 0 0 0 0.5px rgba(99, 102, 241, 0.12),
+                0 12px 26px -8px rgba(0, 0, 0, 0.52) !important;
         }
 
         .ot-press { transition: transform 0.16s var(--ot-ease-settle), filter 0.15s ease; }
@@ -156,7 +154,7 @@
 
 <body class="text-slate-800 antialiased flex flex-col relative selection:bg-indigo-600 selection:text-white">
 
-    <!-- LIVE THREE.JS LIQUID SILK CANVAS -->
+    <!-- REAL 3D THREE.JS FLUID CANVAS -->
     <canvas id="three-bg-canvas" aria-hidden="true"></canvas>
 
     <!-- Global Sticky Liquid Glass Navigation -->
@@ -168,38 +166,38 @@
     <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-5 md:py-7 flex flex-col items-center relative z-10 space-y-6">
 
         <!-- ==================================================================
-             LIQUID SILK v3 CONTROLS
+             3D FLUID LAB CONTROLS
              ================================================================== -->
         <section id="lab-control-pill" class="glass-pill rounded-3xl md:rounded-full w-full p-3 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="relative z-10 flex items-center gap-2 flex-wrap">
                 <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                    Silk v3
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
+                    3D Fluid v4
                 </span>
 
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <button type="button" data-style="aura" onclick="setSilkStyle('aura')" class="lab-style-btn lab-btn-active ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all">
-                        Liquid Aura
+                    <button type="button" data-style="waves" onclick="setFluidStyle('waves')" class="lab-style-btn lab-btn-active ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all cursor-pointer">
+                        3D Waves
                     </button>
-                    <button type="button" data-style="velvet" onclick="setSilkStyle('velvet')" class="lab-style-btn ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all">
-                        Velvet Silk
+                    <button type="button" data-style="ribbons" onclick="setFluidStyle('ribbons')" class="lab-style-btn ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all cursor-pointer">
+                        Silk Ribbons
                     </button>
-                    <button type="button" data-style="aurora" onclick="setSilkStyle('aurora')" class="lab-style-btn ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all">
-                        Aurora Drift
+                    <button type="button" data-style="horizon" onclick="setFluidStyle('horizon')" class="lab-style-btn ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all cursor-pointer">
+                        Liquid Horizon
                     </button>
-                    <button type="button" data-style="off" onclick="setSilkStyle('off')" class="lab-style-btn ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all">
+                    <button type="button" data-style="off" onclick="setFluidStyle('off')" class="lab-style-btn ot-press px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-200/80 bg-white/85 text-slate-700 transition-all cursor-pointer">
                         Off
                     </button>
                 </div>
             </div>
 
             <div class="relative z-10 flex items-center gap-2 flex-wrap">
-                <button type="button" id="btn-blur" onclick="cycleBlur()" class="ot-press px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5 transition-all">
-                    <i class="fas fa-droplet text-sky-500 text-[10px]"></i>
-                    <span id="blur-label">Blur: Dreamy</span>
+                <button type="button" id="btn-blue" onclick="cycleBlueLevel()" class="ot-press px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5 transition-all cursor-pointer">
+                    <i class="fas fa-droplet text-blue-500 text-[10px]"></i>
+                    <span id="blue-label">Blue: Balanced</span>
                 </button>
 
-                <button type="button" id="btn-fps-cap" onclick="toggleFpsCap()" class="ot-press px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5 transition-all">
+                <button type="button" id="btn-fps-cap" onclick="toggleFpsCap()" class="ot-press px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5 transition-all cursor-pointer">
                     <i class="fas fa-tachometer-alt text-emerald-600 text-[10px]"></i>
                     <span id="fps-cap-label">Smooth (Native)</span>
                 </button>
@@ -216,20 +214,20 @@
         <section class="glass-panel glass-panel-3d-peek rounded-[2.25rem] md:rounded-[2.5rem] w-full p-6 sm:p-9 relative overflow-hidden">
             <div class="max-w-2xl relative z-10">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-300 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 shadow-sm">
-                    <i class="fas fa-sparkles text-indigo-500"></i> Soft-Blurred Smooth Liquid Silk
+                    <i class="fas fa-water text-blue-500"></i> True 3D Volumetric Fluidity
                 </div>
 
                 <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.08] mb-3">
                     KTU Resources, <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-400">Silky Smooth Flow.</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500">Pure Fluidity.</span>
                 </h1>
 
                 <p class="text-slate-600 font-bold text-xs sm:text-sm max-w-lg mb-6 leading-relaxed">
-                    Built for portrait mobile displays at native refresh rate. Compare <strong>Liquid Aura</strong>, <strong>Velvet Silk</strong>, and <strong>Aurora Drift</strong> with boosted Light Mode frosted glass and soft optical blur.
+                    Airy white-majority Light Mode with richer 3D blue silk currents, paired with deep obsidian &amp; sapphire waves in Dark Mode—engineered for zero-jank scrolling.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="window.KTUFlow?.capsule('success', 'Liquid Silk v3 Smooth Flow active!')" class="ot-press px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 flex items-center gap-2">
+                    <button type="button" onclick="window.KTUFlow?.capsule('success', '3D Fluid v4 locked smooth!')" class="ot-press px-6 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/25 flex items-center gap-2 cursor-pointer">
                         <i class="fas fa-bolt"></i> Test Live Capsule
                     </button>
                     <a href="#quick-access" class="ot-press px-6 py-2.5 rounded-full bg-white/90 border border-white/80 text-slate-800 font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2">
@@ -248,10 +246,10 @@
                     <button type="submit" aria-label="Search" class="ot-press w-11 h-11 md:w-12 md:h-12 flex-shrink-0 text-slate-500 hover:text-indigo-600 transition-colors rounded-full flex items-center justify-center">
                         <i class="fas fa-search text-base md:text-lg"></i>
                     </button>
-                    <input type="search" placeholder="Watch the blurred silk glide smoothly behind the glass..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-2 h-11 md:h-12" autocomplete="off">
-                    <button type="button" onclick="cycleBlur()" class="ot-press px-3.5 h-10 md:h-11 flex-shrink-0 flex items-center justify-center gap-1.5 text-slate-700 bg-white/80 rounded-xl md:rounded-full mr-1 text-xs font-bold shadow-sm">
-                        <span>Blur</span>
-                        <i class="fas fa-droplet text-[11px] text-indigo-500"></i>
+                    <input type="search" placeholder="Scroll quickly to test 3D fluid glide behind the glass..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-2 h-11 md:h-12" autocomplete="off">
+                    <button type="button" onclick="cycleBlueLevel()" class="ot-press px-3.5 h-10 md:h-11 flex-shrink-0 flex items-center justify-center gap-1.5 text-slate-700 bg-white/80 rounded-xl md:rounded-full mr-1 text-xs font-bold shadow-sm cursor-pointer">
+                        <span>Blue</span>
+                        <i class="fas fa-droplet text-[11px] text-blue-500"></i>
                     </button>
                 </form>
             </div>
@@ -273,7 +271,7 @@
                         </div>
                         <div class="text-center md:text-left">
                             <h4 class="font-extrabold text-slate-900 text-xs md:text-sm lg:text-base leading-snug">Timetables</h4>
-                            <p class="hidden md:block text-xs text-slate-500 font-medium">Check semester & exam schedules</p>
+                            <p class="hidden md:block text-xs text-slate-500 font-medium">Check semester &amp; exam schedules</p>
                         </div>
                     </div>
                     <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center border border-slate-900/15 shrink-0">
@@ -296,13 +294,13 @@
                     </div>
                 </a>
 
-                <a href="pyq.html" class="hybrid-card group">
+                <a href="/pyq/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
                         <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-fuchsia-500 to-pink-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-fuchsia-500/30 shrink-0">
                             <i class="fas fa-file-alt text-lg md:text-xl"></i>
                         </div>
                         <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-900 text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Previous Year Question Papers</h4>
+                            <h4 class="font-extrabold text-slate-900 text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Previous Year Papers</h4>
                             <p class="hidden md:block text-xs text-slate-500 font-medium">All PYQs in one place</p>
                         </div>
                     </div>
@@ -311,14 +309,29 @@
                     </div>
                 </a>
 
-                <a href="https://keralatimetable.in/syllabus/" class="hybrid-card group">
+                <a href="/upload-notes/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-teal-500/30 shrink-0">
-                            <i class="fas fa-list-alt text-lg md:text-xl"></i>
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-emerald-500/30 shrink-0">
+                            <i class="fas fa-cloud-upload-alt text-lg md:text-xl"></i>
                         </div>
                         <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-900 text-xs md:text-sm lg:text-base leading-snug">Syllabus</h4>
-                            <p class="hidden md:block text-xs text-slate-500 font-medium">2024 & 2019 scheme syllabus</p>
+                            <h4 class="font-extrabold text-slate-900 text-xs md:text-sm lg:text-base leading-snug">Upload Notes</h4>
+                            <p class="hidden md:block text-xs text-slate-500 font-medium">Share PDFs &amp; earn +50 XP</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <a href="leaderboard.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-amber-500/30 shrink-0">
+                            <i class="fas fa-trophy text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-900 text-xs md:text-sm lg:text-base leading-snug">Leaderboard</h4>
+                            <p class="hidden md:block text-xs text-slate-500 font-medium">Live student XP rankings</p>
                         </div>
                     </div>
                     <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center border border-slate-900/15 shrink-0">
@@ -333,26 +346,7 @@
                         </div>
                         <div class="text-center md:text-left">
                             <h4 class="font-extrabold text-slate-900 text-xs md:text-sm lg:text-base leading-snug">KTU Updates</h4>
-                            <p class="hidden md:block text-xs text-slate-500 font-medium">Latest announcements & news</p>
-                        </div>
-                    </div>
-                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center border border-slate-900/15 shrink-0">
-                        <i class="fas fa-chevron-right text-[10px]"></i>
-                    </div>
-                </a>
-
-                <a href="https://keralatimetable.in/polls/" class="hybrid-card group">
-                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-rose-500 to-red-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-rose-500/30 relative shrink-0">
-                            <span class="absolute -top-1 -right-1 flex h-3 w-3">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-400 border-2 border-red-500"></span>
-                            </span>
-                            <i class="fas fa-poll text-lg md:text-xl"></i>
-                        </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-900 text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Exam Review Hub</h4>
-                            <p class="hidden md:block text-xs text-slate-500 font-medium">Student polls & difficulty ratings</p>
+                            <p class="hidden md:block text-xs text-slate-500 font-medium">Latest circulars &amp; news</p>
                         </div>
                     </div>
                     <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center border border-slate-900/15 shrink-0">
@@ -376,49 +370,49 @@
                 </div>
                 <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
                 <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
-                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0 border border-emerald-200">
-                        <i class="fas fa-wind"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight">Native Hz</h4>
-                        <p class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Silky Motion</p>
-                    </div>
-                </div>
-                <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
-                <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
                     <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-lg shrink-0 border border-blue-200">
-                        <i class="fas fa-droplet"></i>
+                        <i class="fas fa-cube"></i>
                     </div>
                     <div>
-                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight">Soft Blur</h4>
-                        <p class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Gaussian Blooms</p>
+                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight">Real 3D</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Perspective Depth</p>
                     </div>
                 </div>
                 <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
                 <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
-                    <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-lg shrink-0 border border-orange-200">
-                        <i class="fas fa-mobile-alt"></i>
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0 border border-emerald-200">
+                        <i class="fas fa-feather"></i>
                     </div>
                     <div>
-                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight">Portrait</h4>
-                        <p class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Isotropic Scale</p>
+                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight">120fps</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Scroll-Safe GPU</p>
+                    </div>
+                </div>
+                <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
+                <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
+                    <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-lg shrink-0 border border-sky-200">
+                        <i class="fas fa-adjust"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight">Adaptive</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Light &amp; Dark Sync</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Extra Scroll Runway -->
+        <!-- Scroll Runways -->
         <section class="glass-panel glass-panel-3d-peek rounded-[2rem] w-full p-6 sm:p-8 text-center">
-            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-1.5">Smooth Scroll &amp; Blur Check</h3>
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-1.5">Scroll &amp; Theme Test</h3>
             <p class="text-xs sm:text-sm text-slate-600 font-medium max-w-xl mx-auto">
-                Scroll up and down rapidly on mobile while switching between <strong>Liquid Aura</strong>, <strong>Velvet Silk</strong>, and <strong>Aurora Drift</strong>. Check the frosted opacity in Light Mode and smoothness at native refresh rate.
+                Toggle Dark/Light mode in the top bar and scroll rapidly up and down. Notice the white-majority clean readability in Light Mode and calm luminous sapphire 3D depth in Dark Mode.
             </p>
         </section>
 
         <section class="glass-panel glass-panel-3d-peek rounded-[2rem] w-full p-6 sm:p-8 text-center">
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1">Bottom Parallax Runway</h3>
             <p class="text-xs text-slate-500 font-medium max-w-lg mx-auto">
-                Extra vertical space so the mobile address bar collapses cleanly while the silk continues gliding underneath.
+                Extra scroll space to test camera parallax glide and mobile address-bar stability.
             </p>
         </section>
 
@@ -428,7 +422,7 @@
     <footer class="w-full max-w-6xl mx-auto px-4 pb-8 relative z-10">
         <div id="test-footer-pill" class="glass-pill rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p class="relative z-10 text-xs md:text-sm font-medium text-slate-700">
-                Kerala Timetable • <strong class="text-indigo-600">Liquid Silk v3 Lab</strong>
+                Kerala Timetable • <strong class="text-indigo-600">3D Fluid Lab v4</strong>
             </p>
             <a href="/index.html" class="ot-press relative z-10 text-xs md:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
                 Back to Home <i class="fas fa-chevron-right text-[10px]"></i>
@@ -443,17 +437,17 @@
             loadNavigation('home', '', false);
         }
         document.addEventListener('DOMContentLoaded', () => {
-            if (window.KTULiquidGlass && typeof window.KTULiquidGlass.attachLiquidPill === 'function') {
+            if (window.KTULiquidGlass?.attachLiquidPill) {
                 window.KTULiquidGlass.attachLiquidPill(document.getElementById('lab-control-pill'), 18, 20);
-                window.KTULiquidGlass.attachLiquidPill(document.getElementById('smart-search-pill'), 22, 22);
-                window.KTULiquidGlass.attachLiquidPill(document.getElementById('test-stats-pill'), 22, 22);
-                window.KTULiquidGlass.attachLiquidPill(document.getElementById('test-footer-pill'), 20, 20);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('smart-search-pill'), 20, 20);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('test-stats-pill'), 20, 20);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('test-footer-pill'), 18, 18);
             }
         });
     </script>
 
     <!-- ======================================================================
-         THREE.JS LIQUID SILK v3 (Soft-Blurred Fluid Aura, Native-Smooth Mobile)
+         THREE.JS REAL 3D FLUID ENGINE (White-Majority Blue + Deep Sapphire Dark)
          ====================================================================== -->
     <script type="module">
         import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -462,38 +456,35 @@
         const fpsBadge = document.getElementById('live-fps-badge');
 
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
-        // Clean 1.0x CSS-pixel resolution on mobile: razor smooth for soft blurred silk, zero GPU overload
+        // Soft organic 3D silk looks creamier & cuts mobile GPU fill-rate by ~50% at 0.85x scale
         const renderScale = isMobile
-            ? Math.min(window.devicePixelRatio || 1, 1.0)
+            ? Math.min(window.devicePixelRatio || 1, 0.85)
             : Math.min(window.devicePixelRatio || 1, 1.25);
 
-        const blurSteps = [
-            { label: 'Soft',   val: 0.25 },
-            { label: 'Dreamy', val: 0.65 },
-            { label: 'Ultra',  val: 1.00 }
+        const blueLevels = [
+            { label: 'Subtle',   val: 0.72 },
+            { label: 'Balanced', val: 1.00 }, // Default: white majority with slightly boosted blue
+            { label: 'Rich',     val: 1.32 }
         ];
 
-        const styleMap = { aura: 0, velvet: 1, aurora: 2 };
-
         const state = {
-            style: 'aura',
-            blurIdx: 1,
-            fpsCap: 0,            // 0 = Native Smooth (60/90/120Hz), 30 = Eco
+            style: 'waves',
+            blueIdx: 1,
+            fpsCap: 0,
             isHidden: document.hidden,
             darkMix: document.documentElement.classList.contains('dark') ? 1 : 0,
             targetDarkMix: document.documentElement.classList.contains('dark') ? 1 : 0,
-            blurAmount: 0.65,
-            targetBlurAmount: 0.65,
+            blueLevel: 1.0,
+            targetBlueLevel: 1.0,
             pointerX: 0,
             pointerY: 0,
             smoothX: 0,
             smoothY: 0,
-            scrollY: window.scrollY || 0,
-            smoothScroll: 0,
-            scrollBoost: 0
+            scrollRatio: 0,
+            smoothScroll: 0
         };
 
-        // 1. Lightweight Single-Pass WebGL Renderer (Mobile Tile-Safe)
+        // 1. Lightweight Hardware-Accelerated WebGL Renderer
         const renderer = new THREE.WebGLRenderer({
             canvas,
             antialias: false,
@@ -503,6 +494,251 @@
             powerPreference: 'high-performance'
         });
 
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 40);
+        camera.position.set(0, 0, 7.2);
+
+        const bgLightColor = new THREE.Color('#f5f8ff'); // Crisp airy white with subtle cool tint
+        const bgDarkColor  = new THREE.Color('#060913'); // Exact components.js midnight dark
+        const bgCurrent    = new THREE.Color().copy(state.darkMix > 0.5 ? bgDarkColor : bgLightColor);
+        scene.background = bgCurrent;
+
+        // Shared Shader Uniforms (Zero per-frame allocations)
+        const sharedUniforms = {
+            uTime:      { value: 0 },
+            uDarkMix:   { value: state.darkMix },
+            uBlueLevel: { value: state.blueLevel },
+            uPointer:   { value: new THREE.Vector2(0, 0) }
+        };
+
+        // Reusable 3D Silk Material Factory (Analytical 3D Wave Normals + Fresnel Sheen)
+        function createFluidSheetMaterial({
+            lightPrimary, lightSecondary, lightHighlight,
+            darkPrimary, darkSecondary, darkHighlight,
+            amp = 0.55, freq = 0.65, speed = 0.55, phase = 0.0,
+            lightAlpha = 0.34, darkAlpha = 0.42, edgeSoftness = 0.36
+        }) {
+            return new THREE.ShaderMaterial({
+                transparent: true,
+                depthTest: false,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                uniforms: {
+                    uTime:          sharedUniforms.uTime,
+                    uDarkMix:       sharedUniforms.uDarkMix,
+                    uBlueLevel:     sharedUniforms.uBlueLevel,
+                    uPointer:       sharedUniforms.uPointer,
+                    uLightPrimary:   { value: new THREE.Color(lightPrimary) },
+                    uLightSecondary: { value: new THREE.Color(lightSecondary) },
+                    uLightHighlight: { value: new THREE.Color(lightHighlight) },
+                    uDarkPrimary:    { value: new THREE.Color(darkPrimary) },
+                    uDarkSecondary:  { value: new THREE.Color(darkSecondary) },
+                    uDarkHighlight:  { value: new THREE.Color(darkHighlight) },
+                    uAmp:           { value: amp },
+                    uFreq:          { value: freq },
+                    uSpeed:         { value: speed },
+                    uPhase:         { value: phase },
+                    uLightAlpha:    { value: lightAlpha },
+                    uDarkAlpha:     { value: darkAlpha },
+                    uEdgeSoft:      { value: edgeSoftness }
+                },
+                vertexShader: `
+                    uniform float uTime;
+                    uniform float uAmp;
+                    uniform float uFreq;
+                    uniform float uSpeed;
+                    uniform float uPhase;
+                    uniform vec2  uPointer;
+
+                    varying vec2  vUv;
+                    varying float vWave;
+                    varying vec3  vNormalView;
+                    varying vec3  vViewDir;
+
+                    float evalWave(vec2 p, float t) {
+                        float w1 = sin(p.x * uFreq + t + uPhase) * cos(p.y * (uFreq * 0.78) - t * 0.72 + uPhase * 0.6);
+                        float w2 = sin((p.x * 0.62 - p.y * 0.85) * (uFreq * 1.25) - t * 0.64 + uPhase * 1.3) * 0.52;
+                        float w3 = cos((p.x + p.y) * (uFreq * 0.45) + t * 0.42) * 0.38;
+                        return (w1 + w2 + w3) * uAmp;
+                    }
+
+                    void main() {
+                        vUv = uv;
+                        float t = uTime * uSpeed;
+
+                        vec3 pos = position;
+                        float h  = evalWave(pos.xy + uPointer * 0.35, t);
+
+                        // Analytical finite-difference normal for cinema-smooth 3D silk shading
+                        float eps = 0.08;
+                        float hx = evalWave(pos.xy + vec2(eps, 0.0) + uPointer * 0.35, t);
+                        float hy = evalWave(pos.xy + vec2(0.0, eps) + uPointer * 0.35, t);
+                        vec3 localNormal = normalize(vec3(h - hx, h - hy, eps * 1.45));
+
+                        pos.z += h;
+                        vWave = clamp(h / max(uAmp * 1.65, 0.001) * 0.5 + 0.5, 0.0, 1.0);
+
+                        vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+                        vNormalView = normalize(normalMatrix * localNormal);
+                        vViewDir = normalize(-mvPos.xyz);
+
+                        gl_Position = projectionMatrix * mvPos;
+                    }
+                `,
+                fragmentShader: `
+                    #ifdef GL_FRAGMENT_PRECISION_HIGH
+                        precision highp float;
+                    #else
+                        precision mediump float;
+                    #endif
+
+                    uniform float uDarkMix;
+                    uniform float uBlueLevel;
+                    uniform vec3  uLightPrimary;
+                    uniform vec3  uLightSecondary;
+                    uniform vec3  uLightHighlight;
+                    uniform vec3  uDarkPrimary;
+                    uniform vec3  uDarkSecondary;
+                    uniform vec3  uDarkHighlight;
+                    uniform float uLightAlpha;
+                    uniform float uDarkAlpha;
+                    uniform float uEdgeSoft;
+
+                    varying vec2  vUv;
+                    varying float vWave;
+                    varying vec3  vNormalView;
+                    varying vec3  vViewDir;
+
+                    void main() {
+                        // Feather edges smoothly into the white / obsidian background (zero harsh borders)
+                        float edgeX = smoothstep(0.0, uEdgeSoft, vUv.x) * smoothstep(1.0, 1.0 - uEdgeSoft, vUv.x);
+                        float edgeY = smoothstep(0.0, uEdgeSoft, vUv.y) * smoothstep(1.0, 1.0 - uEdgeSoft, vUv.y);
+                        float mask = edgeX * edgeY;
+                        if (mask < 0.003) discard;
+
+                        vec3 N = normalize(vNormalView);
+                        if (!gl_FrontFacing) N = -N;
+                        vec3 V = normalize(vViewDir);
+
+                        // Soft 3D studio key light + silky Fresnel rim glow
+                        vec3 L = normalize(vec3(0.35, 0.65, 0.72));
+                        float diff = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
+                        float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.1);
+                        float sheen = smoothstep(0.35, 0.96, vWave * 0.65 + diff * 0.35);
+
+                        // Light Mode palette: luminous airy royal-blue / sky / pearlescent white
+                        vec3 lCol = mix(uLightPrimary, uLightSecondary, smoothstep(0.12, 0.88, vUv.x * 0.55 + vWave * 0.45));
+                        lCol = mix(lCol, uLightHighlight, sheen * 0.48 + fresnel * 0.36);
+
+                        // Dark Mode palette: deep royal sapphire / indigo / soft glowing cyan crests
+                        vec3 dCol = mix(uDarkPrimary, uDarkSecondary, smoothstep(0.12, 0.88, vUv.x * 0.55 + vWave * 0.45));
+                        dCol += uDarkHighlight * (pow(sheen, 1.8) * 0.46 + fresnel * 0.52);
+
+                        vec3 finalCol = mix(lCol, dCol, uDarkMix);
+
+                        // Boost blue presence gently without losing white-majority clarity in Light Mode
+                        float lAlpha = clamp(uLightAlpha * uBlueLevel, 0.08, 0.62);
+                        float dAlpha = clamp(uDarkAlpha * mix(0.85, 1.18, clamp(uBlueLevel - 0.5, 0.0, 1.0)), 0.14, 0.78);
+                        float alpha = mask * mix(lAlpha, dAlpha, uDarkMix) * (0.68 + 0.32 * sheen + 0.25 * fresnel);
+
+                        gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), clamp(alpha, 0.0, 0.92));
+                    }
+                `
+            });
+        }
+
+        // ======================================================================
+        // STYLE 1: 3D FLUID WAVES (Default — Airy White Majority + Flowing Blue Depth)
+        // ======================================================================
+        const waveGroup = new THREE.Group();
+        const waveGeo = new THREE.PlaneGeometry(13.5, 8.2, isMobile ? 42 : 64, isMobile ? 28 : 42);
+
+        const waveLayer1 = new THREE.Mesh(waveGeo, createFluidSheetMaterial({
+            lightPrimary: '#4f6ef7', lightSecondary: '#38bdf8', lightHighlight: '#f8fbff',
+            darkPrimary:  '#1d2b8a', darkSecondary:  '#0369a1', darkHighlight:  '#38bdf8',
+            amp: 0.62, freq: 0.58, speed: 0.52, phase: 0.0,
+            lightAlpha: 0.33, darkAlpha: 0.48, edgeSoftness: 0.38
+        }));
+        waveLayer1.position.set(-1.6, 1.9, -1.6);
+        waveLayer1.rotation.set(-0.42, 0.22, -0.24);
+
+        const waveLayer2 = new THREE.Mesh(waveGeo, createFluidSheetMaterial({
+            lightPrimary: '#6366f1', lightSecondary: '#2563eb', lightHighlight: '#eef4ff',
+            darkPrimary:  '#312e81', darkSecondary:  '#1e40af', darkHighlight:  '#818cf8',
+            amp: 0.70, freq: 0.52, speed: 0.44, phase: 2.1,
+            lightAlpha: 0.28, darkAlpha: 0.44, edgeSoftness: 0.40
+        }));
+        waveLayer2.position.set(1.9, -1.7, -3.1);
+        waveLayer2.rotation.set(-0.34, -0.26, 0.20);
+
+        const waveLayer3 = new THREE.Mesh(waveGeo, createFluidSheetMaterial({
+            lightPrimary: '#0ea5e9', lightSecondary: '#34d399', lightHighlight: '#ffffff',
+            darkPrimary:  '#0c4a6e', darkSecondary:  '#0f766e', darkHighlight:  '#22d3ee',
+            amp: 0.55, freq: 0.64, speed: 0.38, phase: 4.2,
+            lightAlpha: 0.20, darkAlpha: 0.36, edgeSoftness: 0.42
+        }));
+        waveLayer3.position.set(0.3, 0.2, -4.8);
+        waveLayer3.rotation.set(-0.24, 0.10, -0.10);
+
+        waveGroup.add(waveLayer1, waveLayer2, waveLayer3);
+        scene.add(waveGroup);
+
+        // ======================================================================
+        // STYLE 2: 3D SILK RIBBONS (Diagonal Flowing Volumetric Currents)
+        // ======================================================================
+        const ribbonGroup = new THREE.Group();
+        ribbonGroup.visible = false;
+        const ribbonGeo = new THREE.PlaneGeometry(15.0, 3.6, isMobile ? 54 : 76, isMobile ? 14 : 20);
+
+        const ribbonSpecs = [
+            { pos: [-0.6,  2.3, -1.5], rot: [-0.36,  0.18, -0.34], lp: '#3b82f6', ls: '#6366f1', lh: '#ffffff', dp: '#1e3a8a', ds: '#4338ca', dh: '#60a5fa', ph: 0.3, la: 0.36, da: 0.52 },
+            { pos: [ 0.8,  0.2, -2.8], rot: [-0.28, -0.16, -0.26], lp: '#0ea5e9', ls: '#4f46e5', lh: '#f0f9ff', dp: '#075985', ds: '#312e81', dh: '#38bdf8', ph: 2.0, la: 0.30, da: 0.46 },
+            { pos: [-0.5, -2.1, -2.1], rot: [-0.32,  0.22, -0.30], lp: '#6366f1', ls: '#2dd4bf', lh: '#ffffff', dp: '#3730a3', ds: '#0f766e', dh: '#22d3ee', ph: 3.9, la: 0.26, da: 0.42 },
+            { pos: [ 1.2, -0.8, -4.5], rot: [-0.20, -0.12, -0.22], lp: '#60a5fa', ls: '#818cf8', lh: '#ffffff', dp: '#1d4ed8', ds: '#4f46e5', dh: '#93c5fd', ph: 5.1, la: 0.22, da: 0.36 }
+        ];
+
+        ribbonSpecs.forEach((s, idx) => {
+            const mesh = new THREE.Mesh(ribbonGeo, createFluidSheetMaterial({
+                lightPrimary: s.lp, lightSecondary: s.ls, lightHighlight: s.lh,
+                darkPrimary:  s.dp, darkSecondary:  s.ds, darkHighlight:  s.dh,
+                amp: 0.56 + idx * 0.06, freq: 0.62, speed: 0.50 - idx * 0.04, phase: s.ph,
+                lightAlpha: s.la, darkAlpha: s.da, edgeSoftness: 0.34
+            }));
+            mesh.position.set(...s.pos);
+            mesh.rotation.set(...s.rot);
+            ribbonGroup.add(mesh);
+        });
+        scene.add(ribbonGroup);
+
+        // ======================================================================
+        // STYLE 3: 3D LIQUID HORIZON (Sculpted Perspective Water-Silk Field)
+        // ======================================================================
+        const horizonGroup = new THREE.Group();
+        horizonGroup.visible = false;
+        const horizonGeo = new THREE.PlaneGeometry(18.0, 14.5, isMobile ? 54 : 80, isMobile ? 42 : 64);
+
+        const horizonMain = new THREE.Mesh(horizonGeo, createFluidSheetMaterial({
+            lightPrimary: '#4f6ef7', lightSecondary: '#38bdf8', lightHighlight: '#ffffff',
+            darkPrimary:  '#172554', darkSecondary:  '#0c4a6e', darkHighlight:  '#38bdf8',
+            amp: 0.72, freq: 0.56, speed: 0.48, phase: 0.7,
+            lightAlpha: 0.36, darkAlpha: 0.58, edgeSoftness: 0.28
+        }));
+        horizonMain.position.set(0, -0.4, -2.4);
+        horizonMain.rotation.set(-0.76, 0.08, -0.14);
+
+        const horizonSub = new THREE.Mesh(horizonGeo, createFluidSheetMaterial({
+            lightPrimary: '#818cf8', lightSecondary: '#22d3ee', lightHighlight: '#f8fafc',
+            darkPrimary:  '#312e81', darkSecondary:  '#0f766e', darkHighlight:  '#818cf8',
+            amp: 0.58, freq: 0.48, speed: 0.36, phase: 2.9,
+            lightAlpha: 0.22, darkAlpha: 0.38, edgeSoftness: 0.32
+        }));
+        horizonSub.position.set(0.4, 0.8, -4.4);
+        horizonSub.rotation.set(-0.62, -0.10, 0.12);
+
+        horizonGroup.add(horizonMain, horizonSub);
+        scene.add(horizonGroup);
+
+        // 2. Responsive Portrait & Desktop Sizing (Ignores Mobile URL Bar Shifts)
         let lastW = 0;
         let lastH = 0;
 
@@ -512,242 +748,28 @@
                 ? Math.max(window.innerHeight, window.screen ? window.screen.height : window.innerHeight)
                 : window.innerHeight;
 
-            // Ignore mobile URL-bar height shifts so WebGL never reallocates mid-scroll
             if (!force && Math.abs(w - lastW) <= 2 && Math.abs(h - lastH) < 150) return;
 
             lastW = w;
             lastH = h;
             renderer.setPixelRatio(renderScale);
             renderer.setSize(w, h, false);
-            silkUniforms.uRes.value.set(w, h);
+
+            const aspect = w / Math.max(h, 1);
+            camera.aspect = aspect;
+            // Pull camera slightly closer on narrow portrait phones so 3D silk fills gracefully
+            camera.fov = aspect < 0.85 ? 54 : 44;
+            camera.updateProjectionMatrix();
         }
-
-        // 2. Fullscreen Soft-Blurred Liquid Silk Scene
-        const silkScene = new THREE.Scene();
-        const silkCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
-
-        const silkUniforms = {
-            uTime:    { value: 0 },
-            uDarkMix: { value: state.darkMix },
-            uStyle:   { value: 0 },
-            uBlur:    { value: state.blurAmount },
-            uMouse:   { value: new THREE.Vector2(0, 0) },
-            uScroll:  { value: 0 },
-            uRes:     { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
-        };
-
-        const silkMat = new THREE.ShaderMaterial({
-            uniforms: silkUniforms,
-            depthTest: false,
-            depthWrite: false,
-            vertexShader: `
-                varying vec2 vUv;
-                void main() {
-                    vUv = uv;
-                    gl_Position = vec4(position.xy, 0.0, 1.0);
-                }
-            `,
-            fragmentShader: `
-                #ifdef GL_FRAGMENT_PRECISION_HIGH
-                    precision highp float;
-                #else
-                    precision mediump float;
-                #endif
-
-                varying vec2 vUv;
-                uniform float uTime;
-                uniform float uDarkMix;
-                uniform int   uStyle;
-                uniform float uBlur;
-                uniform vec2  uMouse;
-                uniform float uScroll;
-                uniform vec2  uRes;
-
-                // Isotropic portrait & desktop coordinate space (short axis = 1.0)
-                vec2 getNormCoord(vec2 uv) {
-                    float aspect = uRes.x / max(uRes.y, 1.0);
-                    vec2 centered = uv - 0.5;
-                    return aspect < 1.0
-                        ? vec2(centered.x, centered.y / aspect)
-                        : vec2(centered.x * aspect, centered.y);
-                }
-
-                // Soft analytic Gaussian bloom (true optical blur at zero extra GPU cost)
-                float softOrb(vec2 p, vec2 center, float radius) {
-                    vec2 d = p - center;
-                    return exp(-dot(d, d) / (radius * radius));
-                }
-
-                // ------------------------------------------------------------
-                // STYLE 0: LIQUID AURA (Dreamy Blurred Apple/Stripe Silk Mesh)
-                // ------------------------------------------------------------
-                vec3 renderLiquidAura(vec2 p, float t, float darkMix, float blur) {
-                    // Gently warp space like silk floating in water
-                    vec2 q = p * mix(1.45, 1.05, blur);
-                    q += vec2(uMouse.x * 0.12, -uMouse.y * 0.12 - uScroll * 0.35);
-
-                    float w1 = sin(q.y * 2.1 + t * 0.55) * 0.32;
-                    float w2 = cos(q.x * 2.0 - t * 0.48) * 0.32;
-                    vec2 fluid = q + vec2(w1, w2);
-
-                    float w3 = sin(fluid.y * 2.6 - t * 0.40 + 1.4) * 0.18;
-                    float w4 = cos(fluid.x * 2.4 + t * 0.36 + 0.9) * 0.18;
-                    vec2 silk = fluid + vec2(w3, w4);
-
-                    // 4 wide orbiting Gaussian silk plumes (scaled cleanly for portrait & desktop)
-                    float rBase = mix(0.68, 0.98, blur);
-                    vec2 c1 = vec2(sin(t * 0.34) * 0.46,  cos(t * 0.28) * 0.58 + 0.18);
-                    vec2 c2 = vec2(cos(t * 0.30) * 0.48,  sin(t * 0.36) * 0.55 - 0.18);
-                    vec2 c3 = vec2(sin(t * 0.25 + 2.2) * 0.44, cos(t * 0.32 + 1.2) * 0.62);
-                    vec2 c4 = vec2(cos(t * 0.38 + 3.6) * 0.42, sin(t * 0.26 + 2.5) * 0.52);
-
-                    float b1 = softOrb(silk * 0.72, c1, rBase);
-                    float b2 = softOrb(silk * 0.72, c2, rBase * 1.06);
-                    float b3 = softOrb(silk * 0.72, c3, rBase * 0.96);
-                    float b4 = softOrb(silk * 0.72, c4, rBase * 1.04);
-
-                    // Soft satin wave highlights gliding across the blurred aura
-                    float sheen = 0.5 + 0.5 * sin(silk.x * 2.1 + silk.y * 1.7 + t * 0.45);
-                    sheen = smoothstep(0.15, 0.95, sheen);
-
-                    // LIGHT MODE: Rich, vibrant silk blooms so colours glow cleanly behind high-opacity white glass
-                    vec3 lBase   = vec3(0.92, 0.95, 1.00);
-                    vec3 lIndigo = vec3(0.36, 0.38, 0.98);
-                    vec3 lSky    = vec3(0.08, 0.64, 0.98);
-                    vec3 lMint   = vec3(0.10, 0.82, 0.66);
-                    vec3 lViolet = vec3(0.58, 0.38, 0.98);
-
-                    vec3 lCol = lBase;
-                    lCol = mix(lCol, lIndigo, clamp(b1 * 0.88, 0.0, 0.86));
-                    lCol = mix(lCol, lSky,    clamp(b2 * 0.84, 0.0, 0.82));
-                    lCol = mix(lCol, lMint,   clamp(b3 * 0.76, 0.0, 0.74));
-                    lCol = mix(lCol, lViolet, clamp(b4 * 0.66, 0.0, 0.64));
-                    // Creamy satin luminescence across fold peaks
-                    lCol = mix(lCol, vec3(0.98, 0.99, 1.00), sheen * mix(0.26, 0.14, blur));
-
-                    // DARK MODE: Deep midnight base with lush blurred sapphire/indigo/teal plumes
-                    vec3 dBase   = vec3(0.024, 0.034, 0.082);
-                    vec3 dIndigo = vec3(0.24,  0.18,  0.68);
-                    vec3 dSky    = vec3(0.05,  0.38,  0.66);
-                    vec3 dMint   = vec3(0.04,  0.44,  0.38);
-                    vec3 dViolet = vec3(0.32,  0.14,  0.58);
-
-                    vec3 dCol = dBase;
-                    dCol += dIndigo * b1 * 0.68;
-                    dCol += dSky    * b2 * 0.60;
-                    dCol += dMint   * b3 * 0.48;
-                    dCol += dViolet * b4 * 0.45;
-                    dCol += vec3(0.07, 0.12, 0.22) * sheen * mix(0.65, 0.35, blur);
-
-                    return mix(lCol, dCol, darkMix);
-                }
-
-                // ------------------------------------------------------------
-                // STYLE 1: VELVET SILK (Soft-Blurred Flowing Satin Folds)
-                // ------------------------------------------------------------
-                vec3 renderVelvetSilk(vec2 p, float t, float darkMix, float blur) {
-                    // Smooth diagonal flow tuned for vertical phones and wide monitors
-                    vec2 r = mat2(0.84, -0.54, 0.54, 0.84) * p;
-                    r += vec2(uMouse.x * 0.10, -uMouse.y * 0.10 - uScroll * 0.38);
-
-                    float freq = mix(2.8, 1.85, blur);
-                    vec2 q = r * freq;
-                    q.x += 0.52 * sin(q.y * 1.15 + t * 0.52);
-                    q.y += 0.52 * cos(q.x * 1.05 - t * 0.44);
-                    q.x += 0.24 * sin(q.y * 1.85 - t * 0.36 + 1.3);
-                    q.y += 0.24 * cos(q.x * 1.75 + t * 0.32 + 0.8);
-
-                    // Soft sinusoidal satin folds (zero harsh edges)
-                    float wave1 = 0.5 + 0.5 * sin(q.x * 1.35 + q.y * 0.90 + t * 0.28);
-                    float wave2 = 0.5 + 0.5 * cos(q.y * 1.45 - q.x * 0.85 - t * 0.24);
-                    float softFold = smoothstep(0.05, 0.95, wave1 * 0.6 + wave2 * 0.4);
-                    float glowCrest = pow(softFold, mix(2.6, 1.6, blur));
-
-                    // Light Mode: Saturated pearl-satin waves clearly visible through frosted glass
-                    vec3 lCol = vec3(0.91, 0.94, 1.00);
-                    lCol = mix(lCol, vec3(0.35, 0.40, 0.97), smoothstep(0.15, 0.90, wave1) * 0.72);
-                    lCol = mix(lCol, vec3(0.08, 0.68, 0.95), smoothstep(0.18, 0.92, wave2) * 0.64);
-                    lCol = mix(lCol, vec3(0.14, 0.84, 0.66), glowCrest * 0.52);
-                    lCol = mix(lCol, vec3(0.98, 0.99, 1.00), pow(glowCrest, 2.2) * 0.45);
-
-                    // Dark Mode: Calm velvet folds with silky soft cyan-indigo highlights
-                    vec3 dCol = vec3(0.022, 0.032, 0.078);
-                    dCol = mix(dCol, vec3(0.22, 0.18, 0.66), smoothstep(0.15, 0.92, wave1) * 0.72);
-                    dCol = mix(dCol, vec3(0.05, 0.42, 0.68), smoothstep(0.20, 0.95, wave2) * 0.60);
-                    dCol = mix(dCol, vec3(0.06, 0.52, 0.44), glowCrest * 0.44);
-                    dCol += vec3(0.16, 0.28, 0.48) * pow(glowCrest, 2.4) * 0.55;
-
-                    return mix(lCol, dCol, darkMix);
-                }
-
-                // ------------------------------------------------------------
-                // STYLE 2: AURORA DRIFT (Blurred Diagonal Silk Ribbons + Bokeh)
-                // ------------------------------------------------------------
-                vec3 renderAuroraDrift(vec2 p, float t, float darkMix, float blur) {
-                    vec2 q = p + vec2(uMouse.x * 0.10, -uMouse.y * 0.10 - uScroll * 0.40);
-                    vec2 r = mat2(0.76, -0.65, 0.65, 0.76) * q;
-
-                    float spread = mix(0.28, 0.52, blur);
-                    float y1 = sin(r.x * 2.1 + t * 0.55) * 0.24 - 0.22;
-                    float y2 = cos(r.x * 1.8 - t * 0.46 + 1.2) * 0.26 + 0.02;
-                    float y3 = sin(r.x * 2.4 + t * 0.40 + 2.6) * 0.22 + 0.26;
-
-                    // Soft Gaussian-blurred sweeping silk curtains
-                    float band1 = exp(-pow((r.y - y1) / spread, 2.0));
-                    float band2 = exp(-pow((r.y - y2) / (spread * 1.15), 2.0));
-                    float band3 = exp(-pow((r.y - y3) / (spread * 1.05), 2.0));
-
-                    // Light Mode: Luminous blurred silk streams
-                    vec3 lCol = vec3(0.93, 0.96, 1.00);
-                    lCol = mix(lCol, vec3(0.38, 0.40, 0.98), band1 * 0.78);
-                    lCol = mix(lCol, vec3(0.06, 0.68, 0.96), band2 * 0.74);
-                    lCol = mix(lCol, vec3(0.12, 0.84, 0.66), band3 * 0.68);
-                    lCol += vec3(0.12, 0.14, 0.18) * (band1 * band2 + band2 * band3);
-
-                    // Dark Mode: Soft blurred northern-lights silk over deep obsidian
-                    vec3 dCol = vec3(0.020, 0.030, 0.075);
-                    dCol += vec3(0.28, 0.20, 0.76) * band1 * 0.62;
-                    dCol += vec3(0.06, 0.44, 0.72) * band2 * 0.58;
-                    dCol += vec3(0.06, 0.52, 0.44) * band3 * 0.50;
-
-                    return mix(lCol, dCol, darkMix);
-                }
-
-                void main() {
-                    vec2 p = getNormCoord(vUv);
-                    float t = uTime * 0.90;
-                    vec3 col;
-
-                    if (uStyle == 0) {
-                        col = renderLiquidAura(p, t, uDarkMix, uBlur);
-                    } else if (uStyle == 1) {
-                        col = renderVelvetSilk(p, t, uDarkMix, uBlur);
-                    } else {
-                        col = renderAuroraDrift(p, t, uDarkMix, uBlur);
-                    }
-
-                    // Smooth Interleaved Gradient Noise dither (mobile mediump-safe, eliminates colour banding)
-                    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-                    col += (ign - 0.5) / 255.0;
-
-                    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-                }
-            `
-        });
-
-        const silkMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), silkMat);
-        silkMesh.frustumCulled = false;
-        silkScene.add(silkMesh);
-
         sizeRenderer(true);
 
-        // 3. Theme Observer (syncs smoothly with Light / Dark toggle)
+        // 3. Theme Sync Observer (Instant Smooth Light <-> Dark Morph)
         const themeObserver = new MutationObserver(() => {
             state.targetDarkMix = document.documentElement.classList.contains('dark') ? 1 : 0;
         });
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-        // 4. Listeners
+        // 4. Passive Listeners (Never Blocks Touch Scroll Thread)
         if (!isMobile) {
             window.addEventListener('pointermove', (e) => {
                 state.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -756,10 +778,8 @@
         }
 
         window.addEventListener('scroll', () => {
-            const nextY = window.scrollY || 0;
-            const delta = Math.abs(nextY - state.scrollY);
-            state.scrollY = nextY;
-            state.scrollBoost = Math.min(state.scrollBoost + delta * 0.002, 0.75);
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            state.scrollRatio = Math.min(1, Math.max(0, (window.scrollY || 0) / maxScroll));
         }, { passive: true });
 
         let resizeTimer = null;
@@ -776,13 +796,16 @@
             state.isHidden = document.hidden;
         });
 
-        // 5. Lab Controls
-        window.setSilkStyle = function(style) {
+        // 5. Lab Switcher Controls
+        window.setFluidStyle = function(style) {
+            window.KTUFlow?.haptic?.('select');
             state.style = style;
             canvas.classList.toggle('canvas-hidden', style === 'off');
-            if (style !== 'off') {
-                silkUniforms.uStyle.value = styleMap[style] ?? 0;
-            }
+
+            waveGroup.visible    = style === 'waves';
+            ribbonGroup.visible  = style === 'ribbons';
+            horizonGroup.visible = style === 'horizon';
+
             document.querySelectorAll('.lab-style-btn').forEach(btn => {
                 btn.classList.toggle('lab-btn-active', btn.getAttribute('data-style') === style);
             });
@@ -791,21 +814,23 @@
             }
         };
 
-        window.cycleBlur = function() {
-            state.blurIdx = (state.blurIdx + 1) % blurSteps.length;
-            const step = blurSteps[state.blurIdx];
-            state.targetBlurAmount = step.val;
-            const lbl = document.getElementById('blur-label');
-            if (lbl) lbl.textContent = `Blur: ${step.label}`;
+        window.cycleBlueLevel = function() {
+            window.KTUFlow?.haptic?.('soft');
+            state.blueIdx = (state.blueIdx + 1) % blueLevels.length;
+            const step = blueLevels[state.blueIdx];
+            state.targetBlueLevel = step.val;
+            const lbl = document.getElementById('blue-label');
+            if (lbl) lbl.textContent = `Blue: ${step.label}`;
         };
 
         window.toggleFpsCap = function() {
+            window.KTUFlow?.haptic?.('soft');
             state.fpsCap = state.fpsCap === 0 ? 30 : 0;
             const lbl = document.getElementById('fps-cap-label');
             if (lbl) lbl.textContent = state.fpsCap === 0 ? 'Smooth (Native)' : 'Eco (30 FPS)';
         };
 
-        // 6. Native-Smooth Render Loop
+        // 6. Silky Native-Smooth 3D Render Loop
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let lastFrameMs = performance.now();
         let simTime = 0;
@@ -825,30 +850,42 @@
             const dt = Math.min(Math.max(deltaMs / 1000, 0.001), 0.05);
             lastFrameMs = now;
 
-            state.scrollBoost *= Math.pow(0.08, dt);
             if (!prefersReduced) {
-                simTime += dt * (1.0 + state.scrollBoost * 0.45);
+                simTime += dt;
             }
 
-            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            const targetScroll = state.scrollY / maxScroll;
+            const easeFast = Math.min(1, dt * 6.0);
+            const easeSoft = Math.min(1, dt * 3.2);
 
-            const easeFast = Math.min(1, dt * 6.5);
-            const easeSoft = Math.min(1, dt * 4.5);
+            state.darkMix      += (state.targetDarkMix   - state.darkMix)      * easeFast;
+            state.blueLevel    += (state.targetBlueLevel - state.blueLevel)    * easeFast;
+            state.smoothScroll += (state.scrollRatio     - state.smoothScroll) * easeSoft;
+            state.smoothX      += (state.pointerX        - state.smoothX)      * easeSoft;
+            state.smoothY      += (state.pointerY        - state.smoothY)      * easeSoft;
 
-            state.darkMix      += (state.targetDarkMix    - state.darkMix)      * easeFast;
-            state.blurAmount   += (state.targetBlurAmount - state.blurAmount)   * easeFast;
-            state.smoothScroll += (targetScroll           - state.smoothScroll) * easeSoft;
-            state.smoothX      += (state.pointerX         - state.smoothX)      * easeSoft;
-            state.smoothY      += (state.pointerY         - state.smoothY)      * easeSoft;
+            // Smoothly morph scene clear background (White Majority <-> Deep Midnight)
+            bgCurrent.copy(bgLightColor).lerp(bgDarkColor, state.darkMix);
 
-            silkUniforms.uTime.value    = simTime;
-            silkUniforms.uDarkMix.value = state.darkMix;
-            silkUniforms.uBlur.value    = state.blurAmount;
-            silkUniforms.uScroll.value  = state.smoothScroll;
-            silkUniforms.uMouse.value.set(state.smoothX, state.smoothY);
+            // Gentle, zero-jank 3D camera parallax while scrolling or moving cursor
+            camera.position.x = state.smoothX * 0.32;
+            camera.position.y = (0.38 - state.smoothScroll * 0.95) - state.smoothY * 0.24;
+            camera.lookAt(0, -state.smoothScroll * 0.35, -2.5);
 
-            renderer.render(silkScene, silkCam);
+            // Subtle organic 3D breathing rotation on active group
+            if (waveGroup.visible) {
+                waveGroup.rotation.z = Math.sin(simTime * 0.16) * 0.04;
+            } else if (ribbonGroup.visible) {
+                ribbonGroup.rotation.z = Math.cos(simTime * 0.14) * 0.035;
+            } else if (horizonGroup.visible) {
+                horizonGroup.rotation.y = Math.sin(simTime * 0.12) * 0.05;
+            }
+
+            sharedUniforms.uTime.value      = simTime;
+            sharedUniforms.uDarkMix.value   = state.darkMix;
+            sharedUniforms.uBlueLevel.value = state.blueLevel;
+            sharedUniforms.uPointer.value.set(state.smoothX, state.smoothY);
+
+            renderer.render(scene, camera);
 
             fpsFrames++;
             if (now - fpsWindowStart >= 500) {
