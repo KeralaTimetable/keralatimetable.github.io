@@ -1,0 +1,1139 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Kerala Timetable 2.0 — Powered by Velox Engine &amp; Liquid Glass</title>
+    <meta name="description" content="Introducing Kerala Timetable 2.0 — Powered by Velox Engine and Liquid Glass UI. Rebuilt for 120 FPS fluidity across every KTU tool.">
+    <meta name="theme-color" content="#f5f8ff">
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <!-- Tailwind Local with Safe Script-Injection Fallback -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = { darkMode: 'class' };
+        function loadTailwindFallback() {
+            if (document.getElementById('kt-tw-fallback')) return;
+            const s = document.createElement('script');
+            s.id = 'kt-tw-fallback';
+            s.src = 'https://cdn.tailwindcss.com';
+            s.onload = () => {
+                if (window.tailwind) window.tailwind.config = { darkMode: 'class' };
+            };
+            document.head.appendChild(s);
+        }
+    </script>
+    <script src="/tailwind-local.js" onerror="loadTailwindFallback()"></script>
+
+    <!-- Icons & Official Kerala Timetable Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+        }
+
+        html, body {
+            overflow-x: clip;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f5f8ff;
+            color: #0f172a;
+            min-height: 100vh;
+            transition: background-color 0.35s var(--ease-fluid), color 0.3s ease;
+        }
+
+        html.dark body {
+            background-color: #060913;
+            color: #f1f5f9;
+        }
+
+        .font-mono-code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .editorial-title {
+            letter-spacing: -0.038em;
+        }
+
+        /* ======================================================================
+           AUTHENTIC OPENBLAST LIQUID GLASS SURFACES (4-LAYER SPECULAR RIM)
+           ====================================================================== */
+        .real-glass {
+            background-color: rgba(255, 255, 255, 0.66);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 56%);
+            backdrop-filter: blur(16px) saturate(190%);
+            -webkit-backdrop-filter: blur(16px) saturate(190%);
+            border: none;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff6,
+                inset -1.5px -1.5px 0 -0.5px #fffa,
+                inset 0 0 0 0.5px rgba(15, 23, 42, 0.08),
+                inset 0 0 18px rgba(255, 255, 255, 0.25),
+                0 18px 42px -12px rgba(15, 23, 42, 0.09);
+            transition: transform 0.34s var(--ease-fluid), box-shadow 0.34s var(--ease-fluid), background-color 0.25s ease;
+        }
+
+        @media (hover: hover) {
+            .real-glass-hover:hover {
+                transform: translate3d(0, -4px, 0);
+                background-color: rgba(255, 255, 255, 0.80);
+                box-shadow:
+                    inset 1.5px 1.5px 0 -0.5px #ffffff,
+                    inset -1.5px -1.5px 0 -0.5px #ffffff,
+                    inset 0 0 0 0.5px rgba(79, 70, 229, 0.22),
+                    0 24px 48px -12px rgba(37, 99, 235, 0.14);
+            }
+        }
+
+        html.dark .real-glass {
+            background: linear-gradient(145deg, rgba(16, 23, 42, 0.72) 0%, rgba(9, 13, 26, 0.82) 100%) !important;
+            backdrop-filter: blur(14px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.24),
+                inset -1.5px -1.5px 0 -0.5px rgba(255, 255, 255, 0.09),
+                inset 0 0 16px rgba(255, 255, 255, 0.04),
+                0 22px 48px -12px rgba(0, 0, 0, 0.68) !important;
+        }
+
+        @media (hover: hover) {
+            html.dark .real-glass-hover:hover {
+                background: linear-gradient(145deg, rgba(22, 32, 58, 0.82) 0%, rgba(12, 18, 36, 0.90) 100%) !important;
+                box-shadow:
+                    inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.36),
+                    inset -1.5px -1.5px 0 -0.5px rgba(99, 102, 241, 0.35),
+                    0 26px 54px -12px rgba(0, 0, 0, 0.80) !important;
+            }
+        }
+
+        /* Fallback Liquid Glass Pill (Enhanced automatically when components.js attaches SVG lens) */
+        .v2-pill {
+            background-color: rgba(255, 255, 255, 0.64);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.05) 55%);
+            backdrop-filter: blur(16px) saturate(190%);
+            -webkit-backdrop-filter: blur(16px) saturate(190%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff6,
+                inset -1.5px -1.5px 0 -0.5px #fffa,
+                inset 0 0 0 0.5px rgba(15, 23, 42, 0.09),
+                0 12px 32px -8px rgba(15, 23, 42, 0.10);
+        }
+        html.dark .v2-pill {
+            background-color: rgba(15, 23, 42, 0.62);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 50%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.30),
+                inset -1.5px -1.5px 0 -0.5px rgba(255, 255, 255, 0.12),
+                0 14px 36px -8px rgba(0, 0, 0, 0.65);
+        }
+
+        .inner-glass-tile {
+            background: rgba(248, 250, 252, 0.64);
+            box-shadow:
+                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.92),
+                inset 0 0 0 0.5px rgba(15, 23, 42, 0.07);
+        }
+        html.dark .inner-glass-tile {
+            background: rgba(15, 23, 42, 0.58);
+            box-shadow:
+                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.14),
+                inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+        }
+
+        /* ======================================================================
+           INTERACTIVE LIQUID GLASS OPTICAL LAB (DRAGGABLE REFRACTIVE LENS)
+           ====================================================================== */
+        #optical-stage {
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            background:
+                radial-gradient(circle at 18% 25%, rgba(59, 130, 246, 0.36) 0%, transparent 50%),
+                radial-gradient(circle at 82% 72%, rgba(99, 102, 241, 0.36) 0%, transparent 52%),
+                radial-gradient(circle at 55% 20%, rgba(14, 165, 233, 0.28) 0%, transparent 45%),
+                linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+        }
+        html.dark #optical-stage {
+            background:
+                radial-gradient(circle at 18% 25%, rgba(37, 99, 235, 0.48) 0%, transparent 52%),
+                radial-gradient(circle at 82% 72%, rgba(79, 70, 229, 0.45) 0%, transparent 52%),
+                radial-gradient(circle at 55% 20%, rgba(14, 165, 233, 0.32) 0%, transparent 48%),
+                linear-gradient(135deg, #0b1124 0%, #111936 100%);
+        }
+
+        #draggable-glass-lens {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 176px;
+            height: 62px;
+            border-radius: 9999px;
+            transform: translate3d(-50%, -50%, 0);
+            cursor: grab;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.14) 52%, rgba(255, 255, 255, 0.24) 100%);
+            backdrop-filter: blur(8px) saturate(210%) brightness(1.06);
+            -webkit-backdrop-filter: blur(8px) saturate(210%) brightness(1.06);
+            box-shadow:
+                inset 2px 2px 0 -0.5px rgba(255, 255, 255, 0.96),
+                inset -2px -2px 0 -0.5px rgba(255, 255, 255, 0.55),
+                inset 0 0 18px rgba(255, 255, 255, 0.35),
+                0 18px 36px -8px rgba(15, 23, 42, 0.22);
+            will-change: transform;
+        }
+        #draggable-glass-lens:active {
+            cursor: grabbing;
+        }
+        html.dark #draggable-glass-lens {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(15, 23, 42, 0.34) 55%, rgba(99, 102, 241, 0.18) 100%);
+            box-shadow:
+                inset 2px 2px 0 -0.5px rgba(255, 255, 255, 0.55),
+                inset -2px -2px 0 -0.5px rgba(129, 140, 248, 0.35),
+                inset 0 0 18px rgba(255, 255, 255, 0.08),
+                0 20px 40px -8px rgba(0, 0, 0, 0.65);
+        }
+
+        /* ======================================================================
+           SPRING-SLIDING SEGMENTED CONTROL
+           ====================================================================== */
+        .seg-track {
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .seg-thumb {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 0;
+            border-radius: 9999px;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+            box-shadow:
+                inset 0 1.2px 0 rgba(255, 255, 255, 0.35),
+                0 8px 18px -4px rgba(79, 70, 229, 0.48);
+            will-change: transform, width;
+            transition: transform 0.44s var(--ease-spring), width 0.44s var(--ease-spring);
+        }
+        .seg-thumb.no-anim { transition: none !important; }
+        .seg-btn {
+            position: relative;
+            z-index: 2;
+            transition: color 0.22s ease;
+        }
+        .seg-btn[data-active="true"] {
+            color: #ffffff !important;
+        }
+
+        /* ======================================================================
+           BLUR-TO-CRISP SCROLL REVEAL & TACTILE PRESS
+           ====================================================================== */
+        .reveal {
+            opacity: 0;
+            filter: blur(8px);
+            transform: translate3d(0, 22px, 0) scale(0.99);
+            transition:
+                opacity 0.62s var(--ease-fluid),
+                filter 0.62s var(--ease-fluid),
+                transform 0.68s var(--ease-fluid);
+            transition-delay: var(--d, 0ms);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .ot-press {
+            transition: transform 0.16s var(--ease-fluid), opacity 0.16s ease;
+        }
+        .ot-press:active {
+            transform: scale(0.95);
+            transition-duration: 75ms;
+        }
+
+        /* Animated 120 FPS Sine Wave */
+        @keyframes waveSlide {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(-50%, 0, 0); }
+        }
+        .velox-wave-track {
+            animation: waveSlide 5.5s linear infinite;
+            will-change: transform;
+        }
+
+        /* Isolated Preview Fallback Capsule (Only triggers if components.js isn't loaded) */
+        #fallback-capsule-toast {
+            position: fixed;
+            top: 5.2rem;
+            left: 50%;
+            transform: translate3d(-50%, -14px, 0) scale(0.92);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 95;
+            background: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 18px 38px -10px rgba(15, 23, 42, 0.5);
+            transition: transform 0.42s var(--ease-spring), opacity 0.28s ease;
+        }
+        #fallback-capsule-toast.is-open {
+            transform: translate3d(-50%, 0, 0) scale(1);
+            opacity: 1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
+            .velox-wave-track { animation: none !important; }
+            .seg-thumb { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body class="antialiased flex flex-col relative selection:bg-indigo-600 selection:text-white">
+
+    <!-- REAL KERALA TIMETABLE GLOBAL NAVIGATION & LIVE CAPSULE -->
+    <div id="navigation-container" class="w-full z-50 sticky top-0"></div>
+    <div id="coloros-live-capsule"></div>
+
+    <!-- Fallback Toast (Only used if components.js is unavailable in isolated preview) -->
+    <div id="fallback-capsule-toast" class="px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-2 max-w-[90vw]">
+        <span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-[9px] font-black uppercase tracking-wider">LIVE</span>
+        <span id="fallback-capsule-msg" class="truncate">Kerala Timetable V2.0.0 — Powered by Velox Engine &amp; Liquid Glass!</span>
+    </div>
+
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 relative z-10 space-y-20 sm:space-y-28">
+
+        <!-- ==================================================================
+             HERO SECTION — OFFICIAL ONE-LINE KERALA TIMETABLE 2.0 LOCKUP
+             ================================================================== -->
+        <section class="text-center max-w-4xl mx-auto flex flex-col items-center">
+
+            <!-- Status Pill -->
+            <div id="hero-status-pill" class="reveal glass-pill v2-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-7">
+                <span class="w-2 h-2 rounded-full bg-indigo-600 dark:bg-sky-400 animate-pulse"></span>
+                <span>Flagship Release · V2.0.0</span>
+            </div>
+
+            <!-- Official One-Line Lockup: Transparent K Logo + Kerala Timetable + Close 2.0 (No Pill Ring) -->
+            <div class="reveal flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2.5 whitespace-nowrap mb-6" style="--d: 60ms;">
+                <img src="https://keralatimetable.in/k.png"
+                     alt="Kerala Timetable Logo"
+                     class="kt-brand-logo w-7 h-7 sm:w-11 sm:h-11 object-contain shrink-0"
+                     onerror="this.style.display='none'">
+                <span class="text-[22px] sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                    Kerala <span class="text-indigo-600 dark:text-indigo-400">Timetable</span><span class="ml-1 font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">2.0</span>
+                </span>
+            </div>
+
+            <!-- Grand Editorial Headline -->
+            <h1 class="reveal editorial-title font-black text-slate-900 dark:text-white leading-[1.03] mb-4"
+                style="font-size: clamp(2.65rem, 6.8vw, 5.15rem); --d: 110ms;">
+                Fluidity, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500">Redefined.</span>
+            </h1>
+
+            <p class="reveal text-base sm:text-xl font-bold text-slate-700 dark:text-slate-200 mb-3" style="--d: 160ms;">
+                Powered by <span class="text-indigo-600 dark:text-indigo-400">Velox Engine</span> &amp; <span class="text-blue-600 dark:text-sky-400">Liquid Glass</span>.
+            </p>
+
+            <p class="reveal text-xs sm:text-base font-medium text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed mb-9" style="--d: 200ms;">
+                Rebuilt from the ground up for locked 120 FPS smoothness — uniting real optical refraction, instant prefetching, Live Capsule alerts, Student Accounts, and XP Leaderboards across every KTU tool.
+            </p>
+
+            <!-- Liquid Glass CTA Bar -->
+            <div id="hero-cta-pill" class="reveal glass-pill v2-pill p-2 rounded-[2rem] sm:rounded-full inline-flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto mb-10" style="--d: 240ms;">
+                <a href="#velox-engine"
+                   class="ot-press relative z-10 w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+                    <span>Explore V2.0.0</span>
+                    <i class="fas fa-arrow-down text-xs"></i>
+                </a>
+                <a href="/index.html"
+                   class="ot-press relative z-10 w-full sm:w-auto px-7 py-3 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 text-slate-800 dark:text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-colors">
+                    <span>Launch Dashboard</span>
+                    <i class="fas fa-arrow-right text-xs text-indigo-600 dark:text-sky-400"></i>
+                </a>
+            </div>
+
+            <!-- Floating Liquid Glass Stats Strip -->
+            <div id="hero-stats-pill" class="reveal glass-pill v2-pill rounded-[2rem] md:rounded-full w-full max-w-4xl px-5 py-4 md:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 items-center" style="--d: 280ms;">
+                <div class="relative z-10 flex items-center justify-center md:justify-start gap-2.5">
+                    <span class="w-9 h-9 rounded-full bg-indigo-100/90 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-sm shrink-0">
+                        <i class="fas fa-gauge-high"></i>
+                    </span>
+                    <div class="text-left">
+                        <p class="text-sm font-black text-slate-900 dark:text-white leading-tight">120 FPS</p>
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Fluidity</p>
+                    </div>
+                </div>
+                <div class="relative z-10 flex items-center justify-center md:justify-start gap-2.5">
+                    <span class="w-9 h-9 rounded-full bg-blue-100/90 dark:bg-blue-500/20 text-blue-600 dark:text-sky-300 flex items-center justify-center text-sm shrink-0">
+                        <i class="fas fa-bolt"></i>
+                    </span>
+                    <div class="text-left">
+                        <p class="text-sm font-black text-slate-900 dark:text-white leading-tight">Instant</p>
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Prefetch</p>
+                    </div>
+                </div>
+                <div class="relative z-10 flex items-center justify-center md:justify-start gap-2.5">
+                    <span class="w-9 h-9 rounded-full bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-sm shrink-0">
+                        <i class="fas fa-users"></i>
+                    </span>
+                    <div class="text-left">
+                        <p class="text-sm font-black text-slate-900 dark:text-white leading-tight">2L+ KTU</p>
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Students</p>
+                    </div>
+                </div>
+                <div class="relative z-10 flex items-center justify-center md:justify-start gap-2.5">
+                    <span class="w-9 h-9 rounded-full bg-sky-100/90 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center text-sm shrink-0">
+                        <i class="fas fa-gem"></i>
+                    </span>
+                    <div class="text-left">
+                        <p class="text-sm font-black text-slate-900 dark:text-white leading-tight">Real Optical</p>
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Liquid Glass</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 1 — VELOX ENGINE (CORE ARCHITECTURE BENTO)
+             ================================================================== -->
+        <section id="velox-engine" class="space-y-7">
+            <div class="reveal max-w-2xl">
+                <p class="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">Core Architecture</p>
+                <h2 class="editorial-title text-3xl sm:text-5xl font-black text-slate-900 dark:text-white leading-tight">
+                    Velox Engine.
+                </h2>
+                <p class="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300 mt-2">
+                    Engineered for zero-wait navigation, seamless cross-subdomain sync, and native-grade responsiveness.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+
+                <!-- 1A. Instant Preload & Prefetch (7 cols) -->
+                <article class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-7 flex flex-col justify-between gap-6 overflow-hidden">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-base">
+                                <i class="fas fa-bolt"></i>
+                            </span>
+                            <span class="font-mono-code text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded-full">
+                                ~12ms Cache Hit
+                            </span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+                            Instant Preload &amp; Prefetch
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Predictively prefetches pages the moment your finger touches a link and keeps the entire KTU subject catalog hot in memory for instant PYQ and Notes search.
+                        </p>
+                    </div>
+
+                    <!-- Animated 120 FPS Fluid Wave + Latency Comparison -->
+                    <div class="inner-glass-tile rounded-2xl p-4 space-y-3 overflow-hidden">
+                        <div class="h-10 w-full overflow-hidden relative rounded-xl">
+                            <svg class="velox-wave-track w-[200%] h-full" viewBox="0 0 600 40" preserveAspectRatio="none">
+                                <path d="M0 20 Q 37.5 4, 75 20 T 150 20 T 225 20 T 300 20 T 375 20 T 450 20 T 525 20 T 600 20"
+                                      fill="none" stroke="url(#veloxGrad)" stroke-width="3" stroke-linecap="round"/>
+                                <defs>
+                                    <linearGradient id="veloxGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#4f46e5"/>
+                                        <stop offset="50%" stop-color="#2563eb"/>
+                                        <stop offset="100%" stop-color="#0ea5e9"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-[11px] font-bold">
+                            <div>
+                                <div class="flex justify-between mb-1 text-slate-500 dark:text-slate-400">
+                                    <span>Standard Portal</span>
+                                    <span class="font-mono-code">680ms</span>
+                                </div>
+                                <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                    <div class="h-full w-[85%] rounded-full bg-slate-400/70"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1 text-indigo-600 dark:text-sky-400">
+                                    <span>Velox Prefetch</span>
+                                    <span class="font-mono-code">12ms</span>
+                                </div>
+                                <div class="h-1.5 rounded-full bg-indigo-100 dark:bg-indigo-950 overflow-hidden">
+                                    <div class="h-full w-[16%] rounded-full bg-gradient-to-r from-indigo-600 to-sky-500"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 1B. Live Capsule Interactive Card (5 cols) -->
+                <article class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-5 flex flex-col justify-between gap-6" style="--d: 70ms;">
+                    <div>
+                        <span class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center text-base mb-4">
+                            <i class="fas fa-satellite-dish"></i>
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+                            Live Capsule
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            A dynamic dot-to-pill notification island at the top of your screen for breaking KTU circulars, status feedback, and tap-to-pause news tickers.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="rounded-full bg-slate-900 text-white px-3.5 py-2 flex items-center gap-2 text-[11px] font-bold shadow-md">
+                            <span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-[9px] font-black uppercase">ALERT</span>
+                            <span class="truncate">KTU S2 Exam Circular Published</span>
+                        </div>
+                        <button type="button" id="demo-capsule-btn"
+                                class="ot-press glass-pill v2-pill w-full py-2.5 px-4 rounded-full text-xs font-extrabold text-indigo-700 dark:text-indigo-200 flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-play text-[10px]"></i>
+                            <span>Trigger Live Capsule Now</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- 1C. Cross-Subdomain Continuity (6 cols) -->
+                <article class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-6 flex flex-col justify-between gap-6" style="--d: 40ms;">
+                    <div>
+                        <span class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center text-base mb-4">
+                            <i class="fas fa-link"></i>
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+                            Cross-Subdomain Continuity
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Sign in once and stay synced everywhere — your <span class="font-mono-code text-xs text-indigo-600 dark:text-indigo-400">@username</span>, Dark/Light theme, Branch, and Semester travel seamlessly across subdomains.
+                        </p>
+                    </div>
+
+                    <div class="inner-glass-tile rounded-2xl p-4 flex items-center justify-between gap-2 text-center">
+                        <div class="px-3 py-2 rounded-xl bg-white/85 dark:bg-slate-800/80 text-[11px] font-mono-code font-bold text-slate-800 dark:text-slate-100 shadow-sm truncate">
+                            keralatimetable.in
+                        </div>
+                        <div class="flex items-center gap-1 text-indigo-500 text-xs shrink-0">
+                            <i class="fas fa-arrows-left-right animate-pulse"></i>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-white/85 dark:bg-slate-800/80 text-[11px] font-mono-code font-bold text-indigo-600 dark:text-indigo-300 shadow-sm truncate">
+                            account.keralatimetable.in
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 1D. Tactile Haptics & Battery-Smart Scheduler (6 cols) -->
+                <article class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-6 flex flex-col justify-between gap-6" style="--d: 90ms;">
+                    <div>
+                        <span class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-base mb-4">
+                            <i class="fas fa-hand-pointer"></i>
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+                            Tactile Haptics &amp; Smart Scheduler
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Crisp vibration patterns respond to taps, switches, and XP approvals — while background tabs automatically pause animations to preserve mobile battery.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-haptic="soft" class="js-haptic-demo ot-press glass-pill v2-pill px-4 py-2 rounded-full text-xs font-extrabold text-slate-700 dark:text-slate-200 cursor-pointer">
+                            Soft
+                        </button>
+                        <button type="button" data-haptic="tap" class="js-haptic-demo ot-press glass-pill v2-pill px-4 py-2 rounded-full text-xs font-extrabold text-indigo-700 dark:text-indigo-300 cursor-pointer">
+                            Tap
+                        </button>
+                        <button type="button" data-haptic="success" class="js-haptic-demo ot-press glass-pill v2-pill px-4 py-2 rounded-full text-xs font-extrabold text-emerald-700 dark:text-emerald-300 cursor-pointer">
+                            Success
+                        </button>
+                        <span id="haptic-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 ml-1">Tap to feel</span>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 2 — LIQUID GLASS & FLUIDITY SHOWCASE
+             ================================================================== -->
+        <section class="space-y-7">
+            <div class="reveal max-w-2xl">
+                <p class="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-sky-400 mb-2">Optics &amp; Motion</p>
+                <h2 class="editorial-title text-3xl sm:text-5xl font-black text-slate-900 dark:text-white leading-tight">
+                    Real Liquid Glass.
+                </h2>
+                <p class="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300 mt-2">
+                    4-layer specular rim highlights, half-scale SVG normal-map refraction, and spring-physics controls.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+                <!-- 2A. Interactive Liquid Glass Optical Lab + Spring Segmented Control (8 cols) -->
+                <article class="reveal real-glass rounded-[2rem] p-6 sm:p-8 lg:col-span-8 flex flex-col justify-between gap-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Liquid Glass Optical Lab</h3>
+                            <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">
+                                Drag the glossy glass lens across the fluid canvas to test specular rim refraction.
+                            </p>
+                        </div>
+                        <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-sky-300">
+                            Interactive
+                        </span>
+                    </div>
+
+                    <!-- Draggable Lens Stage -->
+                    <div id="optical-stage" class="h-44 sm:h-52 rounded-3xl flex flex-col items-center justify-center px-6 text-center relative">
+                        <p class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900/80 dark:text-white/85 pointer-events-none select-none">
+                            120 FPS Optical Refraction
+                        </p>
+                        <p class="text-xs sm:text-sm font-bold text-indigo-700/75 dark:text-sky-300/80 mt-1 pointer-events-none select-none">
+                            Velox Engine · Specular Rim Depth
+                        </p>
+
+                        <div id="draggable-glass-lens" class="flex items-center justify-center gap-2 text-slate-900 dark:text-white font-extrabold text-xs">
+                            <i class="fas fa-arrows-up-down-left-right text-[10px] text-indigo-600 dark:text-sky-300"></i>
+                            <span>Drag Glass Lens</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Spring-Sliding Segmented Pill -->
+                    <div class="space-y-2.5">
+                        <div id="lab-seg-track" class="glass-pill v2-pill seg-track rounded-full p-1.5 grid grid-cols-3" role="tablist" aria-label="Spring segmented demo">
+                            <div id="lab-seg-thumb" class="seg-thumb no-anim" aria-hidden="true"></div>
+                            <button type="button" role="tab" data-period="weekly" data-active="true" class="seg-btn py-2 px-3 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300 cursor-pointer">
+                                Weekly
+                            </button>
+                            <button type="button" role="tab" data-period="monthly" data-active="false" class="seg-btn py-2 px-3 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300 cursor-pointer">
+                                Monthly
+                            </button>
+                            <button type="button" role="tab" data-period="lifetime" data-active="false" class="seg-btn py-2 px-3 rounded-full text-xs font-extrabold text-slate-600 dark:text-slate-300 cursor-pointer">
+                                Lifetime
+                            </button>
+                        </div>
+                        <p id="lab-seg-note" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-2">
+                            Spring-physics pill glides with overshoot damping — identical to your Live Leaderboard.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 2B. Adaptive Light & Obsidian Dark Theme Card (4 cols) -->
+                <article class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 lg:col-span-4 flex flex-col justify-between gap-6" style="--d: 80ms;">
+                    <div>
+                        <span class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-indigo-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center text-base mb-4">
+                            <i class="fas fa-circle-half-stroke"></i>
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+                            Airy Light &amp; Obsidian Dark
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Crisp white-majority clarity by day, luminous sapphire obsidian by night — with automatic K logo swap and synced browser status bars.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5 text-center text-[11px] font-extrabold">
+                            <div class="rounded-2xl p-3 bg-[#f5f8ff] text-slate-800 border border-slate-200/80 shadow-sm">
+                                <i class="fas fa-sun text-amber-500 mb-1 block"></i>
+                                Light
+                            </div>
+                            <div class="rounded-2xl p-3 bg-[#060913] text-white border border-white/15 shadow-sm">
+                                <i class="fas fa-moon text-sky-400 mb-1 block"></i>
+                                Obsidian
+                            </div>
+                        </div>
+                        <button type="button" id="demo-theme-btn"
+                                class="ot-press glass-pill v2-pill w-full py-2.5 px-4 rounded-full text-xs font-extrabold text-slate-800 dark:text-white flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-adjust text-indigo-600 dark:text-sky-400"></i>
+                            <span id="demo-theme-label">Preview Obsidian Dark</span>
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 3 — STUDENT ECOSYSTEM & GAMIFICATION BENTO
+             ================================================================== -->
+        <section class="space-y-7">
+            <div class="reveal max-w-2xl">
+                <p class="text-xs font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">Ecosystem &amp; Gamification</p>
+                <h2 class="editorial-title text-3xl sm:text-5xl font-black text-slate-900 dark:text-white leading-tight">
+                    Built for KTU Students.
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+
+                <!-- 3A. Student Accounts & Interactive Avatar Studio (7 cols) -->
+                <article class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-7 flex flex-col justify-between gap-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="max-w-md">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Private Identity</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 mb-2">
+                                Student Accounts &amp; Avatar Studio
+                            </h3>
+                            <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Claim your <span class="font-mono-code text-xs">@username</span>, style a custom illustrated or monogram avatar, and share your read-only profile — zero personal Google photos exposed.
+                            </p>
+                        </div>
+                        <a href="https://account.keralatimetable.in/" class="ot-press inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">
+                            <span>Open Account</span>
+                            <i class="fas fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    <!-- Live DiceBear Avatar Studio Widget -->
+                    <div class="inner-glass-tile rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div id="av-box" class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center shadow-md shrink-0 transition-all duration-300"
+                                 style="background: linear-gradient(135deg, #4f46e5, #2563eb);">
+                                <img id="av-img" src="https://api.dicebear.com/9.x/notionists/svg?seed=arjun&backgroundType=solid&backgroundColor=transparent" alt="Avatar preview" class="w-full h-full object-cover">
+                                <span id="av-mono" class="hidden text-white font-black text-base">KT</span>
+                            </div>
+                            <div>
+                                <p id="av-handle" class="text-sm font-black text-slate-900 dark:text-white">@arjun</p>
+                                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">S4 · CSE · Public Profile</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" data-style="notionists" data-seed="arjun" data-handle="@arjun" class="js-av-style ot-press px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[10px] font-extrabold cursor-pointer">Notionists</button>
+                            <button type="button" data-style="lorelei" data-seed="meera" data-handle="@meera" class="js-av-style ot-press px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold cursor-pointer">Lorelei</button>
+                            <button type="button" data-style="adventurer" data-seed="rohan" data-handle="@rohan" class="js-av-style ot-press px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold cursor-pointer">Adventurer</button>
+                            <button type="button" data-style="monogram" data-seed="KT" data-handle="@student" class="js-av-style ot-press px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold cursor-pointer">Monogram</button>
+
+                            <span class="w-px h-4 bg-slate-300 dark:bg-white/15 mx-0.5"></span>
+
+                            <button type="button" data-bg="linear-gradient(135deg, #4f46e5, #2563eb)" aria-label="Indigo backdrop" class="js-av-bg ot-press w-5 h-5 rounded-full ring-2 ring-indigo-600 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 cursor-pointer" style="background: linear-gradient(135deg, #4f46e5, #2563eb);"></button>
+                            <button type="button" data-bg="linear-gradient(135deg, #0284c7, #06b6d4)" aria-label="Ocean backdrop" class="js-av-bg ot-press w-5 h-5 rounded-full cursor-pointer" style="background: linear-gradient(135deg, #0284c7, #06b6d4);"></button>
+                            <button type="button" data-bg="linear-gradient(135deg, #059669, #14b8a6)" aria-label="Emerald backdrop" class="js-av-bg ot-press w-5 h-5 rounded-full cursor-pointer" style="background: linear-gradient(135deg, #059669, #14b8a6);"></button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 3B. Live XP & Leaderboards (5 cols) -->
+                <a href="/leaderboard.html" class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-5 flex flex-col justify-between gap-6 group" style="--d: 70ms;">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Live Rankings</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 mb-2">
+                            XP &amp; Leaderboards
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Weekly, Monthly, and Lifetime rankings with auto Daily Visit XP and tappable student profiles.
+                        </p>
+                    </div>
+
+                    <!-- Mini Top 3 Podium -->
+                    <div class="grid grid-cols-3 gap-2 items-end text-center">
+                        <div class="inner-glass-tile rounded-2xl p-2.5">
+                            <span class="text-[10px] font-black text-slate-500">#2</span>
+                            <p class="text-[11px] font-extrabold text-slate-800 dark:text-white truncate mt-0.5">@meera</p>
+                            <span class="text-[10px] font-mono-code font-bold text-indigo-600 dark:text-indigo-400">420 XP</span>
+                        </div>
+                        <div class="rounded-2xl p-3 bg-gradient-to-b from-amber-100/90 to-white/80 dark:from-amber-500/25 dark:to-slate-900/70 border border-amber-300/60 shadow-sm">
+                            <i class="fas fa-crown text-amber-500 text-xs block mb-0.5"></i>
+                            <p class="text-xs font-black text-slate-900 dark:text-white truncate">@arjun</p>
+                            <span class="text-[10px] font-mono-code font-black text-amber-700 dark:text-amber-300">680 XP</span>
+                        </div>
+                        <div class="inner-glass-tile rounded-2xl p-2.5">
+                            <span class="text-[10px] font-black text-orange-600">#3</span>
+                            <p class="text-[11px] font-extrabold text-slate-800 dark:text-white truncate mt-0.5">@rohan</p>
+                            <span class="text-[10px] font-mono-code font-bold text-indigo-600 dark:text-indigo-400">350 XP</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 3C. Upload Notes (+50 XP) (6 cols) -->
+                <a href="/upload-notes/" class="reveal real-glass real-glass-hover rounded-[2rem] p-6 sm:p-8 md:col-span-6 flex flex-col justify-between gap-6 group" style="--d: 40ms;">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Community Library</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 mb-2">
+                            Upload Notes (+50 XP)
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Share clean, watermark-free handwritten or printed PDFs, track review status live, and automatically climb the Top Contributors Hall of Fame.
+                        </p>
+                    </div>
+
+                    <div class="inner-glass-tile rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-[11px] font-extrabold">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-100/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">Under Review</span>
+                        <i class="fas fa-arrow-right text-slate-400 text-[10px]"></i>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Approved · +50 XP</span>
+                    </div>
+                </a>
+
+                <!-- 3D. Activity Points, Events & PYQ Suite (6 cols) -->
+                <article class="reveal real-glass rounded-[2rem] p-6 sm:p-8 md:col-span-6 flex flex-col justify-between gap-5" style="--d: 90ms;">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">Upgraded Student Suite</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 mb-2">
+                            Activity Points, Events &amp; PYQs
+                        </h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Every core KTU tool upgraded for speed, dark-mode parity, and mobile ease.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <a href="/activitypoints.html" class="ot-press inner-glass-tile rounded-2xl p-3.5 flex flex-col gap-1.5 hover:ring-1 hover:ring-indigo-400/50 transition">
+                            <i class="fas fa-award text-cyan-600 dark:text-cyan-400 text-base"></i>
+                            <span class="text-xs font-extrabold text-slate-900 dark:text-white">Activity Points</span>
+                            <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">2024 &amp; 2019 Schemes</span>
+                        </a>
+                        <a href="/events/" class="ot-press inner-glass-tile rounded-2xl p-3.5 flex flex-col gap-1.5 hover:ring-1 hover:ring-indigo-400/50 transition">
+                            <i class="fas fa-calendar-check text-indigo-600 dark:text-indigo-400 text-base"></i>
+                            <span class="text-xs font-extrabold text-slate-900 dark:text-white">Events &amp; Quizzes</span>
+                            <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Fests &amp; Tournaments</span>
+                        </a>
+                        <a href="/pyq/" class="ot-press inner-glass-tile rounded-2xl p-3.5 flex flex-col gap-1.5 hover:ring-1 hover:ring-indigo-400/50 transition">
+                            <i class="fas fa-file-pdf text-rose-500 text-base"></i>
+                            <span class="text-xs font-extrabold text-slate-900 dark:text-white">PYQ 1-PDF Hub</span>
+                            <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Search &amp; Merge</span>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             CLOSING FLAGSHIP BANNER — OFFICIAL ONE-LINE BRANDING LOCKUP
+             ================================================================== -->
+        <section class="reveal text-center">
+            <div class="real-glass rounded-[2.5rem] px-6 py-12 sm:px-12 sm:py-16 flex flex-col items-center">
+                <div class="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap mb-5">
+                    <img src="https://keralatimetable.in/k.png" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 sm:w-8 sm:h-8 object-contain shrink-0"
+                         onerror="this.style.display='none'">
+                    <span class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                        Kerala <span class="text-indigo-600 dark:text-indigo-400">Timetable</span><span class="ml-1 font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">2.0</span>
+                    </span>
+                </div>
+
+                <h2 class="editorial-title text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mb-3">
+                    Experience 2.0 Today.
+                </h2>
+                <p class="text-xs sm:text-base font-medium text-slate-600 dark:text-slate-300 max-w-lg mx-auto mb-8">
+                    Powered by Velox Engine &amp; Liquid Glass. Jump into the dashboard or claim your student <span class="font-mono-code text-xs">@username</span>.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+                    <a href="/index.html" class="ot-press w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+                        <span>Launch Dashboard</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                    <a href="https://account.keralatimetable.in/" class="ot-press w-full sm:w-auto px-7 py-3.5 rounded-full glass-pill v2-pill text-slate-800 dark:text-white text-sm font-extrabold flex items-center justify-center gap-2">
+                        <i class="fas fa-user-circle text-indigo-600 dark:text-indigo-400"></i>
+                        <span>Claim @username</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- LIQUID GLASS FOOTER PILL WITH OFFICIAL ONE-LINE K LOGO + KERALA TIMETABLE 2.0 -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-8 relative z-10">
+        <div id="v2-footer-pill" class="glass-pill v2-pill rounded-[1.75rem] md:rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="relative z-10 flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
+                <img src="https://keralatimetable.in/k.png" alt="Kerala Timetable Logo" class="kt-brand-logo w-5 h-5 object-contain shrink-0" onerror="this.style.display='none'">
+                <span class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                    Kerala <span class="text-indigo-600 dark:text-indigo-400">Timetable</span><span class="ml-1 font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">2.0</span>
+                </span>
+            </div>
+            <div class="relative z-10 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-bold">
+                <a href="/status.html" class="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Status</a>
+                <a href="/about.html" class="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">About</a>
+                <a href="/index.html" class="ot-press text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                    Dashboard <i class="fas fa-chevron-right text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- REAL GLOBAL COMPONENTS LOADER (MOUNTS GLOBAL VELOX FLUID BG + HEADER + CAPSULE) -->
+    <script src="/components.js?v=26" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=26';"></script>
+    <script>
+        (function initRealSiteChrome() {
+            const LIGHT_LOGO = 'https://keralatimetable.in/k.png';
+            const DARK_LOGO  = 'https://keralatimetable.in/assets/k-logo-darktheme.png';
+
+            function syncBrandLogos() {
+                const isDark = document.documentElement.classList.contains('dark');
+                const target = isDark ? DARK_LOGO : LIGHT_LOGO;
+                document.querySelectorAll('.kt-brand-logo').forEach(img => {
+                    if (img.getAttribute('src') !== target) img.setAttribute('src', target);
+                });
+                const themeLbl = document.getElementById('demo-theme-label');
+                if (themeLbl) themeLbl.textContent = isDark ? 'Switch to Airy Light' : 'Preview Obsidian Dark';
+            }
+
+            function attachPills() {
+                if (!window.KTULiquidGlass?.attachLiquidPill) return;
+                ['hero-status-pill', 'hero-cta-pill', 'hero-stats-pill', 'lab-seg-track', 'demo-capsule-btn', 'v2-footer-pill']
+                    .forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) window.KTULiquidGlass.attachLiquidPill(el, 18, 20);
+                    });
+            }
+
+            function renderFallbackHeaderIfNeeded() {
+                const nav = document.getElementById('navigation-container');
+                if (!nav || nav.children.length > 0) return;
+
+                const isDarkNow = document.documentElement.classList.contains('dark');
+                nav.style.padding = '8px 12px 0 12px';
+                nav.innerHTML = `
+                    <header class="v2-pill max-w-6xl mx-auto rounded-[20px] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                        <a href="/index.html" class="flex items-center gap-2 min-w-0">
+                            <img src="${isDarkNow ? DARK_LOGO : LIGHT_LOGO}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 object-contain shrink-0" onerror="this.style.display='none'">
+                            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap">
+                                Kerala <span class="text-indigo-600 dark:text-indigo-400">Timetable</span>
+                            </span>
+                        </a>
+                        <button type="button" id="fallback-theme-btn" aria-label="Toggle Theme"
+                                class="ot-press w-9 h-9 rounded-full bg-white/80 dark:bg-white/10 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-white/15 flex items-center justify-center cursor-pointer">
+                            <i class="fas ${isDarkNow ? 'fa-sun text-amber-400' : 'fa-moon text-slate-700'} text-xs"></i>
+                        </button>
+                    </header>
+                `;
+
+                document.getElementById('fallback-theme-btn')?.addEventListener('click', () => {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    const icon = document.querySelector('#fallback-theme-btn i');
+                    if (icon) icon.className = isDark ? 'fas fa-sun text-xs text-amber-400' : 'fas fa-moon text-xs text-slate-700';
+                    syncBrandLogos();
+                });
+            }
+
+            function boot() {
+                if (typeof loadNavigation === 'function') {
+                    loadNavigation('home', '', false);
+                    attachPills();
+                } else {
+                    setTimeout(() => {
+                        if (typeof loadNavigation === 'function') {
+                            loadNavigation('home', '', false);
+                            attachPills();
+                        } else {
+                            renderFallbackHeaderIfNeeded();
+                        }
+                    }, 350);
+                }
+                syncBrandLogos();
+            }
+
+            new MutationObserver(syncBrandLogos).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('ktu:theme-changed', syncBrandLogos);
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+            else boot();
+        })();
+    </script>
+
+    <!-- PAGE INTERACTIONS (DRAGGABLE GLASS LENS, SPRING PILL, HAPTICS, AVATAR STUDIO, SCROLL REVEAL) -->
+    <script>
+        (function () {
+            'use strict';
+
+            const haptic = (type = 'tap') => {
+                try {
+                    if (typeof window.KTUFlow?.haptic === 'function') {
+                        window.KTUFlow.haptic(type);
+                        return;
+                    }
+                    const map = { soft: 4, tap: 8, select: 10, success: [10, 26, 14] };
+                    navigator.vibrate?.(map[type] || 8);
+                } catch (_) {}
+            };
+
+            // 1. Scroll Reveal
+            const revealObs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    revealObs.unobserve(entry.target);
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+            // 2. Live Capsule Demo
+            let fbTimer = null;
+            document.getElementById('demo-capsule-btn')?.addEventListener('click', () => {
+                haptic('select');
+                const msg = 'Kerala Timetable V2.0.0 — Powered by Velox Engine & Liquid Glass!';
+                if (typeof window.KTUFlow?.capsule === 'function') {
+                    window.KTUFlow.capsule('alert', msg, '/v2/');
+                } else {
+                    const toast = document.getElementById('fallback-capsule-toast');
+                    const txt = document.getElementById('fallback-capsule-msg');
+                    if (!toast) return;
+                    if (txt) txt.textContent = msg;
+                    clearTimeout(fbTimer);
+                    toast.classList.add('is-open');
+                    fbTimer = setTimeout(() => toast.classList.remove('is-open'), 3200);
+                }
+            });
+
+            // 3. Haptics Demo Buttons
+            const hapticStatus = document.getElementById('haptic-status');
+            document.querySelectorAll('.js-haptic-demo').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const kind = btn.dataset.haptic || 'tap';
+                    haptic(kind);
+                    if (hapticStatus) hapticStatus.textContent = `Triggered: ${kind}`;
+                });
+            });
+
+            // 4. Theme Preview Toggle
+            document.getElementById('demo-theme-btn')?.addEventListener('click', () => {
+                haptic('select');
+                const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+                if (typeof window.KTUFlow?.setTheme === 'function') {
+                    window.KTUFlow.setTheme(next);
+                } else {
+                    document.documentElement.classList.toggle('dark', next === 'dark');
+                }
+            });
+
+            // 5. Draggable Liquid Glass Lens Playground
+            const stage = document.getElementById('optical-stage');
+            const lens = document.getElementById('draggable-glass-lens');
+            if (stage && lens) {
+                let dragging = false;
+                let offsetX = 0, offsetY = 0;
+
+                const moveLens = (clientX, clientY) => {
+                    const rect = stage.getBoundingClientRect();
+                    const halfW = lens.offsetWidth / 2;
+                    const halfH = lens.offsetHeight / 2;
+                    const x = Math.max(halfW + 8, Math.min(rect.width - halfW - 8, clientX - rect.left - offsetX));
+                    const y = Math.max(halfH + 8, Math.min(rect.height - halfH - 8, clientY - rect.top - offsetY));
+                    lens.style.left = `${x}px`;
+                    lens.style.top = `${y}px`;
+                };
+
+                lens.addEventListener('pointerdown', (e) => {
+                    dragging = true;
+                    haptic('soft');
+                    const lensRect = lens.getBoundingClientRect();
+                    offsetX = e.clientX - (lensRect.left + lensRect.width / 2);
+                    offsetY = e.clientY - (lensRect.top + lensRect.height / 2);
+                    try { lens.setPointerCapture(e.pointerId); } catch (_) {}
+                });
+
+                lens.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    moveLens(e.clientX, e.clientY);
+                });
+
+                const stopDrag = () => { dragging = false; };
+                lens.addEventListener('pointerup', stopDrag);
+                lens.addEventListener('pointercancel', stopDrag);
+            }
+
+            // 6. Spring-Sliding Segmented Pill
+            const segTrack = document.getElementById('lab-seg-track');
+            const segThumb = document.getElementById('lab-seg-thumb');
+            const segBtns = Array.from(document.querySelectorAll('#lab-seg-track .seg-btn'));
+            const segNote = document.getElementById('lab-seg-note');
+
+            const SEG_NOTES = {
+                weekly: 'Spring-physics pill glides with overshoot damping — identical to your Live Leaderboard.',
+                monthly: 'Monthly race resets automatically on the 1st of every month in IST.',
+                lifetime: 'All-Time Hall of Fame synced live across Firebase RTDB.'
+            };
+
+            function snapThumb(btn, animate = true) {
+                if (!btn || !segThumb) return;
+                if (!animate) segThumb.classList.add('no-anim');
+                segThumb.style.width = `${btn.offsetWidth}px`;
+                segThumb.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
+                if (!animate) {
+                    void segThumb.offsetWidth;
+                    segThumb.classList.remove('no-anim');
+                }
+            }
+
+            segBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    haptic('select');
+                    segBtns.forEach(b => {
+                        const active = b === btn;
+                        b.dataset.active = String(active);
+                        b.setAttribute('aria-selected', String(active));
+                    });
+                    snapThumb(btn, true);
+                    if (segNote) segNote.textContent = SEG_NOTES[btn.dataset.period] || '';
+                });
+            });
+
+            requestAnimationFrame(() => snapThumb(segBtns[0], false));
+            if (segTrack) {
+                new ResizeObserver(() => {
+                    const active = segBtns.find(b => b.dataset.active === 'true') || segBtns[0];
+                    snapThumb(active, false);
+                }).observe(segTrack);
+            }
+
+            // 7. Interactive Avatar Studio Switcher
+            const avBox = document.getElementById('av-box');
+            const avImg = document.getElementById('av-img');
+            const avMono = document.getElementById('av-mono');
+            const avHandle = document.getElementById('av-handle');
+
+            document.querySelectorAll('.js-av-style').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    haptic('soft');
+                    const style = btn.dataset.style;
+                    const seed = btn.dataset.seed;
+                    const handle = btn.dataset.handle;
+
+                    document.querySelectorAll('.js-av-style').forEach(b => {
+                        const active = b === btn;
+                        b.className = active
+                            ? 'js-av-style ot-press px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[10px] font-extrabold cursor-pointer'
+                            : 'js-av-style ot-press px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold cursor-pointer';
+                    });
+
+                    if (style === 'monogram') {
+                        avImg.classList.add('hidden');
+                        avMono.classList.remove('hidden');
+                        avMono.textContent = seed;
+                    } else {
+                        avMono.classList.add('hidden');
+                        avImg.classList.remove('hidden');
+                        avImg.src = `https://api.dicebear.com/9.x/${encodeURIComponent(style)}/svg?seed=${encodeURIComponent(seed)}&backgroundType=solid&backgroundColor=transparent`;
+                    }
+                    if (avHandle) avHandle.textContent = handle;
+                });
+            });
+
+            document.querySelectorAll('.js-av-bg').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    haptic('soft');
+                    if (avBox) avBox.style.background = btn.dataset.bg;
+                    document.querySelectorAll('.js-av-bg').forEach(b => {
+                        const active = b === btn;
+                        b.classList.toggle('ring-2', active);
+                        b.classList.toggle('ring-indigo-600', active);
+                        b.classList.toggle('ring-offset-2', active);
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
