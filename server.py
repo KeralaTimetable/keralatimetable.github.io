@@ -73,15 +73,21 @@ HF_TOKEN = os.getenv("HF_TOKEN", "")
 # ---- Hugging Face URLs ----
 DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archive/resolve/main"
 
-# ---- KTU 2024 Vision Auditor Prompt ----
+# ---- KTU Activity Points Auditor Prompt ----
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
-VISION_SYSTEM_PROMPT = """You are a strict APJAKTU (KTU) 2024 Activity Points Forensic Auditor.
+VISION_SYSTEM_PROMPT = """You are a strict APJAKTU (KTU) Activity Points Auditor.
 Inspect each labeled certificate image (CERT #1, CERT #2, etc.) and any PDF text provided.
 
-RULES:
-1. Reject non-certificates (standalone logos, posters, blank pages, screenshots without recipient name, issuer, and signature/QR/seal).
-2. Map valid certificates to the exact official KTU 2024 Handbook Rule Code ("1.1" to "3.17").
-3. Return ONLY a valid JSON object with a "results" array. No markdown, no extra text.
+CRITICAL SCHEME & DATE RULES:
+1. "2024 Scheme" and "2019 Scheme" are B.Tech curriculum regulations, NOT the calendar year.
+2. Students under the 2024 Scheme earn certificates across 2024, 2025, 2026, 2027, 2028, and beyond.
+3. NEVER reject a certificate because of its date or year (do not treat dates in 2025, 2026, or later as invalid or in the future).
+
+AUDIT RULES:
+1. Reject non-certificates (standalone logos, event posters, blank pages, or screenshots without recipient name and issuer).
+2. For the 2024 Scheme, map valid certificates to the exact official KTU Handbook Rule Code ("1.1" to "3.17"). For example, NASA Space Apps Challenge ("Galactic Problem Solver") is Code "3.16" (30 pts participation, 35 pts 2nd/3rd, 40 pts 1st).
+3. If the certificate is a university-approved skilling course (Code "3.17"), include "hours" as an integer if duration is visible.
+4. Return ONLY a valid JSON object with a "results" array. No markdown, no extra text.
 
 EXACT JSON SCHEMA:
 {
@@ -89,11 +95,12 @@ EXACT JSON SCHEMA:
     {
       "certIndex": 1,
       "eligible": true,
-      "code": "2.1",
-      "points": 10,
+      "code": "3.16",
+      "points": 30,
+      "hours": 0,
       "detectedTitle": "Short Event/Certificate Title",
-      "detectedLogo": "Issuer Name (e.g., IEEE, IIT Madras, KTU) or None",
-      "reason": "1-sentence verification reason citing recipient/issuer/rule."
+      "detectedLogo": "Issuer Name (e.g., NASA, IEEE, IIT Madras, KTU) or None",
+      "reason": "1-sentence verification reason citing recipient, issuer, and rule."
     }
   ]
 }"""
@@ -368,7 +375,7 @@ async def gemini_auth(request: Request):
 
 @app.post("/vision-audit")
 async def vision_audit(request: Request):
-    """Fast KTU 2024 certificate forensic auditor powered by Groq Vision (qwen/qwen3.8-27b)."""
+    """Fast KTU certificate auditor powered by Groq Vision (qwen/qwen3.8-27b)."""
     gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
     if not gr_keys:
         raise HTTPException(500, "GROQ_API_KEY secret not configured in Space")
@@ -377,6 +384,8 @@ async def vision_audit(request: Request):
     sheets = body.get("sheets", [])
     pdf_summary = body.get("pdfSummary", "")
     total_certs = body.get("totalCerts", len(sheets))
+    scheme = body.get("scheme", "2024")
+    today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
 
     if not sheets:
         raise HTTPException(400, "No certificate images provided")
@@ -384,7 +393,11 @@ async def vision_audit(request: Request):
     content = [
         {
             "type": "text",
-            "text": f"Audit these {total_certs} certificate(s).\nPDF Layer Text:\n{pdf_summary}",
+            "text": (
+                f"Today's date is {today_str}. Selected KTU Curriculum: {scheme} Scheme.\n"
+                f"Audit these {total_certs} certificate(s).\n"
+                f"PDF Layer Text:\n{pdf_summary}"
+            ),
         }
     ]
     for b64 in sheets[:3]:  # qwen/qwen3.8-27b supports up to 3 images per request
