@@ -110,14 +110,58 @@
         }
         .animate-fade-up { animation: fadeUpEntry 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-        /* Segmented Tab Pills */
-        .lb-tab { transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
+        /* ========================================================= */
+        /* APPLE iOS SMOOTH SPRING SLIDING SEGMENTED CONTROL         */
+        /* ========================================================= */
+        #lb-tabs-bar {
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #lb-tab-indicator {
+            position: absolute;
+            top: 6px;
+            bottom: 6px;
+            left: 0;
+            border-radius: 1.1rem;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            box-shadow:
+                inset 0 1.2px 0.5px rgba(255, 255, 255, 0.36),
+                inset 0 -1px 0.5px rgba(0, 0, 0, 0.12),
+                0 8px 20px -5px rgba(79, 70, 229, 0.55);
+            will-change: transform, width;
+            transition:
+                transform 0.44s cubic-bezier(0.22, 1.15, 0.36, 1),
+                width 0.44s cubic-bezier(0.22, 1.15, 0.36, 1);
+        }
+
+        #lb-tab-indicator.is-dragging {
+            transition: transform 0.06s linear, width 0.16s ease;
+        }
+        #lb-tab-indicator.no-anim {
+            transition: none !important;
+        }
+
+        .lb-tab {
+            position: relative;
+            z-index: 3;
+            background: transparent !important;
+            transition: color 0.24s ease, transform 0.14s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
         .lb-tab:active { transform: scale(0.96); }
         html body .lb-tab[data-active="true"],
         html.dark body .lb-tab[data-active="true"] {
-            background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
             color: #ffffff !important;
-            box-shadow: 0 8px 18px -5px rgba(79, 70, 229, 0.5) !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #lb-tab-indicator { transition: none !important; }
         }
 
         /* Avatar Box */
@@ -207,18 +251,19 @@
             </p>
         </section>
 
-        <!-- Liquid Glass Period Switcher + Reset Countdown -->
+        <!-- Apple-Style Sliding Pill Period Switcher + Reset Countdown -->
         <section class="animate-fade-up space-y-2.5">
-            <div id="lb-tabs-bar" class="glass-pill rounded-[1.5rem] p-1.5 grid grid-cols-3 gap-1.5">
-                <button type="button" data-period="weekly" data-active="true" class="lb-tab py-2.5 px-3 rounded-[1.1rem] text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+            <div id="lb-tabs-bar" class="glass-pill rounded-[1.5rem] p-1.5 grid grid-cols-3 gap-1.5" role="tablist" aria-label="Leaderboard timeframe">
+                <div id="lb-tab-indicator" class="no-anim" aria-hidden="true"></div>
+                <button type="button" role="tab" aria-selected="true" data-period="weekly" data-active="true" class="lb-tab py-2.5 px-3 rounded-[1.1rem] text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fas fa-bolt text-[11px]"></i>
                     <span>Weekly</span>
                 </button>
-                <button type="button" data-period="monthly" data-active="false" class="lb-tab py-2.5 px-3 rounded-[1.1rem] text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+                <button type="button" role="tab" aria-selected="false" data-period="monthly" data-active="false" class="lb-tab py-2.5 px-3 rounded-[1.1rem] text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fas fa-calendar-alt text-[11px]"></i>
                     <span>Monthly</span>
                 </button>
-                <button type="button" data-period="lifetime" data-active="false" class="lb-tab py-2.5 px-3 rounded-[1.1rem] text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+                <button type="button" role="tab" aria-selected="false" data-period="lifetime" data-active="false" class="lb-tab py-2.5 px-3 rounded-[1.1rem] text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fas fa-crown text-[11px]"></i>
                     <span>Lifetime</span>
                 </button>
@@ -561,7 +606,7 @@
         window.LiquidGlass.attach(document.getElementById('lb-tabs-bar'),  { bevel: 20, depth: 20, chromatic: false });
     </script>
 
-    <!-- Live Firebase RTDB Leaderboard + Profile Redirects + Haptics Controller -->
+    <!-- Live Firebase RTDB Leaderboard + Profile Redirects + Sliding Pill + Haptics Controller -->
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getDatabase, ref, query, orderByChild, limitToLast, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -663,7 +708,6 @@
 
             window.LiquidGlass?.attach(pinnedUserCard, { bevel: 22, depth: 22, chromatic: false });
 
-            // Tapping the pinned rank pill scrolls smoothly to your row with haptics
             const jumpToMyRow = () => {
                 const myRow = document.getElementById("lb-row-current-user");
                 if (myRow) {
@@ -942,16 +986,125 @@
             }
         }
 
-        // Tab Switching with Haptics
-        document.querySelectorAll(".lb-tab").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const period = btn.dataset.period;
-                if (period === activePeriod) return;
-                triggerHaptic("select");
-                document.querySelectorAll(".lb-tab").forEach(b => b.dataset.active = String(b === btn));
+        // ======================================================================
+        // APPLE iOS SPRING SLIDING PILL + TOUCH SCRUBBING CONTROLLER
+        // ======================================================================
+        const tabsBar = document.getElementById("lb-tabs-bar");
+        const tabIndicator = document.getElementById("lb-tab-indicator");
+        const tabBtns = Array.from(document.querySelectorAll(".lb-tab"));
+
+        function positionIndicator(btn, animate = true) {
+            if (!btn || !tabIndicator) return;
+            if (!animate) tabIndicator.classList.add("no-anim");
+            tabIndicator.style.width = `${btn.offsetWidth}px`;
+            tabIndicator.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
+            if (!animate) {
+                void tabIndicator.offsetWidth;
+                tabIndicator.classList.remove("no-anim");
+            }
+        }
+
+        function setActiveTab(btn, shouldSubscribe = true) {
+            if (!btn) return;
+            const period = btn.dataset.period;
+            tabBtns.forEach(b => {
+                const isCurrent = b === btn;
+                b.dataset.active = String(isCurrent);
+                b.setAttribute("aria-selected", String(isCurrent));
+            });
+            positionIndicator(btn, true);
+            if (shouldSubscribe && period !== activePeriod) {
                 subscribeToLeaderboard(period);
+            }
+        }
+
+        // Initial snap without jump + keep aligned on resize
+        requestAnimationFrame(() => {
+            const initialBtn = tabBtns.find(b => b.dataset.active === "true") || tabBtns[0];
+            positionIndicator(initialBtn, false);
+        });
+        new ResizeObserver(() => {
+            const curBtn = tabBtns.find(b => b.dataset.active === "true") || tabBtns[0];
+            positionIndicator(curBtn, false);
+        }).observe(tabsBar);
+
+        // Tap switching
+        let suppressNextClick = false;
+        tabBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (suppressNextClick) {
+                    suppressNextClick = false;
+                    return;
+                }
+                if (btn.dataset.period === activePeriod) return;
+                triggerHaptic("select");
+                setActiveTab(btn, true);
             });
         });
+
+        // iOS-style touch/pointer scrubbing across segments
+        let dragState = null;
+        tabsBar.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 && e.pointerType === "mouse") return;
+            const curBtn = tabBtns.find(b => b.dataset.active === "true") || tabBtns[0];
+            dragState = {
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                dragging: false,
+                hoveredBtn: curBtn
+            };
+        });
+
+        tabsBar.addEventListener("pointermove", (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            const dx = Math.abs(e.clientX - dragState.startX);
+            if (!dragState.dragging && dx > 10) {
+                dragState.dragging = true;
+                suppressNextClick = true;
+                tabIndicator.classList.add("is-dragging");
+                try { tabsBar.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            if (!dragState.dragging) return;
+
+            const barRect = tabsBar.getBoundingClientRect();
+            const relX = e.clientX - barRect.left;
+            const firstBtn = tabBtns[0];
+            const lastBtn = tabBtns[tabBtns.length - 1];
+            const minX = firstBtn.offsetLeft;
+            const maxX = lastBtn.offsetLeft;
+            const pillW = firstBtn.offsetWidth;
+            const clampedX = Math.max(minX, Math.min(maxX, relX - pillW / 2));
+
+            tabIndicator.style.transform = `translate3d(${clampedX}px, 0, 0)`;
+
+            // Find closest segment for live text highlight + haptic tick
+            const center = clampedX + pillW / 2;
+            let closest = tabBtns[0];
+            let bestDist = Infinity;
+            for (const b of tabBtns) {
+                const dist = Math.abs((b.offsetLeft + b.offsetWidth / 2) - center);
+                if (dist < bestDist) { bestDist = dist; closest = b; }
+            }
+            if (closest !== dragState.hoveredBtn) {
+                dragState.hoveredBtn = closest;
+                triggerHaptic("soft");
+                tabBtns.forEach(b => b.dataset.active = String(b === closest));
+            }
+        });
+
+        const endDrag = (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            const { dragging, hoveredBtn } = dragState;
+            dragState = null;
+            if (!dragging) return;
+
+            tabIndicator.classList.remove("is-dragging");
+            setActiveTab(hoveredBtn, true);
+            setTimeout(() => { suppressNextClick = false; }, 60);
+        };
+
+        tabsBar.addEventListener("pointerup", endDrag);
+        tabsBar.addEventListener("pointercancel", endDrag);
 
         // Initial Load
         subscribeToLeaderboard("weekly");
