@@ -1,4 +1,4 @@
-// kt-xp.js — Registered-Only XP Engine + XP Activity History + Bottom OpenBlast Liquid Glass Toast + Auto Daily Check-In
+// kt-xp.js — Registered-Only XP Engine + XP Activity History + True OpenBlast Liquid Glass Toast + Auto Daily Check-In
 import { ref, update, push, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 function getISTDate() {
@@ -60,7 +60,7 @@ function triggerHaptic(type = "success") {
 }
 
 // =========================================================================
-// BOTTOM-DOCKED OPENBLAST LIQUID GLASS XP TOAST
+// BOTTOM-DOCKED TRUE OPENBLAST LIQUID GLASS XP TOAST
 // =========================================================================
 let xpStylesInjected = false;
 
@@ -71,23 +71,14 @@ function injectXPStyles() {
     const style = document.createElement("style");
     style.id = "kt-xp-toast-styles";
     style.textContent = `
-        :root {
-            --glassMaterialBackground: rgba(248, 250, 252, 0.62);
-            --glassMaterialShadowColor: rgba(15, 23, 42, 0.14);
-        }
-        html.dark, [data-appearance="dark"] {
-            --glassMaterialBackground: rgba(38, 38, 40, 0.65);
-            --glassMaterialShadowColor: rgba(0, 0, 0, 0.55);
-        }
-
         @keyframes ktXpBottomIn {
-            0%   { opacity: 0; transform: translate3d(-50%, 34px, 0) scale(0.86); }
-            60%  { opacity: 1; transform: translate3d(-50%, -6px, 0) scale(1.03); }
-            100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+            0%   { opacity: 0; transform: translateY(30px) scale(0.88); }
+            60%  { opacity: 1; transform: translateY(-5px) scale(1.02); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes ktXpBottomOut {
-            0%   { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
-            100% { opacity: 0; transform: translate3d(-50%, 26px, 0) scale(0.92); }
+            0%   { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(24px) scale(0.92); }
         }
         @keyframes ktXpShimmer {
             0%   { transform: translateX(-140%) skewX(-20deg); }
@@ -103,58 +94,85 @@ function injectXPStyles() {
             100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
         }
 
-        .kt-xp-toast {
-            position: fixed;
+        /* Direct-element Liquid Glass (matches working #floating-merge-dock fix) */
+        .kt-xp-toast,
+        .kt-xp-toast.glass-pill {
+            position: fixed !important;
             bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-            left: 50%;
-            transform: translate3d(-50%, 0, 0);
+            left: 0;
+            right: 0;
+            margin-inline: auto;
+            width: max-content;
+            max-width: calc(100vw - 28px);
             z-index: 9999;
-            isolation: isolate;
+            will-change: auto !important;
+            isolation: auto !important;
+            contain: none !important;
             display: flex;
             align-items: center;
             gap: 12px;
             padding: 10px 18px 10px 11px;
-            border-radius: 9999px;
+            border-radius: 9999px !important;
+            border: none !important;
             font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
             overflow: visible;
             cursor: pointer;
             user-select: none;
-            max-width: calc(100vw - 28px);
-            animation: ktXpBottomIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .kt-xp-toast.kt-xp-lifted {
-            bottom: calc(86px + env(safe-area-inset-bottom, 0px));
-        }
-        .kt-xp-toast.kt-xp-leaving {
-            animation: ktXpBottomOut 0.32s ease forwards;
+            background-color: rgba(248, 250, 252, 0.56) !important;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 52%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(1.9) !important;
+            backdrop-filter: blur(22px) saturate(1.9) !important;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff2,
+                inset -1.5px -1.5px 0 -0.5px #fff9,
+                inset 0 0 0 0.5px #00000014,
+                inset 0 0 14px #fff3,
+                0 16px 42px rgba(15, 23, 42, 0.16) !important;
+            animation: ktXpBottomIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* OpenBlast Liquid Glass Fallback + Active State */
+        /* Active OpenBlast Optical Refraction (Chromium) */
+        .kt-xp-toast[data-liquid],
+        .kt-xp-toast.glass-pill[data-liquid] {
+            background-color: rgba(255, 255, 255, 0.36) !important;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 48%) !important;
+            -webkit-backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.85) brightness(1.04) !important;
+            backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.85) brightness(1.04) !important;
+        }
+
+        /* Dark Mode Surface & Specular Rim */
+        html.dark .kt-xp-toast,
+        html.dark .kt-xp-toast.glass-pill {
+            background-color: rgba(15, 23, 42, 0.62) !important;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 48%) !important;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fff9,
+                inset -1.5px -1.5px 0 -0.5px #ffffff4d,
+                inset 0 0 14px #ffffff12,
+                0 20px 46px rgba(0, 0, 0, 0.65) !important;
+        }
+        html.dark .kt-xp-toast[data-liquid],
+        html.dark .kt-xp-toast.glass-pill[data-liquid] {
+            background-color: rgba(15, 23, 42, 0.48) !important;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 48%) !important;
+        }
+
+        /* Disable .glass-pill ::before so Chromium samples the real page backdrop directly */
         .kt-xp-toast::before,
-        .kt-xp-toast::after {
+        .kt-xp-toast.glass-pill::before,
+        .kt-xp-toast.glass-pill[data-liquid]::before {
+            display: none !important;
+        }
+
+        /* Top 4-Layer Specular Rim Highlight */
+        .kt-xp-toast::after,
+        .kt-xp-toast.glass-pill::after,
+        .kt-xp-toast.glass-pill[data-liquid]::after {
             content: "";
             border-radius: inherit;
             pointer-events: none;
             position: absolute;
             inset: 0;
-        }
-        .kt-xp-toast::before {
-            z-index: -1;
-            background-color: var(--glassMaterialBackground);
-            -webkit-backdrop-filter: saturate(1.9) blur(28px);
-            backdrop-filter: saturate(1.9) blur(28px);
-            box-shadow: 0 16px 44px var(--glassMaterialShadowColor);
-            background-image: linear-gradient(#ffffff14, #0000 55%);
-        }
-        .kt-xp-toast[data-liquid]::before {
-            -webkit-backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
-            backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.8) brightness(1.04) !important;
-            background-color: color-mix(in srgb, var(--glassMaterialBackground) 52%, transparent) !important;
-            background-image: linear-gradient(#ffffff1a, #0000 45%) !important;
-            box-shadow: 0 16px 44px var(--glassMaterialShadowColor) !important;
-        }
-        .kt-xp-toast::after,
-        .kt-xp-toast[data-liquid]::after {
             z-index: 2;
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fffffff2,
@@ -163,11 +181,19 @@ function injectXPStyles() {
                 inset 0 0 14px #fff3 !important;
         }
         html.dark .kt-xp-toast::after,
-        html.dark .kt-xp-toast[data-liquid]::after {
+        html.dark .kt-xp-toast.glass-pill::after,
+        html.dark .kt-xp-toast.glass-pill[data-liquid]::after {
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fff9,
                 inset -1.5px -1.5px 0 -0.5px #ffffff4d,
                 inset 0 0 14px #ffffff12 !important;
+        }
+
+        .kt-xp-toast.kt-xp-lifted {
+            bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+        }
+        .kt-xp-toast.kt-xp-leaving {
+            animation: ktXpBottomOut 0.30s ease forwards;
         }
 
         .kt-xp-shimmer-wrap {
@@ -292,13 +318,15 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
 
     document.body.appendChild(toast);
 
-    // Attach OpenBlast Liquid Glass refraction if engine is available on the page
+    // Attach OpenBlast Liquid Glass optical refraction on next frame (after layout settles)
     let detachLiquid = null;
-    if (typeof window.LiquidGlass?.attach === "function") {
-        detachLiquid = window.LiquidGlass.attach(toast, { bevel: 18, depth: 18, chromatic: false });
-    } else if (typeof window.KTULiquidGlass?.attachLiquidPill === "function") {
-        window.KTULiquidGlass.attachLiquidPill(toast, 18, 18);
-    }
+    requestAnimationFrame(() => {
+        if (typeof window.LiquidGlass?.attach === "function") {
+            detachLiquid = window.LiquidGlass.attach(toast, { bevel: 20, depth: 22, chromatic: false });
+        } else if (typeof window.KTULiquidGlass?.attachLiquidPill === "function") {
+            window.KTULiquidGlass.attachLiquidPill(toast, 20, 22);
+        }
+    });
 
     toast.addEventListener("click", () => {
         triggerHaptic("select");
@@ -310,7 +338,7 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
         setTimeout(() => {
             if (typeof detachLiquid === "function") detachLiquid();
             toast.remove();
-        }, 340);
+        }, 320);
     }, 3600);
 }
 
