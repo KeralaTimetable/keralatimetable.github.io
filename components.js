@@ -7,7 +7,7 @@ const MAIN_ORIGIN = IS_KT_SUBDOMAIN ? 'https://keralatimetable.in' : '';
 const ACCOUNT_ORIGIN = 'https://account.keralatimetable.in';
 
 // ==============================================================================
-// 0. FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Haptics, Account & Theme Sync)
+// 0. VELOX / FLOW CORE ENGINE (Memory, Cache, Preloader, Scheduler, Capsule, Haptics, Account & Theme Sync)
 // ==============================================================================
 window.KTUFlow = (function() {
     const PROFILE_KEY = 'ktu_flow_profile_v2';
@@ -2630,10 +2630,306 @@ function ensureTailwindActive() {
 }
 
 // ==============================================================================
+// 6E. VELOX ENGINE — GLOBAL VOLUMETRIC FLUID BACKGROUND (PURE WEBGL, ZERO DEPS)
+// ==============================================================================
+function initVeloxFluidBackground() {
+    if (window._ktVeloxBgMounted || !document.body) return;
+    if (document.getElementById('fluid-bg-canvas') || document.getElementById('three-bg-canvas')) return;
+    if (document.body.hasAttribute('data-no-velox-bg') || document.documentElement.hasAttribute('data-no-velox-bg')) return;
+    window._ktVeloxBgMounted = true;
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'kt-velox-fluid-bg';
+    canvas.setAttribute('aria-hidden', 'true');
+
+    const gl = canvas.getContext('webgl', {
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'high-performance'
+    });
+    if (!gl) return; // Silently keep CSS mesh fallback
+
+    if (!document.getElementById('kt-velox-fluid-styles')) {
+        const st = document.createElement('style');
+        st.id = 'kt-velox-fluid-styles';
+        st.textContent = `
+            #kt-velox-fluid-bg {
+                position: fixed !important;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                height: 100lvh;
+                z-index: -1 !important;
+                pointer-events: none !important;
+                display: block;
+                transform: translateZ(0);
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+                opacity: 0;
+                transition: opacity 0.55s ease;
+            }
+            #kt-velox-fluid-bg.is-ready { opacity: 1; }
+
+            html.kt-velox-bg-active { background-color: #f5f8ff !important; }
+            html.dark.kt-velox-bg-active { background-color: #060913 !important; }
+
+            html.kt-velox-bg-active body,
+            html.kt-velox-bg-active body.bg-mesh,
+            html.dark.kt-velox-bg-active body,
+            html.dark.kt-velox-bg-active body.bg-mesh {
+                background-color: transparent !important;
+                background-image: none !important;
+            }
+
+            /* Disable legacy CSS blur orbs so GPU focuses only on the fluid canvas */
+            html.kt-velox-bg-active #mouse-orb-1,
+            html.kt-velox-bg-active #mouse-orb-2,
+            html.kt-velox-bg-active .ambient-orb,
+            html.kt-velox-bg-active .ambient-orb-1,
+            html.kt-velox-bg-active .ambient-orb-2,
+            html.kt-velox-bg-active .ambient-orb-delayed {
+                display: none !important;
+            }
+
+            /* Slightly translucent dark glass so dark sapphire plumes shine through */
+            html.dark.kt-velox-bg-active .real-glass,
+            html.dark.kt-velox-bg-active .glass-panel {
+                background: linear-gradient(145deg, rgba(16, 23, 42, 0.72) 0%, rgba(9, 13, 26, 0.82) 100%) !important;
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    const vertSrc = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+            vUv = aPos * 0.5 + 0.5;
+            gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+    `;
+
+    const fragSrc = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+            precision highp float;
+        #else
+            precision mediump float;
+        #endif
+
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uDarkMix;
+        uniform float uScroll;
+        uniform vec2 uRes;
+
+        float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+            return mix(
+                mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+                mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+                u.y
+            );
+        }
+
+        const mat2 ROT = mat2(0.80, -0.60, 0.60, 0.80);
+        float fbm3(vec2 p) {
+            float v = 0.0;
+            float a = 0.54;
+            for (int i = 0; i < 3; i++) {
+                v += a * vnoise(p);
+                p = ROT * p * 2.04 + vec2(13.1, 21.7);
+                a *= 0.48;
+            }
+            return v;
+        }
+
+        void main() {
+            float aspect = uRes.x / max(uRes.y, 1.0);
+            vec2 c = vUv - 0.5;
+            vec2 p = aspect < 1.0 ? vec2(c.x, c.y / aspect) : vec2(c.x * aspect, c.y);
+
+            float t = uTime * 0.22;
+            vec2 sp = (p + vec2(0.0, -uScroll * 0.42)) * 1.65;
+
+            vec2 q = vec2(
+                fbm3(sp + vec2(0.0, -t * 0.65)),
+                fbm3(sp + vec2(4.2, 1.8 + t * 0.50))
+            );
+            vec2 r = vec2(
+                fbm3(sp + 2.35 * q + vec2(1.7, 9.2) + vec2(t * 0.42, -t * 0.30)),
+                fbm3(sp + 2.35 * q + vec2(8.3, 2.8) + vec2(-t * 0.32, -t * 0.46))
+            );
+
+            float f = fbm3(sp + 1.95 * r);
+            float fLight = fbm3(sp + 1.95 * r + vec2(-0.18, 0.18));
+            float lit = clamp((f - fLight) * 2.6 + 0.52, 0.0, 1.0);
+
+            float diagSweep = exp(-pow((p.x * 0.60 + p.y * 0.52 - sin(t * 0.5) * 0.12) / 0.84, 2.0));
+            float body = smoothstep(0.32, 0.86, f * (0.60 + 0.48 * diagSweep));
+            float wisp = smoothstep(0.20, 0.78, length(q - 0.5) * 1.45 + f * 0.40);
+
+            // Light Mode: Crisp snow-white majority (#f5f8ff) with silky royal-blue, indigo & sky currents
+            vec3 lBase = vec3(0.961, 0.973, 1.000);
+            vec3 lSky  = vec3(0.76,  0.89,  1.00);
+            vec3 lBlue = vec3(0.26,  0.48,  0.98);
+            vec3 lIndi = vec3(0.38,  0.40,  0.96);
+            vec3 lSilk = mix(lBlue, lIndi, clamp(wisp, 0.0, 1.0));
+            lSilk = mix(lSilk, vec3(0.96, 0.98, 1.0), pow(lit, 2.0) * 0.52);
+
+            vec3 lCol = mix(lBase, lSky, clamp(wisp * 0.42, 0.0, 0.44));
+            lCol = mix(lCol, lSilk, clamp(body * 0.52, 0.0, 0.62));
+
+            // Dark Mode: Deep obsidian (#060913) with luminous sapphire & cyan plumes
+            vec3 dBase = vec3(0.024, 0.035, 0.075);
+            vec3 dNavy = vec3(0.06,  0.14,  0.40);
+            vec3 dSaph = vec3(0.14,  0.34,  0.90);
+            vec3 dCyan = vec3(0.16,  0.74,  0.98);
+
+            vec3 dSilk = mix(dNavy, dSaph, smoothstep(0.15, 0.85, body));
+            dSilk += dCyan * pow(lit, 2.2) * 0.42 * body;
+
+            vec3 dCol = mix(dBase, dNavy, clamp(wisp * 0.36, 0.0, 0.38));
+            dCol = mix(dCol, dSilk, clamp(body * 0.82, 0.0, 0.88));
+
+            vec3 col = mix(lCol, dCol, uDarkMix);
+
+            // Interleaved gradient noise dither (eliminates 8-bit banding)
+            float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            col += (ign - 0.5) / 255.0;
+
+            gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+    `;
+
+    function compile(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            gl.deleteShader(sh);
+            return null;
+        }
+        return sh;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, vertSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uTime    = gl.getUniformLocation(prog, 'uTime');
+    const uDarkMix = gl.getUniformLocation(prog, 'uDarkMix');
+    const uScroll  = gl.getUniformLocation(prog, 'uScroll');
+    const uRes     = gl.getUniformLocation(prog, 'uRes');
+
+    document.body.prepend(canvas);
+    document.documentElement.classList.add('kt-velox-bg-active');
+
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const renderScale = isMobile
+        ? Math.min(window.devicePixelRatio || 1, 0.65)
+        : Math.min(window.devicePixelRatio || 1, 1.0);
+
+    const state = {
+        darkMix: document.documentElement.classList.contains('dark') ? 1 : 0,
+        targetDarkMix: document.documentElement.classList.contains('dark') ? 1 : 0,
+        scrollRatio: 0,
+        smoothScroll: 0,
+        isHidden: document.hidden
+    };
+
+    let lastW = 0, lastH = 0;
+    function sizeCanvas(force = false) {
+        const w = window.innerWidth;
+        const h = isMobile
+            ? Math.max(window.innerHeight, window.screen ? window.screen.height : window.innerHeight)
+            : window.innerHeight;
+        if (!force && Math.abs(w - lastW) <= 2 && Math.abs(h - lastH) < 150) return;
+
+        lastW = w;
+        lastH = h;
+        canvas.width = Math.max(1, Math.round(w * renderScale));
+        canvas.height = Math.max(1, Math.round(h * renderScale));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uRes, w, h);
+    }
+
+    sizeCanvas(true);
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => sizeCanvas(false), 180);
+    }, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(() => sizeCanvas(true), 240));
+    window.addEventListener('scroll', () => {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        state.scrollRatio = Math.min(1, Math.max(0, (window.scrollY || 0) / maxS));
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => { state.isHidden = document.hidden; });
+
+    new MutationObserver(() => {
+        state.targetDarkMix = document.documentElement.classList.contains('dark') ? 1 : 0;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let lastMs = performance.now();
+    let simTime = 0;
+
+    function animate(now) {
+        requestAnimationFrame(animate);
+        if (state.isHidden) return;
+
+        const dt = Math.min(Math.max((now - lastMs) / 1000, 0.001), 0.05);
+        lastMs = now;
+        if (!prefersReduced) simTime += dt;
+
+        state.darkMix += (state.targetDarkMix - state.darkMix) * Math.min(1, dt * 6.0);
+        state.smoothScroll += (state.scrollRatio - state.smoothScroll) * Math.min(1, dt * 3.5);
+
+        gl.uniform1f(uTime, simTime);
+        gl.uniform1f(uDarkMix, state.darkMix);
+        gl.uniform1f(uScroll, state.smoothScroll);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    requestAnimationFrame(() => {
+        canvas.classList.add('is-ready');
+        requestAnimationFrame(animate);
+    });
+}
+
+// ==============================================================================
 // 7. SAFE AUTO-INIT
 // ==============================================================================
 function runInitializers() {
     ensureTailwindActive();
+    initVeloxFluidBackground();
     if (window.KTUFlow && typeof window.KTUFlow.ensureCapsuleMounted === 'function') {
         window.KTUFlow.ensureCapsuleMounted();
     }
