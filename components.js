@@ -988,8 +988,9 @@ window.KTULiquidGlass = (function() {
 // 2. OPENBLAST LIQUID GLASS CSS + 120FPS SMOOTH RENDERING & DARK MODE ENGINE
 // ==============================================================================
 (function initTheme() {
-    if (window.tailwind) {
-        window.tailwind.config = { ...(window.tailwind.config || {}), darkMode: 'class' };
+    // Only configure Tailwind if not already set to class-based dark mode (avoids forced CSS teardown)
+    if (window.tailwind && window.tailwind.config?.darkMode !== 'class') {
+        window.tailwind.config = { darkMode: 'class' };
     }
 
     const savedTheme = window.KTUFlow ? window.KTUFlow.getTheme() : (localStorage.getItem('kt_theme') || 'light');
@@ -2582,9 +2583,57 @@ function initAutoDailyCheckIn() {
 }
 
 // ==============================================================================
+// 6D. UNIVERSAL TAILWIND SELF-HEAL WATCHDOG (Fixes unstyled reloads site-wide)
+// ==============================================================================
+function ensureTailwindActive() {
+    if (window._ktTailwindChecked || !document.body) return;
+    window._ktTailwindChecked = true;
+
+    const isTailwindWorking = () => {
+        const probe = document.createElement('span');
+        probe.className = 'hidden';
+        probe.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(probe);
+        const hiddenWorks = getComputedStyle(probe).display === 'none';
+        probe.remove();
+        return hiddenWorks;
+    };
+
+    const loadCdnFallback = () => {
+        if (document.getElementById('kt-tailwind-cdn-fallback')) return;
+        const s = document.createElement('script');
+        s.id = 'kt-tailwind-cdn-fallback';
+        s.src = 'https://cdn.tailwindcss.com';
+        s.onload = () => {
+            if (window.tailwind) window.tailwind.config = { darkMode: 'class' };
+        };
+        document.head.appendChild(s);
+    };
+
+    // Case 1: /tailwind-local.js completely failed to load
+    if (!window.tailwind) {
+        loadCdnFallback();
+        return;
+    }
+
+    // Case 2: Loaded, but Play CDN stalled during dark-mode refresh
+    setTimeout(() => {
+        if (isTailwindWorking()) return;
+        try {
+            window.tailwind.config = { darkMode: 'class' };
+        } catch (_) {}
+
+        setTimeout(() => {
+            if (!isTailwindWorking()) loadCdnFallback();
+        }, 450);
+    }, 250);
+}
+
+// ==============================================================================
 // 7. SAFE AUTO-INIT
 // ==============================================================================
 function runInitializers() {
+    ensureTailwindActive();
     if (window.KTUFlow && typeof window.KTUFlow.ensureCapsuleMounted === 'function') {
         window.KTUFlow.ensureCapsuleMounted();
     }
