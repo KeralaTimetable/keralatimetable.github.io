@@ -4,7 +4,8 @@ server.py
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
 + native .ics calendar export + protected FCM push broadcast + secure Telegram,
-Gemini, Groq, OpenRouter & Vision Audit relay.
+Gemini, Groq, OpenRouter & Vision Audit relay (NVIDIA NIM -> Groq waterfall
+with per-account daily IST quota).
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from pydantic import BaseModel
 import ktu_repo as repo
 import watermark as wm
 
-app = FastAPI(title="KTU Papers API", version="1.9")
+app = FastAPI(title="KTU Papers API", version="2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,7 +46,7 @@ LOGO_PATH = os.getenv("BRAND_LOGO_PATH", "keralattlogo.png")
 LOGO_BYTES = open(LOGO_PATH, "rb").read() if LOGO_PATH and os.path.exists(LOGO_PATH) else None
 ADMIN_KEY = os.getenv("ADMIN_KEY", "change-me")
 
-# ---- Firebase Admin Setup (Push Broadcasts) ----
+# ---- Firebase Admin Setup (Push Broadcasts + Daily Quota) ----
 FIREBASE_CREDENTIALS = os.getenv("FIREBASE_CREDENTIALS", "")
 FIREBASE_READY = False
 if FIREBASE_CREDENTIALS:
@@ -67,14 +68,20 @@ TG_BOT_TOKEN = os.getenv("TG_BOT_TOKEN")
 TG_CHAT_ID = os.getenv("TG_CHAT_ID", "-1004463800271")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 HF_TOKEN = os.getenv("HF_TOKEN", "")
 
 # ---- Hugging Face URLs ----
 DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archive/resolve/main"
 
-# ---- KTU Activity Points Auditor Prompt ----
+# ---- Vision Audit & Quota Config ----
+IST = timezone(timedelta(hours=5, minutes=30))
+DAILY_CERT_LIMIT = int(os.getenv("DAILY_CERT_LIMIT", "15"))
+NVIDIA_VISION_MODEL = os.getenv("NVIDIA_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+_MEM_DAILY_USAGE: dict[str, dict[str, int]] = {}
+
 VISION_SYSTEM_PROMPT = """You are a strict, fair APJAKTU (KTU) Activity Points Auditor.
 Inspect each labeled certificate image (CERT #1, CERT #2, etc.) and any PDF text provided.
 
@@ -147,6 +154,63 @@ def _esc_ics(text: str) -> str:
         .replace(",", "\\,")
         .replace(";", "\\;")
     )
+
+
+def _ist_today_key() -> str:
+    return datetime.now(IST).strftime("%Y-%m-%d")
+
+
+def _sanitize_uid(raw_uid: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9_-]", "_", str(raw_uid or "").strip().lower())
+    return cleaned[:64]
+
+
+def _get_daily_used(uid: str) -> int:
+    day = _ist_today_key()
+    safe_uid = _sanitize_uid(uid)
+    if not safe_uid:
+        return 0
+    if FIREBASE_READY:
+        try:
+            val = fb_db.reference(f"ai_daily_usage/{day}/{safe_uid}").get()
+            return int(val or 0)
+        except Exception as e:
+            print(f"Quota read fallback: {e}")
+    return _MEM_DAILY_USAGE.get(day, {}).get(safe_uid, 0)
+
+
+def _increment_daily_used(uid: str, delta: int) -> int:
+    day = _ist_today_key()
+    safe_uid = _sanitize_uid(uid)
+    if not safe_uid:
+        return 0
+    if FIREBASE_READY:
+        try:
+            ref = fb_db.reference(f"ai_daily_usage/{day}/{safe_uid}")
+            new_val = ref.transaction(lambda cur: int(cur or 0) + delta)
+            return int(new_val or delta)
+        except Exception as e:
+            print(f"Quota write fallback: {e}")
+    # Prune old in-memory days
+    for old_day in list(_MEM_DAILY_USAGE.keys()):
+        if old_day != day:
+            _MEM_DAILY_USAGE.pop(old_day, None)
+    day_bucket = _MEM_DAILY_USAGE.setdefault(day, {})
+    day_bucket[safe_uid] = day_bucket.get(safe_uid, 0) + delta
+    return day_bucket[safe_uid]
+
+
+def _extract_json_payload(raw: str) -> dict | list:
+    cleaned = re.sub(r"<think>[\s\S]*?</think>", "", str(raw or ""), flags=re.IGNORECASE)
+    cleaned = re.sub(r"```json|```", "", cleaned, flags=re.IGNORECASE).strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(cleaned[start:end + 1])
+        raise
 
 
 def _normalize_batch_results(raw_results: list, expected_count: int) -> list[dict]:
@@ -409,22 +473,57 @@ async def gemini_auth(request: Request):
     }
 
 
+@app.get("/vision-quota")
+def vision_quota(user_id: str = Query(..., min_length=1)):
+    """Returns remaining daily certificate scans for a signed-in student account (resets 12:00 AM IST)."""
+    used = _get_daily_used(user_id)
+    return {
+        "used": used,
+        "limit": DAILY_CERT_LIMIT,
+        "remaining": max(0, DAILY_CERT_LIMIT - used),
+        "date": _ist_today_key(),
+    }
+
+
 @app.post("/vision-audit")
 async def vision_audit(request: Request):
-    """Fast KTU certificate auditor powered by Groq Vision (qwen/qwen3.8-27b)."""
+    """KTU certificate auditor using NVIDIA NIM (primary) -> Groq Vision (fallback) with per-account daily quota."""
+    nv_keys = [k.strip() for k in NVIDIA_API_KEY.split(",") if k.strip()]
     gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
-    if not gr_keys:
-        raise HTTPException(500, "GROQ_API_KEY secret not configured in Space")
+    random.shuffle(nv_keys)
+    random.shuffle(gr_keys)
+
+    providers: list[tuple[str, str, str, str]] = []
+    for k in nv_keys:
+        providers.append(("nvidia", "https://integrate.api.nvidia.com/v1/chat/completions", NVIDIA_VISION_MODEL, k))
+    for k in gr_keys:
+        providers.append(("groq", "https://api.groq.com/openai/v1/chat/completions", GROQ_VISION_MODEL, k))
+
+    if not providers:
+        raise HTTPException(500, "No NVIDIA_API_KEY or GROQ_API_KEY configured in Space Secrets")
 
     body = await request.json()
-    sheets = body.get("sheets", [])[:3]  # qwen/qwen3.8-27b supports up to 3 images per request
+    user_id = _sanitize_uid(body.get("userId", ""))
+    if not user_id:
+        raise HTTPException(401, "Sign in required to verify certificates")
+
+    sheets = body.get("sheets", [])[:3]
     pdf_summary = body.get("pdfSummary", "")
     expected_count = len(sheets)
     scheme = str(body.get("scheme", "2024")).strip()
-    today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
+    today_str = datetime.now(IST).strftime("%B %d, %Y")
 
     if not sheets:
         raise HTTPException(400, "No certificate images provided")
+
+    # Enforce per-account daily certificate limit (resets 12:00 AM IST)
+    used_today = _get_daily_used(user_id)
+    remaining_today = max(0, DAILY_CERT_LIMIT - used_today)
+    if expected_count > remaining_today:
+        raise HTTPException(
+            429,
+            f"Daily limit reached ({used_today}/{DAILY_CERT_LIMIT} certificates used today). Resets at 12:00 AM IST.",
+        )
 
     code_hint = 'codes "1.1" to "3.17"' if scheme == "2024" else 'numeric codes "1" to "32"'
     content = [
@@ -443,43 +542,55 @@ async def vision_audit(request: Request):
             "image_url": {"url": f"data:image/jpeg;base64,{b64}"},
         })
 
-    payload = {
-        "model": GROQ_VISION_MODEL,
-        "messages": [
-            {"role": "system", "content": VISION_SYSTEM_PROMPT},
-            {"role": "user", "content": content},
-        ],
-        "temperature": 0.1,
-        "response_format": {"type": "json_object"},
-    }
+    base_messages = [
+        {"role": "system", "content": VISION_SYSTEM_PROMPT},
+        {"role": "user", "content": content},
+    ]
 
-    random.shuffle(gr_keys)
-    last_error = "Groq Vision audit failed"
+    last_error = "Vision audit failed"
 
-    async with httpx.AsyncClient(timeout=45.0) as client:
-        for api_key in gr_keys:
+    async with httpx.AsyncClient(timeout=55.0) as client:
+        for provider_name, api_url, model_id, api_key in providers:
+            payload = {
+                "model": model_id,
+                "messages": base_messages,
+                "temperature": 0.1,
+                "max_tokens": 2048,
+            }
+            if provider_name == "groq":
+                payload["response_format"] = {"type": "json_object"}
+
             try:
                 res = await client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
+                    api_url,
                     headers={"Authorization": f"Bearer {api_key}"},
                     json=payload,
                 )
                 if res.status_code != 200:
-                    last_error = f"Groq HTTP {res.status_code}: {res.text}"
+                    last_error = f"{provider_name} HTTP {res.status_code}: {res.text[:240]}"
                     continue
 
                 raw = res.json()["choices"][0]["message"]["content"]
-                cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw, flags=re.IGNORECASE)
-                cleaned = re.sub(r"```json|```", "", cleaned, flags=re.IGNORECASE).strip()
-                data = json.loads(cleaned)
+                data = _extract_json_payload(raw)
                 raw_results = data.get("results", data) if isinstance(data, dict) else data
                 results = _normalize_batch_results(raw_results, expected_count)
-                return {"status": "ok", "provider": "groq", "results": results}
+
+                new_used = _increment_daily_used(user_id, expected_count)
+                return {
+                    "status": "ok",
+                    "provider": provider_name,
+                    "results": results,
+                    "quota": {
+                        "used": new_used,
+                        "limit": DAILY_CERT_LIMIT,
+                        "remaining": max(0, DAILY_CERT_LIMIT - new_used),
+                    },
+                }
             except Exception as e:
-                last_error = str(e)
+                last_error = f"{provider_name}: {e}"
                 continue
 
-    raise HTTPException(502, f"Groq Vision error: {last_error}")
+    raise HTTPException(502, f"Verification service busy: {last_error}")
 
 
 @app.post("/admin/send-push")
