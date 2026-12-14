@@ -75,21 +75,25 @@ DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archi
 
 # ---- KTU Activity Points Auditor Prompt ----
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
-VISION_SYSTEM_PROMPT = """You are a strict APJAKTU (KTU) Activity Points Auditor.
+VISION_SYSTEM_PROMPT = """You are a strict, fair APJAKTU (KTU) Activity Points Auditor.
 Inspect each labeled certificate image (CERT #1, CERT #2, etc.) and any PDF text provided.
 
-CRITICAL SCHEME & DATE RULES:
-1. "2024 Scheme" and "2019 Scheme" are B.Tech curriculum regulations, NOT the calendar year.
-2. Students under the 2024 Scheme earn certificates across 2024, 2025, 2026, 2027, 2028, and beyond.
-3. NEVER reject a certificate because of its date or year (do not treat dates in 2025, 2026, or later as invalid or in the future).
+CRITICAL CONTEXT (DO NOT VIOLATE):
+1. "2024 Scheme" and "2019 Scheme" are B.Tech curriculum regulations, NOT the calendar year. NEVER reject a certificate because of its date or year (2024, 2025, 2026, 2027, 2028+ are all valid).
+2. Digital certificates with a QR code, verification URL, certificate ID, or official header are VALID—do NOT require a handwritten signature or physical stamp.
+3. Accept English, Malayalam, and bilingual certificates (e.g., Kerala Govt, NSS, Blood Banks, Local Bodies).
+4. Reject ONLY clear non-certificates: standalone logos, event posters/brochures, blank pages, memes, or screenshots lacking both recipient name and issuer.
+5. Return EXACTLY one JSON object per input image, in the same order (matching the CERT # label on each image).
 
-AUDIT RULES:
-1. Reject non-certificates (standalone logos, event posters, blank pages, or screenshots without recipient name and issuer).
-2. For the 2024 Scheme, map valid certificates to the exact official KTU Handbook Rule Code ("1.1" to "3.17"). For example, NASA Space Apps Challenge ("Galactic Problem Solver") is Code "3.16" (30 pts participation, 35 pts 2nd/3rd, 40 pts 1st).
-3. If the certificate is a university-approved skilling course (Code "3.17"), include "hours" as an integer if duration is visible.
-4. Return ONLY a valid JSON object with a "results" array. No markdown, no extra text.
+KTU 2024 SCHEME CODE CHEAT-SHEET (Use ONLY these codes when 2024 Scheme is selected):
+- Group I: 1.1 Sports/Arts Participation | 1.2 Sports/Arts Winner (Single) | 1.3 Winner (Group) | 1.4 College Magazine Pub | 1.5 4-Wheeler DL | 1.6 Community Service 2-Day | 1.7 Comm Service 1-Wk | 1.8 Blood Donation | 1.9 THRIVE | 1.10 Tree Geo-Tagging | 1.11 NSS 2-Yr | 1.12–1.18 NSS/NCC Camps & Awards | 1.19 NCC Cert (1Yr/B/C) | 1.20 First Aid/CPR/Fire Safety | 1.21 Swimming
+- Group II: 2.1 Tech-Fest Participation | 2.2 Tech-Fest Winner | 2.3 Prof Society Comp Participation (IEEE/IET/ASME/SAE) | 2.4 Prof Society Comp Winner | 2.5 Workshop/Seminar strictly at IIT/NIT/IIIT/INI/NIRF Top 100 (NOT regular colleges) | 2.6 Poster Presentation | 2.7–2.8 Paper Pres at KTU/IIT/NIT | 2.9–2.10 Paper Pres at KTU College | 2.11 Prof Society Role | 2.12 College/Univ Union | 2.13 Dept Assoc | 2.14 Class Rep | 2.15 IV Coord | 2.16 CGPU | 2.17 IEDC | 2.18 YIP Coord | 2.19 STRIDE Role | 2.20 Magazine Ed Board | 2.21 Hobby Club | 2.22 ICFOSS/FOSS Club | 2.23 Short Internship (>=2 wks) | 2.24 TOEFL/IELTS/PTE/BEC | 2.25 GATE/GRE/CAT/GMAT
+- Group III: 3.1 IV Report | 3.2 Best Mini/Main Project/Seminar | 3.3 Long Internship (>=3.5 mo) | 3.4 LEAP IITM | 3.5 YIP Winner | 3.6 STRIDE Phase/Winner | 3.7 GDC AI | 3.8 ICFOSS Solution | 3.9 Startup | 3.10 Patent | 3.11 Prototype/Industry Tech | 3.12 VC Funding | 3.13 Societal Innovation | 3.14 SCI/Scopus Journal | 3.15 National Hackathon Winner (SIH/KAVACH/MoE/AICTE) | 3.16 International Hackathon (NASA Space Apps, Imagine Cup, Google Solution Challenge, etc.: 30 participation, 35 2nd/3rd, 40 1st) | 3.17 KTU-Approved Skilling ONLY (NPTEL/SWAYAM/K-DISC/Spoken Tutorial — 1 pt/hr; if only weeks shown: 4wk=10h, 8wk=20h, 12wk=30h). Reject unapproved Udemy/Coursera freebies unless KTU-notified.
 
-EXACT JSON SCHEMA:
+KTU 2019 SCHEME CODE CHEAT-SHEET (Use ONLY numeric codes "1" to "32" when 2019 Scheme is selected):
+- 1 NCC | 2 NSS | 3 Sports | 4 Games | 5 Music | 6 Performing Arts | 7 Literary Arts | 8 Tech Fest/Quiz | 9 MOOC with Final Assessment | 10 Prof Society Comp | 11 IIT/NIT Workshop/Conference | 12 IIT/NIT Paper Pres | 13 IIT/NIT Poster Pres | 14 Internship (>=5 days) | 15 Industrial Visit | 16 TOEFL/IELTS/BEC | 17 Startup | 18–21 Patents (Filed/Published/Approved/Licensed) | 22 Prototype | 23 Product Award | 24 Industry Tech | 25 VC Funding | 26 Startup Employment | 27 Societal Innovation | 28 Prof Society Role | 29 College Assoc | 30 Fest/Tech Event Role | 31 Hobby Club | 32 Elected Student Rep
+
+Return ONLY a valid JSON object with a "results" array. No markdown, no extra text.
 {
   "results": [
     {
@@ -99,7 +103,7 @@ EXACT JSON SCHEMA:
       "points": 30,
       "hours": 0,
       "detectedTitle": "Short Event/Certificate Title",
-      "detectedLogo": "Issuer Name (e.g., NASA, IEEE, IIT Madras, KTU) or None",
+      "detectedLogo": "Issuer Name or None",
       "reason": "1-sentence verification reason citing recipient, issuer, and rule."
     }
   ]
@@ -143,6 +147,38 @@ def _esc_ics(text: str) -> str:
         .replace(",", "\\,")
         .replace(";", "\\;")
     )
+
+
+def _normalize_batch_results(raw_results: list, expected_count: int) -> list[dict]:
+    """Ensures the response always has exactly expected_count items in order without shifting indexes."""
+    if not isinstance(raw_results, list):
+        raw_results = []
+
+    normalized: list[dict] = []
+    for idx in range(expected_count):
+        if idx < len(raw_results) and isinstance(raw_results[idx], dict):
+            item = dict(raw_results[idx])
+            item.setdefault("certIndex", idx + 1)
+            item.setdefault("eligible", False)
+            item.setdefault("code", "none")
+            item.setdefault("points", 0)
+            item.setdefault("hours", 0)
+            item.setdefault("detectedTitle", f"Certificate #{idx + 1}")
+            item.setdefault("detectedLogo", "None")
+            item.setdefault("reason", "Verification completed.")
+            normalized.append(item)
+        else:
+            normalized.append({
+                "certIndex": idx + 1,
+                "eligible": False,
+                "code": "none",
+                "points": 0,
+                "hours": 0,
+                "detectedTitle": f"Certificate #{idx + 1}",
+                "detectedLogo": "None",
+                "reason": "Could not read this file cleanly in the batch—please retry uploading it individually.",
+            })
+    return normalized
 
 
 @app.get("/ics")
@@ -381,26 +417,27 @@ async def vision_audit(request: Request):
         raise HTTPException(500, "GROQ_API_KEY secret not configured in Space")
 
     body = await request.json()
-    sheets = body.get("sheets", [])
+    sheets = body.get("sheets", [])[:3]  # qwen/qwen3.8-27b supports up to 3 images per request
     pdf_summary = body.get("pdfSummary", "")
-    total_certs = body.get("totalCerts", len(sheets))
-    scheme = body.get("scheme", "2024")
+    expected_count = len(sheets)
+    scheme = str(body.get("scheme", "2024")).strip()
     today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
 
     if not sheets:
         raise HTTPException(400, "No certificate images provided")
 
+    code_hint = 'codes "1.1" to "3.17"' if scheme == "2024" else 'numeric codes "1" to "32"'
     content = [
         {
             "type": "text",
             "text": (
-                f"Today's date is {today_str}. Selected KTU Curriculum: {scheme} Scheme.\n"
-                f"Audit these {total_certs} certificate(s).\n"
+                f"Today's date is {today_str}. Selected KTU Curriculum: {scheme} Scheme (use {code_hint}).\n"
+                f"Audit these {expected_count} certificate(s) and return EXACTLY {expected_count} object(s) in `results`.\n"
                 f"PDF Layer Text:\n{pdf_summary}"
             ),
         }
     ]
-    for b64 in sheets[:3]:  # qwen/qwen3.8-27b supports up to 3 images per request
+    for b64 in sheets:
         content.append({
             "type": "image_url",
             "image_url": {"url": f"data:image/jpeg;base64,{b64}"},
@@ -435,7 +472,8 @@ async def vision_audit(request: Request):
                 cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw, flags=re.IGNORECASE)
                 cleaned = re.sub(r"```json|```", "", cleaned, flags=re.IGNORECASE).strip()
                 data = json.loads(cleaned)
-                results = data.get("results", data) if isinstance(data, dict) else data
+                raw_results = data.get("results", data) if isinstance(data, dict) else data
+                results = _normalize_batch_results(raw_results, expected_count)
                 return {"status": "ok", "provider": "groq", "results": results}
             except Exception as e:
                 last_error = str(e)
