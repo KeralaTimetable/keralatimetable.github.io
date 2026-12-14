@@ -90,9 +90,14 @@
     }
     </script>
 
-    <!-- Tailwind CSS & Icons -->
-    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Tailwind CSS with Class-Based Dark Mode Sync -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -111,12 +116,6 @@
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             overflow-x: hidden;
-            background:
-                radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.72) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(254, 243, 199, 0.55) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(219, 234, 254, 0.68) 0px, transparent 50%),
-                radial-gradient(at 0% 100%, rgba(243, 232, 255, 0.58) 0px, transparent 50%),
-                #f8fafc;
             min-height: 100vh;
         }
 
@@ -124,10 +123,10 @@
 
         /* Specular Glass Containers & Cards */
         .real-glass {
-            background: rgba(255, 255, 255, 0.58);
+            background: rgba(255, 255, 255, 0.62);
             background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 52%);
-            backdrop-filter: blur(26px) saturate(190%);
-            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
             border: none;
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fffffff2,
@@ -136,6 +135,13 @@
                 inset 0 0 14px #fff3,
                 0 20px 44px -15px rgba(31, 38, 135, 0.09);
             transition: transform 0.24s var(--ot-ease-settle), box-shadow 0.24s ease;
+        }
+        html.dark .real-glass {
+            background: rgba(15, 23, 42, 0.78);
+            background-image: none;
+            box-shadow:
+                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.16),
+                0 20px 44px -15px rgba(0, 0, 0, 0.6);
         }
 
         .result-glass {
@@ -152,15 +158,31 @@
                 0 8px 24px -4px rgba(31, 38, 135, 0.05);
             transition: transform 0.28s var(--ot-ease-settle), box-shadow 0.24s ease, background-color 0.2s ease;
         }
-
-        .result-glass:hover {
-            transform: translateY(-3px) scale(1.008);
-            background-color: rgba(255, 255, 255, 0.90);
+        html.dark .result-glass {
+            background: rgba(15, 23, 42, 0.80);
+            background-image: none;
             box-shadow:
-                inset 1.5px 1.5px 0 -0.5px #ffffff,
-                inset -1.5px -1.5px 0 -0.5px #ffffff,
-                inset 0 0 0 1px rgba(37, 99, 235, 0.36),
-                0 14px 28px -8px rgba(37, 99, 235, 0.14);
+                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.14),
+                0 12px 28px -6px rgba(0, 0, 0, 0.55);
+        }
+
+        @media (hover: hover) {
+            .result-glass:hover {
+                transform: translateY(-3px) scale(1.008);
+                background-color: rgba(255, 255, 255, 0.90);
+                box-shadow:
+                    inset 1.5px 1.5px 0 -0.5px #ffffff,
+                    inset -1.5px -1.5px 0 -0.5px #ffffff,
+                    inset 0 0 0 1px rgba(37, 99, 235, 0.36),
+                    0 14px 28px -8px rgba(37, 99, 235, 0.14);
+            }
+            html.dark .result-glass:hover {
+                background-color: rgba(30, 41, 59, 0.90);
+                box-shadow:
+                    inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.24),
+                    inset 0 0 0 1px rgba(96, 165, 250, 0.45),
+                    0 16px 32px -8px rgba(0, 0, 0, 0.65);
+            }
         }
 
         /* ==========================================================================
@@ -184,25 +206,6 @@
                 0 16px 30px -8px rgba(37, 99, 235, 0.58);
         }
 
-        .sem-tile-soon {
-            background: rgba(241, 245, 249, 0.68);
-            color: #94a3b8;
-            box-shadow:
-                inset 1.2px 1.2px 0 -0.5px rgba(255, 255, 255, 0.85),
-                inset 0 0 0 0.5px rgba(15, 23, 42, 0.08);
-            transition: transform 0.2s var(--ot-ease-settle), opacity 0.2s ease;
-        }
-        .sem-tile-soon:hover {
-            opacity: 0.9;
-        }
-        html.dark .sem-tile-soon {
-            background: rgba(15, 23, 42, 0.65);
-            color: #64748b;
-            box-shadow:
-                inset 1.2px 1.2px 0 -0.5px rgba(255, 255, 255, 0.14),
-                inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
-        }
-
         .glass-input {
             background: rgba(255, 255, 255, 0.78);
             border: 1px solid rgba(15, 23, 42, 0.10);
@@ -212,11 +215,20 @@
                 inset 0 2px 4px rgba(15, 23, 42, 0.03);
             transition: all 0.22s ease;
         }
+        html.dark .glass-input {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            box-shadow: none;
+        }
         .glass-input:focus {
             outline: none;
             background: #ffffff;
             border-color: #2563eb;
             box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 8px 20px -4px rgba(37, 99, 235, 0.10);
+        }
+        html.dark .glass-input:focus {
+            background: rgba(15, 23, 42, 0.96);
         }
 
         .autocomplete-glass {
@@ -257,6 +269,17 @@
                 0 16px 32px -8px rgba(37, 99, 235, 0.42) !important;
         }
 
+        .liquid-cta-btn {
+            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+                0 10px 20px -6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.22s var(--ot-ease-settle), box-shadow 0.22s ease;
+        }
+        .liquid-cta-btn:hover {
+            background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
+        }
+
         /* Smooth Directional Step Transitions */
         @keyframes stepEnterForward {
             0% { opacity: 0; transform: translate3d(26px, 5px, 0) scale(0.985); }
@@ -294,12 +317,6 @@
             transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        @keyframes float-pulse {
-            0%, 100% { transform: scale(1) translateY(0); opacity: 0.42; }
-            50% { transform: scale(1.08) translateY(-10px); opacity: 0.6; }
-        }
-        .orb-pulse { animation: float-pulse 7s ease-in-out infinite; }
-
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -311,7 +328,7 @@
     </style>
 </head>
 
-<body class="antialiased min-h-screen flex flex-col relative text-slate-800 selection:bg-blue-600 selection:text-white">
+<body class="antialiased min-h-screen flex flex-col relative text-slate-800 dark:text-slate-100 selection:bg-blue-600 selection:text-white">
 
     <!-- Global Header Container (Managed by components.js) -->
     <div id="navigation-container" class="z-50 sticky top-0"></div>
@@ -320,19 +337,9 @@
     <div id="coloros-live-capsule"></div>
 
     <!-- Fallback Toast Notification -->
-    <div id="fallback-toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-2xl real-glass text-xs font-bold text-slate-800 shadow-lg border border-blue-200 items-center gap-2">
+    <div id="fallback-toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-2xl real-glass text-xs font-bold text-slate-800 dark:text-slate-100 shadow-lg border border-blue-200 dark:border-white/10 items-center gap-2">
         <i id="fallback-toast-icon" class="fas fa-info-circle text-blue-600"></i>
         <span id="fallback-toast-msg"></span>
-    </div>
-
-    <!-- Parallax Ambient Lights -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div id="scroll-bg-1" class="absolute -top-10 -left-10 md:top-8 md:-left-10 w-72 h-72 md:w-96 md:h-96 transition-transform duration-100 ease-out">
-            <div id="mouse-orb-1" class="w-full h-full bg-amber-300/35 rounded-full mix-blend-multiply filter blur-[70px] md:blur-[100px] orb-pulse transition-transform duration-100 ease-out"></div>
-        </div>
-        <div id="scroll-bg-2" class="absolute top-[35%] -right-10 md:top-80 md:-right-20 w-80 h-80 md:w-[32rem] md:h-[32rem] transition-transform duration-100 ease-out">
-            <div id="mouse-orb-2" class="w-full h-full bg-indigo-400/35 rounded-full mix-blend-multiply filter blur-[80px] md:blur-[110px] orb-pulse transition-transform duration-100 ease-out" style="animation-delay: 2.2s;"></div>
-        </div>
     </div>
 
     <!-- MAIN BODY -->
@@ -340,12 +347,29 @@
 
         <!-- MAIN PAGE TITLE & DESCRIPTION -->
         <div class="text-center mb-5 sm:mb-7 max-w-2xl mx-auto">
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-2">
-                KTU B.Tech Syllabus Finder — <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">2024 Scheme</span>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-2">
+                KTU B.Tech Syllabus Finder — <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400">2024 Scheme</span>
             </h1>
-            <p class="text-slate-600 font-medium text-xs sm:text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+            <p class="text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-sm md:text-base max-w-xl mx-auto leading-relaxed">
                 Select your semester and branch to preview or download official APJAKTU B.Tech subject-wise syllabus PDFs — cleanly split without scrolling through 400-page books.
             </p>
+        </div>
+
+        <!-- GUEST ACCOUNT NUDGE (Shown when signed out on Step 1) -->
+        <div id="guest-account-nudge" class="hidden w-full max-w-xl mb-4 z-30 ot-swap-in">
+            <div class="real-glass rounded-2xl md:rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0">
+                        <i class="fas fa-bookmark"></i>
+                    </span>
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                        Sign in to auto-match your semester &amp; save subject PDFs
+                    </p>
+                </div>
+                <a id="guest-login-btn" href="https://account.keralatimetable.in/" class="px-3.5 py-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-extrabold shrink-0 transition active:scale-95">
+                    Sign In
+                </a>
+            </div>
         </div>
 
         <!-- STEP COUNTER + PROGRESS + CLICKABLE BREADCRUMB BAR -->
@@ -353,8 +377,9 @@
             <div class="flex items-center justify-between gap-2 px-1 mb-2">
                 <div class="flex items-center gap-2 text-xs font-extrabold">
                     <span id="step-badge-pill" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black tracking-wide shadow-sm">Step 1 of 3</span>
-                    <span id="step-caption-text" class="text-slate-600">Select Semester or Search</span>
+                    <span id="step-caption-text" class="text-slate-600 dark:text-slate-300">Select Semester or Search</span>
                 </div>
+                <span id="account-handle-pill" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold lowercase truncate max-w-[140px]"></span>
             </div>
 
             <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden mb-3">
@@ -363,41 +388,44 @@
 
             <!-- Clickable Breadcrumb + Back (Visible on Step 2 & Step 3) -->
             <div id="wizard-breadcrumb-bar" class="hidden real-glass rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2 ot-swap-in">
-                <button type="button" onclick="goBackStep()" class="ot-press px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-700 border border-slate-200/80 text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0">
-                    <i class="fas fa-arrow-left text-[10px] text-blue-600"></i>
+                <button type="button" onclick="goBackStep()" class="ot-press px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0">
+                    <i class="fas fa-arrow-left text-[10px] text-blue-600 dark:text-blue-400"></i>
                     <span>Back</span>
                 </button>
 
                 <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar text-xs font-bold min-w-0">
-                    <button type="button" id="crumb-sem" onclick="goToStep(1, 'back')" class="ot-press px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 whitespace-nowrap transition-colors">
+                    <button type="button" id="crumb-sem" onclick="goToStep(1, 'back')" class="ot-press px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-400/25 whitespace-nowrap transition-colors">
                         S1
                     </button>
                     <i id="crumb-sep-1" class="fas fa-chevron-right text-[9px] text-slate-400 hidden shrink-0"></i>
-                    <button type="button" id="crumb-branch" onclick="goToStep(2, 'back')" class="hidden ot-press px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 whitespace-nowrap truncate max-w-[160px] sm:max-w-[240px] transition-colors">
+                    <button type="button" id="crumb-branch" onclick="goToStep(2, 'back')" class="hidden ot-press px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-400/25 whitespace-nowrap truncate max-w-[160px] sm:max-w-[240px] transition-colors">
                         CSE
                     </button>
                 </div>
 
-                <button type="button" id="btn-start-over" onclick="goToStep(1, 'back')" class="ot-press w-8 h-8 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-white/60 flex items-center justify-center transition-colors shrink-0" title="Start over">
+                <button type="button" id="btn-start-over" onclick="goToStep(1, 'back')" class="ot-press w-8 h-8 rounded-xl text-slate-500 dark:text-slate-300 hover:text-blue-600 hover:bg-white/60 dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0" title="Start over">
                     <i class="fas fa-home text-xs"></i>
                 </button>
             </div>
         </div>
 
         <!-- ==================== STEP 1: DIRECT SEARCH OR SEMESTER (4x2 COMPACT 1:1 TILES) ==================== -->
-        <section id="step-1-panel" class="w-full max-w-xl z-30 step-anim-forward">
+        <section id="step-1-panel" class="w-full max-w-xl z-30 step-anim-forward space-y-4">
             <div class="real-glass rounded-[1.8rem] sm:rounded-[2rem] p-4 sm:p-6 flex flex-col gap-4">
 
-                <!-- Returning Student 1-Tap Shortcut -->
+                <!-- Account / Returning Student 1-Tap Shortcut -->
                 <div id="returning-shortcut-wrap" class="hidden">
-                    <button type="button" onclick="openSavedSelection()" class="ot-press w-full py-2.5 px-3.5 rounded-2xl bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200/80 flex items-center justify-between gap-2 text-left transition-all group">
+                    <button type="button" onclick="openSavedSelection()" class="ot-press w-full py-2.5 px-3.5 rounded-2xl bg-blue-50/90 dark:bg-indigo-500/15 hover:bg-blue-100/80 dark:hover:bg-indigo-500/25 border border-blue-200/80 dark:border-indigo-400/25 flex items-center justify-between gap-2 text-left transition-all group">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center text-[11px] shrink-0">
+                            <span id="returning-shortcut-icon" class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
                                 <i class="fas fa-bolt"></i>
                             </span>
-                            <span id="returning-shortcut-label" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">S1 • CSE</span>
+                            <div class="min-w-0">
+                                <span id="returning-shortcut-sub" class="hidden text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300 block leading-tight lowercase"></span>
+                                <span id="returning-shortcut-label" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate block">S1 • CSE</span>
+                            </div>
                         </div>
-                        <span class="text-[11px] font-extrabold text-blue-600 shrink-0 flex items-center gap-1">
+                        <span class="text-[11px] font-extrabold text-blue-600 dark:text-blue-300 shrink-0 flex items-center gap-1">
                             <span>Open</span>
                             <i class="fas fa-arrow-right text-[10px]"></i>
                         </span>
@@ -466,14 +494,27 @@
                     </button>
                 </div>
             </div>
+
+            <!-- SAVED SYLLABI QUICK BAR (Signed-in Account Members Only) -->
+            <div id="saved-syllabi-bar" class="hidden real-glass rounded-[1.6rem] p-4 ot-swap-in">
+                <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fas fa-bookmark text-amber-500 text-xs shrink-0"></i>
+                        <p class="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">Saved Syllabi</p>
+                        <span id="saved-syllabi-count" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">0</span>
+                    </div>
+                    <button type="button" onclick="openSavedSyllabiView()" class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">View All</button>
+                </div>
+                <div id="saved-syllabi-pills" class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-0.5"></div>
+            </div>
         </section>
 
         <!-- ==================== STEP 2: SELECT BRANCH (Replaces Step 1) ==================== -->
         <section id="step-2-panel" class="hidden w-full max-w-xl z-30">
             <div class="real-glass rounded-[1.8rem] sm:rounded-[2rem] p-4 sm:p-6 flex flex-col gap-3.5">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Select Your Branch</h2>
-                    <span id="step2-sem-tag" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80">S1</span>
+                    <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">Select Your Branch</h2>
+                    <span id="step2-sem-tag" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25">S1</span>
                 </div>
 
                 <!-- Quick Branch Filter -->
@@ -496,7 +537,7 @@
                 <!-- Expandable Allied Branches (S1/S2 only) -->
                 <div id="more-branches-wrap">
                     <button type="button" id="toggle-more-branches-btn" onclick="toggleMoreBranches()"
-                            class="ot-press w-full py-2.5 px-3.5 rounded-xl bg-slate-100/85 hover:bg-blue-50/90 text-slate-700 hover:text-blue-700 border border-slate-200/80 text-xs font-extrabold flex items-center justify-between transition-colors">
+                            class="ot-press w-full py-2.5 px-3.5 rounded-xl bg-slate-100/85 dark:bg-white/10 hover:bg-blue-50/90 text-slate-700 dark:text-slate-200 hover:text-blue-700 border border-slate-200/80 dark:border-white/10 text-xs font-extrabold flex items-center justify-between transition-colors">
                         <span id="more-branches-btn-label">All Other Branches</span>
                         <i id="more-branches-chevron" class="fas fa-chevron-down text-[11px] transition-transform duration-200"></i>
                     </button>
@@ -505,7 +546,7 @@
                 </div>
 
                 <!-- Subtle Notice for S3–S8 (More branches coming soon) -->
-                <div id="s3s8-more-branches-note" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100/80 border border-slate-200/80 text-[11px] font-bold text-slate-500 flex items-center justify-center gap-2 text-center">
+                <div id="s3s8-more-branches-note" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2 text-center">
                     <i class="fas fa-clock text-blue-500 text-[10px]"></i>
                     <span>More branches coming soon for S3–S8</span>
                 </div>
@@ -526,20 +567,20 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 mb-0.5">
                             <span id="step3-group-badge" class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">Group A</span>
-                            <span id="step3-count-badge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-extrabold border border-slate-200/70">9 Subjects</span>
+                            <span id="step3-count-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold border border-slate-200/70 dark:border-white/10">9 Subjects</span>
                         </div>
-                        <h2 id="step3-title" class="text-base sm:text-xl font-black text-slate-900 tracking-tight leading-snug truncate">
+                        <h2 id="step3-title" class="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug truncate">
                             S1 — Computer Science &amp; Engg
                         </h2>
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="btn-quick-switch-sem" onclick="quickSwitchSemester()" class="ot-press px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-extrabold flex items-center gap-1.5 transition-all">
+                        <button type="button" id="btn-quick-switch-sem" onclick="quickSwitchSemester()" class="ot-press px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25 text-xs font-extrabold flex items-center gap-1.5 transition-all">
                             <i class="fas fa-exchange-alt text-[10px]"></i>
                             <span id="quick-switch-sem-label">S2</span>
                         </button>
-                        <button type="button" onclick="shareCurrentView()" class="ot-press w-8 h-8 sm:w-auto sm:px-3 sm:py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-700 border border-slate-200/90 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" title="Copy link">
-                            <i class="fas fa-share-alt text-blue-600 text-[11px]"></i>
+                        <button type="button" onclick="shareCurrentView()" class="ot-press w-8 h-8 sm:w-auto sm:px-3 sm:py-1.5 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" title="Copy link">
+                            <i class="fas fa-share-alt text-blue-600 dark:text-blue-400 text-[11px]"></i>
                             <span class="hidden sm:inline">Share</span>
                         </button>
                     </div>
@@ -564,13 +605,61 @@
         <!-- ERROR STATE -->
         <div id="error-state" class="hidden w-full max-w-xl py-6 px-5 text-center real-glass rounded-[1.6rem] mt-4 z-20">
             <i class="fas fa-exclamation-triangle text-xl text-rose-500 mb-2"></i>
-            <p class="text-xs sm:text-sm font-bold text-slate-800 mb-3">Could not load syllabus data.</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white mb-3">Could not load syllabus data.</p>
             <button type="button" onclick="loadSyllabusData()" class="ot-press px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm">
                 <i class="fas fa-redo mr-1"></i> Retry
             </button>
         </div>
 
     </main>
+
+    <!-- ==================== ACCOUNT-ONLY SAVE SYLLABUS MODAL ==================== -->
+    <div id="save-account-modal" class="fixed inset-0 z-[115] hidden items-end sm:items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md" role="dialog" aria-modal="true">
+        <div class="real-glass w-full max-w-md rounded-[2rem] p-6 relative shadow-2xl border border-white/25 ot-swap-in">
+            <button type="button" onclick="closeSaveAccountModal()" aria-label="Close"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 flex items-center justify-center transition active:scale-90">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-500/30 mb-4">
+                <i class="fas fa-bookmark"></i>
+            </div>
+
+            <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                Save Syllabi to Your Account
+            </h3>
+            <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Bookmarking syllabus PDFs is available for <strong class="text-slate-800 dark:text-white">Kerala Timetable Account</strong> members. Sign in or create a free account to unlock:
+            </p>
+
+            <ul class="mt-4 space-y-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-check"></i></span>
+                    <span>1-tap access to your bookmarked subject PDFs</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-check"></i></span>
+                    <span>Auto-matched Semester &amp; Branch shortcut on load</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-check"></i></span>
+                    <span>Unified access across PYQ Checklist, Timetable &amp; Notes</span>
+                </li>
+            </ul>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+                <a id="save-modal-login-btn" href="https://account.keralatimetable.in/"
+                   class="liquid-cta-btn flex-1 py-3 px-4 rounded-2xl text-white text-xs sm:text-sm font-extrabold text-center flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fas fa-user-plus text-xs"></i>
+                    <span>Create Account / Sign In</span>
+                </a>
+                <button type="button" onclick="closeSaveAccountModal()"
+                        class="py-3 px-4 rounded-2xl bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-slate-200 dark:hover:bg-white/15 transition active:scale-95">
+                    Maybe Later
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== PDF QUICK PREVIEW MODAL ==================== -->
     <div id="pdf-preview-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-2.5 sm:p-6" onclick="if(event.target === this) closePreviewModal()">
@@ -585,7 +674,12 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <a id="preview-pyq-link" href="/pyq.html" class="hidden sm:inline-flex ot-press px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-bold items-center gap-1.5 transition-all">
+                    <button type="button" id="preview-save-btn" onclick="toggleSaveFromPreview()"
+                            class="ot-press w-8 h-8 rounded-xl bg-slate-200/75 dark:bg-slate-800 text-slate-600 dark:text-slate-200 hover:text-amber-500 flex items-center justify-center transition-all"
+                            title="Save Syllabus">
+                        <i id="preview-save-icon" class="far fa-bookmark text-xs"></i>
+                    </button>
+                    <a id="preview-pyq-link" href="/pyq.html" class="hidden sm:inline-flex ot-press px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25 text-xs font-bold items-center gap-1.5 transition-all">
                         <i class="fas fa-file-alt text-[10px]"></i>
                         <span>PYQs</span>
                     </a>
@@ -597,7 +691,7 @@
                         <i class="fas fa-download text-[10px]"></i>
                         <span>Save</span>
                     </a>
-                    <button type="button" onclick="closePreviewModal()" aria-label="Close" class="w-8 h-8 rounded-xl bg-slate-200/75 dark:bg-slate-800 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition-colors">
+                    <button type="button" onclick="closePreviewModal()" aria-label="Close" class="w-8 h-8 rounded-xl bg-slate-200/75 dark:bg-slate-800 hover:bg-rose-100 text-slate-600 dark:text-slate-300 hover:text-rose-600 flex items-center justify-center transition-colors">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -615,13 +709,14 @@
     </div>
 
     <!-- Compact Footer -->
-    <footer class="mt-auto border-t border-slate-200/60 bg-white/60 backdrop-blur-md py-5 text-center relative z-10">
+    <footer class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md py-5 text-center relative z-10">
         <div class="max-w-3xl mx-auto px-4">
-            <p class="text-slate-500 text-xs font-medium">
-                <strong class="text-slate-700">Kerala Timetable</strong> • Independent APJAKTU B.Tech utility. Not officially affiliated with KTU.
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-medium">
+                <strong class="text-slate-700 dark:text-slate-200">Kerala Timetable</strong> • Independent APJAKTU B.Tech utility. Not officially affiliated with KTU.
             </p>
         </div>
     </footer>
+
     <!-- Global Site Components -->
     <script src="/components.js?v=25" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=25';"></script>
 
@@ -629,6 +724,8 @@
         if (typeof loadNavigation === 'function') {
             loadNavigation('syllabus', '', false);
         }
+
+        const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
 
         // =====================================================================
         // 1. KTU 2024 BRANCH MAPS (First Year S1–S2 + S3–S8 6 Available Branches)
@@ -638,12 +735,12 @@
         const ALL_SEMESTERS = [...S1_S2_SEMESTERS, ...S3_S8_SEMESTERS];
 
         const S3_S8_BRANCHES = [
-            { id: 'CSE',  slug: 'cse',  short: 'CSE',         name: 'Computer Science & Engg',      group: 'Group A', popular: true, icon: 'fa-laptop-code', badgeColor: 'bg-blue-100 text-blue-700',     keywords: 'cs cse computer science engineering software' },
-            { id: 'AIML', slug: 'aiml', short: 'CSE (AI & ML)', name: 'CSE (AI & Machine Learning)', group: 'Group A', popular: true, icon: 'fa-brain',       badgeColor: 'bg-blue-100 text-blue-700',     keywords: 'ai ml aiml artificial intelligence machine learning cse' },
-            { id: 'ECE',  slug: 'ece',  short: 'ECE',         name: 'Electronics & Communication',  group: 'Group B', popular: true, icon: 'fa-microchip',   badgeColor: 'bg-indigo-100 text-indigo-700', keywords: 'ec ece electronics communication' },
-            { id: 'EEE',  slug: 'eee',  short: 'EEE',         name: 'Electrical & Electronics',     group: 'Group B', popular: true, icon: 'fa-bolt',        badgeColor: 'bg-indigo-100 text-indigo-700', keywords: 'ee eee electrical electronics power' },
-            { id: 'ME',   slug: 'me',   short: 'ME',          name: 'Mechanical Engineering',       group: 'Group C', popular: true, icon: 'fa-cogs',        badgeColor: 'bg-amber-100 text-amber-700',   keywords: 'me mech mechanical thermal manufacturing' },
-            { id: 'CE',   slug: 'ce',   short: 'CE',          name: 'Civil Engineering',            group: 'Group C', popular: true, icon: 'fa-hard-hat',    badgeColor: 'bg-amber-100 text-amber-700',   keywords: 'ce civil structural construction' }
+            { id: 'CSE',  slug: 'cse',  short: 'CSE',           name: 'Computer Science & Engg',      group: 'Group A', popular: true, icon: 'fa-laptop-code', badgeColor: 'bg-blue-100 text-blue-700',     keywords: 'cs cse computer science engineering software' },
+            { id: 'AIML', slug: 'aiml', short: 'CSE (AI & ML)', name: 'CSE (AI & Machine Learning)',  group: 'Group A', popular: true, icon: 'fa-brain',       badgeColor: 'bg-blue-100 text-blue-700',     keywords: 'ai ml aiml artificial intelligence machine learning cse' },
+            { id: 'ECE',  slug: 'ece',  short: 'ECE',           name: 'Electronics & Communication',  group: 'Group B', popular: true, icon: 'fa-microchip',   badgeColor: 'bg-indigo-100 text-indigo-700', keywords: 'ec ece electronics communication' },
+            { id: 'EEE',  slug: 'eee',  short: 'EEE',           name: 'Electrical & Electronics',     group: 'Group B', popular: true, icon: 'fa-bolt',        badgeColor: 'bg-indigo-100 text-indigo-700', keywords: 'ee eee electrical electronics power' },
+            { id: 'ME',   slug: 'me',   short: 'ME',            name: 'Mechanical Engineering',       group: 'Group C', popular: true, icon: 'fa-cogs',        badgeColor: 'bg-amber-100 text-amber-700',   keywords: 'me mech mechanical thermal manufacturing' },
+            { id: 'CE',   slug: 'ce',   short: 'CE',            name: 'Civil Engineering',            group: 'Group C', popular: true, icon: 'fa-hard-hat',    badgeColor: 'bg-amber-100 text-amber-700',   keywords: 'ce civil structural construction' }
         ];
 
         const KTU_BRANCHES = [
@@ -689,18 +786,21 @@
         ];
 
         // =====================================================================
-        // 2. STATE & HELPERS
+        // 2. STATE, ACCOUNT SESSION & HELPERS
         // =====================================================================
         const PREFS_KEY = 'ktu_syllabus_wizard_v2';
+        const SAVED_SYLLABI_PREFIX = 'kerala_timetable_saved_syllabi_v1_';
+
         let firstYearCourses = [];
         let s3s8SearchCourses = [];
-        const s3s8BranchCache = {}; // branchId -> normalized courses[]
+        const s3s8BranchCache = {};
         let dataLoaded = false;
         let moreBranchesOpen = false;
+        let currentPreviewKey = '';
 
         const wizard = {
             step: 1,
-            mode: 'wizard',   // 'wizard' | 'search'
+            mode: 'wizard',   // 'wizard' | 'search' | 'saved'
             semester: '',     // 'S1' .. 'S8'
             branchId: '',
             searchQuery: '',
@@ -726,6 +826,214 @@
         }
         function safeSet(key, val) {
             try { localStorage.setItem(key, val); } catch {}
+        }
+
+        // --- ACCOUNT SESSION & SAVED SYLLABI ---
+        function getSignedInAccount() {
+            try {
+                const s = window.KTUFlow?.getAccountSession?.() || null;
+                return (s && (s.username || s.uid || s.displayName)) ? s : null;
+            } catch (_) { return null; }
+        }
+
+        function getAccountHandle(acc) {
+            if (!acc) return '';
+            if (acc.username) return `@${String(acc.username).trim().replace(/^@/, '').toLowerCase()}`;
+            return acc.displayName || 'student';
+        }
+
+        function resolveAccountBranchId(rawBranch, sem) {
+            if (!rawBranch) return '';
+            const norm = String(rawBranch).trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const list = getActiveBranchList(sem);
+            const exact = list.find(b => b.id === norm);
+            if (exact) return exact.id;
+
+            const aliases = {
+                'CS': 'CSE', 'COMPUTERSCIENCE': 'CSE',
+                'AIML': isS3S8(sem) ? 'AIML' : 'AIDS',
+                'CSEAI': isS3S8(sem) ? 'AIML' : 'AIDS',
+                'CSEAIML': isS3S8(sem) ? 'AIML' : 'AIDS',
+                'AIDS': isS3S8(sem) ? 'AIML' : 'AIDS',
+                'EC': 'ECE', 'EE': 'EEE', 'MECH': 'ME', 'CIVIL': 'CE'
+            };
+            const mapped = aliases[norm];
+            return mapped && list.some(b => b.id === mapped) ? mapped : '';
+        }
+
+        function getSavedStorageKey() {
+            const acc = getSignedInAccount();
+            const idPart = acc ? String(acc.uid || acc.username || 'member').toLowerCase() : 'guest';
+            return `${SAVED_SYLLABI_PREFIX}${idPart}`;
+        }
+
+        function getSavedSyllabiMap() {
+            if (!getSignedInAccount()) return {};
+            try {
+                const parsed = JSON.parse(safeGet(getSavedStorageKey(), '{}'));
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (_) { return {}; }
+        }
+
+        function saveSyllabiMap(map) {
+            safeSet(getSavedStorageKey(), JSON.stringify(map));
+        }
+
+        function isCourseSaved(courseKey) {
+            if (!getSignedInAccount()) return false;
+            return Boolean(getSavedSyllabiMap()[String(courseKey).toUpperCase()]);
+        }
+
+        function openSaveAccountModal() {
+            const modal = document.getElementById('save-account-modal');
+            const loginBtn = document.getElementById('save-modal-login-btn');
+            if (!modal) return;
+            if (loginBtn && window.KTUFlow?.getAccountLoginUrl) {
+                loginBtn.href = window.KTUFlow.getAccountLoginUrl({
+                    returnTo: window.location.href,
+                    from: 'KTU Syllabus Finder'
+                });
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSaveAccountModal() {
+            haptic(6);
+            const modal = document.getElementById('save-account-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('save-account-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'save-account-modal') closeSaveAccountModal();
+        });
+
+        function toggleSaveCourse(courseKey) {
+            const acc = getSignedInAccount();
+            if (!acc) {
+                haptic(10);
+                openSaveAccountModal();
+                return;
+            }
+
+            const course = findCourseByKey(courseKey);
+            const key = String(course?.id || course?.code || courseKey).toUpperCase();
+            if (!key) return;
+
+            haptic(8);
+            const map = getSavedSyllabiMap();
+            if (map[key]) {
+                delete map[key];
+                saveSyllabiMap(map);
+                triggerCapsule('amber', `Removed ${course?.code || key} from Saved`);
+            } else {
+                map[key] = {
+                    id: key,
+                    code: course?.code || key,
+                    title: course?.title || key,
+                    pdf_url: course ? getPdfUrl(course) : `./pdfs/${encodeURIComponent(key)}.pdf`,
+                    semesters: course?.semesters || (wizard.semester ? [wizard.semester] : []),
+                    category: course?.category || '',
+                    credits: course?.credits || '',
+                    pages: course?.pages || '',
+                    _isS3S8: Boolean(course?._isS3S8),
+                    savedAt: Date.now()
+                };
+                saveSyllabiMap(map);
+                triggerCapsule('success', `Saved ${course?.code || key} Syllabus!`);
+            }
+
+            renderSavedSyllabiBar();
+            updatePreviewSaveBtn();
+            if (wizard.step === 3) renderStep3Subjects();
+        }
+
+        function toggleSaveFromPreview() {
+            if (!currentPreviewKey) return;
+            toggleSaveCourse(currentPreviewKey);
+        }
+
+        function updatePreviewSaveBtn() {
+            const icon = document.getElementById('preview-save-icon');
+            if (!icon || !currentPreviewKey) return;
+            const saved = isCourseSaved(currentPreviewKey);
+            icon.className = saved ? 'fas fa-bookmark text-xs text-amber-500' : 'far fa-bookmark text-xs';
+        }
+
+        function syncAccountUI() {
+            const acc = getSignedInAccount();
+            const guestNudge = document.getElementById('guest-account-nudge');
+            const guestLoginBtn = document.getElementById('guest-login-btn');
+            const handlePill = document.getElementById('account-handle-pill');
+
+            if (acc) {
+                guestNudge?.classList.add('hidden');
+                if (handlePill) {
+                    handlePill.textContent = getAccountHandle(acc);
+                    handlePill.classList.remove('hidden');
+                }
+            } else {
+                handlePill?.classList.add('hidden');
+                if (guestLoginBtn && window.KTUFlow?.getAccountLoginUrl) {
+                    guestLoginBtn.href = window.KTUFlow.getAccountLoginUrl({
+                        returnTo: window.location.href,
+                        from: 'KTU Syllabus Finder'
+                    });
+                }
+                if (wizard.step === 1) guestNudge?.classList.remove('hidden');
+                else guestNudge?.classList.add('hidden');
+            }
+
+            renderReturningShortcut();
+            renderSavedSyllabiBar();
+        }
+
+        function renderSavedSyllabiBar() {
+            const bar = document.getElementById('saved-syllabi-bar');
+            const countEl = document.getElementById('saved-syllabi-count');
+            const pillsEl = document.getElementById('saved-syllabi-pills');
+            if (!bar || !pillsEl) return;
+
+            if (!getSignedInAccount()) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            const items = Object.values(getSavedSyllabiMap()).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+            if (!items.length) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            if (countEl) countEl.textContent = String(items.length);
+            pillsEl.innerHTML = items.slice(0, 10).map(item => {
+                const shortTitle = (item.title || '').length > 22 ? item.title.slice(0, 20) + '…' : (item.title || '');
+                return `
+                    <button type="button" onclick="openPdfPreview('${escapeHtml(item.id || item.code)}')"
+                            class="ot-press shrink-0 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-left flex flex-col leading-tight hover:border-amber-400/60 transition-colors">
+                        <span class="font-mono-code text-[11px] font-black text-blue-600 dark:text-blue-400">${escapeHtml(item.code)}</span>
+                        <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(shortTitle)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            bar.classList.remove('hidden');
+        }
+
+        function openSavedSyllabiView() {
+            if (!getSignedInAccount()) {
+                openSaveAccountModal();
+                return;
+            }
+            haptic(8);
+            wizard.mode = 'saved';
+            wizard.typeFilter = 'ALL';
+            wizard.highlightCode = '';
+            goToStep(3, 'forward');
         }
 
         let toastTimer = null;
@@ -925,7 +1233,7 @@
                 }
 
                 dataLoaded = true;
-                renderReturningShortcut();
+                syncAccountUI();
                 renderBranchGrids();
                 handleInitialDeepLink();
             } catch (err) {
@@ -995,11 +1303,11 @@
             }
 
             updateWizardChrome();
+            syncAccountUI();
 
             if (stepNum === 1) {
                 wizard.mode = 'wizard';
                 wizard.highlightCode = '';
-                renderReturningShortcut();
                 if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
             } else if (stepNum === 2) {
                 const semTag = document.getElementById('step2-sem-tag');
@@ -1015,8 +1323,9 @@
         }
 
         function goBackStep() {
+            haptic(6);
             if (wizard.step === 3) {
-                goToStep(wizard.mode === 'search' ? 1 : 2, 'back');
+                goToStep(wizard.mode === 'wizard' ? 2 : 1, 'back');
             } else if (wizard.step === 2) {
                 goToStep(1, 'back');
             }
@@ -1047,7 +1356,15 @@
             } else {
                 fill.style.width = '100%';
                 bar.classList.remove('hidden');
-                if (wizard.mode === 'search') {
+                if (wizard.mode === 'saved') {
+                    if (badge) badge.textContent = 'Saved Syllabi';
+                    if (caption) caption.textContent = 'Your bookmarked subject PDFs';
+                    crumbSem.textContent = 'Home';
+                    sep1.classList.remove('hidden');
+                    crumbBranch.classList.remove('hidden');
+                    crumbBranch.textContent = 'Saved';
+                    crumbBranch.onclick = () => goToStep(1, 'back');
+                } else if (wizard.mode === 'search') {
                     if (badge) badge.textContent = 'Direct Search';
                     if (caption) caption.textContent = `Results for "${wizard.searchQuery}"`;
                     crumbSem.textContent = 'Search';
@@ -1069,9 +1386,10 @@
         }
 
         // =====================================================================
-        // 5. STEP 1: SEMESTER PICK & DIRECT SEARCH
+        // 5. STEP 1: SEMESTER PICK, ACCOUNT SHORTCUT & DIRECT SEARCH
         // =====================================================================
         function pickSemester(sem) {
+            haptic(8);
             wizard.mode = 'wizard';
             wizard.semester = sem;
             wizard.typeFilter = 'ALL';
@@ -1080,35 +1398,69 @@
             goToStep(2, 'forward');
         }
 
-        function renderReturningShortcut() {
-            const wrap = document.getElementById('returning-shortcut-wrap');
-            const label = document.getElementById('returning-shortcut-label');
-            if (!wrap || !label) return;
+        function getPreferredSelection() {
+            const acc = getSignedInAccount();
+            if (acc && acc.sem) {
+                const semUpper = String(acc.sem).trim().toUpperCase();
+                if (ALL_SEMESTERS.includes(semUpper)) {
+                    const resolvedBranch = resolveAccountBranchId(acc.branch, semUpper);
+                    if (resolvedBranch) {
+                        return {
+                            semester: semUpper,
+                            branchId: resolvedBranch,
+                            fromAccount: true,
+                            handle: getAccountHandle(acc)
+                        };
+                    }
+                }
+            }
             try {
                 const saved = JSON.parse(safeGet(PREFS_KEY, 'null'));
                 const br = saved && getBranchById(saved.branchId, saved.semester);
                 if (saved && ALL_SEMESTERS.includes(saved.semester) && br) {
-                    label.textContent = `${saved.semester} • ${br.name}`;
-                    wrap.classList.remove('hidden');
-                    return;
+                    return { semester: saved.semester, branchId: br.id, fromAccount: false, handle: '' };
                 }
             } catch {}
+            return null;
+        }
+
+        function renderReturningShortcut() {
+            const wrap = document.getElementById('returning-shortcut-wrap');
+            const label = document.getElementById('returning-shortcut-label');
+            const sub = document.getElementById('returning-shortcut-sub');
+            const iconBox = document.getElementById('returning-shortcut-icon');
+            if (!wrap || !label) return;
+
+            const pref = getPreferredSelection();
+            const br = pref && getBranchById(pref.branchId, pref.semester);
+            if (pref && br) {
+                label.textContent = `${pref.semester} • ${br.name}`;
+                if (pref.fromAccount && sub && iconBox) {
+                    sub.textContent = `${pref.handle} · Your Semester`;
+                    sub.classList.remove('hidden');
+                    iconBox.innerHTML = '<i class="fas fa-user-check"></i>';
+                } else if (sub && iconBox) {
+                    sub.classList.add('hidden');
+                    iconBox.innerHTML = '<i class="fas fa-bolt"></i>';
+                }
+                wrap.classList.remove('hidden');
+                return;
+            }
             wrap.classList.add('hidden');
         }
 
         function openSavedSelection() {
-            try {
-                const saved = JSON.parse(safeGet(PREFS_KEY, 'null'));
-                const br = saved && getBranchById(saved.branchId, saved.semester);
-                if (saved && br) {
-                    wizard.mode = 'wizard';
-                    wizard.semester = saved.semester;
-                    wizard.branchId = br.id;
-                    wizard.typeFilter = 'ALL';
-                    wizard.highlightCode = '';
-                    goToStep(3, 'forward');
-                }
-            } catch {}
+            haptic(8);
+            const pref = getPreferredSelection();
+            const br = pref && getBranchById(pref.branchId, pref.semester);
+            if (pref && br) {
+                wizard.mode = 'wizard';
+                wizard.semester = pref.semester;
+                wizard.branchId = br.id;
+                wizard.typeFilter = 'ALL';
+                wizard.highlightCode = '';
+                goToStep(3, 'forward');
+            }
         }
 
         const directInput = document.getElementById('directSearchInput');
@@ -1132,8 +1484,8 @@
             directAuto.innerHTML = matches.map(c => `
                 <button type="button" onclick="openCourseDirectly('${escapeHtml(c.code)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/90 dark:hover:bg-slate-800/80 transition-colors flex items-center justify-between gap-2">
                     <div class="min-w-0 truncate">
-                        <span class="font-mono-code font-extrabold text-xs text-blue-600 mr-1.5">${escapeHtml(c.code)}</span>
-                        <span class="text-xs font-semibold text-slate-700">${escapeHtml(c.title)}</span>
+                        <span class="font-mono-code font-extrabold text-xs text-blue-600 dark:text-blue-400 mr-1.5">${escapeHtml(c.code)}</span>
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(c.title)}</span>
                     </div>
                     <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${escapeHtml((c.semesters || []).join('/'))}</span>
                 </button>
@@ -1142,6 +1494,7 @@
         });
 
         function clearDirectSearch() {
+            haptic(6);
             if (directInput) directInput.value = '';
             directClearBtn?.classList.add('hidden');
             directClearBtn?.classList.remove('flex');
@@ -1150,7 +1503,7 @@
         }
 
         function executeDirectSearch(e) {
-            if (e) e.preventDefault();
+            if (e) { e.preventDefault(); haptic(8); }
             directAuto?.classList.add('hidden');
             const q = (directInput?.value || '').trim();
             if (!q) return;
@@ -1164,6 +1517,7 @@
         }
 
         function openCourseDirectly(code) {
+            haptic(6);
             directAuto?.classList.add('hidden');
             wizard.mode = 'search';
             wizard.searchQuery = code;
@@ -1192,8 +1546,8 @@
                         <i class="fas ${b.icon}"></i>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-blue-600 transition-colors truncate">${escapeHtml(b.short)}</div>
-                        <p class="text-[10px] font-semibold text-slate-500 truncate">${escapeHtml(b.name)}</p>
+                        <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">${escapeHtml(b.short)}</div>
+                        <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(b.name)}</p>
                     </div>
                 </button>
             `;
@@ -1224,6 +1578,7 @@
         }
 
         function toggleMoreBranches() {
+            haptic(6);
             moreBranchesOpen = !moreBranchesOpen;
             document.getElementById('more-branches-grid')?.classList.toggle('hidden', !moreBranchesOpen);
             document.getElementById('more-branches-chevron')?.classList.toggle('rotate-180', moreBranchesOpen);
@@ -1287,6 +1642,7 @@
         }
 
         function pickBranch(branchId) {
+            haptic(8);
             const br = getBranchById(branchId, wizard.semester);
             if (!br) return;
             wizard.mode = 'wizard';
@@ -1294,11 +1650,14 @@
             wizard.typeFilter = 'ALL';
             wizard.highlightCode = '';
             safeSet(PREFS_KEY, JSON.stringify({ semester: wizard.semester, branchId: br.id }));
+            if (window.KTUFlow && typeof window.KTUFlow.setProfile === 'function') {
+                window.KTUFlow.setProfile({ scheme: '2024', sem: wizard.semester, branch: br.id });
+            }
             goToStep(3, 'forward');
         }
 
         // =====================================================================
-        // 7. STEP 3: COMPACT SUBJECT TILES (S1–S2 & S3–S8)
+        // 7. STEP 3: COMPACT SUBJECT TILES (S1–S2, S3–S8 & SAVED)
         // =====================================================================
         function getNextSemester(sem) {
             if (sem === 'S1') return 'S2';
@@ -1310,6 +1669,7 @@
 
         function quickSwitchSemester() {
             if (wizard.mode !== 'wizard') return;
+            haptic(8);
             wizard.semester = getNextSemester(wizard.semester);
             wizard.typeFilter = 'ALL';
             safeSet(PREFS_KEY, JSON.stringify({ semester: wizard.semester, branchId: wizard.branchId }));
@@ -1339,15 +1699,20 @@
                     { key: 'ACTIVITY',   label: 'Activity' }
                   ];
 
+            if (getSignedInAccount()) {
+                chips.push({ key: 'SAVED', label: 'Saved ★' });
+            }
+
             chipsWrap.innerHTML = chips.map(ch => `
                 <button type="button" data-type="${ch.key}" onclick="setStep3TypeFilter('${ch.key}')"
-                        class="s3-type-chip ${wizard.typeFilter === ch.key ? 'filter-chip-active' : ''} ot-press px-3 py-1 rounded-full text-[11px] font-bold border border-slate-200/80 bg-white/80 text-slate-600 whitespace-nowrap transition-all">
+                        class="s3-type-chip ${wizard.typeFilter === ch.key ? 'filter-chip-active' : ''} ot-press px-3 py-1 rounded-full text-[11px] font-bold border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 whitespace-nowrap transition-all">
                     ${ch.label}
                 </button>
             `).join('');
         }
 
         function setStep3TypeFilter(type) {
+            haptic(6);
             wizard.typeFilter = type;
             document.querySelectorAll('.s3-type-chip').forEach(btn => {
                 btn.classList.toggle('filter-chip-active', btn.dataset.type === type);
@@ -1371,24 +1736,28 @@
             const switchBtn = document.getElementById('btn-quick-switch-sem');
             const switchLbl = document.getElementById('quick-switch-sem-label');
             const refineWrap = document.getElementById('step3-refine-wrap');
+            const chipsWrap = document.getElementById('step3-type-chips');
 
             const inS3S8Wizard = wizard.mode === 'wizard' && isS3S8(wizard.semester);
             const br = wizard.mode === 'wizard' ? getBranchById(wizard.branchId, wizard.semester) : null;
 
-            if (wizard.mode === 'search') {
+            if (wizard.mode === 'saved') {
+                grpBadge.textContent = 'Account';
+                titleEl.textContent = `Saved Syllabi`;
+                switchBtn.classList.add('hidden');
+                refineWrap.classList.add('hidden');
+                if (chipsWrap) chipsWrap.innerHTML = '';
+            } else if (wizard.mode === 'search') {
                 grpBadge.textContent = 'Search';
                 titleEl.textContent = wizard.searchQuery || 'All Subjects';
                 switchBtn.classList.add('hidden');
                 refineWrap.classList.remove('hidden');
-                // Hide type chips in global mixed search if results span both S1-S2 & S3-S8
-                const chipsWrap = document.getElementById('step3-type-chips');
                 if (chipsWrap) {
-                    chipsWrap.innerHTML = [
-                        { key: 'ALL', label: 'All' },
-                        { key: 'LAB', label: 'Lab' }
-                    ].map(ch => `
+                    const searchChips = [{ key: 'ALL', label: 'All' }, { key: 'LAB', label: 'Lab' }];
+                    if (getSignedInAccount()) searchChips.push({ key: 'SAVED', label: 'Saved ★' });
+                    chipsWrap.innerHTML = searchChips.map(ch => `
                         <button type="button" data-type="${ch.key}" onclick="setStep3TypeFilter('${ch.key}')"
-                                class="s3-type-chip ${wizard.typeFilter === ch.key ? 'filter-chip-active' : ''} ot-press px-3 py-1 rounded-full text-[11px] font-bold border border-slate-200/80 bg-white/80 text-slate-600 whitespace-nowrap transition-all">
+                                class="s3-type-chip ${wizard.typeFilter === ch.key ? 'filter-chip-active' : ''} ot-press px-3 py-1 rounded-full text-[11px] font-bold border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-200 whitespace-nowrap transition-all">
                             ${ch.label}
                         </button>
                     `).join('');
@@ -1408,7 +1777,7 @@
                 grid.innerHTML = `
                     <div class="col-span-full py-10 px-4 text-center real-glass rounded-2xl">
                         <i class="fas fa-circle-notch fa-spin text-blue-600 text-lg mb-2"></i>
-                        <p class="text-xs font-bold text-slate-500">Loading ${escapeHtml(br.short)} syllabus...</p>
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Loading ${escapeHtml(br.short)} syllabus...</p>
                     </div>
                 `;
                 try {
@@ -1418,7 +1787,7 @@
                     cntBadge.textContent = 'Error';
                     grid.innerHTML = `
                         <div class="col-span-full py-8 px-4 text-center real-glass rounded-2xl">
-                            <p class="text-xs sm:text-sm font-bold text-slate-600 mb-3">Could not load ${escapeHtml(br.short)} syllabus.</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mb-3">Could not load ${escapeHtml(br.short)} syllabus.</p>
                             <button type="button" onclick="renderStep3Subjects()" class="ot-press px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Retry</button>
                         </div>
                     `;
@@ -1426,23 +1795,30 @@
                 }
             }
 
-            const baseList = wizard.mode === 'search'
-                ? getCoursesForDirectSearch(wizard.searchQuery)
-                : (inS3S8Wizard
+            let baseList = [];
+            if (wizard.mode === 'saved') {
+                baseList = Object.values(getSavedSyllabiMap()).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+            } else if (wizard.mode === 'search') {
+                baseList = getCoursesForDirectSearch(wizard.searchQuery);
+            } else {
+                baseList = inS3S8Wizard
                     ? getS3S8CoursesForBranchAndSem(br?.id, wizard.semester)
-                    : getFirstYearCoursesForBranchAndSem(br, wizard.semester));
+                    : getFirstYearCoursesForBranchAndSem(br, wizard.semester);
+            }
 
             const filtered = wizard.typeFilter === 'ALL'
                 ? baseList
-                : baseList.filter(c => c._category === wizard.typeFilter);
+                : wizard.typeFilter === 'SAVED'
+                    ? baseList.filter(c => isCourseSaved(c.id || c.code))
+                    : baseList.filter(c => c._category === wizard.typeFilter);
 
             cntBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Subject' : 'Subjects'}`;
 
             if (!filtered.length) {
                 grid.innerHTML = `
                     <div class="col-span-full py-8 px-4 text-center real-glass rounded-2xl ot-swap-in">
-                        <p class="text-xs sm:text-sm font-bold text-slate-600 mb-3">No subjects found.</p>
-                        <button type="button" onclick="setStep3TypeFilter('ALL')" class="ot-press px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Show All</button>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mb-3">${wizard.mode === 'saved' || wizard.typeFilter === 'SAVED' ? 'No saved syllabi yet. Tap the bookmark icon on any subject to save it.' : 'No subjects found.'}</p>
+                        <button type="button" onclick="${wizard.mode === 'saved' ? "goToStep(1, 'back')" : "setStep3TypeFilter('ALL')"}" class="ot-press px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">${wizard.mode === 'saved' ? 'Browse Semesters' : 'Show All'}</button>
                     </div>
                 `;
                 return;
@@ -1455,6 +1831,7 @@
                 const isHighlighted = wizard.highlightCode && (c.code === wizard.highlightCode || c.id === wizard.highlightCode);
                 const typeBadge = getCategoryBadgeHTML(c);
                 const courseKey = c.id || c.code;
+                const isSaved = isCourseSaved(courseKey);
                 const rightMeta = c.pages ? `${c.pages}p` : (c.credits ? `${c.credits}cr` : '');
 
                 return `
@@ -1462,43 +1839,48 @@
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-extrabold font-mono-code rounded-md">
+                                    <span class="px-2 py-0.5 bg-blue-50 dark:bg-blue-500/20 border border-blue-200 dark:border-blue-400/25 text-blue-700 dark:text-blue-300 text-[11px] font-extrabold font-mono-code rounded-md">
                                         ${escapeHtml(c.code)}
                                     </span>
                                     ${typeBadge}
                                     ${isFYCore ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[9px] font-extrabold uppercase">Core</span>` : ''}
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${rightMeta ? `<span class="text-[10px] font-mono-code font-bold text-slate-400">${escapeHtml(rightMeta)}</span>` : ''}
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${rightMeta ? `<span class="text-[10px] font-mono-code font-bold text-slate-400 mr-0.5">${escapeHtml(rightMeta)}</span>` : ''}
+                                    <button type="button" onclick="toggleSaveCourse('${escapeHtml(courseKey)}')"
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90 ${isSaved ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-400/40' : 'hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-amber-500'}"
+                                            title="${isSaved ? 'Remove from Saved' : 'Save Syllabus'}">
+                                        <i class="${isSaved ? 'fas' : 'far'} fa-bookmark text-[11px]"></i>
+                                    </button>
                                     <button type="button" onclick="shareCourse('${escapeHtml(c.code)}', '${escapeHtml(c.title).replace(/'/g, "\\'")}')"
-                                            class="w-6 h-6 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-blue-600 flex items-center justify-center transition-colors"
+                                            class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-blue-600 flex items-center justify-center transition-colors"
                                             title="Copy link">
                                         <i class="fas fa-link text-[10px]"></i>
                                     </button>
                                 </div>
                             </div>
 
-                            <h3 class="text-[13px] sm:text-sm font-extrabold text-slate-900 leading-snug">
+                            <h3 class="text-[13px] sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
                                 ${escapeHtml(c.title)}
                             </h3>
                         </div>
 
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="openPdfPreview('${escapeHtml(courseKey)}')"
-                                    class="ot-press px-3 py-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border border-slate-200/90 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                                    class="ot-press px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-white/10 hover:bg-slate-200/80 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
                                 <i class="far fa-eye"></i>
                                 <span>Preview</span>
                             </button>
 
                             <a href="${escapeHtml(pdfUrl)}" download="${escapeHtml(dlName)}"
                                onclick="triggerCapsule('success', 'Downloading ${escapeHtml(c.code)} PDF')"
-                               class="ot-press flex-1 bg-white hover:bg-blue-600 text-slate-700 hover:text-white border border-slate-200 hover:border-blue-600 text-xs font-extrabold py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                               class="ot-press flex-1 bg-white dark:bg-white/10 hover:bg-blue-600 text-slate-700 dark:text-white hover:text-white border border-slate-200 dark:border-white/15 hover:border-blue-600 text-xs font-extrabold py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all">
                                 <i class="fas fa-file-pdf"></i>
                                 <span>Download</span>
                             </a>
 
                             <a href="/pyq.html?q=${encodeURIComponent(c.code)}"
-                               class="ot-press px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 hover:border-blue-600 text-[11px] font-extrabold flex items-center justify-center gap-1 shrink-0 transition-all"
+                               class="ot-press px-2.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white border border-blue-200/80 dark:border-blue-400/25 hover:border-blue-600 text-[11px] font-extrabold flex items-center justify-center gap-1 shrink-0 transition-all"
                                title="Question Papers">
                                 <span>PYQ</span>
                                 <i class="fas fa-arrow-up-right-from-square text-[9px]"></i>
@@ -1522,14 +1904,18 @@
                 const hit = list.find(c => c.id === k || c.code === k);
                 if (hit) return hit;
             }
-            return firstYearCourses.find(c => c.id === k || c.code === k)
-                || s3s8SearchCourses.find(c => c.id === k || c.code === k)
-                || null;
+            const found = firstYearCourses.find(c => c.id === k || c.code === k)
+                || s3s8SearchCourses.find(c => c.id === k || c.code === k);
+            if (found) return found;
+            const savedMap = getSavedSyllabiMap();
+            return savedMap[k] || null;
         }
 
         function syncUrlAndSEO() {
             const params = new URLSearchParams();
-            if (wizard.step === 3 && wizard.mode === 'search' && wizard.searchQuery) {
+            if (wizard.step === 3 && wizard.mode === 'saved') {
+                params.set('view', 'saved');
+            } else if (wizard.step === 3 && wizard.mode === 'search' && wizard.searchQuery) {
                 if (wizard.highlightCode) params.set('code', wizard.highlightCode);
                 else params.set('q', wizard.searchQuery);
             } else if (wizard.step === 3 && wizard.semester && wizard.branchId) {
@@ -1544,7 +1930,9 @@
             try { window.history.replaceState({}, '', newUrl); } catch {}
 
             let title = 'KTU B.Tech Syllabus Finder 2024 Scheme (S1–S8) - Kerala Timetable';
-            if (wizard.highlightCode) {
+            if (wizard.mode === 'saved' && wizard.step === 3) {
+                title = 'Saved Syllabi | KTU Syllabus Finder - Kerala Timetable';
+            } else if (wizard.highlightCode) {
                 const c = findCourseByKey(wizard.highlightCode);
                 if (c) title = `${c.code} ${c.title} Syllabus PDF | Kerala Timetable`;
             } else if (wizard.step === 3 && wizard.branchId) {
@@ -1556,11 +1944,13 @@
 
         function handleInitialDeepLink() {
             const params = new URLSearchParams(window.location.search);
+            const urlView = (params.get('view') || '').toLowerCase();
             const urlCode = params.get('code');
             const urlQ = params.get('q');
             const urlSem = (params.get('sem') || '').toUpperCase();
             const urlBranch = (params.get('branch') || '').toUpperCase();
 
+            if (urlView === 'saved' && getSignedInAccount()) { openSavedSyllabiView(); return; }
             if (urlCode) { openCourseDirectly(urlCode.trim().toUpperCase()); return; }
             if (urlQ && urlQ.trim()) {
                 if (directInput) directInput.value = urlQ.trim();
@@ -1585,8 +1975,10 @@
         // 9. PDF PREVIEW MODAL & SHARE
         // =====================================================================
         function openPdfPreview(key) {
+            haptic(8);
             const course = findCourseByKey(key);
             if (!course) return;
+            currentPreviewKey = course.id || course.code;
 
             const pdfUrl = getPdfUrl(course);
             document.getElementById('preview-modal-title').textContent = course.title;
@@ -1605,6 +1997,7 @@
             const pyqLink = document.getElementById('preview-pyq-link');
             if (pyqLink) pyqLink.href = `/pyq.html?q=${encodeURIComponent(course.code)}`;
 
+            updatePreviewSaveBtn();
             document.getElementById('preview-iframe').src = `${pdfUrl}#view=FitH`;
 
             const modal = document.getElementById('pdf-preview-modal');
@@ -1620,6 +2013,7 @@
             modal.classList.remove('flex');
             document.getElementById('preview-iframe').src = '';
             document.body.style.overflow = '';
+            currentPreviewKey = '';
         }
 
         function copyText(text, msg) {
@@ -1644,6 +2038,7 @@
         }
 
         function shareCurrentView() {
+            haptic(8);
             const url = window.location.href;
             if (navigator.share) {
                 navigator.share({ title: document.title, url }).catch(() => {});
@@ -1653,6 +2048,7 @@
         }
 
         function shareCourse(code, title) {
+            haptic(8);
             const url = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(code)}`;
             if (navigator.share) {
                 navigator.share({ title: `${code} ${title} Syllabus PDF`, url }).catch(() => {});
@@ -1662,7 +2058,7 @@
         }
 
         // =====================================================================
-        // 10. KEYBOARD & PARALLAX
+        // 10. KEYBOARD & LIVE ACCOUNT SYNC
         // =====================================================================
         document.addEventListener('keydown', (e) => {
             if (e.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
@@ -1672,38 +2068,25 @@
             } else if (e.key === 'Escape') {
                 directAuto?.classList.add('hidden');
                 closePreviewModal();
+                closeSaveAccountModal();
             }
         });
 
-        let lastScrollY = window.scrollY, ticking = false;
-        window.addEventListener('scroll', () => {
-            lastScrollY = window.scrollY;
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const bg1 = document.getElementById('scroll-bg-1');
-                    const bg2 = document.getElementById('scroll-bg-2');
-                    if (bg1) bg1.style.transform = `translateY(${lastScrollY * 0.25}px)`;
-                    if (bg2) bg2.style.transform = `translateY(${lastScrollY * -0.15}px)`;
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        }, { passive: true });
+        function handleSessionRefresh() {
+            syncAccountUI();
+            if (wizard.step === 3 && dataLoaded) renderStep3Subjects();
+        }
 
-        document.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 2;
-            const y = (e.clientY / window.innerHeight - 0.5) * 2;
-            const orb1 = document.getElementById('mouse-orb-1');
-            const orb2 = document.getElementById('mouse-orb-2');
-            if (orb1) orb1.style.transform = `translate(${x * -25}px, ${y * -25}px)`;
-            if (orb2) orb2.style.transform = `translate(${x * 35}px, ${y * 35}px)`;
-        });
+        window.addEventListener('pageshow', handleSessionRefresh);
+        window.addEventListener('focus', handleSessionRefresh);
+        window.addEventListener('storage', handleSessionRefresh);
 
         // Boot
         window.addEventListener('DOMContentLoaded', () => {
             if (window.KTULiquidGlass && typeof window.KTULiquidGlass.scanAndAttachAllPills === 'function') {
                 window.KTULiquidGlass.scanAndAttachAllPills();
             }
+            syncAccountUI();
             loadSyllabusData();
         });
     </script>
