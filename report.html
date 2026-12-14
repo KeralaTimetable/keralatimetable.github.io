@@ -16,7 +16,6 @@
     
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
-        .bg-mesh { background-color: #f8fafc; }
 
         .real-glass {
             background: rgba(255, 255, 255, 0.72);
@@ -49,12 +48,6 @@
             padding-right: 2.5rem; 
         }
 
-        @keyframes float-pulse {
-            0%, 100% { transform: scale(1); opacity: 0.45; }
-            50% { transform: scale(1.05); opacity: 0.65; }
-        }
-        .orb-pulse { animation: float-pulse 7s ease-in-out infinite; }
-
         @keyframes fadeUpEntry {
             0% { opacity: 0; transform: translate3d(0, 20px, 0); }
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -66,18 +59,9 @@
     </style>
 </head>
 
-<body class="bg-mesh text-slate-800 antialiased flex flex-col min-h-screen relative">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen relative">
 
     <div id="navigation-container" class="z-50 sticky top-0"></div>
-
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-        <div id="scroll-bg-1" class="absolute -top-4 -left-8 md:top-10 md:-left-10 w-64 h-64 md:w-96 md:h-96 transition-transform duration-100 ease-out">
-            <div id="mouse-orb-1" class="w-full h-full bg-red-400/40 rounded-full filter blur-[70px] md:blur-[90px] orb-pulse"></div>
-        </div>
-        <div id="scroll-bg-2" class="absolute top-[40%] -right-8 md:top-80 md:-right-20 w-64 h-64 md:w-[30rem] md:h-[30rem] transition-transform duration-100 ease-out">
-            <div id="mouse-orb-2" class="w-full h-full bg-orange-400/35 rounded-full filter blur-[70px] md:blur-[100px] orb-pulse" style="animation-delay: 2s;"></div>
-        </div>
-    </div>
 
     <main class="flex-grow w-full max-w-3xl mx-auto px-4 py-10 md:py-14 relative z-10">
         
@@ -163,7 +147,7 @@
             loadNavigation('report', '', false);
         }
 
-        const HF_AUTH_URL = "https://keralatimetable-ktu-papers-api.hf.space/telegram-auth";
+        const HF_AUTH_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api/telegram-auth";
 
         function escapeTgHTML(str = '') {
             return String(str)
