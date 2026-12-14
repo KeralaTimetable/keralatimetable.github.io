@@ -43,21 +43,6 @@
             overflow-x: hidden;
         }
 
-        .bg-mesh {
-            background-color: #f1f5f9;
-            background-image:
-                radial-gradient(at 10% 6%, rgba(99, 102, 241, 0.15) 0px, transparent 48%),
-                radial-gradient(at 92% 12%, rgba(168, 85, 247, 0.13) 0px, transparent 46%),
-                radial-gradient(at 50% 94%, rgba(14, 165, 233, 0.11) 0px, transparent 52%);
-        }
-        html.dark .bg-mesh {
-            background-color: #020617;
-            background-image:
-                radial-gradient(at 12% 8%, rgba(79, 70, 229, 0.24) 0px, transparent 50%),
-                radial-gradient(at 88% 14%, rgba(147, 51, 234, 0.18) 0px, transparent 48%),
-                radial-gradient(at 50% 96%, rgba(14, 165, 233, 0.13) 0px, transparent 52%);
-        }
-
         /* Background Stage Recede (ColorOS Depth Effect) */
         #events-stage {
             transition: transform 0.42s var(--ease-coloros), filter 0.42s var(--ease-coloros), opacity 0.42s var(--ease-coloros);
@@ -366,16 +351,10 @@
     </style>
 </head>
 
-<body class="bg-mesh text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative selection:bg-indigo-600 selection:text-white">
+<body class="text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative selection:bg-indigo-600 selection:text-white">
 
     <!-- Global Liquid Glass Header -->
     <div id="navigation-container" class="z-50 sticky top-0"></div>
-
-    <!-- Ambient Orbs -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-        <div class="ambient-orb absolute top-12 -left-24 w-72 h-72 md:w-[28rem] md:h-[28rem] bg-indigo-400/30 dark:bg-indigo-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[90px]"></div>
-        <div class="ambient-orb absolute bottom-8 -right-24 w-80 h-80 md:w-[30rem] md:h-[30rem] bg-purple-400/25 dark:bg-purple-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[95px]"></div>
-    </div>
 
     <!-- Main Stage -->
     <div id="events-stage" class="flex-grow flex flex-col relative z-10">
