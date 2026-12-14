@@ -4,13 +4,16 @@ server.py
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
 + native .ics calendar export + protected FCM push broadcast + secure Telegram,
-Gemini, Groq, OpenRouter & Vision Audit relay (NVIDIA NIM -> Groq waterfall
+Gemini, Groq, OpenRouter & queued Vision Audit relay (NVIDIA NIM -> Groq waterfall
 with per-account daily IST quota).
 """
 
 from __future__ import annotations
 
+import asyncio
 import base64
+from collections import deque
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import io
 import json
@@ -19,6 +22,7 @@ import random
 import re
 import time
 from urllib.parse import quote
+import uuid
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,15 +34,6 @@ from pydantic import BaseModel
 
 import ktu_repo as repo
 import watermark as wm
-
-app = FastAPI(title="KTU Papers API", version="2.0")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # ---- branding config ----
 BRAND_TEXT = os.getenv("BRAND_TEXT", "Downloaded from Keralatimetable.in")
@@ -75,12 +70,19 @@ HF_TOKEN = os.getenv("HF_TOKEN", "")
 # ---- Hugging Face URLs ----
 DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archive/resolve/main"
 
-# ---- Vision Audit & Quota Config ----
+# ---- Vision Audit, Quota & Queue Config ----
 IST = timezone(timedelta(hours=5, minutes=30))
-DAILY_CERT_LIMIT = int(os.getenv("DAILY_CERT_LIMIT", "15"))
+DAILY_CERT_LIMIT = int(os.getenv("DAILY_CERT_LIMIT", "10"))
+VISION_MAX_CONCURRENCY = int(os.getenv("VISION_MAX_CONCURRENCY", "3"))
+VISION_MAX_QUEUE = int(os.getenv("VISION_MAX_QUEUE", "80"))
 NVIDIA_VISION_MODEL = os.getenv("NVIDIA_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+
 _MEM_DAILY_USAGE: dict[str, dict[str, int]] = {}
+_VISION_QUEUE: asyncio.Queue[str] | None = None
+_QUEUED_ORDER: deque[str] = deque()
+_VISION_JOBS: dict[str, dict] = {}
+_AVG_BATCH_SEC: float = 6.0
 
 VISION_SYSTEM_PROMPT = """You are a strict, fair APJAKTU (KTU) Activity Points Auditor.
 Inspect each labeled certificate image (CERT #1, CERT #2, etc.) and any PDF text provided.
@@ -115,6 +117,210 @@ Return ONLY a valid JSON object with a "results" array. No markdown, no extra te
     }
   ]
 }"""
+
+
+def _check_origin(request: Request) -> None:
+    origin = (request.headers.get("origin") or request.headers.get("referer") or "").lower()
+    if "keralatimetable.in" not in origin and "localhost" not in origin and "127.0.0.1" not in origin:
+        raise HTTPException(403, "Forbidden origin")
+
+
+def _prune_old_jobs() -> None:
+    now = time.time()
+    for jid in list(_VISION_JOBS.keys()):
+        job = _VISION_JOBS.get(jid)
+        if not job:
+            continue
+        finished_at = job.get("finished_at")
+        if finished_at and (now - finished_at > 90):
+            _VISION_JOBS.pop(jid, None)
+        elif now - job.get("created_at", now) > 300:
+            _VISION_JOBS.pop(jid, None)
+
+
+def _get_queue_position(job_id: str) -> int:
+    try:
+        return list(_QUEUED_ORDER).index(job_id) + 1
+    except ValueError:
+        return 0
+
+
+def _estimate_eta_seconds(position: int) -> int:
+    if position <= 0:
+        return max(2, int(round(_AVG_BATCH_SEC)))
+    batches_ahead = (position + VISION_MAX_CONCURRENCY - 1) // VISION_MAX_CONCURRENCY
+    return max(2, int(round(batches_ahead * _AVG_BATCH_SEC)))
+
+
+async def _execute_vision_batch(
+    user_id: str,
+    scheme: str,
+    sheets: list[str],
+    pdf_summary: str,
+) -> dict:
+    nv_keys = [k.strip() for k in NVIDIA_API_KEY.split(",") if k.strip()]
+    gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
+    random.shuffle(nv_keys)
+    random.shuffle(gr_keys)
+
+    providers: list[tuple[str, str, str, str]] = []
+    for k in nv_keys:
+        providers.append(("nvidia", "https://integrate.api.nvidia.com/v1/chat/completions", NVIDIA_VISION_MODEL, k))
+    for k in gr_keys:
+        providers.append(("groq", "https://api.groq.com/openai/v1/chat/completions", GROQ_VISION_MODEL, k))
+
+    if not providers:
+        raise RuntimeError("AI verification service is not configured")
+
+    expected_count = len(sheets)
+    today_str = datetime.now(IST).strftime("%B %d, %Y")
+    code_hint = 'codes "1.1" to "3.17"' if scheme == "2024" else 'numeric codes "1" to "32"'
+
+    content = [
+        {
+            "type": "text",
+            "text": (
+                f"Today's date is {today_str}. Selected KTU Curriculum: {scheme} Scheme (use {code_hint}).\n"
+                f"Audit these {expected_count} certificate(s) and return EXACTLY {expected_count} object(s) in `results`.\n"
+                f"PDF Layer Text:\n{pdf_summary}"
+            ),
+        }
+    ]
+    for b64 in sheets:
+        content.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:image/jpeg;base64,{b64}"},
+        })
+
+    base_messages = [
+        {"role": "system", "content": VISION_SYSTEM_PROMPT},
+        {"role": "user", "content": content},
+    ]
+
+    last_error = "Vision audit failed"
+
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        for provider_name, api_url, model_id, api_key in providers:
+            payload = {
+                "model": model_id,
+                "messages": base_messages,
+                "temperature": 0.1,
+                "max_tokens": 4096 if provider_name == "nvidia" else 2048,
+            }
+            if provider_name == "groq":
+                payload["response_format"] = {"type": "json_object"}
+
+            try:
+                res = await client.post(
+                    api_url,
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json=payload,
+                )
+                if res.status_code != 200:
+                    last_error = f"{provider_name} HTTP {res.status_code}: {res.text[:240]}"
+                    print(f"[vision-audit] fallback: {last_error}")
+                    continue
+
+                raw = res.json()["choices"][0]["message"]["content"]
+                data = _extract_json_payload(raw)
+                raw_results = data.get("results", data) if isinstance(data, dict) else data
+                results = _normalize_batch_results(raw_results, expected_count)
+
+                new_used = _increment_daily_used(user_id, expected_count)
+                return {
+                    "status": "done",
+                    "results": results,
+                    "quota": {
+                        "used": new_used,
+                        "limit": DAILY_CERT_LIMIT,
+                        "remaining": max(0, DAILY_CERT_LIMIT - new_used),
+                    },
+                }
+            except Exception as e:
+                last_error = f"{provider_name}: {e}"
+                print(f"[vision-audit] exception: {last_error}")
+                continue
+
+    print(f"[vision-audit] all providers failed: {last_error}")
+    raise RuntimeError("Verification service is temporarily busy. Please retry in a few seconds.")
+
+
+async def _vision_worker() -> None:
+    global _AVG_BATCH_SEC
+    assert _VISION_QUEUE is not None
+    while True:
+        job_id = await _VISION_QUEUE.get()
+        try:
+            try:
+                _QUEUED_ORDER.remove(job_id)
+            except ValueError:
+                pass
+
+            job = _VISION_JOBS.get(job_id)
+            if not job:
+                continue
+
+            job["status"] = "processing"
+            payload = job.pop("payload", None)
+            if not payload:
+                job["status"] = "error"
+                job["error"] = "Invalid job payload"
+                job["finished_at"] = time.time()
+                continue
+
+            t0 = time.time()
+            try:
+                result = await _execute_vision_batch(
+                    user_id=payload["user_id"],
+                    scheme=payload["scheme"],
+                    sheets=payload["sheets"],
+                    pdf_summary=payload["pdf_summary"],
+                )
+                elapsed = max(1.0, time.time() - t0)
+                _AVG_BATCH_SEC = (_AVG_BATCH_SEC * 0.7) + (elapsed * 0.3)
+                job["status"] = "done"
+                job["result"] = result
+            except Exception as e:
+                job["status"] = "error"
+                job["error"] = str(e)
+            finally:
+                job["finished_at"] = time.time()
+        finally:
+            _VISION_QUEUE.task_done()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    global _VISION_QUEUE
+    _VISION_QUEUE = asyncio.Queue()
+    workers = [asyncio.create_task(_vision_worker()) for _ in range(VISION_MAX_CONCURRENCY)]
+    try:
+        yield
+    finally:
+        for w in workers:
+            w.cancel()
+
+
+app = FastAPI(
+    title="KTU Papers API",
+    version="2.1",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://keralatimetable.in",
+        "https://www.keralatimetable.in",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class DownloadReq(BaseModel):
@@ -191,7 +397,6 @@ def _increment_daily_used(uid: str, delta: int) -> int:
             return int(new_val or delta)
         except Exception as e:
             print(f"Quota write fallback: {e}")
-    # Prune old in-memory days
     for old_day in list(_MEM_DAILY_USAGE.keys()):
         if old_day != day:
             _MEM_DAILY_USAGE.pop(old_day, None)
@@ -257,7 +462,6 @@ def get_exam_ics(
     """Serves a native .ics calendar event with text/calendar headers so Android/iOS opens the calendar app directly."""
     try:
         dt_start = _fmt_ics_date(start, 0)
-        # All-day VEVENT DTEND is exclusive, so +1 day includes the final exam day
         dt_end = _fmt_ics_date(end or start, 1)
     except Exception:
         raise HTTPException(400, "Invalid start or end date format")
@@ -434,9 +638,7 @@ async def watermark_notes(req: WatermarkNotesReq):
 @app.post("/telegram-auth")
 async def telegram_auth(request: Request):
     """Returns XOR-masked Telegram credentials from Hugging Face Secrets ONLY to keralatimetable.in."""
-    origin = (request.headers.get("origin") or request.headers.get("referer") or "").lower()
-    if "keralatimetable.in" not in origin and "localhost" not in origin and "127.0.0.1" not in origin:
-        raise HTTPException(403, "Forbidden origin")
+    _check_origin(request)
     if not TG_BOT_TOKEN:
         raise HTTPException(500, "TG_BOT_TOKEN secret not configured in Space")
     return {
@@ -448,9 +650,7 @@ async def telegram_auth(request: Request):
 @app.post("/gemini-auth")
 async def gemini_auth(request: Request):
     """Returns XOR-masked Gemini, Groq, OpenRouter & HF API keys from Hugging Face Secrets ONLY to keralatimetable.in."""
-    origin = (request.headers.get("origin") or request.headers.get("referer") or "").lower()
-    if "keralatimetable.in" not in origin and "localhost" not in origin and "127.0.0.1" not in origin:
-        raise HTTPException(403, "Forbidden origin")
+    _check_origin(request)
 
     g_keys = [k.strip() for k in GEMINI_API_KEY.split(",") if k.strip()]
     gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
@@ -474,8 +674,9 @@ async def gemini_auth(request: Request):
 
 
 @app.get("/vision-quota")
-def vision_quota(user_id: str = Query(..., min_length=1)):
+def vision_quota(request: Request, user_id: str = Query(..., min_length=1)):
     """Returns remaining daily certificate scans for a signed-in student account (resets 12:00 AM IST)."""
+    _check_origin(request)
     used = _get_daily_used(user_id)
     return {
         "used": used,
@@ -487,20 +688,15 @@ def vision_quota(user_id: str = Query(..., min_length=1)):
 
 @app.post("/vision-audit")
 async def vision_audit(request: Request):
-    """KTU certificate auditor using NVIDIA NIM (primary) -> Groq Vision (fallback) with per-account daily quota."""
-    nv_keys = [k.strip() for k in NVIDIA_API_KEY.split(",") if k.strip()]
-    gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
-    random.shuffle(nv_keys)
-    random.shuffle(gr_keys)
+    """Enqueues a certificate batch and returns a job_id with live queue position & ETA."""
+    _check_origin(request)
+    _prune_old_jobs()
 
-    providers: list[tuple[str, str, str, str]] = []
-    for k in nv_keys:
-        providers.append(("nvidia", "https://integrate.api.nvidia.com/v1/chat/completions", NVIDIA_VISION_MODEL, k))
-    for k in gr_keys:
-        providers.append(("groq", "https://api.groq.com/openai/v1/chat/completions", GROQ_VISION_MODEL, k))
+    if _VISION_QUEUE is None:
+        raise HTTPException(503, "Queue is initializing. Please retry.")
 
-    if not providers:
-        raise HTTPException(500, "No NVIDIA_API_KEY or GROQ_API_KEY configured in Space Secrets")
+    if len(_QUEUED_ORDER) >= VISION_MAX_QUEUE:
+        raise HTTPException(429, "High student traffic right now—please retry in 30 seconds.")
 
     body = await request.json()
     user_id = _sanitize_uid(body.get("userId", ""))
@@ -508,15 +704,13 @@ async def vision_audit(request: Request):
         raise HTTPException(401, "Sign in required to verify certificates")
 
     sheets = body.get("sheets", [])[:3]
-    pdf_summary = body.get("pdfSummary", "")
+    pdf_summary = str(body.get("pdfSummary", ""))[:3500]
     expected_count = len(sheets)
     scheme = str(body.get("scheme", "2024")).strip()
-    today_str = datetime.now(IST).strftime("%B %d, %Y")
 
     if not sheets:
         raise HTTPException(400, "No certificate images provided")
 
-    # Enforce per-account daily certificate limit (resets 12:00 AM IST)
     used_today = _get_daily_used(user_id)
     remaining_today = max(0, DAILY_CERT_LIMIT - used_today)
     if expected_count > remaining_today:
@@ -525,72 +719,63 @@ async def vision_audit(request: Request):
             f"Daily limit reached ({used_today}/{DAILY_CERT_LIMIT} certificates used today). Resets at 12:00 AM IST.",
         )
 
-    code_hint = 'codes "1.1" to "3.17"' if scheme == "2024" else 'numeric codes "1" to "32"'
-    content = [
-        {
-            "type": "text",
-            "text": (
-                f"Today's date is {today_str}. Selected KTU Curriculum: {scheme} Scheme (use {code_hint}).\n"
-                f"Audit these {expected_count} certificate(s) and return EXACTLY {expected_count} object(s) in `results`.\n"
-                f"PDF Layer Text:\n{pdf_summary}"
-            ),
+    job_id = uuid.uuid4().hex[:16]
+    _VISION_JOBS[job_id] = {
+        "status": "queued",
+        "created_at": time.time(),
+        "finished_at": None,
+        "result": None,
+        "error": None,
+        "payload": {
+            "user_id": user_id,
+            "scheme": scheme,
+            "sheets": sheets,
+            "pdf_summary": pdf_summary,
+        },
+    }
+    _QUEUED_ORDER.append(job_id)
+    await _VISION_QUEUE.put(job_id)
+
+    pos = _get_queue_position(job_id)
+    return {
+        "status": "queued",
+        "job_id": job_id,
+        "position": pos,
+        "eta_seconds": _estimate_eta_seconds(pos),
+    }
+
+
+@app.get("/vision-job/{job_id}")
+def vision_job_status(request: Request, job_id: str):
+    """Polls live queue position, processing state, or completed results for a queued audit job."""
+    _check_origin(request)
+    _prune_old_jobs()
+
+    job = _VISION_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(404, "Job expired or not found. Please retry.")
+
+    status = job["status"]
+    if status == "queued":
+        pos = _get_queue_position(job_id)
+        return {
+            "status": "queued",
+            "position": pos,
+            "eta_seconds": _estimate_eta_seconds(pos),
         }
-    ]
-    for b64 in sheets:
-        content.append({
-            "type": "image_url",
-            "image_url": {"url": f"data:image/jpeg;base64,{b64}"},
-        })
+    if status == "processing":
+        return {
+            "status": "processing",
+            "position": 0,
+            "eta_seconds": _estimate_eta_seconds(0),
+        }
+    if status == "done":
+        return job["result"]
 
-    base_messages = [
-        {"role": "system", "content": VISION_SYSTEM_PROMPT},
-        {"role": "user", "content": content},
-    ]
-
-    last_error = "Vision audit failed"
-
-    async with httpx.AsyncClient(timeout=55.0) as client:
-        for provider_name, api_url, model_id, api_key in providers:
-            payload = {
-                "model": model_id,
-                "messages": base_messages,
-                "temperature": 0.1,
-                "max_tokens": 2048,
-            }
-            if provider_name == "groq":
-                payload["response_format"] = {"type": "json_object"}
-
-            try:
-                res = await client.post(
-                    api_url,
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    json=payload,
-                )
-                if res.status_code != 200:
-                    last_error = f"{provider_name} HTTP {res.status_code}: {res.text[:240]}"
-                    continue
-
-                raw = res.json()["choices"][0]["message"]["content"]
-                data = _extract_json_payload(raw)
-                raw_results = data.get("results", data) if isinstance(data, dict) else data
-                results = _normalize_batch_results(raw_results, expected_count)
-
-                new_used = _increment_daily_used(user_id, expected_count)
-                return {
-                    "status": "ok",
-                    "provider": provider_name,
-                    "results": results,
-                    "quota": {
-                        "used": new_used,
-                        "limit": DAILY_CERT_LIMIT,
-                        "remaining": max(0, DAILY_CERT_LIMIT - new_used),
-                    },
-                }
-            except Exception as e:
-                last_error = f"{provider_name}: {e}"
-                continue
-
-    raise HTTPException(502, f"Verification service busy: {last_error}")
+    return {
+        "status": "error",
+        "detail": job.get("error") or "Verification failed. Please retry.",
+    }
 
 
 @app.post("/admin/send-push")
