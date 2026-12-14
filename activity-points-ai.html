@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>AI Activity Points Calculator (Beta) | Kerala Timetable</title>
-    <meta name="description" content="Unofficial Beta tool to estimate your B.Tech Activity Points from certificates using publicly available KTU guidelines on Kerala Timetable.">
+    <meta name="description" content="Unofficial Beta tool to estimate your KTU Activity Points from event, hackathon, workshop, NSS/NCC, and internship certificates on Kerala Timetable.">
     <link rel="canonical" href="https://keralatimetable.in/activity-points-ai.html" />
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="manifest" href="/manifest.json">
@@ -213,7 +213,7 @@
                 </span>
             </div>
             <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-base font-medium leading-relaxed">
-                Upload your B.Tech certificates to estimate your activity points, apply group limits, and sync directly with your personal tracker.
+                Upload your activity &amp; event certificates (hackathons, workshops, tech fests, NSS/NCC, internships, NPTEL) to estimate your activity points, apply group limits, and sync with your tracker.
             </p>
         </div>
 
@@ -234,7 +234,7 @@
                 Sign in to continue
             </h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-7 max-w-md mx-auto">
-                AI Activity Points Calculator is currently in Beta for signed-in Kerala Timetable accounts. Sign in to upload certificates and estimate your points.
+                AI Activity Points Calculator is currently in Beta for signed-in Kerala Timetable accounts. Sign in to upload your activity &amp; event certificates and estimate your points.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a id="btn-login-redirect" href="https://account.keralatimetable.in/" class="liquid-cta-btn w-full sm:w-auto px-6 py-3.5 rounded-2xl text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
@@ -276,7 +276,7 @@
                     <span class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                         <i class="fas fa-bolt text-indigo-500"></i>
                         <span>Daily Scan Quota:</span>
-                        <span id="quota-remaining-badge" class="font-mono-code font-extrabold text-indigo-600 dark:text-indigo-400">15 / 15 left</span>
+                        <span id="quota-remaining-badge" class="font-mono-code font-extrabold text-indigo-600 dark:text-indigo-400">10 / 10 left</span>
                     </span>
                     <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         Resets daily at 12:00 AM IST
@@ -290,10 +290,10 @@
                         <i class="fas fa-file-arrow-up"></i>
                     </div>
                     <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
-                        Select or Drop Certificates Here
+                        Select or Drop Activity Certificates Here
                     </h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                        PDF, JPG, PNG, and WebP supported (up to <span id="dropzone-limit-text" class="font-mono-code font-bold">15</span> certificates/day). Non-certificate files are filtered automatically.
+                        PDF, JPG, PNG, and WebP supported (up to <span id="dropzone-limit-text" class="font-mono-code font-bold">10</span>/day). Upload event, hackathon, workshop, or club certificates—do not upload degree certificates or IDs.
                     </p>
                 </div>
 
@@ -314,7 +314,7 @@
                 <div id="queued-files-section" class="hidden mt-5 pt-5 border-t border-slate-200/70 dark:border-white/10">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                         <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">
-                            Queued Certificates (<span id="queued-count" class="font-mono-code">0</span>/<span id="queued-max-count" class="font-mono-code">15</span>)
+                            Queued Certificates (<span id="queued-count" class="font-mono-code">0</span>/<span id="queued-max-count" class="font-mono-code">10</span>)
                         </span>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="triggerFilePicker()" class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors active:scale-95">
@@ -328,7 +328,7 @@
 
                     <div id="queued-thumbnails-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5 max-h-64 overflow-y-auto p-1 hide-scrollbar"></div>
 
-                    <!-- Live Analysis Progress Ticker -->
+                    <!-- Live Analysis / Queue Progress Ticker -->
                     <div id="scan-progress-wrap" class="hidden mt-4 inner-glass rounded-2xl p-4">
                         <div class="flex items-center justify-between text-xs font-bold mb-2">
                             <span id="scan-status-text" class="text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
@@ -463,7 +463,7 @@
 
                 <div class="inner-glass rounded-xl p-3.5">
                     <strong class="text-slate-900 dark:text-white block mb-1">4. Privacy &amp; No Liability</strong>
-                    Uploaded files are processed temporarily for point estimation and are <strong>not permanently stored</strong> on our servers. Avoid uploading sensitive personal documents or government IDs. Kerala Timetable and its creators accept <strong>no liability</strong> for rejected certificates, credit shortfalls, or withheld results.
+                    Uploaded files are processed temporarily for point estimation and are <strong>not permanently stored</strong> on our servers. Avoid uploading sensitive personal documents, degree certificates, or government IDs. Kerala Timetable and its creators accept <strong>no liability</strong> for rejected certificates, credit shortfalls, or withheld results.
                 </div>
             </div>
         </section>
@@ -523,7 +523,7 @@
         let queuedCerts = [];
         let rawAIResults = [];
         let processedAuditItems = [];
-        let dailyQuota = { used: 0, limit: 15, remaining: 15 };
+        let dailyQuota = { used: 0, limit: 10, remaining: 10 };
 
         // =========================================================================
         // STRICT AUTH GATE (Zero stale-session leaks on logout / bfcache / tab switch)
@@ -567,8 +567,8 @@
                 if (typeof data.limit === 'number') {
                     dailyQuota = {
                         used: Number(data.used || 0),
-                        limit: Number(data.limit || 15),
-                        remaining: Math.max(0, Number(data.remaining ?? 15))
+                        limit: Number(data.limit || 10),
+                        remaining: Math.max(0, Number(data.remaining ?? 10))
                     };
                     renderQuotaUI();
                 }
@@ -607,7 +607,7 @@
                     queuedCerts = [];
                     rawAIResults = [];
                     processedAuditItems = [];
-                    dailyQuota = { used: 0, limit: 15, remaining: 15 };
+                    dailyQuota = { used: 0, limit: 10, remaining: 10 };
                     document.getElementById('queued-files-section')?.classList.add('hidden');
                     document.getElementById('audit-results-section')?.classList.add('hidden');
                 }
@@ -938,7 +938,7 @@
             throw new Error("Unexpected response format");
         }
 
-        async function requestCertificateAudit(payloadObj) {
+        async function requestCertificateAudit(payloadObj, statusTxtEl = null, batchLabel = "") {
             const res = await fetch(VISION_PROXY_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -953,10 +953,42 @@
                 throw new Error(data?.detail || data?.message || `Service temporarily busy (HTTP ${res.status})`);
             }
 
+            // If queued, poll /vision-job/{job_id} every 1.5s until done
+            if (data?.job_id) {
+                const jobUrl = `${API_BASE_URL}/vision-job/${encodeURIComponent(data.job_id)}`;
+                const deadline = Date.now() + 180000;
+
+                while (Date.now() < deadline) {
+                    if (statusTxtEl) {
+                        if (data.status === 'queued' && data.position > 0) {
+                            statusTxtEl.innerHTML = `<i class="fas fa-hourglass-half fa-spin"></i> <span>In Queue: #${data.position} (~${data.eta_seconds || 6}s wait)${batchLabel}</span>`;
+                        } else if (data.status === 'processing') {
+                            statusTxtEl.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> <span>Analyzing certificates${batchLabel}...</span>`;
+                        }
+                    }
+
+                    if (data.status === 'done') break;
+                    if (data.status === 'error') {
+                        throw new Error(data.detail || "Calculation failed. Please retry.");
+                    }
+
+                    await new Promise(r => setTimeout(r, 1500));
+                    const pollRes = await fetch(jobUrl);
+                    data = await pollRes.json().catch(() => null);
+                    if (!pollRes.ok || !data) {
+                        throw new Error(data?.detail || `Queue check failed (HTTP ${pollRes.status})`);
+                    }
+                }
+
+                if (data?.status !== 'done') {
+                    throw new Error("Request timed out in queue. Please try again.");
+                }
+            }
+
             if (data?.quota && typeof data.quota.limit === 'number') {
                 dailyQuota = {
                     used: Number(data.quota.used || 0),
-                    limit: Number(data.quota.limit || 15),
+                    limit: Number(data.quota.limit || 10),
                     remaining: Math.max(0, Number(data.quota.remaining ?? 0))
                 };
                 renderQuotaUI();
@@ -1012,11 +1044,12 @@
                     const batch = itemsWithIndex.slice(i, i + batchSize);
                     const batchNum = Math.floor(i / batchSize) + 1;
                     const totalBatches = Math.ceil(itemsWithIndex.length / batchSize);
+                    const batchLabel = totalBatches > 1 ? ` • batch ${batchNum}/${totalBatches}` : '';
 
                     const pctTarget = Math.min(92, Math.round(((i + batch.length * 0.5) / itemsWithIndex.length) * 90));
                     ticker.advanceTo(pctTarget, 96);
 
-                    statusTxt.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> <span>Analyzing certificates (batch ${batchNum} of ${totalBatches})...</span>`;
+                    statusTxt.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> <span>Joining queue${batchLabel}...</span>`;
 
                     const b64Images = await Promise.all(batch.map(item => createLabeledCertImage(item)));
                     const pdfSummary = batch.map(c =>
@@ -1031,7 +1064,7 @@
                         totalCerts: batch.length
                     };
 
-                    const batchResults = await requestCertificateAudit(payloadObj);
+                    const batchResults = await requestCertificateAudit(payloadObj, statusTxt, batchLabel);
 
                     batchResults.forEach((resItem, idxInBatch) => {
                         const expectedGlobalIdx = batch[idxInBatch]?.globalIndex || resItem.certIndex;
