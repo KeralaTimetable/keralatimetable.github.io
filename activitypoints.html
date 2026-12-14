@@ -22,82 +22,93 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --spring-bounce: cubic-bezier(0.28, 1.22, 0.36, 1);
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             overflow-x: hidden;
-            background:
-                radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.65) 0px, transparent 52%),
-                radial-gradient(at 100% 0%, rgba(209, 250, 229, 0.55) 0px, transparent 52%),
-                radial-gradient(at 100% 100%, rgba(224, 231, 255, 0.55) 0px, transparent 52%),
-                radial-gradient(at 0% 100%, rgba(243, 232, 255, 0.5) 0px, transparent 52%),
-                #f8fafc;
             min-height: 100vh;
             letter-spacing: -0.01em;
-        }
-        html.dark body {
-            background:
-                radial-gradient(at 10% 10%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
-                radial-gradient(at 90% 12%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
-                #060913;
         }
 
         .font-mono-code { font-family: 'Fira Code', monospace; }
 
-        @keyframes floatOrb {
-            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-            50% { transform: translate3d(22px, -16px, 0) scale(1.05); }
-        }
-        .ambient-orb { animation: floatOrb 15s ease-in-out infinite; will-change: transform; }
-        .ambient-orb-delayed { animation: floatOrb 19s ease-in-out 3s infinite reverse; will-change: transform; }
-
+        /* Liquid Clear Glass Surfaces */
         .real-glass {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.66) 100%);
-            backdrop-filter: blur(28px) saturate(190%);
-            -webkit-backdrop-filter: blur(28px) saturate(190%);
-            border: 1.5px solid rgba(15, 23, 42, 0.10);
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 14px 34px -8px rgba(31, 38, 135, 0.06);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.68) 100%);
+            border: 1.5px solid rgba(15, 23, 42, 0.09);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.96), 0 16px 38px -10px rgba(31, 38, 135, 0.07);
+        }
+        @media (min-width: 768px) {
+            .real-glass {
+                backdrop-filter: blur(26px) saturate(190%);
+                -webkit-backdrop-filter: blur(26px) saturate(190%);
+            }
+        }
+        html.dark .real-glass {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.70) 100%);
+            border-color: rgba(255, 255, 255, 0.11);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 44px -12px rgba(0, 0, 0, 0.58);
         }
 
         .result-glass {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.76) 100%);
-            backdrop-filter: blur(20px) saturate(185%);
-            -webkit-backdrop-filter: blur(20px) saturate(185%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
             border: 1.5px solid rgba(15, 23, 42, 0.09);
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), 0 6px 20px -4px rgba(15, 23, 42, 0.04);
-            transition: transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.28s ease, border-color 0.22s ease, background 0.22s ease;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), 0 8px 22px -6px rgba(15, 23, 42, 0.05);
+            transition: transform 0.3s var(--spring-bounce), box-shadow 0.28s ease, border-color 0.22s ease, background 0.22s ease;
         }
         @media (hover: hover) {
             .result-glass:hover {
                 transform: translate3d(0, -3px, 0);
-                background: rgba(255, 255, 255, 0.98);
+                background: #ffffff;
                 border-color: rgba(79, 70, 229, 0.42);
-                box-shadow: inset 0 1px 0 0 #ffffff, 0 16px 32px -6px rgba(79, 70, 229, 0.11);
+                box-shadow: inset 0 1px 0 0 #ffffff, 0 18px 34px -8px rgba(79, 70, 229, 0.12);
+            }
+        }
+        html.dark .result-glass {
+            background: rgba(15, 23, 42, 0.82);
+            border-color: rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 26px -6px rgba(0, 0, 0, 0.42);
+        }
+        @media (hover: hover) {
+            html.dark .result-glass:hover {
+                background: rgba(30, 41, 59, 0.92);
+                border-color: rgba(129, 140, 248, 0.48);
             }
         }
         .result-glass.added-card {
             background: rgba(238, 242, 255, 0.96) !important;
-            border-color: rgba(79, 70, 229, 0.65) !important;
-            box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.16), inset 0 0 0 1px rgba(79, 70, 229, 0.18) !important;
+            border-color: rgba(79, 70, 229, 0.62) !important;
+            box-shadow: 0 14px 30px -8px rgba(79, 70, 229, 0.18), inset 0 0 0 1px rgba(79, 70, 229, 0.16) !important;
         }
         html.dark .result-glass.added-card {
-            background: rgba(49, 46, 129, 0.34) !important;
-            border-color: rgba(129, 140, 248, 0.6) !important;
+            background: rgba(49, 46, 129, 0.36) !important;
+            border-color: rgba(129, 140, 248, 0.60) !important;
         }
 
         .inner-glass {
-            background: rgba(255, 255, 255, 0.74);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.78);
             border: 1.5px solid rgba(15, 23, 42, 0.09);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        html.dark .inner-glass {
+            background: rgba(15, 23, 42, 0.66);
+            border-color: rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
 
-        .group-select-card { transition: all 0.32s cubic-bezier(0.22, 1.25, 0.36, 1); }
+        .group-select-card {
+            transition: transform 0.34s var(--spring-bounce), box-shadow 0.28s ease, border-color 0.22s ease, background 0.22s ease;
+        }
         @media (hover: hover) {
             .group-select-card:hover {
-                transform: translate3d(0, -4px, 0) scale(1.012);
-                background: rgba(255, 255, 255, 0.96);
-                border-color: rgba(79, 70, 229, 0.45);
-                box-shadow: 0 18px 36px -8px rgba(79, 70, 229, 0.14);
+                transform: translate3d(0, -5px, 0) scale(1.012);
+                background: rgba(255, 255, 255, 0.97);
+                border-color: rgba(79, 70, 229, 0.48);
+                box-shadow: 0 20px 38px -10px rgba(79, 70, 229, 0.15);
             }
         }
         .group-select-card:active { transform: scale(0.975); }
@@ -107,9 +118,7 @@
         }
 
         .glass-input {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background: rgba(255, 255, 255, 0.90);
             border: 1.5px solid rgba(15, 23, 42, 0.13);
             box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 14px rgba(15, 23, 42, 0.03);
             color: #0f172a;
@@ -121,35 +130,152 @@
             border-color: #4f46e5;
             box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
         }
+        html.dark .glass-input {
+            background: rgba(15, 23, 42, 0.86);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            box-shadow: none;
+        }
 
         .liquid-cta-btn {
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.35), 0 10px 20px -6px rgba(79, 70, 229, 0.45);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #10b981 100%);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.34), 0 12px 24px -6px rgba(79, 70, 229, 0.44);
+            transition: transform 0.2s var(--spring-smooth), filter 0.2s ease, box-shadow 0.2s ease;
         }
         .liquid-cta-btn:hover { filter: brightness(1.06); }
 
-        @keyframes viewSwapIn {
-            from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
-            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        /* Sliding Segmented Pill Controls */
+        .seg-track {
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        .view-swap-animate { animation: viewSwapIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .seg-thumb {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 0.75rem;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -2px rgba(15, 23, 42, 0.12);
+            will-change: transform, width;
+        }
+        .seg-thumb.seg-animated {
+            transition: transform 0.38s var(--spring-bounce), width 0.38s var(--spring-bounce);
+        }
+        html.dark .seg-thumb {
+            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -4px rgba(79, 70, 229, 0.55);
+        }
+        .seg-btn {
+            position: relative;
+            z-index: 2;
+            background: transparent !important;
+            transition: color 0.22s ease, transform 0.14s var(--spring-smooth);
+        }
+        .seg-btn:active { transform: scale(0.96); }
+        .seg-btn.is-active { color: #4338ca !important; font-weight: 800; }
+        html.dark .seg-btn.is-active { color: #ffffff !important; }
+
+        /* Circular SVG Progress Ring */
+        .ring-progress {
+            transition: stroke-dashoffset 0.6s var(--spring-smooth);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Rich Text Highlights */
+        .rich-pts {
+            font-family: 'Fira Code', monospace;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+        html.dark .rich-pts { color: #818cf8; }
+        .rich-lvl {
+            display: inline-block;
+            padding: 0 0.32rem;
+            border-radius: 0.35rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(79, 70, 229, 0.10);
+            color: #4338ca;
+        }
+        html.dark .rich-lvl {
+            background: rgba(129, 140, 248, 0.18);
+            color: #c7d2fe;
+        }
+        .search-mark {
+            background: rgba(250, 204, 21, 0.45);
+            color: inherit;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+        html.dark .search-mark {
+            background: rgba(250, 204, 21, 0.28);
+            color: #fef08a;
+        }
+
+        /* Directional View Transitions */
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translate3d(20px, 0, 0) scale(0.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes slideInLeft {
+            0% { opacity: 0; transform: translate3d(-20px, 0, 0) scale(0.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        .view-enter-right { animation: slideInRight 0.34s var(--spring-smooth) both; }
+        .view-enter-left { animation: slideInLeft 0.34s var(--spring-smooth) both; }
+
+        /* Floating +Points Micro-Feedback */
+        @keyframes floatPtsPop {
+            0% { opacity: 0; transform: translate3d(-50%, 6px, 0) scale(0.8); }
+            22% { opacity: 1; transform: translate3d(-50%, -14px, 0) scale(1.06); }
+            100% { opacity: 0; transform: translate3d(-50%, -44px, 0) scale(0.96); }
+        }
+        .float-pts-pop {
+            position: fixed;
+            z-index: 140;
+            pointer-events: none;
+            animation: floatPtsPop 0.85s var(--spring-smooth) forwards;
+            will-change: transform, opacity;
+        }
+
+        /* Lightweight Celebration Confetti Burst */
+        @keyframes confettiFly {
+            0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scale(0.4); }
+        }
+        .confetti-dot {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            z-index: 150;
+            pointer-events: none;
+            animation: confettiFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity;
+        }
 
         @keyframes popGlow {
             0% { transform: scale(1); }
-            40% { transform: scale(1.03); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25); }
+            40% { transform: scale(1.022); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.25); }
             100% { transform: scale(1); }
         }
-        .celebrate-pulse { animation: popGlow 0.65s cubic-bezier(0.22, 1.25, 0.36, 1); }
+        .celebrate-pulse { animation: popGlow 0.65s var(--spring-bounce); }
 
         .scroll-reveal {
             opacity: 0;
-            transform: translate3d(0, 22px, 0) scale(0.985);
-            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translate3d(0, 18px, 0) scale(0.988);
+            transition: opacity 0.42s var(--spring-smooth), transform 0.48s var(--spring-smooth);
             will-change: opacity, transform;
         }
         .scroll-reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 
+        /* Sleek Floating Bottom Tracker Dock */
         #floating-points-dock {
             position: fixed;
             bottom: 1.25rem;
@@ -160,12 +286,12 @@
             transform: translate3d(-50%, 140%, 0) scale(0.92);
             opacity: 0;
             pointer-events: none;
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(28px) saturate(200%);
             -webkit-backdrop-filter: blur(28px) saturate(200%);
             border: 1.5px solid rgba(15, 23, 42, 0.12);
             box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.22), 0 4px 16px -2px rgba(79, 70, 229, 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 1);
-            transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.46s var(--spring-smooth), opacity 0.32s var(--spring-smooth);
             will-change: transform, opacity;
         }
         #floating-points-dock.dock-active {
@@ -174,26 +300,40 @@
             pointer-events: auto;
         }
         html.dark #floating-points-dock {
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.94);
             border-color: rgba(255, 255, 255, 0.15);
             box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
         }
 
-        .progress-bar-fill { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+        .progress-bar-fill { transition: width 0.55s var(--spring-smooth); }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .fade-in { animation: fadeIn 0.24s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.26s var(--spring-smooth) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        /* Clean Print Styles for SFA Report */
+        @media print {
+            body * { visibility: hidden !important; }
+            #sfa-print-sheet, #sfa-print-sheet * { visibility: visible !important; }
+            #sfa-print-sheet {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 24px !important;
+                border: none !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+        }
     </style>
 </head>
 
 <body class="antialiased min-h-screen flex flex-col relative text-slate-800 dark:text-slate-100 selection:bg-indigo-600 selection:text-white">
-
-    <!-- Ambient Liquid Glass Glow Orbs -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <div id="mouse-orb-1" class="ambient-orb absolute -top-20 -left-20 w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-indigo-400/20 blur-[90px]"></div>
-        <div id="mouse-orb-2" class="ambient-orb-delayed absolute top-1/3 -right-24 w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-emerald-400/20 blur-[95px]"></div>
-    </div>
 
     <!-- Global Sticky Header Navigation -->
     <div id="navigation-container" class="z-50 sticky top-0"></div>
@@ -201,13 +341,13 @@
     <!-- MAIN BODY -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-28 w-full flex-grow relative z-10">
 
-        <!-- Hero Heading + Account Status Pill -->
+        <!-- Hero Heading + Action Pills -->
         <div class="text-center mb-6 sm:mb-7 max-w-2xl mx-auto scroll-reveal is-visible">
             <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-2">
-                KTU <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-600">Activity Points</span> Calculator
+                KTU <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500">Activity Points</span> Calculator
             </h1>
             <p class="text-slate-600 dark:text-slate-400 font-medium text-xs sm:text-base leading-relaxed mb-4">
-                Verified with the official APJAKTU Activity Points Handbooks (2024 &amp; 2019 Schemes). Select a group below and tap your achievement level to track your credits.
+                Built on the official <strong>APJAKTU Activity Points Handbooks</strong> (2024 &amp; 2019 Schemes). Pick a group, tap your highest achievement tier, and export a verified SFA summary.
             </p>
 
             <!-- Account Status & Quick Action Pills -->
@@ -215,14 +355,21 @@
                 <span id="account-status-pill" class="hidden real-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
                     <i class="fas fa-user-check text-[10px]"></i>
                     <span id="account-handle-text" class="lowercase">@student</span>
-                    <span class="text-slate-400 font-semibold">• Saved</span>
+                    <span class="text-slate-400 font-semibold">• Synced</span>
                 </span>
 
                 <button type="button" id="guest-sync-btn" onclick="openAccountModal()"
                         class="real-glass inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-800 dark:text-slate-100 hover:text-indigo-600 transition-all active:scale-95 cursor-pointer">
                     <i class="fas fa-cloud-arrow-up text-indigo-500 text-xs"></i>
-                    <span>Sign In to Save Progress</span>
+                    <span>Sign In to Save</span>
                 </button>
+
+                <a href="/activity-points-ai.html"
+                   class="real-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 transition-all active:scale-95">
+                    <i class="fas fa-wand-magic-sparkles text-indigo-500 text-[11px]"></i>
+                    <span>AI Certificate Scanner</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-[9px] uppercase tracking-wider font-black">Beta</span>
+                </a>
 
                 <button type="button" id="hero-export-btn" onclick="openReportModal()"
                         class="hidden real-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 transition-all active:scale-95 cursor-pointer">
@@ -235,73 +382,97 @@
         <!-- ==================== MAIN INTERACTIVE STAGE ==================== -->
         <section id="calculator-stage" class="real-glass rounded-3xl p-4 sm:p-6 md:p-7 mb-7 scroll-reveal is-visible">
 
-            <!-- Top Row: Scheme & Student Type Switchers -->
+            <!-- Top Row: Sliding Segmented Scheme & Student Type Controls -->
             <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200/70 dark:border-white/10">
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-slate-900/80 p-1.5 rounded-2xl border border-slate-300/60 dark:border-white/10 w-full md:w-auto">
-                    <button type="button" id="scheme-btn-2024" onclick="setSchemeMode('2024')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all active:scale-95 bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm">
-                        2024 Scheme (120 Pts)
+                <div id="scheme-seg-track" class="seg-track grid grid-cols-2 gap-1 bg-slate-200/75 dark:bg-slate-900/80 p-1 rounded-2xl border border-slate-300/60 dark:border-white/10 w-full md:w-auto">
+                    <span id="scheme-seg-thumb" class="seg-thumb" aria-hidden="true"></span>
+                    <button type="button" id="scheme-btn-2024" onclick="setSchemeMode('2024')" class="seg-btn is-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        2024 Scheme (120)
                     </button>
-                    <button type="button" id="scheme-btn-2019" onclick="setSchemeMode('2019')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all active:scale-95 text-slate-600 dark:text-slate-300 hover:text-slate-900">
-                        2019 Scheme (100 Pts)
+                    <button type="button" id="scheme-btn-2019" onclick="setSchemeMode('2019')" class="seg-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        2019 Scheme (100)
                     </button>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between md:justify-end gap-2">
-                    <span class="text-xs font-semibold text-slate-500 mr-1">Student Type:</span>
-                    <div class="inline-flex bg-slate-200/70 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-300/60 dark:border-white/10">
-                        <button type="button" id="cat-btn-regular" onclick="setStudentCategory('regular')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-95 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Student Type:</span>
+                    <div id="cat-seg-track" class="seg-track inline-grid grid-cols-3 bg-slate-200/75 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-300/60 dark:border-white/10">
+                        <span id="cat-seg-thumb" class="seg-thumb" aria-hidden="true"></span>
+                        <button type="button" id="cat-btn-regular" onclick="setStudentCategory('regular')" class="seg-btn is-active px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
                             Regular (120)
                         </button>
-                        <button type="button" id="cat-btn-lateral" onclick="setStudentCategory('lateral')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-95 text-slate-600 dark:text-slate-400">
-                            Lateral Entry (90)
+                        <button type="button" id="cat-btn-lateral" onclick="setStudentCategory('lateral')" class="seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                            Lateral (90)
                         </button>
-                        <button type="button" id="cat-btn-pwd" onclick="setStudentCategory('pwd')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-95 text-slate-600 dark:text-slate-400">
+                        <button type="button" id="cat-btn-pwd" onclick="setStudentCategory('pwd')" class="seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
                             PwD (60)
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Overall Progress Banner + 3-Credit Milestone Strip -->
+            <!-- Overall Progress Banner + Live SVG Progress Ring + 3-Credit Milestones -->
             <div id="points-summary-banner" class="inner-glass rounded-2xl p-4 sm:p-5 mb-5 scroll-mt-24 transition-all">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <div>
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">Your Eligible Activity Points</span>
-                        <div class="flex items-baseline gap-1.5 mt-0.5">
-                            <span id="total-counted-pts" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white font-mono-code">0</span>
-                            <span class="text-xs sm:text-base font-bold text-slate-400">/ <span id="total-target-pts">120</span> pts needed</span>
+                <div class="flex items-center justify-between gap-4 mb-3.5">
+                    <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                        <!-- Circular SVG Completion Gauge -->
+                        <div class="relative w-16 h-16 sm:w-[74px] sm:h-[74px] shrink-0 flex items-center justify-center">
+                            <svg class="w-full h-full" viewBox="0 0 88 88" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="ktuRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#4f46e5" />
+                                        <stop offset="55%" stop-color="#2563eb" />
+                                        <stop offset="100%" stop-color="#10b981" />
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="44" cy="44" r="38" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-200/80 dark:text-slate-800" />
+                                <circle id="overall-ring-circle" cx="44" cy="44" r="38" fill="none" stroke="url(#ktuRingGrad)" stroke-width="7" stroke-linecap="round"
+                                        stroke-dasharray="238.76" stroke-dashoffset="238.76" class="ring-progress" />
+                            </svg>
+                            <span id="overall-ring-pct" class="absolute text-xs sm:text-sm font-black font-mono-code text-slate-900 dark:text-white">0%</span>
+                        </div>
+
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">Eligible Activity Points</span>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span id="total-counted-pts" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white font-mono-code leading-none">0</span>
+                                <span class="text-xs sm:text-base font-bold text-slate-400">/ <span id="total-target-pts">120</span> pts</span>
+                            </div>
+                            <p id="smart-next-hint" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 truncate">
+                                Pick any group below to start adding activities
+                            </p>
                         </div>
                     </div>
 
-                    <div class="flex flex-col items-end gap-1.5">
-                        <span id="eligibility-badge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
-                            120 points remaining
+                    <div class="flex flex-col items-end gap-1.5 shrink-0">
+                        <span id="eligibility-badge" class="px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                            120 pts left
                         </span>
-                        <span id="credits-earned-label" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
-                            0 / 3 Credits Earned
+                        <span id="credits-earned-label" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                            0 / 3 Credits
                         </span>
                     </div>
                 </div>
 
                 <!-- Segmented Visual Bar -->
-                <div class="w-full h-3 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+                <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
                     <div id="overall-progress-bar" class="progress-bar-fill h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 rounded-full" style="width: 0%"></div>
                 </div>
 
                 <!-- 3-Group Credit Milestones (2024 Scheme) -->
                 <div id="credit-milestones-row" class="grid grid-cols-3 gap-2 mb-3">
-                    <div id="ms-g1" class="rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all">
+                    <button type="button" onclick="openGroupView('Group I')" id="ms-g1" class="rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all active:scale-95">
                         <span class="text-slate-600 dark:text-slate-300">G1 Credit</span>
                         <span id="ms-g1-val" class="font-mono-code text-blue-600 dark:text-blue-400">0/40</span>
-                    </div>
-                    <div id="ms-g2" class="rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all">
+                    </button>
+                    <button type="button" onclick="openGroupView('Group II')" id="ms-g2" class="rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all active:scale-95">
                         <span class="text-slate-600 dark:text-slate-300">G2 Credit</span>
                         <span id="ms-g2-val" class="font-mono-code text-purple-600 dark:text-purple-400">0/40</span>
-                    </div>
-                    <div id="ms-g3" class="rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all">
+                    </button>
+                    <button type="button" onclick="openGroupView('Group III')" id="ms-g3" class="rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all active:scale-95">
                         <span class="text-slate-600 dark:text-slate-300">G3 Credit</span>
                         <span id="ms-g3-val" class="font-mono-code text-emerald-600 dark:text-emerald-400">0/40</span>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -325,10 +496,10 @@
             </div>
 
             <!-- VIEW A: SELECT A GROUP SCREEN -->
-            <div id="group-picker-view" class="view-swap-animate">
+            <div id="group-picker-view" class="view-enter-left">
                 <div class="flex items-center justify-between mb-3 px-1">
                     <h2 class="text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fas fa-layer-group text-indigo-500"></i> Select a Group to View &amp; Add Activities:
+                        <i class="fas fa-layer-group text-indigo-500"></i> Select a Group to View &amp; Add Activities
                     </h2>
                     <span class="text-xs font-medium text-slate-400 hidden sm:inline">Tap any group card to open</span>
                 </div>
@@ -412,24 +583,29 @@
             </div>
 
             <!-- VIEW B: IN-PLACE GROUP ACTIVITIES VIEW -->
-            <div id="group-detail-view" class="hidden view-swap-animate">
-                <div class="inner-glass rounded-2xl p-3 sm:p-3.5 mb-5 flex flex-wrap items-center justify-between gap-2.5 sticky top-[4.8rem] z-30 shadow-sm">
-                    <button type="button" onclick="backToGroupPicker()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-200/90 dark:border-white/10 text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95">
-                        <i class="fas fa-arrow-left text-indigo-600 dark:text-indigo-400 text-xs"></i>
-                        <span>Back to Select Group</span>
-                    </button>
+            <div id="group-detail-view" class="hidden view-enter-right">
+                <div class="inner-glass rounded-2xl p-3 sm:p-3.5 mb-4 space-y-2.5 sticky top-[4.8rem] z-30 shadow-sm backdrop-blur-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="backToGroupPicker()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-200/90 dark:border-white/10 text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                            <i class="fas fa-arrow-left text-indigo-600 dark:text-indigo-400 text-xs"></i>
+                            <span>All Groups</span>
+                        </button>
 
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" id="quick-pill-g1" onclick="openGroupView('Group I')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95">
-                            G1 (<span id="pill-pts-g1">0/40</span>)
-                        </button>
-                        <button type="button" id="quick-pill-g2" onclick="openGroupView('Group II')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95">
-                            G2 (<span id="pill-pts-g2">0/40</span>)
-                        </button>
-                        <button type="button" id="quick-pill-g3" onclick="openGroupView('Group III')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95">
-                            G3 (<span id="pill-pts-g3">0/40</span>)
-                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="quick-pill-g1" onclick="openGroupView('Group I')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95">
+                                G1 (<span id="pill-pts-g1">0/40</span>)
+                            </button>
+                            <button type="button" id="quick-pill-g2" onclick="openGroupView('Group II')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95">
+                                G2 (<span id="pill-pts-g2">0/40</span>)
+                            </button>
+                            <button type="button" id="quick-pill-g3" onclick="openGroupView('Group III')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95">
+                                G3 (<span id="pill-pts-g3">0/40</span>)
+                            </button>
+                        </div>
                     </div>
+
+                    <!-- Sub-Category Quick Filter Strip + Added Only Toggle -->
+                    <div id="subcat-filter-row" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-2 border-t border-slate-200/60 dark:border-white/10"></div>
                 </div>
 
                 <div id="activities-container" class="space-y-6"></div>
@@ -536,9 +712,9 @@
         </div>
     </div>
 
-    <!-- ==================== SFA SUMMARY EXPORT MODAL ==================== -->
+    <!-- ==================== RICH SFA SUMMARY EXPORT MODAL ==================== -->
     <div id="sfa-report-modal" class="fixed inset-0 z-[115] hidden items-end sm:items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md" role="dialog" aria-modal="true">
-        <div class="real-glass w-full max-w-lg rounded-[2rem] p-5 sm:p-6 relative shadow-2xl border border-white/25 fade-in max-h-[86vh] flex flex-col">
+        <div class="real-glass w-full max-w-xl rounded-[2rem] p-5 sm:p-6 relative shadow-2xl border border-white/25 fade-in max-h-[88vh] flex flex-col">
             <button type="button" onclick="closeReportModal()" aria-label="Close"
                     class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 flex items-center justify-center transition active:scale-90">
                 <i class="fas fa-times text-xs"></i>
@@ -548,17 +724,34 @@
                 <i class="fas fa-clipboard-check text-emerald-500"></i> Personal Activity File Summary
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
-                Ready to copy or share with your Senior Faculty Advisor (SFA).
+                Print as PDF or copy directly for your Senior Faculty Advisor (SFA).
             </p>
 
-            <pre id="sfa-report-text" class="inner-glass rounded-2xl p-4 text-[11px] sm:text-xs font-mono-code text-slate-700 dark:text-slate-200 overflow-y-auto whitespace-pre-wrap leading-relaxed mb-4 flex-1"></pre>
+            <!-- Formatted vs Plain Text Switcher -->
+            <div class="inline-grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-900/80 mb-3 self-start">
+                <button type="button" id="report-tab-rich" onclick="setReportTab('rich')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all">
+                    Formatted View
+                </button>
+                <button type="button" id="report-tab-text" onclick="setReportTab('text')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-all">
+                    Plain Text
+                </button>
+            </div>
 
-            <div class="flex items-center gap-2.5">
+            <!-- Rich Printable HTML Preview -->
+            <div id="sfa-print-sheet" class="inner-glass rounded-2xl p-4 overflow-y-auto mb-4 flex-1 space-y-3 text-xs"></div>
+
+            <!-- Plain Text Preview -->
+            <pre id="sfa-report-text" class="hidden inner-glass rounded-2xl p-4 text-[11px] sm:text-xs font-mono-code text-slate-700 dark:text-slate-200 overflow-y-auto whitespace-pre-wrap leading-relaxed mb-4 flex-1"></pre>
+
+            <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="copyReportSummary()" class="liquid-cta-btn flex-1 py-3 px-4 rounded-xl text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 active:scale-95">
                     <i class="fas fa-copy text-xs"></i> Copy Summary
                 </button>
+                <button type="button" onclick="window.print()" class="py-3 px-4 rounded-xl inner-glass text-slate-700 dark:text-slate-200 hover:text-indigo-600 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-95">
+                    <i class="fas fa-print text-indigo-500"></i> Print / PDF
+                </button>
                 <button type="button" onclick="shareReportSummary()" class="py-3 px-4 rounded-xl inner-glass text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-95">
-                    <i class="fas fa-share-nodes text-indigo-500"></i> Share
+                    <i class="fas fa-share-nodes text-emerald-500"></i> Share
                 </button>
             </div>
         </div>
@@ -598,7 +791,7 @@
     </footer>
 
     <!-- Shared Site Components + Standalone KTU Rules Engine -->
-    <script src="/components.js?v=22" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script src="/components.js?v=25" onerror="this.onerror=null;this.src='components.js';"></script>
     <script src="/ktu-activity-engine.js?v=1" onerror="this.onerror=null;this.src='ktu-activity-engine.js';"></script>
 
     <script>
@@ -607,7 +800,7 @@
         }
 
         // =====================================================================
-        // TACTILE HAPTICS ENGINE
+        // TACTILE HAPTICS & MICRO-ANIMATION EFFECTS
         // =====================================================================
         const HAPTIC = {
             tap: () => { try { navigator.vibrate?.(6); } catch (_) {} },
@@ -617,13 +810,112 @@
             complete: () => { try { navigator.vibrate?.([14, 40, 14, 40, 26]); } catch (_) {} }
         };
 
+        function spawnFloatingPts(evt, label, isRemove = false) {
+            if (!evt || !evt.currentTarget) return;
+            const rect = evt.currentTarget.getBoundingClientRect();
+            const el = document.createElement('span');
+            el.className = `float-pts-pop px-2.5 py-1 rounded-full text-xs font-black font-mono-code shadow-lg ${
+                isRemove
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-emerald-600 text-white'
+            }`;
+            el.textContent = label;
+            el.style.left = `${rect.left + rect.width / 2}px`;
+            el.style.top = `${rect.top}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 900);
+        }
+
+        function launchConfettiBurst() {
+            const colors = ['#4f46e5', '#10b981', '#f59e0b', '#3b82f6', '#ec4899'];
+            const cx = window.innerWidth / 2;
+            const cy = Math.min(260, window.innerHeight * 0.32);
+
+            for (let i = 0; i < 26; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'confetti-dot';
+                const angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.35;
+                const dist = 70 + Math.random() * 140;
+                dot.style.left = `${cx}px`;
+                dot.style.top = `${cy}px`;
+                dot.style.background = colors[i % colors.length];
+                dot.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+                dot.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist - 35)}px`);
+                dot.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 520)}deg`);
+                document.body.appendChild(dot);
+                setTimeout(() => dot.remove(), 1000);
+            }
+        }
+
+        // =====================================================================
+        // RICH TEXT FORMATTER & ESCAPER
+        // =====================================================================
+        function escapeHTML(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function highlightQuery(safeText, query = '') {
+            if (!query) return safeText;
+            const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safeText.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="search-mark">$1</mark>');
+        }
+
+        function formatRichNote(rawText = '', query = '') {
+            let html = escapeHTML(rawText);
+            // Highlight level markers (L1, L2, Level 1, etc.)
+            html = html.replace(/\b(L[1-5]|Level\s+[1-5I]{1,3})\b/g, '<span class="rich-lvl">$1</span>');
+            // Highlight point numbers (e.g., 40 pts, 10 Points, 5 pts/yr, 1 point per hour)
+            html = html.replace(/(\b\d+\s*(?:pts(?:\/[a-z]+)?|Points?|point per hour)\b)/gi, '<span class="rich-pts">$1</span>');
+            // Emphasize key KTU authorities & terms
+            html = html.replace(/\b(APJAKTU|KTU|SFA|IITs|IIITs|NITs|NPTEL|SWAYAM|K-DISC|ICFOSS|NSS|NCC|GATE|IELTS|TOEFL|SIH|NASA Space Apps Challenge|Maximum|Minimum|MUST)\b/g, '<strong class="text-slate-900 dark:text-white font-bold">$1</strong>');
+            return highlightQuery(html, query);
+        }
+
+        // =====================================================================
+        // SLIDING SEGMENTED PILL CONTROLLER
+        // =====================================================================
+        function moveSegThumb(thumbId, activeBtn, animate = true) {
+            const thumb = document.getElementById(thumbId);
+            if (!thumb || !activeBtn) return;
+            const left = activeBtn.offsetLeft;
+            const width = activeBtn.offsetWidth;
+            if (!width) return;
+
+            if (!animate) {
+                thumb.classList.remove('seg-animated');
+                thumb.style.width = `${width}px`;
+                thumb.style.transform = `translate3d(${left}px, 0, 0)`;
+                requestAnimationFrame(() => thumb.classList.add('seg-animated'));
+            } else {
+                thumb.classList.add('seg-animated');
+                thumb.style.width = `${width}px`;
+                thumb.style.transform = `translate3d(${left}px, 0, 0)`;
+            }
+        }
+
+        function syncAllSegThumbs(animate = false) {
+            const schemeBtn = document.getElementById(`scheme-btn-${currentScheme}`);
+            const catBtn = document.getElementById(`cat-btn-${studentCategory}`);
+            moveSegThumb('scheme-seg-thumb', schemeBtn, animate);
+            moveSegThumb('cat-seg-thumb', catBtn, animate);
+        }
+
         // =====================================================================
         // ACCOUNT & STATE CONTROLLER (Powered by KTUActivityEngine)
         // =====================================================================
         const BASE_STORAGE_KEY = 'ktu_activity_points_tracker_v2';
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 38;
+
         let currentScheme = '2024';
         let studentCategory = 'regular';
         let activeGroupFilter = null;
+        let activeSubCategory = 'ALL';
+        let showAddedOnly = false;
         let loggedActivities = [];
         let scrollObserver = null;
         let lastDisplayedTotal = 0;
@@ -707,7 +999,7 @@
                         scrollObserver.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+            }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
 
             document.querySelectorAll('.scroll-reveal:not(.is-visible)').forEach(el => {
                 scrollObserver.observe(el);
@@ -789,7 +1081,7 @@
             });
         }
 
-        function animateCount(el, from, to, duration = 260) {
+        function animateCount(el, from, to, duration = 280) {
             if (!el || from === to) {
                 if (el) el.innerText = to;
                 return;
@@ -805,17 +1097,24 @@
         }
 
         // =====================================================================
-        // IN-PLACE GROUP OPEN, BACK & DOCK SCROLL NAVIGATION
+        // IN-PLACE GROUP NAVIGATION & SUB-CATEGORY FILTERING
         // =====================================================================
         window.openGroupView = function(group) {
             HAPTIC.tap();
             activeGroupFilter = group;
+            activeSubCategory = 'ALL';
+            showAddedOnly = false;
+
             const searchEl = document.getElementById('activitySearch');
             if (searchEl) searchEl.value = '';
             document.getElementById('clearActSearch')?.classList.add('hidden');
 
-            document.getElementById('group-picker-view').classList.add('hidden');
-            document.getElementById('group-detail-view').classList.remove('hidden');
+            const picker = document.getElementById('group-picker-view');
+            const detail = document.getElementById('group-detail-view');
+            picker.classList.add('hidden');
+            detail.classList.remove('hidden', 'view-enter-right');
+            void detail.offsetWidth;
+            detail.classList.add('view-enter-right');
 
             updateQuickSwitchPills();
             renderActivities();
@@ -824,16 +1123,35 @@
         window.backToGroupPicker = function(scrollToStage = false) {
             HAPTIC.tap();
             activeGroupFilter = null;
+            activeSubCategory = 'ALL';
+            showAddedOnly = false;
+
             const searchEl = document.getElementById('activitySearch');
             if (searchEl) searchEl.value = '';
             document.getElementById('clearActSearch')?.classList.add('hidden');
 
-            document.getElementById('group-detail-view').classList.add('hidden');
-            document.getElementById('group-picker-view').classList.remove('hidden');
+            const picker = document.getElementById('group-picker-view');
+            const detail = document.getElementById('group-detail-view');
+            detail.classList.add('hidden');
+            picker.classList.remove('hidden', 'view-enter-left');
+            void picker.offsetWidth;
+            picker.classList.add('view-enter-left');
 
             if (scrollToStage) {
                 document.getElementById('calculator-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+        };
+
+        window.setSubCategoryFilter = function(cat) {
+            HAPTIC.tap();
+            activeSubCategory = cat;
+            renderActivities();
+        };
+
+        window.toggleAddedOnlyFilter = function() {
+            HAPTIC.tap();
+            showAddedOnly = !showAddedOnly;
+            renderActivities();
         };
 
         window.scrollToPointsSummary = function() {
@@ -842,7 +1160,7 @@
             if (summaryEl) {
                 summaryEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 summaryEl.classList.add('ring-2', 'ring-indigo-500/50');
-                setTimeout(() => summaryEl.classList.remove('ring-2', 'ring-indigo-500/50'), 1200);
+                setTimeout(() => summaryEl.classList.remove('ring-2', 'ring-indigo-500/50'), 1100);
             } else {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
@@ -888,7 +1206,7 @@
         };
 
         // =====================================================================
-        // UPDATE DASHBOARD, MILESTONES & PROGRESS BARS (Engine-Backed)
+        // UPDATE DASHBOARD, SVG RING, MILESTONES & PROGRESS BARS
         // =====================================================================
         function updateDashboard(triggerCelebration = false) {
             const req = getRequirements();
@@ -906,9 +1224,18 @@
             const rawTotal = rawG1 + rawG2 + rawG3;
             const countedTotal = report.total;
 
+            // Animated counter & SVG Ring
             const totalEl = document.getElementById('total-counted-pts');
             animateCount(totalEl, lastDisplayedTotal, countedTotal);
             lastDisplayedTotal = countedTotal;
+
+            const ringCircle = document.getElementById('overall-ring-circle');
+            const ringPctEl = document.getElementById('overall-ring-pct');
+            if (ringCircle) {
+                const offset = RING_CIRCUMFERENCE - (report.overallPct / 100) * RING_CIRCUMFERENCE;
+                ringCircle.style.strokeDashoffset = offset.toFixed(2);
+            }
+            if (ringPctEl) ringPctEl.textContent = `${report.overallPct}%`;
 
             document.getElementById('total-target-pts').innerText = req.total;
             document.getElementById('raw-pts-label').innerText = `Total Earned: ${rawTotal} pts`;
@@ -926,12 +1253,34 @@
                 ? (g1Done && g2Done && g3Done)
                 : (countedTotal >= req.total);
 
-            // Credits Counter
+            // Smart Next-Step Hint
+            const nextHintEl = document.getElementById('smart-next-hint');
+            if (nextHintEl) {
+                if (isEligible) {
+                    nextHintEl.innerHTML = `<i class="fas fa-sparkles mr-1"></i>All required credits met — export your SFA Summary!`;
+                    nextHintEl.className = "text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1 truncate";
+                } else if (schemeItems.length === 0) {
+                    nextHintEl.textContent = "Pick any group below to start adding activities";
+                    nextHintEl.className = "text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 truncate";
+                } else if (currentScheme === '2024') {
+                    const needs = [];
+                    if (!g1Done) needs.push(`G1: ${cap - countedG1} pts`);
+                    if (!g2Done) needs.push(`G2: ${cap - countedG2} pts`);
+                    if (!g3Done) needs.push(`G3: ${cap - countedG3} pts`);
+                    nextHintEl.textContent = `Still needed — ${needs.join(' • ')}`;
+                    nextHintEl.className = "text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 truncate";
+                } else {
+                    nextHintEl.textContent = `Add ${Math.max(0, req.total - countedTotal)} more points from any segment`;
+                    nextHintEl.className = "text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 truncate";
+                }
+            }
+
+            // Credits Counter & Milestones
             const creditsLabel = document.getElementById('credits-earned-label');
             const milestonesRow = document.getElementById('credit-milestones-row');
             if (currentScheme === '2024') {
                 const earnedCredits = (g1Done ? 1 : 0) + (g2Done ? 1 : 0) + (g3Done ? 1 : 0);
-                creditsLabel.innerText = `${earnedCredits} / ${req.credits} Credits Earned`;
+                creditsLabel.innerText = `${earnedCredits} / ${req.credits} Credits`;
                 milestonesRow?.classList.remove('hidden');
 
                 [
@@ -943,26 +1292,27 @@
                     const valEl = document.getElementById(m.valId);
                     if (box && valEl) {
                         if (m.done) {
-                            box.className = "rounded-xl px-2.5 py-2 bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-between text-[11px] font-extrabold transition-all";
+                            box.className = "rounded-xl px-2.5 py-2 bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-between text-[11px] font-extrabold transition-all active:scale-95";
                             valEl.className = "font-mono-code text-emerald-600 dark:text-emerald-300";
                             valEl.innerHTML = `<i class="fas fa-check mr-0.5"></i>${m.val}/${cap}`;
                         } else {
-                            box.className = "rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all";
+                            box.className = "rounded-xl px-2.5 py-2 bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-between text-[11px] font-bold transition-all active:scale-95";
                             valEl.className = `font-mono-code ${m.color}`;
                             valEl.textContent = `${m.val}/${cap}`;
                         }
                     }
                 });
             } else {
-                creditsLabel.innerText = isEligible ? `${req.credits} / ${req.credits} Credits Earned` : `0 / ${req.credits} Credits Earned`;
+                creditsLabel.innerText = isEligible ? `${req.credits} / ${req.credits} Credits` : `0 / ${req.credits} Credits`;
                 milestonesRow?.classList.add('hidden');
             }
 
-            // Celebratory haptics & pulse when crossing a milestone
+            // Celebratory haptics, glow pulse & confetti when crossing target
             if (triggerCelebration) {
                 const summaryBanner = document.getElementById('points-summary-banner');
                 if (isEligible && !prevEligibleState) {
                     HAPTIC.complete();
+                    launchConfettiBurst();
                     summaryBanner?.classList.add('celebrate-pulse');
                     setTimeout(() => summaryBanner?.classList.remove('celebrate-pulse'), 700);
                 } else if (
@@ -978,12 +1328,12 @@
 
             const badgeEl = document.getElementById('eligibility-badge');
             if (isEligible) {
-                badgeEl.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30";
-                badgeEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Target Completed!`;
+                badgeEl.className = "px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30";
+                badgeEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Completed!`;
             } else {
                 const remaining = Math.max(0, req.total - countedTotal);
-                badgeEl.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25";
-                badgeEl.innerText = `${remaining} points remaining`;
+                badgeEl.className = "px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25";
+                badgeEl.innerText = `${remaining} pts left`;
             }
 
             if (currentScheme === '2024') {
@@ -1041,15 +1391,15 @@
                 loggedList.innerHTML = schemeItems.map(item => {
                     const isCapped = item.status === 'capped' || item.awardedPoints === 0;
                     const ptsPill = isCapped
-                        ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold font-mono-code" title="${item.note || 'Capped by KTU limit'}">Capped</span>`
+                        ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold font-mono-code" title="${escapeHTML(item.note || 'Capped by KTU limit')}">Capped</span>`
                         : `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold font-mono-code">+${item.awardedPoints}</span>`;
 
                     return `
                         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border ${isCapped ? 'border-amber-300 dark:border-amber-500/40' : 'border-indigo-200 dark:border-indigo-500/30'} text-xs font-semibold shadow-sm">
-                            <span class="text-indigo-600 dark:text-indigo-400 font-bold font-mono-code">#${item.code}</span>
-                            <span class="text-slate-700 dark:text-slate-200 truncate max-w-[190px] sm:max-w-xs">${item.title}</span>
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold font-mono-code">#${escapeHTML(item.code)}</span>
+                            <span class="text-slate-700 dark:text-slate-200 truncate max-w-[190px] sm:max-w-xs">${escapeHTML(item.title)}</span>
                             ${ptsPill}
-                            <button type="button" onclick="removeLoggedItem('${item.id}')" class="text-slate-400 hover:text-rose-500 ml-0.5 active:scale-90" title="Remove">
+                            <button type="button" onclick="removeLoggedItem('${escapeHTML(item.id)}')" class="text-slate-400 hover:text-rose-500 ml-0.5 active:scale-90" title="Remove">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
@@ -1077,40 +1427,69 @@
         }
 
         // =====================================================================
-        // RENDER ACTIVITIES IN-PLACE (With Quick Inline Undo & AI Sync Support)
+        // RENDER ACTIVITIES IN-PLACE (Rich Text + Sub-Category Chips + Undo)
         // =====================================================================
-        function renderActivities() {
-            const dataset = getActiveDataset();
-            const query = (document.getElementById('activitySearch')?.value || '').trim().toLowerCase();
+        function renderSubCategoryBar(groupItems) {
+            const bar = document.getElementById('subcat-filter-row');
+            if (!bar) return;
 
-            const filtered = dataset.filter(item => {
-                if (query) {
-                    return item.code.toLowerCase().includes(query) ||
-                           item.title.toLowerCase().includes(query) ||
-                           item.category.toLowerCase().includes(query) ||
-                           (item.note && item.note.toLowerCase().includes(query)) ||
-                           (item.proof && item.proof.toLowerCase().includes(query));
-                }
-                return item.group === activeGroupFilter;
+            const uniqueCats = [...new Set(groupItems.map(i => i.category))];
+            const chips = [];
+
+            chips.push(`
+                <button type="button" onclick="setSubCategoryFilter('ALL')"
+                        class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 ${
+                            activeSubCategory === 'ALL'
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10'
+                        }">
+                    All (${groupItems.length})
+                </button>
+            `);
+
+            uniqueCats.forEach(cat => {
+                const shortLabel = cat.length > 26 ? cat.slice(0, 24) + '…' : cat;
+                const safeCat = escapeHTML(cat).replace(/'/g, "\\'");
+                chips.push(`
+                    <button type="button" onclick="setSubCategoryFilter('${safeCat}')"
+                            class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 ${
+                                activeSubCategory === cat
+                                    ? 'bg-indigo-600 text-white shadow-sm'
+                                    : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10'
+                            }">
+                        ${escapeHTML(shortLabel)}
+                    </button>
+                `);
             });
 
-            const container = document.getElementById('activities-container');
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="inner-glass rounded-2xl p-8 text-center">
-                        <i class="fas fa-magnifying-glass text-2xl text-slate-300 mb-2"></i>
-                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No activities found for "${query}"</p>
-                        <p class="text-xs text-slate-500 mt-1">Try searching for SIH, Space Apps, GATE, IELTS, NSS, Internship, or Driving.</p>
-                    </div>
-                `;
-                return;
-            }
+            chips.push(`
+                <button type="button" onclick="toggleAddedOnlyFilter()"
+                        class="ml-auto px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all active:scale-95 flex items-center gap-1 ${
+                            showAddedOnly
+                                ? 'bg-emerald-600 text-white shadow-sm'
+                                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                        }">
+                    <i class="fas fa-check text-[9px]"></i> Added Only
+                </button>
+            `);
 
-            const grouped = {};
-            filtered.forEach(item => {
-                const key = `${item.group} — ${item.category}`;
-                if (!grouped[key]) grouped[key] = { group: item.group, category: item.category, list: [] };
-                grouped[key].list.push(item);
+            bar.innerHTML = chips.join('');
+        }
+
+        function renderActivities() {
+            const dataset = getActiveDataset();
+            const query = (document.getElementById('activitySearch')?.value || '').trim();
+            const queryLower = query.toLowerCase();
+
+            const baseList = dataset.filter(item => {
+                if (queryLower) {
+                    return item.code.toLowerCase().includes(queryLower) ||
+                           item.title.toLowerCase().includes(queryLower) ||
+                           item.category.toLowerCase().includes(queryLower) ||
+                           (item.note && item.note.toLowerCase().includes(queryLower)) ||
+                           (item.proof && item.proof.toLowerCase().includes(queryLower));
+                }
+                return item.group === activeGroupFilter;
             });
 
             const report = evaluateCurrentSchemeItems();
@@ -1129,6 +1508,46 @@
                 }
             });
 
+            if (!queryLower) {
+                renderSubCategoryBar(baseList);
+                document.getElementById('subcat-filter-row')?.classList.remove('hidden');
+            } else {
+                document.getElementById('subcat-filter-row')?.classList.add('hidden');
+            }
+
+            const filtered = baseList.filter(item => {
+                if (!queryLower && activeSubCategory !== 'ALL' && item.category !== activeSubCategory) return false;
+                if (showAddedOnly && !(loggedCodesMap[item.code] > 0)) return false;
+                return true;
+            });
+
+            const container = document.getElementById('activities-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="inner-glass rounded-2xl p-8 text-center">
+                        <i class="fas fa-magnifying-glass text-2xl text-slate-300 mb-2"></i>
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${
+                            showAddedOnly
+                                ? 'No activities added in this section yet.'
+                                : `No activities found for "${escapeHTML(query)}"`
+                        }</p>
+                        <p class="text-xs text-slate-500 mt-1">${
+                            showAddedOnly
+                                ? 'Turn off "Added Only" to browse all available rules.'
+                                : 'Try searching for SIH, Space Apps, GATE, IELTS, NSS, Internship, or Driving.'
+                        }</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const grouped = {};
+            filtered.forEach(item => {
+                const key = `${item.group} — ${item.category}`;
+                if (!grouped[key]) grouped[key] = { group: item.group, category: item.category, list: [] };
+                grouped[key].list.push(item);
+            });
+
             let html = '';
             Object.values(grouped).forEach(section => {
                 let badgeColor = 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20';
@@ -1139,9 +1558,9 @@
                     <div class="space-y-3">
                         <div class="scroll-reveal flex items-center gap-2.5 px-1">
                             <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border ${badgeColor}">
-                                ${section.group}
+                                ${escapeHTML(section.group)}
                             </span>
-                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${section.category}</h3>
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${escapeHTML(section.category)}</h3>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 `;
@@ -1149,13 +1568,22 @@
                 section.list.forEach((act, idx) => {
                     const earnedForCode = loggedCodesMap[act.code] || 0;
                     const isAdded = earnedForCode > 0;
-                    const delayMs = (idx % 6) * 35;
+                    const delayMs = (idx % 6) * 30;
+                    const hasSharedBlock = act.block && act.block !== act.code;
+
+                    const ruleTypePill = act.exclusive
+                        ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Highest Tier</span>`
+                        : `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 text-[10px] font-bold">Stackable</span>`;
+
+                    const sharedCapBadge = hasSharedBlock
+                        ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-bold" title="Combined cap shared across related rules in this block">Shared Cap ${act.blockMax}</span>`
+                        : '';
 
                     const promptLabel = act.exclusive
-                        ? `<span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 mb-1.5"><i class="fas fa-award text-[10px]"></i> Choose highest tier attained (non-accumulative):</span>`
-                        : `<div class="flex items-center justify-between mb-1.5">
+                        ? `<span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 mb-2"><i class="fas fa-award text-[10px]"></i> Choose highest tier attained (non-accumulative):</span>`
+                        : `<div class="flex items-center justify-between mb-2">
                                <span class="text-[11px] font-semibold text-slate-400">Tap to add points (Max ${act.maxPoints} pts):</span>
-                               ${isAdded ? `<button type="button" onclick="undoLastForCode('${act.code}')" class="text-[11px] font-bold text-rose-500 hover:underline active:scale-95 flex items-center gap-1"><i class="fas fa-rotate-left text-[9px]"></i> Undo</button>` : ''}
+                               ${isAdded ? `<button type="button" onclick="undoLastForCode('${escapeHTML(act.code)}')" class="text-[11px] font-bold text-rose-500 hover:underline active:scale-95 flex items-center gap-1"><i class="fas fa-rotate-left text-[9px]"></i> Undo</button>` : ''}
                            </div>`;
 
                     const tiersHTML = act.tiers.map((tier, tIdx) => {
@@ -1172,9 +1600,9 @@
                             : "px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/20 group-hover/pill:bg-white/20 text-indigo-600 dark:text-indigo-300 group-hover/pill:text-white font-bold text-[11px] font-mono-code";
 
                         return `
-                            <button type="button" onclick="addActivityTier('${act.code}', ${tIdx})" class="${btnClasses}">
+                            <button type="button" onclick="addActivityTier('${escapeHTML(act.code)}', ${tIdx}, event)" class="${btnClasses}">
                                 ${isThisTierSelected ? '<i class="fas fa-check text-[10px]"></i>' : ''}
-                                <span>${tier.label}</span>
+                                <span>${escapeHTML(tier.label)}</span>
                                 <span class="${badgeClasses}">${act.exclusive ? `${tier.points} pts` : `+${tier.points} pts`}</span>
                             </button>
                         `;
@@ -1183,27 +1611,31 @@
                     html += `
                         <div style="transition-delay: ${delayMs}ms" class="scroll-reveal result-glass ${isAdded ? 'added-card' : ''} rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold font-mono-code">
-                                            #${act.code}
+                                            #${escapeHTML(act.code)}
                                         </span>
-                                        ${isAdded ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold font-mono-code"><i class="fas fa-check mr-1"></i>${earnedForCode} pts</span>` : ''}
+                                        ${ruleTypePill}
+                                        ${sharedCapBadge}
+                                        ${isAdded ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold font-mono-code"><i class="fas fa-check mr-1"></i>${earnedForCode} pts</span>` : ''}
                                     </div>
-                                    <span class="text-xs font-semibold text-slate-500">
-                                        Max Cap: <strong class="text-slate-800 dark:text-slate-200 font-mono-code">${act.maxPoints} pts</strong>
+                                    <span class="text-xs font-semibold text-slate-500 shrink-0">
+                                        Max: <strong class="text-slate-800 dark:text-slate-200 font-mono-code">${act.maxPoints} pts</strong>
                                     </span>
                                 </div>
 
-                                <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug mb-1.5">${act.title}</h4>
-                                ${act.note ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2 bg-slate-100/70 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-lg border border-slate-200/60 dark:border-white/5">${act.note}</p>` : ''}
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-start gap-1.5">
+                                <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug mb-2">
+                                    ${highlightQuery(escapeHTML(act.title), query)}
+                                </h4>
+                                ${act.note ? `<div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2.5 bg-slate-100/75 dark:bg-slate-800/65 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-white/5">${formatRichNote(act.note, query)}</div>` : ''}
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-start gap-1.5 leading-relaxed">
                                     <i class="far fa-file-lines text-indigo-500 mt-0.5 shrink-0"></i>
-                                    <span><strong>Proof:</strong> ${act.proof}</span>
+                                    <span><strong class="text-slate-700 dark:text-slate-200">Proof Required:</strong> ${highlightQuery(escapeHTML(act.proof), query)}</span>
                                 </p>
                             </div>
 
-                            <div class="pt-2.5 border-t border-slate-200/60 dark:border-white/10">
+                            <div class="pt-3 border-t border-slate-200/60 dark:border-white/10">
                                 ${promptLabel}
                                 <div class="flex flex-wrap gap-1.5">
                                     ${tiersHTML}
@@ -1221,9 +1653,9 @@
         }
 
         // =====================================================================
-        // INTERACTIVE ACTIONS + SFA REPORT GENERATOR (Engine-Validated)
+        // INTERACTIVE ACTIONS + RICH SFA REPORT GENERATOR
         // =====================================================================
-        window.addActivityTier = function(code, tierIdx) {
+        window.addActivityTier = function(code, tierIdx, evt) {
             const engine = getEngine();
             const act = engine ? engine.getRule(code, currentScheme) : null;
             if (!act || !act.tiers[tierIdx]) return;
@@ -1238,6 +1670,7 @@
 
                 if (sameSelection) {
                     HAPTIC.remove();
+                    spawnFloatingPts(evt, `-${tier.points} pts`, true);
                     loggedActivities.splice(existingIdx, 1);
                     saveTracker();
                     updateDashboard(false);
@@ -1249,6 +1682,7 @@
                 HAPTIC.add();
                 loggedActivities = loggedActivities.filter(i => !(i.scheme === currentScheme && i.code === act.code));
                 const pts = Math.min(tier.points, act.maxPoints);
+                spawnFloatingPts(evt, `+${pts} pts`, false);
                 loggedActivities.push({
                     id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                     code: act.code,
@@ -1296,6 +1730,7 @@
                 act.maxPoints - existingForCode,
                 act.blockMax - existingForBlock
             );
+            spawnFloatingPts(evt, `+${pointsToAdd} pts`, false);
             loggedActivities.push({
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 code: act.code,
@@ -1348,7 +1783,7 @@
             window.KTUFlow?.capsule('amber', 'Calculator reset');
         };
 
-        // --- SFA REPORT MODAL (Uses Engine-Evaluated Points) ---
+        // --- RICH & PLAIN TEXT SFA REPORT MODAL ---
         function buildSFAReportText() {
             const acc = getSignedInAccount();
             const report = evaluateCurrentSchemeItems();
@@ -1377,16 +1812,98 @@
             });
 
             lines.push(`\n----------------------------------------`);
-            lines.push(`ELIGIBLE TOTAL: ${report.total} / ${report.target} Points`);
+            lines.push(`ELIGIBLE TOTAL: ${report.total} / ${report.target} Points (${report.overallPct}%)`);
             return lines.join('\n');
         }
+
+        function buildRichSFAReportHTML() {
+            const acc = getSignedInAccount();
+            const report = evaluateCurrentSchemeItems();
+            const handle = acc?.username ? `@${acc.username.replace(/^@/, '')}` : (acc?.displayName || 'Guest Student');
+            const todayStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            let sectionsHTML = '';
+            [
+                { name: 'Group I',   stats: report.groups.g1, color: 'text-blue-600 dark:text-blue-400' },
+                { name: 'Group II',  stats: report.groups.g2, color: 'text-purple-600 dark:text-purple-400' },
+                { name: 'Group III', stats: report.groups.g3, color: 'text-emerald-600 dark:text-emerald-400' }
+            ].forEach(({ name, stats, color }) => {
+                const gItems = report.items.filter(i => i.group === name);
+                if (!gItems.length) return;
+
+                const rows = gItems.map(it => {
+                    const isCapped = it.status === 'capped' || it.awardedPoints === 0;
+                    const proof = it.rule?.proof ? `<span class="block text-[10px] text-slate-400 mt-0.5">Proof: ${escapeHTML(it.rule.proof)}</span>` : '';
+                    return `
+                        <tr class="border-t border-slate-200/60 dark:border-white/10">
+                            <td class="py-2 pr-2 font-mono-code font-bold text-indigo-600 dark:text-indigo-400 align-top whitespace-nowrap">#${escapeHTML(it.code)}</td>
+                            <td class="py-2 pr-2 font-semibold text-slate-800 dark:text-slate-200 align-top">${escapeHTML(it.title)}${proof}</td>
+                            <td class="py-2 text-right font-mono-code font-extrabold align-top whitespace-nowrap ${isCapped ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                                ${isCapped ? 'Capped' : `+${it.awardedPoints} pts`}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                sectionsHTML += `
+                    <div class="rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/10 p-3">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-extrabold uppercase tracking-wider text-[11px] ${color}">${name}</span>
+                            <span class="font-mono-code font-bold text-[11px] text-slate-600 dark:text-slate-300">
+                                ${currentScheme === '2024' ? `${stats.pts} / ${report.groupCap} pts counted` : `${stats.raw} pts`}
+                            </span>
+                        </div>
+                        <table class="w-full text-left border-collapse">${rows}</table>
+                    </div>
+                `;
+            });
+
+            if (!sectionsHTML) {
+                sectionsHTML = `<p class="text-center text-slate-500 py-4 font-semibold">No activities added yet.</p>`;
+            }
+
+            return `
+                <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-white/10">
+                    <div>
+                        <h4 class="text-sm font-black text-slate-900 dark:text-white">KTU Activity Points Summary (${currentScheme} Scheme)</h4>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">${escapeHTML(handle)} • ${studentCategory.toUpperCase()} • ${todayStr}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-lg font-black font-mono-code text-indigo-600 dark:text-indigo-400">${report.total}/${report.target}</span>
+                        <span class="block text-[10px] font-bold text-emerald-600 dark:text-emerald-400">${report.overallPct}% Complete</span>
+                    </div>
+                </div>
+                ${sectionsHTML}
+                <p class="text-[10px] text-slate-400 text-center pt-1">Generated via keralatimetable.in/activity-points.html • Subject to SFA verification</p>
+            `;
+        }
+
+        window.setReportTab = function(tab) {
+            HAPTIC.tap();
+            const isRich = tab === 'rich';
+            document.getElementById('sfa-print-sheet')?.classList.toggle('hidden', !isRich);
+            document.getElementById('sfa-report-text')?.classList.toggle('hidden', isRich);
+
+            const richBtn = document.getElementById('report-tab-rich');
+            const textBtn = document.getElementById('report-tab-text');
+            if (isRich) {
+                richBtn.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all";
+                textBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-all";
+            } else {
+                textBtn.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all";
+                richBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-all";
+            }
+        };
 
         window.openReportModal = function() {
             HAPTIC.tap();
             const modal = document.getElementById('sfa-report-modal');
             const pre = document.getElementById('sfa-report-text');
-            if (!modal || !pre) return;
+            const sheet = document.getElementById('sfa-print-sheet');
+            if (!modal || !pre || !sheet) return;
             pre.textContent = buildSFAReportText();
+            sheet.innerHTML = buildRichSFAReportHTML();
+            setReportTab('rich');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
@@ -1428,19 +1945,16 @@
             copyReportSummary();
         };
 
-        window.setSchemeMode = function(scheme) {
-            HAPTIC.tap();
+        window.setSchemeMode = function(scheme, animate = true) {
+            if (animate) HAPTIC.tap();
             currentScheme = scheme;
+            activeSubCategory = 'ALL';
+
             const btn24 = document.getElementById('scheme-btn-2024');
             const btn19 = document.getElementById('scheme-btn-2019');
-
-            if (scheme === '2024') {
-                btn24.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all active:scale-95 bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm";
-                btn19.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all active:scale-95 text-slate-600 dark:text-slate-300 hover:text-slate-900";
-            } else {
-                btn19.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all active:scale-95 bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm";
-                btn24.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all active:scale-95 text-slate-600 dark:text-slate-300 hover:text-slate-900";
-            }
+            btn24?.classList.toggle('is-active', scheme === '2024');
+            btn19?.classList.toggle('is-active', scheme === '2019');
+            moveSegThumb('scheme-seg-thumb', scheme === '2024' ? btn24 : btn19, animate);
 
             updateCategoryButtonLabels();
             saveTracker();
@@ -1453,21 +1967,18 @@
         function updateCategoryButtonLabels() {
             const is24 = currentScheme === '2024';
             document.getElementById('cat-btn-regular').innerText = is24 ? 'Regular (120)' : 'Regular (100)';
-            document.getElementById('cat-btn-lateral').innerText = is24 ? 'Lateral Entry (90)' : 'Lateral Entry (75)';
+            document.getElementById('cat-btn-lateral').innerText = is24 ? 'Lateral (90)' : 'Lateral (75)';
             document.getElementById('cat-btn-pwd').innerText = is24 ? 'PwD (60)' : 'PwD (50)';
+            requestAnimationFrame(() => moveSegThumb('cat-seg-thumb', document.getElementById(`cat-btn-${studentCategory}`), false));
         }
 
-        window.setStudentCategory = function(cat) {
-            HAPTIC.tap();
+        window.setStudentCategory = function(cat, animate = true) {
+            if (animate) HAPTIC.tap();
             studentCategory = cat;
             ['regular', 'lateral', 'pwd'].forEach(c => {
-                const btn = document.getElementById(`cat-btn-${c}`);
-                if (c === cat) {
-                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-95 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm";
-                } else {
-                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-95 text-slate-600 dark:text-slate-400";
-                }
+                document.getElementById(`cat-btn-${c}`)?.classList.toggle('is-active', c === cat);
             });
+            moveSegThumb('cat-seg-thumb', document.getElementById(`cat-btn-${cat}`), animate);
             saveTracker();
             updateDashboard(false);
         };
@@ -1491,6 +2002,7 @@
             }
         });
 
+        window.addEventListener('resize', () => syncAllSegThumbs(false));
         window.addEventListener('focus', () => syncAccountUI());
         window.addEventListener('pageshow', () => syncAccountUI());
 
@@ -1501,8 +2013,9 @@
             }
             syncAccountUI();
             loadSavedTracker();
-            setSchemeMode(currentScheme);
-            setStudentCategory(studentCategory);
+            setSchemeMode(currentScheme, false);
+            setStudentCategory(studentCategory, false);
+            document.fonts?.ready?.then(() => syncAllSegThumbs(false));
             initScrollAnimations();
         });
     </script>
