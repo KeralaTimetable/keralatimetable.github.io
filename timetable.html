@@ -44,24 +44,6 @@
         /* ==========================================================================
            APPLE HIG LIQUID GLASS SYSTEM (GPU-Friendly Light & Dark Mode)
            ========================================================================== */
-        .bg-mesh {
-            background-color: #eef2f9;
-            background-image:
-                radial-gradient(at 8% 12%, rgba(99, 102, 241, 0.20) 0px, transparent 48%),
-                radial-gradient(at 92% 8%, rgba(14, 165, 233, 0.19) 0px, transparent 48%),
-                radial-gradient(at 50% 45%, rgba(244, 114, 182, 0.10) 0px, transparent 55%),
-                radial-gradient(at 80% 90%, rgba(16, 185, 129, 0.13) 0px, transparent 50%),
-                radial-gradient(at 15% 88%, rgba(251, 146, 60, 0.11) 0px, transparent 48%);
-            background-attachment: fixed;
-        }
-        html.dark .bg-mesh {
-            background-color: #020617;
-            background-image:
-                radial-gradient(at 10% 10%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
-                radial-gradient(at 90% 12%, rgba(14, 165, 233, 0.16) 0px, transparent 48%),
-                radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
-        }
-
         .real-glass {
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%);
             backdrop-filter: blur(18px) saturate(190%);
@@ -169,12 +151,6 @@
                 0 14px 26px -6px rgba(79, 70, 229, 0.58);
         }
 
-        .ambient-orb {
-            filter: blur(72px);
-            -webkit-filter: blur(72px);
-            pointer-events: none;
-        }
-
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -201,12 +177,7 @@
     <meta property="og:type" content="website">
 </head>
 
-<body class="bg-mesh text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
-
-    <!-- Soft Ambient Multi-Color Liquid Orbs -->
-    <div class="ambient-orb fixed -top-28 -left-24 w-[26rem] h-[26rem] bg-indigo-400/25 rounded-full -z-10" aria-hidden="true"></div>
-    <div class="ambient-orb fixed top-1/4 -right-28 w-[24rem] h-[24rem] bg-sky-400/20 rounded-full -z-10" aria-hidden="true"></div>
-    <div class="ambient-orb fixed bottom-10 left-1/3 w-[22rem] h-[22rem] bg-rose-300/15 rounded-full -z-10" aria-hidden="true"></div>
+<body class="text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
 
     <!-- Depth-Layered Sticky Frosted Navigation Bar -->
     <div id="navigation-container" class="min-h-[64px] sm:min-h-[73px] w-full sticky top-0 z-50"></div>
@@ -509,7 +480,7 @@
         const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch (_) {} };
         const timetablesData = window.timetablesData || [];
         const PIN_STORAGE_PREFIX = 'kerala_timetable_pinned_tt_v1_';
-        const ICS_API_BASE = 'https://keralatimetable-ktu-papers-api.hf.space';
+        const ICS_API_BASE = 'https://keralatimetable-api-proxy.keralatimetable.workers.dev/api';
 
         function escapeHTML(str = '') {
             return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -588,7 +559,7 @@
         }
         window.togglePinExam = togglePinExam;
 
-        // Opens /ics from Hugging Face Space so Android/iOS opens the calendar app chooser directly
+        // Opens /ics via Cloudflare Worker proxy so Android/iOS opens the calendar app chooser directly
         function openDeviceCalendarDirect(examId) {
             haptic(10);
             const item = timetablesData.find(t => String(t.id || t.title || '') === String(examId));
@@ -646,9 +617,9 @@
         function getSemesterStyles(semesterStr) {
             const sem = (semesterStr || '').toUpperCase();
             if (sem.includes('S1') || sem.includes('S2')) return { bg: 'bg-indigo-100 dark:bg-indigo-500/20', text: 'text-indigo-700 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-400/30' };
-            if (sem.includes('S3') || sem.includes('S4')) return { bg: 'bg-emerald-100 dark:bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-400/30' };
+            if (sem.includes('S3') || sem.includes('S4')) return { bg: 'bg-emerald-100 dark:bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-indigo-400/30' };
             if (sem.includes('S5') || sem.includes('S6')) return { bg: 'bg-amber-100 dark:bg-amber-500/20', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-indigo-400/30' };
-            if (sem.includes('S7') || sem.includes('S8')) return { bg: 'bg-rose-100 dark:bg-rose-500/20', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-400/30' };
+            if (sem.includes('S7') || sem.includes('S8')) return { bg: 'bg-rose-100 dark:bg-rose-500/20', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-indigo-400/30' };
             return { bg: 'bg-slate-100 dark:bg-white/10', text: 'text-slate-700 dark:text-slate-200', border: 'border-slate-200 dark:border-white/15' };
         }
 
