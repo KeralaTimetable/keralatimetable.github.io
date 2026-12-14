@@ -17,10 +17,6 @@
     
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
-        
-        .bg-mesh {
-            background-color: #f8fafc;
-        }
 
         /* Authentic Glassmorphism */
         .real-glass {
@@ -39,14 +35,6 @@
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
         }
 
-        /* Orb Animations */
-        @keyframes float-pulse {
-            0% { transform: scale(1); opacity: 0.5; }
-            50% { transform: scale(1.05); opacity: 0.7; }
-            100% { transform: scale(1); opacity: 0.5; }
-        }
-        .orb-pulse { animation: float-pulse 7s ease-in-out infinite; }
-
         /* Entry Animations */
         @keyframes fadeUpEntry {
             0% { opacity: 0; transform: translateY(20px); }
@@ -64,19 +52,9 @@
     <meta property="og:type" content="website">
 </head>
 
-<body class="bg-mesh text-slate-800 antialiased flex flex-col min-h-screen relative">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen relative">
 
     <div id="navigation-container" class="relative z-50"></div>
-
-    <!-- Background Orbs -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div id="scroll-bg-1" class="absolute -top-10 -left-20 md:top-10 md:-left-10 w-64 h-64 md:w-96 md:h-96 transition-transform duration-100 ease-out">
-            <div id="mouse-orb-1" class="w-full h-full bg-blue-400/50 md:bg-blue-400 rounded-full mix-blend-multiply filter blur-[60px] md:blur-[90px] orb-pulse transition-transform duration-100 ease-out"></div>
-        </div>
-        <div id="scroll-bg-2" class="absolute top-[50%] -right-20 md:top-[40%] md:-right-10 w-72 h-72 md:w-[30rem] md:h-[30rem] transition-transform duration-100 ease-out">
-            <div id="mouse-orb-2" class="w-full h-full bg-emerald-500/30 md:bg-emerald-500/40 rounded-full mix-blend-multiply filter blur-[70px] md:blur-[100px] orb-pulse transition-transform duration-100 ease-out" style="animation-delay: 2s;"></div>
-        </div>
-    </div>
 
     <main class="flex-grow max-w-3xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 md:py-16 w-full flex flex-col relative z-10">
         
@@ -182,7 +160,7 @@
 
     <script>
         // API Base URL Setup 
-        const API_URL = "https://keralatimetable-ktu-papers-api.hf.space";
+        const API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api";
 
         const TARGET_SERVICES = [
             { id: "main", name: "KTU Main Website", url: "https://ktu.edu.in" },
@@ -220,7 +198,7 @@
             let offlineCount = 0;
             let sslCount = 0;
 
-            // 2. Execute Precise Live Pings routed through your HF API Proxy
+            // 2. Execute Precise Live Pings routed through your Cloudflare API Proxy
             const pingPromises = TARGET_SERVICES.map(async (svc) => {
                 try {
                     const res = await fetch(`${API_URL}/live-ping?url=${encodeURIComponent(svc.url)}`);
@@ -359,52 +337,6 @@
 
         // Run automatically on load
         window.onload = runLiveCheck;
-
-        // --- 1. SMOOTH SCROLL PARALLAX ENGINE ---
-        let lastScrollY = window.scrollY;
-        let ticking = false;
-
-        window.addEventListener('scroll', () => {
-            lastScrollY = window.scrollY;
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const scrollBg1 = document.getElementById('scroll-bg-1');
-                    const scrollBg2 = document.getElementById('scroll-bg-2');
-                    
-                    if(scrollBg1) scrollBg1.style.transform = `translateY(${lastScrollY * 0.25}px)`;
-                    if(scrollBg2) scrollBg2.style.transform = `translateY(${lastScrollY * -0.16}px)`;
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        }, { passive: true });
-
-        // --- 2. 3D MOUSE PARALLAX (For PC layout viewports) ---
-        function applyParallax(x, y) {
-            const mouseOrb1 = document.getElementById('mouse-orb-1');
-            const mouseOrb2 = document.getElementById('mouse-orb-2');
-            
-            if(mouseOrb1) mouseOrb1.style.transform = `translate(${x * -25}px, ${y * -25}px)`;
-            if(mouseOrb2) mouseOrb2.style.transform = `translate(${x * 35}px, ${y * 35}px)`;
-        }
-
-        document.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 2; 
-            const y = (e.clientY / window.innerHeight - 0.5) * 2;
-            applyParallax(x, y);
-        });
-
-        document.addEventListener('mouseleave', () => applyParallax(0, 0));
-
-        // --- 3. GYROSCOPE TILT PARALLAX (For Mobile hardware) ---
-        if (window.DeviceOrientationEvent) {
-            window.addEventListener('deviceorientation', (e) => {
-                if(e.gamma === null || e.beta === null) return;
-                let x = Math.max(-1, Math.min(1, e.gamma / 35));
-                let y = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
-                applyParallax(x, y);
-            }, true);
-        }
     </script>
 </body>
 </html>
