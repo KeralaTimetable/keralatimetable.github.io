@@ -2484,15 +2484,16 @@ function initPushNotificationPopup(delayMs = 900) {
 }
 
 // ==============================================================================
-// 6C. AUTO DAILY CHECK-IN (+5 XP) + DEFERRED APPROVED-NOTES XP TOAST
+// 6C. CROSS-SUBDOMAIN AUTO DAILY CHECK-IN (+5 XP) + DEFERRED APPROVED-NOTES TOAST
 // ==============================================================================
 function initAutoDailyCheckIn() {
     if (window._ktAutoCheckInStarted) return;
     window._ktAutoCheckInStarted = true;
 
     const session = window.KTUFlow?.getAccountSession?.();
-    const username = String(session?.username || '').trim().toLowerCase();
-    if (!username) return; // Guests exit immediately (0 KB loaded)
+    const uid = String(session?.uid || '').trim();
+    const username = String(session?.username || '').trim().replace(/^@/, '').toLowerCase();
+    if (!uid || !username) return; // Guests exit immediately (0 KB loaded)
 
     const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const cookieName = `kt_xp_checkin_${username}`;
@@ -2502,80 +2503,71 @@ function initAutoDailyCheckIn() {
 
     setTimeout(async () => {
         try {
-            const [
-                { initializeApp, getApps, getApp },
-                { getAuth, onAuthStateChanged },
-                { getDatabase, ref, get, remove },
-                { runAutoDailyCheckIn, showXPNotification }
-            ] = await Promise.all([
-                import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
-                import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
-                import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js'),
-                import('https://keralatimetable.in/kt-xp.js')
-            ]);
+            const { runAutoDailyCheckIn, showXPNotification } = await import('https://keralatimetable.in/kt-xp.js');
 
-            const firebaseConfig = {
-                apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
-                authDomain: "auth.keralatimetable.in",
-                databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
-                projectId: "kerala-timetable-db",
-                storageBucket: "kerala-timetable-db.firebasestorage.app",
-                messagingSenderId: "527439836518",
-                appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
-            };
+            let playedDailyToast = false;
 
-            const app = getApps().find(a => a.name === 'kt-xp-app')
-                || (getApps().length ? getApp() : initializeApp(firebaseConfig, 'kt-xp-app'));
+            // 1. Cross-Subdomain Daily Visit Bonus (+5 XP, atomically locked once/IST day across all pages)
+            if (!alreadyClaimedDaily) {
+                const res = await runAutoDailyCheckIn(null, null, { uid, username });
+                if (res?.ok && !res?.skipped) playedDailyToast = true;
+            }
 
-            const auth = getAuth(app);
-            const db = getDatabase(app);
+            // 2. Check for admin-approved XP notifications (e.g. +50 XP Notes Approved) when Firebase Auth is active
+            try {
+                const [
+                    { initializeApp, getApps, getApp },
+                    { getAuth, onAuthStateChanged },
+                    { getDatabase, ref, get, remove }
+                ] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js')
+                ]);
 
-            const unsub = onAuthStateChanged(auth, async (user) => {
-                unsub();
-                if (!user) return; // Requires active Firebase Auth session on this origin
+                const firebaseConfig = {
+                    apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+                    authDomain: "auth.keralatimetable.in",
+                    databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+                    projectId: "kerala-timetable-db",
+                    storageBucket: "kerala-timetable-db.firebasestorage.app",
+                    messagingSenderId: "527439836518",
+                    appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+                };
 
-                let playedDailyToast = false;
+                const app = getApps().find(a => a.name === 'kt-xp-app')
+                    || (getApps().length ? getApp() : initializeApp(firebaseConfig, 'kt-xp-app'));
 
-                // 1. Auto Daily Visit Bonus (+5 XP, once per IST day)
-                if (!alreadyClaimedDaily) {
-                    let profile = {
-                        username,
-                        name: session.displayName || username,
-                        sem: session.sem || '',
-                        branch: session.branch || ''
-                    };
+                const auth = getAuth(app);
+                const db = getDatabase(app);
+
+                const unsub = onAuthStateChanged(auth, async (user) => {
+                    unsub();
+                    if (!user) return;
+
                     try {
-                        const snap = await get(ref(db, `users/${user.uid}`));
-                        if (snap.exists()) profile = snap.val();
-                    } catch (_) {}
+                        const pendingRef = ref(db, `users/${user.uid}/pendingXP`);
+                        const pendingSnap = await get(pendingRef);
+                        if (pendingSnap.exists()) {
+                            const items = Object.values(pendingSnap.val() || {});
+                            const totalXP = items.reduce((sum, it) => sum + (Number(it.xp) || 0), 0);
+                            const latest = items[items.length - 1] || {};
+                            await remove(pendingRef);
 
-                    const res = await runAutoDailyCheckIn(db, auth, profile);
-                    if (res?.ok && !res?.skipped) playedDailyToast = true;
-                }
-
-                // 2. Check for admin-approved XP notifications (e.g. +50 XP Notes Approved)
-                try {
-                    const pendingRef = ref(db, `users/${user.uid}/pendingXP`);
-                    const pendingSnap = await get(pendingRef);
-                    if (pendingSnap.exists()) {
-                        const items = Object.values(pendingSnap.val() || {});
-                        const totalXP = items.reduce((sum, it) => sum + (Number(it.xp) || 0), 0);
-                        const latest = items[items.length - 1] || {};
-                        await remove(pendingRef);
-
-                        if (totalXP > 0) {
-                            const delay = playedDailyToast ? 4200 : 300;
-                            setTimeout(() => {
-                                showXPNotification(
-                                    totalXP,
-                                    items.length > 1 ? `${items.length} Rewards Approved!` : (latest.label || 'Notes Approved!'),
-                                    latest.subtext || `@${username} · Live rank updated`
-                                );
-                            }, delay);
+                            if (totalXP > 0) {
+                                const delay = playedDailyToast ? 4200 : 300;
+                                setTimeout(() => {
+                                    showXPNotification(
+                                        totalXP,
+                                        items.length > 1 ? `${items.length} Rewards Approved!` : (latest.label || 'Notes Approved!'),
+                                        latest.subtext || `@${username} · Live rank updated`
+                                    );
+                                }, delay);
+                            }
                         }
-                    }
-                } catch (_) {}
-            });
+                    } catch (_) {}
+                });
+            } catch (_) {}
         } catch (err) {
             console.warn('Auto XP check skipped:', err);
         }
