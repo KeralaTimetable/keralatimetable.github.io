@@ -1,5 +1,7 @@
-// kt-xp.js — Registered-Only XP Engine + XP Activity History + True OpenBlast Liquid Glass Toast + Auto Daily Check-In
+// kt-xp.js — Registered-Only XP Engine + XP Activity History + True OpenBlast Liquid Glass Toast + Cross-Subdomain Auto Daily Check-In
 import { ref, update, push, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const DAILY_CHECKIN_API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api/xp/daily-checkin";
 
 function getISTDate() {
     const istString = new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
@@ -282,10 +284,11 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
     const toast = document.createElement("div");
     toast.className = "kt-xp-toast glass-pill";
 
-    // Auto-lift above bottom docks (e.g., leaderboard pinned rank bar or return dock)
+    // Auto-lift above bottom docks (e.g., leaderboard pinned rank bar, points dock, or return dock)
     const hasBottomDock =
         (document.getElementById("pinned-rank-dock") && !document.getElementById("pinned-rank-dock").classList.contains("hidden")) ||
-        (document.getElementById("return-flow-dock") && !document.getElementById("return-flow-dock").classList.contains("hidden"));
+        (document.getElementById("return-flow-dock") && !document.getElementById("return-flow-dock").classList.contains("hidden")) ||
+        (document.getElementById("floating-points-dock") && document.getElementById("floating-points-dock").classList.contains("dock-active"));
     if (hasBottomDock) toast.classList.add("kt-xp-lifted");
 
     toast.setAttribute("role", "status");
@@ -429,36 +432,52 @@ export async function awardXP(db, auth, profile, points, options = {}) {
 }
 
 // =========================================================================
-// AUTOMATIC DAILY CHECK-IN (Called by components.js on first visit/day)
+// CROSS-SUBDOMAIN AUTO DAILY CHECK-IN (Once/day across all pages & devices)
+// Works on both keralatimetable.in and account.keralatimetable.in
 // =========================================================================
 let dailyCheckInInFlight = false;
 
-export async function runAutoDailyCheckIn(db, auth, profile) {
-    const username = String(profile?.username || "").trim().toLowerCase();
-    if (!auth?.currentUser || !username) return { ok: false, guest: true };
+export async function runAutoDailyCheckIn(db = null, auth = null, profile = null) {
+    const session = window.KTUFlow?.getAccountSession?.() || null;
+    const uid = String(profile?.uid || auth?.currentUser?.uid || session?.uid || "").trim();
+    const username = String(profile?.username || session?.username || "").trim().replace(/^@/, "").toLowerCase();
+
+    if (!uid || !username) return { ok: false, guest: true };
 
     const todayKey = getTodayISTKey();
     const cookieName = `kt_xp_checkin_${username}`;
+    const localDoneKey = `kt_xp_done_${username}_checkin_${todayKey}`;
 
-    // Prevent double claim across tabs/subdomains or slow connections
-    if (dailyCheckInInFlight || getCookie(cookieName) === todayKey) {
+    // Fast-path skip if already claimed today on any subdomain
+    if (dailyCheckInInFlight || getCookie(cookieName) === todayKey || localStorage.getItem(localDoneKey) === "1") {
         return { ok: true, skipped: true };
     }
 
     dailyCheckInInFlight = true;
     try {
-        const res = await awardXP(db, auth, profile, XP_REWARDS.DAILY_CHECKIN, {
-            actionKey: `checkin_${todayKey}`,
-            type: "daily",
-            label: "Daily Visit Bonus",
-            detail: "First visit of the day",
-            subtext: `@${username} · Tap to see your live rank`
+        const res = await fetch(DAILY_CHECKIN_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid, username })
         });
+        const data = await res.json().catch(() => ({}));
 
-        if (res.ok) {
+        if (res.ok && (data.ok || data.already_claimed)) {
             setCrossDomainCookie(cookieName, todayKey, 172800);
+            try { localStorage.setItem(localDoneKey, "1"); } catch (_) {}
+
+            if (data.ok) {
+                const awarded = Number(data.xp) || XP_REWARDS.DAILY_CHECKIN;
+                showXPNotification(awarded, "Daily Visit Bonus", `@${username} · Tap to see your live rank`);
+                return { ok: true, skipped: false, awarded };
+            }
+            return { ok: true, skipped: true };
         }
-        return res;
+
+        return { ok: false, error: data.detail || "Daily check-in request failed" };
+    } catch (err) {
+        console.error("runAutoDailyCheckIn failed:", err);
+        return { ok: false, error: err.message || "Network error" };
     } finally {
         dailyCheckInInFlight = false;
     }
