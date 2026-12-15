@@ -3,9 +3,9 @@ server.py
 ---------
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
-+ native .ics calendar export + protected FCM push broadcast + secure Telegram,
-Gemini, Groq, OpenRouter & queued Vision Audit relay (NVIDIA NIM -> Groq waterfall
-with per-account daily IST quota).
++ native .ics calendar export + protected FCM push broadcast + cross-subdomain
+daily XP check-in + secure Telegram, Gemini, Groq, OpenRouter & queued Vision
+Audit relay (NVIDIA NIM -> Groq waterfall with per-account daily IST quota).
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ LOGO_PATH = os.getenv("BRAND_LOGO_PATH", "keralattlogo.png")
 LOGO_BYTES = open(LOGO_PATH, "rb").read() if LOGO_PATH and os.path.exists(LOGO_PATH) else None
 ADMIN_KEY = os.getenv("ADMIN_KEY", "change-me")
 
-# ---- Firebase Admin Setup (Push Broadcasts + Daily Quota) ----
+# ---- Firebase Admin Setup (Push Broadcasts + Daily Quota + XP) ----
 FIREBASE_CREDENTIALS = os.getenv("FIREBASE_CREDENTIALS", "")
 FIREBASE_READY = False
 if FIREBASE_CREDENTIALS:
@@ -70,9 +70,10 @@ HF_TOKEN = os.getenv("HF_TOKEN", "")
 # ---- Hugging Face URLs ----
 DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archive/resolve/main"
 
-# ---- Vision Audit, Quota & Queue Config ----
+# ---- Vision Audit, Quota, XP & Queue Config ----
 IST = timezone(timedelta(hours=5, minutes=30))
 DAILY_CERT_LIMIT = int(os.getenv("DAILY_CERT_LIMIT", "10"))
+DAILY_CHECKIN_XP = int(os.getenv("DAILY_CHECKIN_XP", "5"))
 VISION_MAX_CONCURRENCY = int(os.getenv("VISION_MAX_CONCURRENCY", "3"))
 VISION_MAX_QUEUE = int(os.getenv("VISION_MAX_QUEUE", "80"))
 NVIDIA_VISION_MODEL = os.getenv("NVIDIA_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
@@ -303,7 +304,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="KTU Papers API",
-    version="2.1",
+    version="2.2",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -315,6 +316,7 @@ app.add_middleware(
     allow_origins=[
         "https://keralatimetable.in",
         "https://www.keralatimetable.in",
+        "https://account.keralatimetable.in",
         "http://localhost:5500",
         "http://127.0.0.1:5500",
     ],
@@ -344,6 +346,11 @@ class SendPushReq(BaseModel):
     url: str = "https://keralatimetable.in/updates.html"
 
 
+class DailyCheckInReq(BaseModel):
+    uid: str
+    username: str
+
+
 def _fmt_ics_date(date_str: str, add_days: int = 0) -> str:
     try:
         dt = datetime.fromisoformat(date_str.replace("Z", "+00:00")).date()
@@ -364,6 +371,26 @@ def _esc_ics(text: str) -> str:
 
 def _ist_today_key() -> str:
     return datetime.now(IST).strftime("%Y-%m-%d")
+
+
+def _ist_period_keys() -> tuple[str, str, str]:
+    now_ist = datetime.now(IST)
+    today_key = now_ist.strftime("%Y-%m-%d")
+    month_key = now_ist.strftime("%Y-%m")
+    iso_year, iso_week, _ = now_ist.isocalendar()
+    week_key = f"{iso_year}-W{iso_week:02d}"
+    return today_key, week_key, month_key
+
+
+def _award_leaderboard_xp(path: str, delta: int, meta: dict) -> int:
+    def _tx(cur):
+        data = dict(cur) if isinstance(cur, dict) else {}
+        data.update(meta)
+        data["xp"] = int(data.get("xp") or 0) + delta
+        return data
+
+    updated = fb_db.reference(path).transaction(_tx)
+    return int(updated.get("xp", delta)) if isinstance(updated, dict) else delta
 
 
 def _sanitize_uid(raw_uid: str) -> str:
@@ -670,6 +697,67 @@ async def gemini_auth(request: Request):
         "g": [ord(c) ^ 42 for c in c_grq],
         "o": [ord(c) ^ 42 for c in c_ort],
         "h": [ord(c) ^ 42 for c in c_hft],
+    }
+
+
+@app.post("/xp/daily-checkin")
+def xp_daily_checkin(request: Request, req: DailyCheckInReq):
+    """Cross-subdomain daily +5 XP check-in. Atomically locked to once per IST day across all pages."""
+    _check_origin(request)
+    if not FIREBASE_READY:
+        raise HTTPException(500, "FIREBASE_CREDENTIALS not configured in Space Secrets")
+
+    uid = str(req.uid or "").strip()
+    handle = str(req.username or "").strip().lstrip("@").lower()
+    if not uid or not re.match(r"^[a-z0-9_]{3,20}$", handle):
+        raise HTTPException(400, "Invalid account session")
+
+    owner_uid = fb_db.reference(f"usernames/{handle}").get()
+    if owner_uid != uid:
+        raise HTTPException(403, "Account verification failed")
+
+    today_key, week_key, month_key = _ist_period_keys()
+    claim_ref = fb_db.reference(f"xp_daily_claims/{today_key}/{handle}")
+    claim_token = uuid.uuid4().hex
+
+    def _claim_tx(cur):
+        return cur if cur is not None else claim_token
+
+    stored_token = claim_ref.transaction(_claim_tx)
+    if stored_token != claim_token:
+        return {"ok": False, "already_claimed": True, "date": today_key, "xp": 0}
+
+    profile = fb_db.reference(f"users/{uid}").get() or {}
+    meta = {
+        "name": profile.get("name") or handle,
+        "sem": profile.get("sem") or "",
+        "branch": profile.get("branch") or "",
+        "avatar": profile.get("avatar") or {
+            "style": "notionists",
+            "seed": handle,
+            "bg": "indigo",
+            "frame": "glass",
+        },
+    }
+
+    _award_leaderboard_xp(f"leaderboards/weekly/{week_key}/{handle}", DAILY_CHECKIN_XP, meta)
+    _award_leaderboard_xp(f"leaderboards/monthly/{month_key}/{handle}", DAILY_CHECKIN_XP, meta)
+    lifetime_xp = _award_leaderboard_xp(f"leaderboards/lifetime/{handle}", DAILY_CHECKIN_XP, meta)
+
+    fb_db.reference(f"xpHistory/{handle}").push({
+        "type": "daily",
+        "label": "Daily Visit Bonus",
+        "detail": f"Daily check-in ({today_key})",
+        "xp": DAILY_CHECKIN_XP,
+        "createdAt": int(time.time() * 1000),
+    })
+
+    return {
+        "ok": True,
+        "already_claimed": False,
+        "xp": DAILY_CHECKIN_XP,
+        "date": today_key,
+        "lifetime_xp": lifetime_xp,
     }
 
 
