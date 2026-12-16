@@ -1,17 +1,21 @@
 // ============================================================================
 // KTU EXAM REVIEW HUB — OFFICIAL POLL CONFIG (polls/poll-config.js)
 // Sources:
+//   - KTU/EX-II#1/957/2026 (09.12.2026) — B.Tech S1 (R, S) Exam Dec 2026 (2024 Scheme)
 //   - KTU/SOEX-IV/2122/2024 (07.11.2026) — B.Tech S3 (R, S) Exam Nov 2026 (2024 Scheme)
 //   - KTU/EX-II#1/1833/2025 (07.11.2026) — B.Tech S5 (R) Exam Nov 2026 (2024 Scheme)
 //   - KTU/SOEX-IV/2122/2024 (07.11.2026) — B.Tech S7 (R, S) Exam Nov 2026 (2019 Scheme)
 //
 // Auto-Timing Rule:
+//   - Morning exams (S1 All Slots): 9:30 AM – 12:00 PM IST -> polls open 12:00:00+05:30.
 //   - Morning exams (S7 All Slots): 9:30 AM – 12:30 PM IST -> polls open 12:30:00+05:30.
 //   - Afternoon exams (S3 All, S5 A/C/D/E): 1:30 PM – 4:00 PM IST -> polls open 16:00:00+05:30.
 //   - Friday afternoon exam (S5 Slot B): 2:00 PM – 4:30 PM IST -> polls open 16:30:00+05:30.
 //   - All polls auto-lock 24h after opening.
 //
 // Shareable Links:
+//   - S1 Series   : https://keralatimetable.in/polls/?exam=btech-s1-2024
+//   - S1 Poll     : https://keralatimetable.in/polls/?s=s1-2024-<lowercase-code>
 //   - S3 Series   : https://keralatimetable.in/polls/?exam=btech-s3-2024
 //   - S3 Poll     : https://keralatimetable.in/polls/?s=s3-2024-<lowercase-code>
 //   - S5 Series   : https://keralatimetable.in/polls/?exam=btech-s5-2024
@@ -36,6 +40,62 @@
             closesAt
         }));
     }
+
+    // ========================================================================
+    // B.TECH S1 (R, S) DECEMBER 2026 — 2024 SCHEME
+    // Note: Slot A (14.12.2026) was postponed — kept commented out below until
+    // KTU announces the rescheduled date.
+    // ========================================================================
+    const s1Dec2026Subjects = [
+        // ====================================================================
+        // SLOT B — EXAM DAY 1 — 17.12.2026 (Thursday, 9:30 AM – 12:00 PM)
+        // ====================================================================
+        ...buildSlotSubjects("s1-2024", "S1", "B", 1, "2026-12-17", "2026-12-18", [
+            ["GAPHT121", "Physics for Information Science", "Group A"],
+            ["GBPHT121", "Physics for Electrical Science", "Group B"],
+            ["GCCYT122", "Chemistry for Physical Science", "Group C"],
+            ["GDCYT122", "Chemistry for Life Science", "Group D"],
+            ["GXCYT122", "Chemistry for Information Science / Electrical Science", "Group A & B"],
+            ["GZPHT121", "Physics for Physical Science / Life Science", "Group C & D"]
+        ], "12:00:00"),
+
+        // ====================================================================
+        // SLOT C — EXAM DAY 2 — 29.12.2026 (Tuesday, 9:30 AM – 12:00 PM)
+        // ====================================================================
+        ...buildSlotSubjects("s1-2024", "S1", "C", 2, "2026-12-29", "2026-12-30", [
+            ["GCEST103", "Engineering Mechanics", "Group C"],
+            ["GMEST103", "Engineering Graphics and Computer Aided Drawing", "Group A, B & D"]
+        ], "12:00:00"),
+
+        // ====================================================================
+        // SLOT D — EXAM DAY 3 — 31.12.2026 (Thursday, 9:30 AM – 12:00 PM)
+        // ====================================================================
+        ...buildSlotSubjects("s1-2024", "S1", "D", 3, "2026-12-31", "2027-01-01", [
+            ["GCEST104", "Introduction to Mechanical Engineering & Civil Engineering", "Group C"],
+            ["GDBBT104", "Basic Concepts of Biotechnology and Biochemical Engineering", "Group D · BT"],
+            ["GDFTT104", "Introduction to Food Technology", "Group D · FT"],
+            ["GXEST104", "Introduction to Electrical & Electronics Engineering", "Group A & B"]
+        ], "12:00:00"),
+
+        // ====================================================================
+        // SLOT F — EXAM DAY 4 — 05.01.2027 (Tuesday, 9:30 AM – 12:00 PM)
+        // ====================================================================
+        ...buildSlotSubjects("s1-2024", "S1", "F", 4, "2027-01-05", "2027-01-06", [
+            ["UCEST105", "Algorithmic Thinking with Python", "Common"]
+        ], "12:00:00")
+
+        // ====================================================================
+        // SLOT A — POSTPONED (Originally 14.12.2026, Monday, 9:30 AM – 12:00 PM)
+        // Uncomment and set the rescheduled openDate / closeDate once announced:
+        // ====================================================================
+        /*
+        , ...buildSlotSubjects("s1-2024", "S1", "A", 5, "2027-01-XX", "2027-01-XX", [
+            ["GAMAT101", "Mathematics for Information Science - 1", "Group A"],
+            ["GDMAT101", "Mathematics for Life Science - 1", "Group D"],
+            ["GYMAT101", "Mathematics for Electrical Science - 1 / Physical Science - 1", "Group B & C"]
+        ], "12:00:00")
+        */
+    ];
 
     // ========================================================================
     // B.TECH S3 (R, S) NOVEMBER 2026 — 2024 SCHEME
@@ -698,6 +758,15 @@
     ];
 
     window.KTU_POLL_EXAMS = [
+        {
+            id: "btech-s1-2024",
+            title: "B.Tech S1 (R, S) December 2026 — 2024 Scheme Exam Review",
+            semester: "S1",
+            course: "B.Tech",
+            scheme: "2024 Scheme",
+            type: "Regular / Supply",
+            subjects: s1Dec2026Subjects
+        },
         {
             id: "btech-s3-2024",
             title: "B.Tech S3 (R, S) November 2026 — 2024 Scheme Exam Review",
