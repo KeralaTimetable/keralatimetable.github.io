@@ -226,27 +226,30 @@
             </p>
         </header>
 
-        <!-- NEXT EXAM COUNTDOWN STRIP -->
-        <div id="next-exam-banner" class="hidden max-w-2xl mx-auto mb-5 animate-fade-up">
-            <div class="real-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-indigo-400/30">
+        <!-- WHATSAPP CHANNEL PREDICTION ALERTS BANNER -->
+        <div id="wa-prediction-banner" class="max-w-2xl mx-auto mb-5 animate-fade-up">
+            <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener noreferrer"
+               onclick="window.KTUFlow?.haptic?.('select')"
+               class="real-glass group rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-emerald-400/35 hover:border-emerald-500/60 transition-all active:scale-[0.985]">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div id="next-exam-date-box" class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex flex-col items-center justify-center shrink-0 shadow-md shadow-emerald-500/25">
-                        <span id="next-exam-day" class="text-sm font-black leading-none">17</span>
-                        <span id="next-exam-mon" class="text-[9px] font-extrabold uppercase tracking-wider mt-0.5">DEC</span>
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30 text-xl group-hover:scale-105 transition-transform">
+                        <i class="fab fa-whatsapp"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <span id="next-exam-countdown" class="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400">Tomorrow</span>
-                            <span class="text-xs text-slate-400">·</span>
-                            <span id="next-exam-title" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">Upcoming S1 Exam</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">WhatsApp Channel</span>
                         </div>
-                        <p id="next-exam-sub" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                            Auto-hides after exam day · Fresh PDFs marked NEW
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug mt-0.5">
+                            Follow our WhatsApp channel for upcoming exam's Prediction Questions.
                         </p>
                     </div>
                 </div>
-                <span id="next-exam-count" class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-black shrink-0"></span>
-            </div>
+                <span class="px-3.5 py-2 rounded-xl bg-emerald-500 group-hover:bg-emerald-400 text-white text-xs font-extrabold shadow-md shadow-emerald-500/25 flex items-center gap-1.5 shrink-0 transition-colors">
+                    <span>Follow</span>
+                    <i class="fas fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                </span>
+            </a>
         </div>
 
         <!-- 2. STICKY OPENBLAST LIQUID GLASS SEARCH + FILTER BAR -->
@@ -757,38 +760,6 @@
             }
         }
 
-        function updateNextExamBanner(visibleItems) {
-            const banner = document.getElementById('next-exam-banner');
-            if (!banner) return;
-
-            const dated = visibleItems
-                .filter(i => i.examDate && /^\d{4}-\d{2}-\d{2}$/.test(i.examDate) && getDayDiffIST(i.examDate) >= 0)
-                .sort((a, b) => a.examDate.localeCompare(b.examDate));
-
-            if (dated.length === 0) {
-                banner.classList.add('hidden');
-                return;
-            }
-
-            const nextDate = dated[0].examDate;
-            const sameDayItems = dated.filter(i => i.examDate === nextDate);
-            const parts = formatDateParts(nextDate);
-
-            document.getElementById('next-exam-day').textContent = parts.dayNum;
-            document.getElementById('next-exam-mon').textContent = parts.monShort;
-            document.getElementById('next-exam-countdown').textContent = parts.relLabel;
-            document.getElementById('next-exam-title').textContent = sameDayItems.length === 1
-                ? `${sameDayItems[0].code} · ${sameDayItems[0].subject}`
-                : `${parts.full} Exams`;
-            document.getElementById('next-exam-sub').textContent = sameDayItems
-                .slice(0, 4)
-                .map(i => i.code)
-                .join(' · ') + (sameDayItems.length > 4 ? ` +${sameDayItems.length - 4} more` : '');
-            document.getElementById('next-exam-count').textContent = `${sameDayItems.length} ${sameDayItems.length === 1 ? 'Subject' : 'Subjects'}`;
-
-            banner.classList.remove('hidden');
-        }
-
         // =====================================================================
         // RENDER DATE-GROUPED SUBJECT CARDS
         // =====================================================================
@@ -812,7 +783,6 @@
                     : 'Preview Mode';
             }
 
-            updateNextExamBanner(visiblePool);
             updateSavedBadgeUI(visiblePool);
 
             const filtered = visiblePool.filter(item => {
