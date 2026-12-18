@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
 
-    <title>KTU Learn — Interactive Step-by-Step Solver | Kerala Timetable</title>
+    <title>KTU Learn — Interactive Step-by-Step PYQ Solver | Kerala Timetable</title>
     <link rel="canonical" href="https://keralatimetable.in/learn.html" />
-    <meta name="description" content="Interactive step-by-step KTU B.Tech Maths & Engineering visual solver. Master theorems, proofs, and worked problems one step at a time.">
+    <meta name="description" content="Interactive Grafein-style step-by-step KTU B.Tech PYQ solver. Explore modules, browse solved exam questions, and walk through visual proofs one step at a time.">
     <link rel="icon" href="/favicon.png" type="image/png">
     <meta name="theme-color" content="#eef2ff">
 
@@ -28,12 +28,13 @@
     <style>
         :root {
             --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-            --glassMaterialBackground: rgba(248, 250, 252, 0.62);
+            --ease-bounce: cubic-bezier(0.28, 1.22, 0.36, 1);
+            --glassMaterialBackground: rgba(248, 250, 252, 0.65);
             --glassMaterialShadowColor: rgba(15, 23, 42, 0.12);
         }
 
         html.dark {
-            --glassMaterialBackground: rgba(24, 30, 46, 0.68);
+            --glassMaterialBackground: rgba(24, 30, 46, 0.72);
             --glassMaterialShadowColor: rgba(0, 0, 0, 0.58);
         }
 
@@ -46,8 +47,9 @@
 
         .font-mono-code { font-family: 'Fira Code', monospace; }
 
+        /* Specular Glass Surfaces */
         .real-glass {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.70) 100%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%);
             backdrop-filter: blur(22px) saturate(190%);
             -webkit-backdrop-filter: blur(22px) saturate(190%);
             border: 1.5px solid rgba(15, 23, 42, 0.09);
@@ -62,7 +64,7 @@
         }
 
         .inner-glass {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.80);
             border: 1px solid rgba(15, 23, 42, 0.09);
         }
         html.dark .inner-glass {
@@ -70,49 +72,92 @@
             border-color: rgba(255, 255, 255, 0.10);
         }
 
+        .dock-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.88) 100%);
+            backdrop-filter: blur(26px) saturate(200%);
+            -webkit-backdrop-filter: blur(26px) saturate(200%);
+            border: 1.5px solid rgba(79, 70, 229, 0.22);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.98), 0 24px 50px -12px rgba(15, 23, 42, 0.22);
+        }
+        html.dark .dock-glass {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-color: rgba(129, 140, 248, 0.28);
+            box-shadow: 0 24px 56px -10px rgba(0, 0, 0, 0.78);
+        }
+
+        /* Interactive Cards */
+        .hover-card {
+            transition: transform 0.3s var(--ease-bounce), box-shadow 0.28s ease, border-color 0.22s ease;
+        }
+        @media (hover: hover) {
+            .hover-card:hover {
+                transform: translate3d(0, -4px, 0);
+                border-color: rgba(79, 70, 229, 0.42);
+                box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.16);
+            }
+        }
+        .hover-card:active { transform: scale(0.985); transition-duration: 90ms; }
+
         .cta-btn {
             background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #7c3aed 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 20px -6px rgba(79, 70, 229, 0.45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 22px -6px rgba(79, 70, 229, 0.5);
             transition: transform 0.18s var(--ease-spring), filter 0.2s ease, opacity 0.2s ease;
         }
         .cta-btn:hover { filter: brightness(1.06); }
         .cta-btn:active { transform: scale(0.96); }
-        .cta-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+        .cta-btn:disabled { opacity: 0.42; cursor: not-allowed; filter: none; }
 
-        .topic-pill {
+        .filter-pill {
             white-space: nowrap;
-            transition: all 0.22s var(--ease-spring);
+            transition: all 0.2s var(--ease-spring);
         }
-        .topic-pill:active { transform: scale(0.95); }
-        .topic-pill[data-active="true"] {
+        .filter-pill:active { transform: scale(0.95); }
+        .filter-pill[data-active="true"] {
             background: linear-gradient(135deg, #4f46e5, #6366f1);
             color: #ffffff !important;
-            border-color: transparent !important;
-            box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.55);
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.5);
         }
 
-        /* Interactive SVG Graph Stage */
-        .graph-stage {
-            background: radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.08), rgba(248, 250, 252, 0.75));
-            border: 1px solid rgba(15, 23, 42, 0.08);
+        /* Grafein-Style Full-Width Canvas Stage */
+        .canvas-stage {
+            background-color: rgba(248, 250, 252, 0.85);
+            background-image:
+                radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.08), transparent 65%),
+                radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px;
+            border: 1.5px solid rgba(15, 23, 42, 0.09);
         }
-        html.dark .graph-stage {
-            background: radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.16), rgba(2, 6, 23, 0.72));
+        html.dark .canvas-stage {
+            background-color: rgba(2, 6, 23, 0.78);
+            background-image:
+                radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.16), transparent 65%),
+                radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px;
             border-color: rgba(255, 255, 255, 0.10);
         }
 
+        .canvas-viewport {
+            transform-origin: center center;
+            transition: transform 0.24s var(--ease-spring);
+            will-change: transform;
+        }
+        .canvas-viewport.dragging { transition: none; cursor: grabbing; }
+
+        /* SVG Graph Styling */
         .svg-edge {
             stroke: #94a3b8;
-            stroke-width: 2.4;
+            stroke-width: 2.3;
             fill: none;
             transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
         }
         html.dark .svg-edge { stroke: #475569; }
-        .svg-edge.hi-indigo { stroke: #4f46e5; stroke-width: 3.6; }
-        .svg-edge.hi-emerald { stroke: #10b981; stroke-width: 3.8; }
-        .svg-edge.hi-amber { stroke: #f59e0b; stroke-width: 3.6; }
-        .svg-edge.hi-rose { stroke: #f43f5e; stroke-width: 3.6; }
-        .svg-edge.dim { opacity: 0.22; }
+        .svg-edge.hi-indigo { stroke: #4f46e5; stroke-width: 3.5; }
+        .svg-edge.hi-emerald { stroke: #10b981; stroke-width: 3.7; }
+        .svg-edge.hi-amber { stroke: #f59e0b; stroke-width: 3.5; }
+        .svg-edge.hi-rose { stroke: #f43f5e; stroke-width: 3.5; }
+        .svg-edge.dim { opacity: 0.2; }
         .svg-edge.dashed { stroke-dasharray: 6 5; }
 
         .svg-node {
@@ -123,13 +168,10 @@
         .svg-node-circle {
             fill: #ffffff;
             stroke: #475569;
-            stroke-width: 2.5;
+            stroke-width: 2.4;
             transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
         }
-        html.dark .svg-node-circle {
-            fill: #1e293b;
-            stroke: #94a3b8;
-        }
+        html.dark .svg-node-circle { fill: #1e293b; stroke: #94a3b8; }
         .svg-node.hi-indigo .svg-node-circle { fill: #4f46e5; stroke: #818cf8; stroke-width: 3.2; }
         .svg-node.hi-emerald .svg-node-circle { fill: #10b981; stroke: #6ee7b7; stroke-width: 3.2; }
         .svg-node.hi-amber .svg-node-circle { fill: #f59e0b; stroke: #fcd34d; stroke-width: 3.2; }
@@ -160,22 +202,33 @@
         }
         html.dark .svg-sub-label { fill: #a5b4fc; }
 
-        @keyframes stepEnter {
-            0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+        /* View & Step Transitions */
+        @keyframes viewIn {
+            0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.99); }
             100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
-        .step-enter { animation: stepEnter 0.28s var(--ease-spring) forwards; }
+        .view-in { animation: viewIn 0.32s var(--ease-spring) forwards; }
 
         .math-box {
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
         }
-        .math-box .katex-display { margin: 0.25rem 0; }
-        .math-box .katex { font-size: 1.06em; }
+        .math-box .katex-display { margin: 0.15rem 0; }
+        .math-box .katex { font-size: 1.04em; }
 
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Fullscreen Canvas Mode */
+        .stage-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 90 !important;
+            border-radius: 0 !important;
+            height: 100dvh !important;
+            max-height: none !important;
+        }
     </style>
 </head>
 
@@ -184,187 +237,350 @@
     <!-- Shared Global Navigation -->
     <div id="navigation-container" class="z-50 sticky top-0"></div>
 
-    <!-- LOADING / ERROR STATE -->
-    <div id="learn-status-box" class="w-full max-w-2xl mx-auto px-4 pt-16 pb-20 text-center relative z-10">
-        <div class="real-glass rounded-[2rem] p-8">
-            <div id="status-spinner" class="w-10 h-10 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin mx-auto mb-3"></div>
-            <p id="status-title" class="text-sm font-black text-slate-900 dark:text-white">Loading interactive module...</p>
-            <p id="status-sub" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1"></p>
-        </div>
-    </div>
+    <!-- =================================================================== -->
+    <!-- LEVEL 1: LEARNING PATH HUB (ALL MODULES)                            -->
+    <!-- =================================================================== -->
+    <main id="view-hub" class="hidden w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-20 flex-grow relative z-10 view-in">
 
-    <!-- MAIN STUDIO (SHOWN ONCE JSON LOADS) -->
-    <main id="learn-main" class="hidden w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-20 flex-grow relative z-10">
-
-        <!-- 1. COURSE HEADER + MODULE PROGRESS -->
-        <header class="mb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full real-glass text-[10px] sm:text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300 mb-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="course-badge-label">KTU LEARN</span>
-                    <span class="text-slate-300 dark:text-slate-600">•</span>
-                    <span id="course-code-pill" class="font-mono-code">GAMAT401</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-                    <span id="module-prefix">Module 1:</span>
-                    <span id="module-title" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">Graph Theory</span>
-                </h1>
-                <p id="module-subtitle" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1"></p>
+        <header class="text-center max-w-2xl mx-auto mb-7">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full real-glass text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300 mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>KTU LEARN · INTERACTIVE PYQ STUDIO</span>
+                <span class="text-slate-300 dark:text-slate-600">•</span>
+                <span class="font-mono-code">2024 SCHEME</span>
             </div>
-
-            <!-- Progress Pill -->
-            <div class="real-glass rounded-2xl px-4 py-2.5 flex items-center gap-3.5 shrink-0">
-                <div>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Module Mastery</p>
-                    <p id="mastery-text" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">0 / 12 Completed</p>
-                </div>
-                <div class="w-24 sm:w-28 h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
-                    <div id="mastery-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-500" style="width:0%"></div>
-                </div>
-            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-[42px] font-black tracking-tight text-slate-900 dark:text-white leading-tight mb-2.5">
+                Master KTU Maths <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 dark:from-indigo-400 dark:via-blue-400 dark:to-sky-400">Step by Step</span>
+            </h1>
+            <p class="text-xs sm:text-sm md:text-base font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                Pick a module, open any University PYQ, and walk through the interactive visual solving guide one step at a time.
+            </p>
         </header>
 
-        <!-- 2. STICKY OPENBLAST LIQUID GLASS LESSON SWITCHER -->
-        <div class="sticky top-[64px] sm:top-[74px] z-30 mb-5">
-            <div id="lesson-switcher-bar" class="glass-pill rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar"></div>
+        <!-- Global Hub Search Bar -->
+        <div class="max-w-xl mx-auto mb-8">
+            <div id="hub-search-pill" class="glass-pill rounded-2xl p-1.5 flex items-center gap-2">
+                <div class="relative flex-1 flex items-center">
+                    <i class="fas fa-search absolute left-3.5 text-slate-400 text-xs sm:text-sm pointer-events-none"></i>
+                    <input id="hub-search-input" type="search" autocomplete="off"
+                           placeholder="Search modules or PYQs (e.g. GAMAT401, Isomorphism, Königsberg)..."
+                           class="w-full bg-transparent text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm font-bold pl-10 pr-12 py-2.5 focus:outline-none">
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-slate-900/[0.06] dark:bg-white/10 text-[10px] font-mono-code font-bold text-slate-400 absolute right-2.5">/</span>
+                </div>
+            </div>
         </div>
 
-        <!-- 3. INTERACTIVE SPLIT WORKSPACE -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Subject Section Header -->
+        <div class="flex items-center justify-between gap-2 mb-4 px-1">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">S4 B.Tech · 2024 Scheme</span>
+                <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">GAMAT401 — Mathematics for Information Science IV</h2>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full inner-glass text-[11px] font-extrabold text-slate-500 dark:text-slate-300">
+                <i class="fas fa-layer-group text-indigo-500 text-[10px]"></i> Learning Path
+            </span>
+        </div>
 
-            <!-- LEFT: LIVE INTERACTIVE GRAPH CANVAS (5 COLS) -->
-            <div class="lg:col-span-5 real-glass rounded-[1.75rem] p-4 sm:p-5 lg:sticky lg:top-[136px]">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0">
-                            <i class="fas fa-diagram-project"></i>
-                        </span>
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Live Visual Stage</p>
-                            <h2 id="visual-caption" class="text-xs font-black text-slate-900 dark:text-white truncate">Visual Diagram</h2>
-                        </div>
-                    </div>
-                    <span id="visual-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono-code font-black shrink-0">
-                        Step 1
-                    </span>
+        <!-- Modules Grid -->
+        <div id="hub-modules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+        <!-- Quick Search Results (When typing in Hub Search) -->
+        <div id="hub-search-results" class="hidden mt-6 space-y-3">
+            <p class="text-[11px] font-black uppercase tracking-widest text-slate-400 px-1">Matching PYQ Questions</p>
+            <div id="hub-search-list" class="space-y-2.5"></div>
+        </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- LEVEL 2: MODULE QUESTION DIRECTORY                                  -->
+    <!-- =================================================================== -->
+    <main id="view-module" class="hidden w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-20 flex-grow relative z-10 view-in">
+
+        <!-- Breadcrumb + Mastery -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <button type="button" id="back-to-hub-btn"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full real-glass text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-300 transition active:scale-95">
+                <i class="fas fa-arrow-left text-[11px]"></i>
+                <span>ALL MODULES</span>
+                <span class="text-slate-300 dark:text-slate-600">/</span>
+                <span id="mod-crumb-code" class="font-mono-code text-indigo-600 dark:text-indigo-400">GAMAT401</span>
+            </button>
+
+            <div class="real-glass rounded-2xl px-4 py-2 flex items-center gap-3">
+                <div>
+                    <p class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Module Mastery</p>
+                    <p id="mod-mastery-text" class="text-xs font-black text-slate-900 dark:text-white">0 / 13 Solved</p>
                 </div>
-
-                <div class="graph-stage rounded-2xl w-full aspect-[4/3] flex items-center justify-center overflow-hidden relative">
-                    <svg id="graph-svg" viewBox="0 0 400 300" class="w-full h-full select-none" role="img" aria-label="Interactive graph diagram"></svg>
-                </div>
-
-                <div id="visual-note" class="mt-3 px-3.5 py-2.5 rounded-xl inner-glass text-[11px] font-semibold text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2">
-                    <i class="fas fa-sparkles text-indigo-500 mt-0.5 shrink-0"></i>
-                    <span id="visual-note-text">Diagram updates automatically at every step.</span>
+                <div class="w-20 sm:w-24 h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                    <div id="mod-mastery-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-500" style="width:0%"></div>
                 </div>
             </div>
+        </div>
 
-            <!-- RIGHT: STEP-BY-STEP SOLVER (7 COLS) -->
-            <div class="lg:col-span-7 space-y-4">
-                <div class="real-glass rounded-[1.75rem] p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span id="lesson-tag" class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 text-[10px] font-black uppercase tracking-wider">Theorem</span>
-                            <span id="lesson-exam-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black inline-flex items-center gap-1"></span>
-                        </div>
-                        <span id="step-counter" class="text-xs font-mono-code font-black text-slate-500 dark:text-slate-400">Step 1 / 4</span>
-                    </div>
+        <!-- Module Header -->
+        <header class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                <span id="mod-prefix">Module 1:</span>
+                <span id="mod-title" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">Graph Theory</span>
+            </h1>
+            <p id="mod-subtitle" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1.5 max-w-2xl"></p>
+        </header>
 
-                    <h2 id="lesson-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug"></h2>
-                    <p id="lesson-problem" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
-
-                    <!-- Segmented Step Progress Bar -->
-                    <div id="step-dots" class="flex items-center gap-1.5 mt-4 mb-5"></div>
-
-                    <!-- ACTIVE STEP CARD -->
-                    <div id="active-step-card" class="inner-glass rounded-2xl p-4 sm:p-5 space-y-3.5">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <span id="step-label" class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Step 1</span>
-                                <h3 id="step-heading" class="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5"></h3>
-                            </div>
-                            <button type="button" id="toggle-why-btn"
-                                    class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white text-[11px] font-extrabold flex items-center gap-1.5 transition active:scale-95 shrink-0">
-                                <i class="fas fa-lightbulb text-[10px]"></i>
-                                <span>Why?</span>
-                            </button>
-                        </div>
-
-                        <div id="step-math" class="math-box px-3.5 py-3 rounded-xl bg-slate-900/[0.04] dark:bg-slate-950/60 border border-slate-200/70 dark:border-white/10 text-slate-900 dark:text-white text-center"></div>
-
-                        <p id="step-explain" class="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-
-                        <div id="why-drawer" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 text-xs font-semibold text-amber-900 dark:text-amber-200 leading-relaxed">
-                            <span class="font-black uppercase text-[10px] tracking-wider block text-amber-600 dark:text-amber-400 mb-0.5">Rule / Intuition</span>
-                            <span id="why-text"></span>
-                        </div>
-                    </div>
-
-                    <!-- STEPPER CONTROLS -->
-                    <div class="mt-5 flex items-center justify-between gap-2.5">
-                        <button type="button" id="prev-step-btn"
-                                class="px-4 py-2.5 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-2 transition active:scale-95 disabled:opacity-40">
-                            <i class="fas fa-arrow-left text-[11px]"></i>
-                            <span>Prev</span>
-                        </button>
-
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" id="autoplay-btn" title="Auto-play steps"
-                                    class="px-3.5 py-2.5 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
-                                <i id="autoplay-icon" class="fas fa-play text-[10px] text-indigo-600 dark:text-indigo-400"></i>
-                                <span id="autoplay-label" class="hidden sm:inline">Play</span>
-                            </button>
-                            <button type="button" id="all-steps-btn" title="Toggle all steps list"
-                                    class="px-3.5 py-2.5 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
-                                <i class="fas fa-list-ol text-[11px]"></i>
-                                <span class="hidden sm:inline">All Steps</span>
-                            </button>
-                        </div>
-
-                        <button type="button" id="next-step-btn"
-                                class="cta-btn px-5 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-2">
-                            <span id="next-step-label">Next Step</span>
-                            <i id="next-step-icon" class="fas fa-arrow-right text-[11px]"></i>
-                        </button>
-                    </div>
-
-                    <!-- FULL PROOF TRAIL -->
-                    <div id="all-steps-drawer" class="hidden mt-5 pt-4 border-t border-slate-200/70 dark:border-white/10 space-y-2">
-                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Full Step Trail (Tap any step to jump)</p>
-                        <div id="all-steps-list" class="space-y-1.5"></div>
-                    </div>
-                </div>
-
-                <!-- QUICK EXAM CHECK -->
-                <div id="quiz-card" class="real-glass rounded-[1.75rem] p-5">
-                    <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                            <i class="fas fa-circle-check"></i> Quick Exam Check
-                        </span>
-                        <span id="quiz-status-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">Mastered ✓</span>
-                    </div>
-                    <p id="quiz-question" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug"></p>
-                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div>
-                    <p id="quiz-feedback" class="hidden text-xs font-bold mt-3 px-3 py-2 rounded-xl"></p>
-                </div>
+        <!-- Sticky Search + Paper Filter Bar -->
+        <div class="sticky top-[66px] sm:top-[74px] z-30 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div id="mod-filter-capsule" class="glass-pill rounded-full p-1 inline-flex items-center gap-1 overflow-x-auto hide-scrollbar">
+                <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-slate-700 dark:text-slate-200" data-mfilter="ALL" data-active="true">All PYQs</button>
+                <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-slate-700 dark:text-slate-200" data-mfilter="APR26" data-active="false">Apr 2026</button>
+                <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-slate-700 dark:text-slate-200" data-mfilter="NOV25" data-active="false">Nov 2025</button>
+                <button type="button" class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-slate-700 dark:text-slate-200" data-mfilter="UNSOLVED" data-active="false">Unsolved</button>
             </div>
-        </section>
 
-        <!-- 4. DYNAMIC FORMULA CHEATSHEET -->
-        <section id="cheatsheet-section" class="hidden mt-8 real-glass rounded-[1.75rem] p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="real-glass rounded-full px-3.5 py-1.5 flex items-center gap-2 sm:w-64">
+                <i class="fas fa-search text-slate-400 text-xs"></i>
+                <input id="mod-search-input" type="search" autocomplete="off" placeholder="Filter questions..."
+                       class="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none">
+            </div>
+        </div>
+
+        <!-- Sectioned Question Directory -->
+        <div id="mod-sections-container" class="space-y-7"></div>
+
+        <!-- Collapsible Formula Cheatsheet -->
+        <section id="mod-cheatsheet-sec" class="hidden mt-9 real-glass rounded-[1.75rem] p-5">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
                 <div>
                     <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Exam Quick Reference</span>
-                    <h2 id="cheatsheet-heading" class="text-base sm:text-lg font-black text-slate-900 dark:text-white">Key Formulas</h2>
+                    <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white">Module Formula Cheatsheet</h2>
                 </div>
-                <span id="cheatsheet-code" class="text-[11px] font-mono-code font-bold text-slate-400"></span>
             </div>
-            <div id="cheatsheet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+            <div id="mod-cheatsheet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
         </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/55 dark:bg-slate-950/60 backdrop-blur-md py-6 text-center relative z-10">
+    <!-- =================================================================== -->
+    <!-- LEVEL 3: GRAFEIN-STYLE SINGLE-CANVAS FOCUSED SOLVER                 -->
+    <!-- =================================================================== -->
+    <main id="view-solver" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-36 flex-grow relative z-10 view-in">
+
+        <!-- Top Question Bar (Back + Question Statement + Prev/Next Switcher) -->
+        <div class="real-glass rounded-2xl sm:rounded-[1.5rem] p-3.5 sm:p-4 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="back-to-module-btn"
+                            class="w-8 h-8 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 transition active:scale-90"
+                            aria-label="Back to module questions">
+                        <i class="fas fa-arrow-left text-xs"></i>
+                    </button>
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span id="solver-qnum-pill" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-mono-code font-black">#01</span>
+                        <span id="solver-exam-tag" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[10px] font-extrabold truncate">Apr 2026 · 3 Marks</span>
+                        <span id="solver-mastered-pill" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">✓ Mastered</span>
+                    </div>
+                </div>
+
+                <!-- Prev / Next Question Switcher -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="solver-prev-q"
+                            class="px-2.5 py-1.5 rounded-xl inner-glass hover:border-indigo-400 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition active:scale-95 disabled:opacity-40">
+                        <i class="fas fa-chevron-left text-[9px]"></i>
+                        <span class="hidden sm:inline">Prev</span>
+                    </button>
+                    <span id="solver-q-counter" class="text-[11px] font-mono-code font-black text-slate-500 dark:text-slate-400 px-1">1 / 13</span>
+                    <button type="button" id="solver-next-q"
+                            class="px-2.5 py-1.5 rounded-xl inner-glass hover:border-indigo-400 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition active:scale-95 disabled:opacity-40">
+                        <span class="hidden sm:inline">Next</span>
+                        <i class="fas fa-chevron-right text-[9px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <h1 id="solver-q-title" class="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-snug"></h1>
+            <p id="solver-q-problem" class="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 mt-1 leading-relaxed"></p>
+        </div>
+
+        <!-- FULL-WIDTH INTERACTIVE VISUAL CANVAS STAGE -->
+        <div id="solver-stage-wrapper" class="canvas-stage rounded-[1.75rem] relative overflow-hidden h-[54vh] min-h-[340px] sm:h-[58vh] sm:min-h-[420px] flex flex-col">
+
+            <!-- Top-Left Overlay: Parameters / Given Data Pill -->
+            <div class="absolute top-3 left-3 z-20 flex flex-col items-start gap-2 max-w-[68%] sm:max-w-xs">
+                <button type="button" id="params-toggle-btn"
+                        class="px-3 py-1.5 rounded-xl real-glass text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fas fa-sliders text-indigo-500 text-[10px]"></i>
+                    <span>Parameters</span>
+                    <i id="params-chevron" class="fas fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+                </button>
+
+                <div id="params-popover" class="hidden real-glass rounded-2xl p-3 text-[11px] space-y-1.5 w-full shadow-lg">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 font-bold">Source</span>
+                        <span id="param-source" class="font-extrabold text-slate-800 dark:text-white text-right"></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 font-bold">Graph Size</span>
+                        <span id="param-size" class="font-mono-code font-bold text-indigo-600 dark:text-indigo-400"></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-400 font-bold">Steps</span>
+                        <span id="param-steps" class="font-mono-code font-bold text-slate-800 dark:text-white"></span>
+                    </div>
+                    <div class="pt-1.5 border-t border-slate-200/70 dark:border-white/10 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        Tip: Drag canvas to pan · Use ← / → keys for steps.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top-Right Overlay: Zoom / Reset / Fullscreen Controls -->
+            <div class="absolute top-3 right-3 z-20 flex items-center gap-1 real-glass rounded-xl p-1">
+                <button type="button" id="zoom-in-btn" title="Zoom in" class="w-7 h-7 rounded-lg hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition active:scale-90">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button type="button" id="zoom-out-btn" title="Zoom out" class="w-7 h-7 rounded-lg hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition active:scale-90">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" id="zoom-reset-btn" title="Reset view" class="w-7 h-7 rounded-lg hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition active:scale-90">
+                    <i class="fas fa-rotate-left"></i>
+                </button>
+                <button type="button" id="fullscreen-btn" title="Toggle fullscreen" class="w-7 h-7 rounded-lg hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition active:scale-90">
+                    <i id="fullscreen-icon" class="fas fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- Center Zoomable / Pannable SVG Graph Canvas -->
+            <div id="canvas-pan-area" class="flex-1 w-full h-full flex items-center justify-center overflow-hidden cursor-grab touch-none">
+                <div id="canvas-viewport" class="canvas-viewport w-full h-full max-w-[560px] max-h-[420px] flex items-center justify-center p-4 sm:p-6">
+                    <svg id="graph-svg" viewBox="0 0 400 300" class="w-full h-full select-none" role="img" aria-label="Interactive PYQ graph diagram"></svg>
+                </div>
+            </div>
+
+            <!-- Bottom-Inside Canvas Caption Chip -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[92%]">
+                <div class="px-3.5 py-1.5 rounded-full real-glass text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-2 shadow-sm">
+                    <span id="stage-mode-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span id="stage-caption" class="truncate">Complete Solution Overview</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- OVERVIEW FINAL ANSWER STRIP (Visible only in Overview Mode before Solving Guide opens) -->
+        <div id="overview-answer-card" class="mt-4 real-glass rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mb-1">
+                    <i class="fas fa-check-double"></i> Final Result (Overview)
+                </span>
+                <div id="overview-final-math" class="math-box text-slate-900 dark:text-white py-1"></div>
+                <p id="overview-final-note" class="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- FLOATING BOTTOM BAR / GRAFEIN SOLVING GUIDE DOCK (LEVEL 3 ONLY)     -->
+    <!-- =================================================================== -->
+    <div id="solver-floating-dock" class="hidden fixed bottom-3 sm:bottom-5 left-0 right-0 z-[92] px-3 sm:px-6 pointer-events-none">
+        <div class="max-w-3xl mx-auto pointer-events-auto">
+
+            <!-- STATE A: IDLE LAUNCH PILL ("Solving Guide" + "Quick Check") -->
+            <div id="dock-idle" class="flex items-center justify-center gap-2.5">
+                <button type="button" id="start-guide-btn"
+                        class="cta-btn px-6 py-3.5 rounded-full text-white text-xs sm:text-sm font-black flex items-center gap-2.5 shadow-xl">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    <span id="start-guide-label">Solving Guide</span>
+                </button>
+                <button type="button" id="open-quiz-idle-btn"
+                        class="dock-glass px-4 py-3.5 rounded-full text-slate-800 dark:text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 hover:border-emerald-500/60 transition active:scale-95">
+                    <i class="fas fa-circle-check text-emerald-500"></i>
+                    <span>Quick Check</span>
+                </button>
+            </div>
+
+            <!-- STATE B: ACTIVE STEP-BY-STEP SOLVING GUIDE DOCK -->
+            <div id="dock-active" class="hidden dock-glass rounded-[1.5rem] p-3.5 sm:p-4 space-y-2.5">
+                <!-- Dock Header Row -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button type="button" id="exit-guide-btn" title="Exit Solving Guide"
+                                class="w-7 h-7 rounded-full bg-slate-900/[0.06] dark:bg-white/10 hover:text-rose-500 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs transition active:scale-90 shrink-0">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <span id="dock-step-badge" class="text-[11px] font-mono-code font-black text-indigo-600 dark:text-indigo-400 shrink-0">Step 1 of 5</span>
+                        <span class="text-slate-300 dark:text-slate-600">·</span>
+                        <h3 id="dock-step-heading" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate"></h3>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="dock-why-btn"
+                                class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[10px] font-black flex items-center gap-1 transition active:scale-95">
+                            <i class="fas fa-lightbulb text-[9px]"></i>
+                            <span>Why?</span>
+                        </button>
+                        <button type="button" id="dock-play-btn" title="Auto-play steps"
+                                class="w-7 h-7 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-[10px] transition active:scale-90">
+                            <i id="dock-play-icon" class="fas fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Segmented Progress Bar -->
+                <div id="dock-step-dots" class="flex items-center gap-1"></div>
+
+                <!-- KaTeX Math Expression -->
+                <div id="dock-step-math" class="math-box px-3 py-2 rounded-xl bg-slate-900/[0.04] dark:bg-slate-950/65 border border-slate-200/70 dark:border-white/10 text-slate-900 dark:text-white text-center"></div>
+
+                <!-- Concise Step Explanation + Controls -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <p id="dock-step-explain" class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed flex-1"></p>
+
+                    <div class="flex items-center justify-end gap-1.5 shrink-0">
+                        <button type="button" id="dock-prev-btn"
+                                class="px-3.5 py-2 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95 disabled:opacity-35">
+                            <i class="fas fa-arrow-left text-[10px]"></i>
+                            <span>Prev</span>
+                        </button>
+                        <button type="button" id="dock-next-btn"
+                                class="cta-btn px-4 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5">
+                            <span id="dock-next-label">Next</span>
+                            <i id="dock-next-icon" class="fas fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expandable "Why?" Drawer -->
+                <div id="dock-why-drawer" class="hidden px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 text-[11px] font-semibold text-amber-900 dark:text-amber-200 leading-relaxed">
+                    <span class="font-black uppercase text-[9px] tracking-wider text-amber-600 dark:text-amber-400 mr-1">Rule / Exam Tip:</span>
+                    <span id="dock-why-text"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK EXAM CHECK MODAL -->
+    <div id="quiz-modal" class="hidden fixed inset-0 z-[98] items-center justify-center bg-slate-950/65 backdrop-blur-md p-4">
+        <div class="real-glass rounded-[1.75rem] w-full max-w-lg p-5 sm:p-6 shadow-2xl view-in">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <i class="fas fa-circle-check"></i> Quick Exam Check
+                </span>
+                <button type="button" id="close-quiz-btn" class="w-7 h-7 rounded-full inner-glass text-slate-500 hover:text-rose-500 flex items-center justify-center text-xs">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p id="quiz-question" class="text-sm font-black text-slate-900 dark:text-white leading-snug"></p>
+            <div id="quiz-options" class="space-y-2 mt-4"></div>
+            <p id="quiz-feedback" class="hidden text-xs font-bold mt-3.5 px-3.5 py-2.5 rounded-xl leading-relaxed"></p>
+        </div>
+    </div>
+
+    <!-- LOADING / ERROR OVERLAY -->
+    <div id="global-loader" class="w-full max-w-xl mx-auto px-4 pt-16 pb-20 text-center relative z-10">
+        <div class="real-glass rounded-[2rem] p-8">
+            <div id="loader-spinner" class="w-9 h-9 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin mx-auto mb-3"></div>
+            <p id="loader-title" class="text-sm font-black text-slate-900 dark:text-white">Loading KTU Learn...</p>
+            <p id="loader-sub" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+    </div>
+
+    <!-- FOOTER (Hidden in Solver View for clean canvas focus) -->
+    <footer id="site-footer" class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/55 dark:bg-slate-950/60 backdrop-blur-md py-6 text-center relative z-10">
         <div class="flex flex-wrap items-center justify-center gap-3.5 text-xs font-semibold text-slate-400 px-4">
             <span>Kerala Timetable Learn</span>
             <span>·</span>
@@ -384,17 +600,71 @@
         }
 
         // =====================================================================
-        // STATE & UTILITIES
+        // MODULE REGISTRY (Add new modules here as you create data/*.json)
         // =====================================================================
-        const params = new URLSearchParams(window.location.search);
-        const MODULE_ID = (params.get('m') || 'gamat401-m1').replace(/[^a-zA-Z0-9_-]/g, '');
+        const MODULE_CATALOG = [
+            {
+                id: 'gamat401-m1',
+                courseCode: 'GAMAT401',
+                moduleNo: 'Module 1',
+                title: 'Introduction to Graph Theory',
+                description: 'Handshaking Lemma, Isomorphism, Regular Graphs, Disconnected Bounds, Königsberg Bridges & Subgraphs.',
+                tags: ['Apr 2026 PYQ', 'Nov 2025 PYQ', '13 Questions'],
+                questionCount: 13,
+                available: true,
+                accent: 'from-indigo-600 to-sky-500'
+            },
+            {
+                id: 'gamat401-m2',
+                courseCode: 'GAMAT401',
+                moduleNo: 'Module 2',
+                title: 'Euler, Hamiltonian & Digraphs',
+                description: 'Euler Graphs, Dirac Theorem, Edge-Disjoint Hamiltonian Circuits, TSP, Union/Ring Sum & Digraphs.',
+                tags: ['Coming Soon'],
+                questionCount: 0,
+                available: false,
+                accent: 'from-purple-600 to-pink-500'
+            },
+            {
+                id: 'gamat401-m3',
+                courseCode: 'GAMAT401',
+                moduleNo: 'Module 3',
+                title: 'Trees & Shortest Path Algorithms',
+                description: 'Spanning Trees, Binary Trees, Prim’s Minimum Spanning Tree & Dijkstra’s Shortest Path.',
+                tags: ['Coming Soon'],
+                questionCount: 0,
+                available: false,
+                accent: 'from-emerald-600 to-teal-500'
+            },
+            {
+                id: 'gamat401-m4',
+                courseCode: 'GAMAT401',
+                moduleNo: 'Module 4',
+                title: 'Cut-Sets, Connectivity & Matrices',
+                description: 'Fundamental Cut-Sets, Edge/Vertex Connectivity, Incidence, Adjacency & Path Matrices.',
+                tags: ['Coming Soon'],
+                questionCount: 0,
+                available: false,
+                accent: 'from-amber-500 to-orange-500'
+            }
+        ];
 
-        let MODULE_DATA = null;
-        let LESSONS = [];
-        let currentLessonIdx = 0;
+        // =====================================================================
+        // APP STATE
+        // =====================================================================
+        const moduleCache = new Map();
+        let activeModuleId = null;
+        let activeModuleData = null;
+        let activeLessonIdx = 0;
+        let guideActive = false;
         let currentStepIdx = 0;
         let autoPlayTimer = null;
-        let completedLessons = new Set();
+        let modFilter = 'ALL';
+
+        // Canvas Zoom & Pan State
+        let zoomScale = 1;
+        let panX = 0;
+        let panY = 0;
 
         const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
         const haptic = (type = 'tap') => {
@@ -402,38 +672,450 @@
             else try { navigator.vibrate?.(8); } catch (_) {}
         };
 
-        function getProgressKey() {
+        function getProgressKey(modId) {
             const s = window.KTUFlow?.getAccountSession?.();
             const idPart = s && (s.uid || s.username) ? String(s.uid || s.username).toLowerCase() : 'guest';
-            return `kt_learn_${MODULE_ID}_${idPart}`;
+            return `kt_learn_${modId}_${idPart}`;
         }
 
-        function loadCompleted() {
-            try { return new Set(JSON.parse(localStorage.getItem(getProgressKey()) || '[]')); }
+        function loadCompleted(modId) {
+            try { return new Set(JSON.parse(localStorage.getItem(getProgressKey(modId)) || '[]')); }
             catch (_) { return new Set(); }
         }
 
-        function saveCompleted(setObj) {
-            try { localStorage.setItem(getProgressKey(), JSON.stringify([...setObj])); } catch (_) {}
+        function saveCompleted(modId, setObj) {
+            try { localStorage.setItem(getProgressKey(modId), JSON.stringify([...setObj])); } catch (_) {}
+        }
+
+        async function fetchModule(modId) {
+            if (moduleCache.has(modId)) return moduleCache.get(modId);
+            const res = await fetch(`./data/${modId}.json`, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            moduleCache.set(modId, json);
+            return json;
         }
 
         // =====================================================================
-        // INTERACTIVE SVG GRAPH RENDERER (LINES, CURVES & SELF-LOOPS)
+        // URL ROUTER (3-LEVEL SPA WITH BROWSER BACK SUPPORT)
+        // =====================================================================
+        function updateURL(m, q, replace = false) {
+            const url = new URL(window.location.href);
+            if (m) url.searchParams.set('m', m); else url.searchParams.delete('m');
+            if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+            if (replace) history.replaceState({ m, q }, '', url);
+            else history.pushState({ m, q }, '', url);
+        }
+
+        function showOnlyView(viewName) {
+            document.getElementById('global-loader').classList.add('hidden');
+            document.getElementById('view-hub').classList.toggle('hidden', viewName !== 'hub');
+            document.getElementById('view-module').classList.toggle('hidden', viewName !== 'module');
+            document.getElementById('view-solver').classList.toggle('hidden', viewName !== 'solver');
+            document.getElementById('solver-floating-dock').classList.toggle('hidden', viewName !== 'solver');
+            document.getElementById('site-footer').classList.toggle('hidden', viewName === 'solver');
+        }
+
+        async function navigateFromURL() {
+            stopAutoPlay();
+            const p = new URLSearchParams(window.location.search);
+            const m = p.get('m');
+            const q = p.get('q');
+
+            if (!m) {
+                await openHubView();
+                return;
+            }
+            try {
+                const modData = await fetchModule(m);
+                activeModuleId = m;
+                activeModuleData = modData;
+                if (q) {
+                    const idx = (modData.lessons || []).findIndex(l => l.id === q);
+                    openSolverView(idx >= 0 ? idx : 0);
+                } else {
+                    openModuleView();
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('global-loader').classList.remove('hidden');
+                document.getElementById('loader-spinner').classList.add('hidden');
+                document.getElementById('loader-title').textContent = `Could not load data/${m}.json`;
+                document.getElementById('loader-sub').textContent = 'Ensure data/gamat401-m1.json exists in your data/ folder and open via HTTPS.';
+            }
+        }
+
+        window.addEventListener('popstate', navigateFromURL);
+
+        // =====================================================================
+        // LEVEL 1: LEARNING PATH HUB
+        // =====================================================================
+        async function openHubView() {
+            showOnlyView('hub');
+            document.title = 'KTU Learn — Interactive PYQ Studio | Kerala Timetable';
+            renderHubCards();
+
+            // Preload Module 1 quietly for instant hub search
+            if (!moduleCache.has('gamat401-m1')) {
+                fetchModule('gamat401-m1').then(() => renderHubCards()).catch(() => {});
+            }
+            requestAnimationFrame(() => {
+                window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('hub-search-pill'), 18, 18);
+            });
+        }
+
+        function renderHubCards() {
+            const q = (document.getElementById('hub-search-input').value || '').trim().toLowerCase();
+            const grid = document.getElementById('hub-modules-grid');
+
+            const filteredMods = MODULE_CATALOG.filter(m =>
+                !q || `${m.courseCode} ${m.moduleNo} ${m.title} ${m.description}`.toLowerCase().includes(q)
+            );
+
+            grid.innerHTML = filteredMods.map(m => {
+                const done = m.available ? loadCompleted(m.id).size : 0;
+                const total = moduleCache.get(m.id)?.lessons?.length || m.questionCount;
+                const pct = total ? Math.round((done / total) * 100) : 0;
+
+                return `
+                <article class="real-glass rounded-[1.75rem] p-5 sm:p-6 flex flex-col justify-between gap-4 ${m.available ? 'hover-card cursor-pointer' : 'opacity-65'}"
+                         ${m.available ? `data-open-mod="${m.id}"` : ''}>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-full bg-gradient-to-r ${m.accent} text-white text-[10px] font-black uppercase tracking-wider">
+                                ${m.moduleNo}
+                            </span>
+                            <span class="text-[11px] font-mono-code font-bold text-slate-500 dark:text-slate-400">
+                                ${m.available ? `${total} QUESTIONS` : 'COMING SOON'}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-900 dark:text-white leading-snug">${m.title}</h3>
+                        <p class="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${m.description}</p>
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            ${m.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full inner-glass text-[10px] font-extrabold text-slate-600 dark:text-slate-300">${t}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-3.5 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+                        ${m.available ? `
+                            <div class="flex items-center gap-2">
+                                <div class="w-20 h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${done}/${total}</span>
+                            </div>
+                            <span class="text-xs font-black text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5">
+                                Explore module <i class="fas fa-arrow-right text-[10px]"></i>
+                            </span>
+                        ` : `
+                            <span class="text-[11px] font-bold text-slate-400">Next in pipeline</span>
+                            <span class="text-xs font-extrabold text-slate-400"><i class="fas fa-lock text-[10px] mr-1"></i>Locked</span>
+                        `}
+                    </div>
+                </article>`;
+            }).join('');
+
+            grid.querySelectorAll('[data-open-mod]').forEach(card => {
+                card.addEventListener('click', () => {
+                    haptic('tap');
+                    const mid = card.dataset.openMod;
+                    updateURL(mid, null);
+                    navigateFromURL();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            // Cross-question search when user types in Hub search
+            const resWrap = document.getElementById('hub-search-results');
+            const resList = document.getElementById('hub-search-list');
+            if (!q) {
+                resWrap.classList.add('hidden');
+                return;
+            }
+            const matches = [];
+            moduleCache.forEach((mod, mid) => {
+                (mod.lessons || []).forEach((lesson, idx) => {
+                    if (`${lesson.title} ${lesson.problem} ${lesson.tag} ${lesson.examBadge}`.toLowerCase().includes(q)) {
+                        matches.push({ mid, lesson, idx });
+                    }
+                });
+            });
+            if (!matches.length) {
+                resWrap.classList.add('hidden');
+                return;
+            }
+            resWrap.classList.remove('hidden');
+            resList.innerHTML = matches.map(({ mid, lesson, idx }) => `
+                <button type="button" data-jump-mid="${mid}" data-jump-qid="${lesson.id}"
+                        class="w-full text-left real-glass hover-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">${lesson.examBadge}</span>
+                        <h4 class="text-sm font-black text-slate-900 dark:text-white truncate">${lesson.title}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${lesson.problem}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full inner-glass text-[10px] font-mono-code font-black shrink-0">#${String(idx + 1).padStart(2, '0')}</span>
+                </button>`).join('');
+
+            resList.querySelectorAll('[data-jump-qid]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    haptic('tap');
+                    updateURL(btn.dataset.jumpMid, btn.dataset.jumpQid);
+                    navigateFromURL();
+                });
+            });
+        }
+
+        // =====================================================================
+        // LEVEL 2: MODULE QUESTION DIRECTORY
+        // =====================================================================
+        function categorizeLesson(lesson) {
+            const txt = `${lesson.title} ${lesson.problem}`.toLowerCase();
+            if (txt.includes('isomorphic') || txt.includes('5-regular') || txt.includes('distinct')) return 'Section 2 · Isomorphism & Graph Existence';
+            if (txt.includes('prove') || txt.includes('show that')) return 'Section 3 · University Theorem Proofs';
+            if (txt.includes('define') || txt.includes('königsberg') || txt.includes('konigsberg')) return 'Section 4 · Definitions & Classic Problems';
+            return 'Section 1 · Numericals & Constructions';
+        }
+
+        function openModuleView() {
+            showOnlyView('module');
+            const mod = activeModuleData;
+            document.title = `${mod.courseCode} ${mod.modulePrefix} ${mod.moduleTitle} | Kerala Timetable Learn`;
+            document.getElementById('mod-crumb-code').textContent = `${mod.courseCode} · ${mod.modulePrefix.replace(':', '')}`;
+            document.getElementById('mod-prefix').textContent = mod.modulePrefix || '';
+            document.getElementById('mod-title').textContent = mod.moduleTitle || '';
+            document.getElementById('mod-subtitle').textContent = mod.subtitle || '';
+
+            renderModuleQuestions();
+            renderModuleCheatsheet(mod.cheatsheet || []);
+
+            requestAnimationFrame(() => {
+                window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('mod-filter-capsule'), 18, 18);
+            });
+        }
+
+        function renderModuleQuestions() {
+            const mod = activeModuleData;
+            const lessons = mod.lessons || [];
+            const completed = loadCompleted(activeModuleId);
+            const q = (document.getElementById('mod-search-input').value || '').trim().toLowerCase();
+
+            // Update mastery bar
+            document.getElementById('mod-mastery-text').textContent = `${completed.size} / ${lessons.length} Solved`;
+            document.getElementById('mod-mastery-bar').style.width = `${lessons.length ? Math.round((completed.size / lessons.length) * 100) : 0}%`;
+
+            // Filter lessons
+            const indexed = lessons.map((lesson, idx) => ({ lesson, idx })).filter(({ lesson }) => {
+                const badgeBlob = `${lesson.tag} ${lesson.examBadge}`.toLowerCase();
+                if (modFilter === 'APR26' && !badgeBlob.includes('apr') && !badgeBlob.includes('26')) return false;
+                if (modFilter === 'NOV25' && !badgeBlob.includes('nov') && !badgeBlob.includes('25')) return false;
+                if (modFilter === 'UNSOLVED' && completed.has(lesson.id)) return false;
+                if (q && !`${lesson.title} ${lesson.problem} ${lesson.tag} ${lesson.examBadge}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const container = document.getElementById('mod-sections-container');
+            if (!indexed.length) {
+                container.innerHTML = `
+                    <div class="real-glass rounded-[1.75rem] p-10 text-center">
+                        <p class="text-sm font-black text-slate-900 dark:text-white">No matching questions</p>
+                        <p class="text-xs text-slate-500 mt-1">Try switching back to All PYQs or clearing the search box.</p>
+                    </div>`;
+                return;
+            }
+
+            // Group into Grafein-style sections
+            const sectionOrder = [
+                'Section 1 · Numericals & Constructions',
+                'Section 2 · Isomorphism & Graph Existence',
+                'Section 3 · University Theorem Proofs',
+                'Section 4 · Definitions & Classic Problems'
+            ];
+            const groups = new Map();
+            sectionOrder.forEach(s => groups.set(s, []));
+            indexed.forEach(item => {
+                const sec = categorizeLesson(item.lesson);
+                if (!groups.has(sec)) groups.set(sec, []);
+                groups.get(sec).push(item);
+            });
+
+            let html = '';
+            groups.forEach((items, secTitle) => {
+                if (!items.length) return;
+                html += `
+                <section>
+                    <div class="flex items-center justify-between gap-2 mb-3 px-1">
+                        <h2 class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${secTitle}</h2>
+                        <span class="text-[10px] font-mono-code font-bold text-slate-400">${items.length} QUESTION${items.length > 1 ? 'S' : ''}</span>
+                    </div>
+                    <div class="space-y-3">
+                        ${items.map(({ lesson, idx }) => {
+                            const done = completed.has(lesson.id);
+                            const num = String(idx + 1).padStart(2, '0');
+                            return `
+                            <article data-open-qidx="${idx}"
+                                     class="real-glass hover-card cursor-pointer rounded-[1.4rem] p-4 sm:p-5 flex items-start justify-between gap-4">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Question ${idx + 1}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">${lesson.tag}</span>
+                                        <span class="text-[10px] font-bold text-slate-400 hidden sm:inline">${lesson.examBadge}</span>
+                                        ${done ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">✓ Mastered</span>` : ''}
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-snug">${lesson.title}</h3>
+                                    <p class="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${lesson.problem}</p>
+                                </div>
+                                <div class="flex flex-col items-end justify-between gap-3 shrink-0">
+                                    <span class="px-2.5 py-1 rounded-xl inner-glass text-[11px] font-mono-code font-black text-slate-500 dark:text-slate-300">#${num}</span>
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </span>
+                                </div>
+                            </article>`;
+                        }).join('')}
+                    </div>
+                </section>`;
+            });
+
+            container.innerHTML = html;
+            container.querySelectorAll('[data-open-qidx]').forEach(el => {
+                el.addEventListener('click', () => {
+                    haptic('tap');
+                    const idx = Number(el.dataset.openQidx);
+                    const lesson = lessons[idx];
+                    updateURL(activeModuleId, lesson.id);
+                    openSolverView(idx);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+
+        function renderModuleCheatsheet(items) {
+            const sec = document.getElementById('mod-cheatsheet-sec');
+            if (!items.length) { sec.classList.add('hidden'); return; }
+            const colors = ['text-indigo-600 dark:text-indigo-400', 'text-emerald-600 dark:text-emerald-400', 'text-amber-600 dark:text-amber-400', 'text-purple-600 dark:text-purple-400'];
+            document.getElementById('mod-cheatsheet-grid').innerHTML = items.map((c, i) => `
+                <div class="inner-glass rounded-2xl p-3.5">
+                    <p class="text-[10px] font-black uppercase ${colors[i % colors.length]}">${c.title}</p>
+                    <p class="font-mono-code font-bold text-slate-900 dark:text-white mt-1">${c.formula}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${c.note}</p>
+                </div>`).join('');
+            sec.classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // LEVEL 3: GRAFEIN-STYLE SINGLE-CANVAS SOLVER
+        // =====================================================================
+        function openSolverView(lessonIdx) {
+            stopAutoPlay();
+            activeLessonIdx = lessonIdx;
+            guideActive = false;
+            currentStepIdx = 0;
+            resetCanvasTransform();
+            showOnlyView('solver');
+
+            const lessons = activeModuleData.lessons;
+            const lesson = lessons[activeLessonIdx];
+            const completed = loadCompleted(activeModuleId);
+
+            document.title = `Q${activeLessonIdx + 1}: ${lesson.title} | Kerala Timetable Learn`;
+            document.getElementById('solver-qnum-pill').textContent = `#${String(activeLessonIdx + 1).padStart(2, '0')}`;
+            document.getElementById('solver-exam-tag').textContent = lesson.tag;
+            document.getElementById('solver-mastered-pill').classList.toggle('hidden', !completed.has(lesson.id));
+            document.getElementById('solver-q-counter').textContent = `${activeLessonIdx + 1} / ${lessons.length}`;
+            document.getElementById('solver-prev-q').disabled = activeLessonIdx === 0;
+            document.getElementById('solver-next-q').disabled = activeLessonIdx === lessons.length - 1;
+
+            document.getElementById('solver-q-title').textContent = lesson.title;
+            document.getElementById('solver-q-problem').textContent = lesson.problem;
+
+            // Populate Parameters popover
+            const vCount = lesson.graph?.nodes?.length || 0;
+            const eCount = lesson.graph?.edges?.length || 0;
+            document.getElementById('param-source').textContent = lesson.examBadge;
+            document.getElementById('param-size').textContent = `|V| = ${vCount}, |E| = ${eCount}`;
+            document.getElementById('param-steps').textContent = `${lesson.steps.length} guided steps`;
+            document.getElementById('params-popover').classList.add('hidden');
+            document.getElementById('params-chevron').style.transform = '';
+
+            // Launch button label
+            document.getElementById('start-guide-label').textContent = `Solving Guide (${lesson.steps.length} Steps)`;
+
+            renderSolverMode();
+        }
+
+        function renderSolverMode() {
+            const lesson = activeModuleData.lessons[activeLessonIdx];
+            const lastStep = lesson.steps[lesson.steps.length - 1];
+
+            document.getElementById('dock-idle').classList.toggle('hidden', guideActive);
+            document.getElementById('dock-active').classList.toggle('hidden', !guideActive);
+            document.getElementById('overview-answer-card').classList.toggle('hidden', guideActive);
+
+            if (!guideActive) {
+                // OVERVIEW STATE (Shows Completed Visual + Final Boxed Result first, just like Grafein)
+                renderGraphSVG(lastStep.graph || lesson.graph, lastStep);
+                document.getElementById('stage-mode-dot').className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+                document.getElementById('stage-caption').textContent = lastStep.caption || 'Complete Solution Overview';
+                renderKaTeX(document.getElementById('overview-final-math'), lastStep.math);
+                document.getElementById('overview-final-note').textContent = lastStep.explain;
+            } else {
+                // STEP-BY-STEP SOLVING GUIDE STATE
+                const step = lesson.steps[currentStepIdx];
+                const total = lesson.steps.length;
+
+                renderGraphSVG(step.graph || lesson.graph, step);
+                document.getElementById('stage-mode-dot').className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0';
+                document.getElementById('stage-caption').textContent = step.caption || step.heading;
+
+                document.getElementById('dock-step-badge').textContent = `Step ${currentStepIdx + 1} of ${total}`;
+                document.getElementById('dock-step-heading').textContent = step.heading;
+                document.getElementById('dock-step-explain').textContent = step.explain;
+                document.getElementById('dock-why-text').textContent = step.why;
+                document.getElementById('dock-why-drawer').classList.add('hidden');
+
+                renderKaTeX(document.getElementById('dock-step-math'), step.math);
+
+                // Segmented step progress bar
+                const dots = document.getElementById('dock-step-dots');
+                dots.innerHTML = lesson.steps.map((_, i) => {
+                    const cls = i < currentStepIdx ? 'bg-emerald-500' : (i === currentStepIdx ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-slate-200 dark:bg-white/10');
+                    return `<button type="button" data-djump="${i}" aria-label="Step ${i + 1}" class="h-1.5 flex-1 rounded-full transition-all ${cls}"></button>`;
+                }).join('');
+                dots.querySelectorAll('[data-djump]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        haptic('soft'); stopAutoPlay();
+                        currentStepIdx = Number(b.dataset.djump);
+                        renderSolverMode();
+                    });
+                });
+
+                document.getElementById('dock-prev-btn').disabled = currentStepIdx === 0;
+                const isLast = currentStepIdx === total - 1;
+                document.getElementById('dock-next-label').textContent = isLast ? 'Quick Check' : 'Next';
+                document.getElementById('dock-next-icon').className = isLast ? 'fas fa-circle-check text-[11px]' : 'fas fa-arrow-right text-[10px]';
+            }
+        }
+
+        function renderKaTeX(el, tex) {
+            if (window.katex && typeof window.katex.render === 'function') {
+                window.katex.render(tex, el, { displayMode: true, throwOnError: false });
+            } else {
+                el.innerHTML = `<code class="font-mono-code text-xs font-bold">${tex}</code>`;
+            }
+        }
+
+        // =====================================================================
+        // INTERACTIVE SVG GRAPH RENDERER (STRAIGHT, CURVED & SELF-LOOPS)
         // =====================================================================
         function renderGraphSVG(graph, step) {
             const svg = document.getElementById('graph-svg');
-            if (!graph || !Array.isArray(graph.nodes)) {
-                svg.innerHTML = '';
-                return;
-            }
+            if (!graph || !Array.isArray(graph.nodes)) { svg.innerHTML = ''; return; }
             const nodeMap = Object.fromEntries(graph.nodes.map(n => [n.id, n]));
             const hiEdges = step.hiEdges || {};
             const hiNodes = step.hiNodes || {};
             const subLabels = step.subLabels || {};
 
             let html = '';
-
-            // 1. Edges (straight, curved parallel, or self-loops when u === v)
             (graph.edges || []).forEach(edge => {
                 const a = nodeMap[edge.u];
                 const b = nodeMap[edge.v];
@@ -442,20 +1124,15 @@
 
                 if (edge.u === edge.v) {
                     const dir = edge.loopDir || 'top';
-                    let d = '';
-                    if (dir === 'left') {
-                        d = `M ${a.x - 10} ${a.y - 10} C ${a.x - 52} ${a.y - 34}, ${a.x - 52} ${a.y + 34}, ${a.x - 10} ${a.y + 10}`;
-                    } else if (dir === 'right') {
-                        d = `M ${a.x + 10} ${a.y - 10} C ${a.x + 52} ${a.y - 34}, ${a.x + 52} ${a.y + 34}, ${a.x + 10} ${a.y + 10}`;
-                    } else {
-                        d = `M ${a.x - 10} ${a.y - 10} C ${a.x - 32} ${a.y - 54}, ${a.x + 32} ${a.y - 54}, ${a.x + 10} ${a.y - 10}`;
-                    }
+                    const d = dir === 'left'
+                        ? `M ${a.x - 10} ${a.y - 10} C ${a.x - 52} ${a.y - 34}, ${a.x - 52} ${a.y + 34}, ${a.x - 10} ${a.y + 10}`
+                        : dir === 'right'
+                        ? `M ${a.x + 10} ${a.y - 10} C ${a.x + 52} ${a.y - 34}, ${a.x + 52} ${a.y + 34}, ${a.x + 10} ${a.y + 10}`
+                        : `M ${a.x - 10} ${a.y - 10} C ${a.x - 32} ${a.y - 54}, ${a.x + 32} ${a.y - 54}, ${a.x + 10} ${a.y - 10}`;
                     html += `<path d="${d}" class="${cls}" />`;
                 } else if (edge.curve) {
-                    const mx = (a.x + b.x) / 2;
-                    const my = (a.y + b.y) / 2;
-                    const dx = b.x - a.x;
-                    const dy = b.y - a.y;
+                    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                    const dx = b.x - a.x, dy = b.y - a.y;
                     const len = Math.hypot(dx, dy) || 1;
                     const cx = mx - (dy / len) * edge.curve;
                     const cy = my + (dx / len) * edge.curve;
@@ -465,7 +1142,6 @@
                 }
             });
 
-            // 2. Nodes + Labels
             graph.nodes.forEach(node => {
                 const nCls = `svg-node ${hiNodes[node.id] || ''}`;
                 const sub = subLabels[node.id] || '';
@@ -481,303 +1157,258 @@
             svg.innerHTML = html;
         }
 
-        function renderMathBox(tex) {
-            const el = document.getElementById('step-math');
-            if (window.katex && typeof window.katex.render === 'function') {
-                window.katex.render(tex, el, { displayMode: true, throwOnError: false });
-            } else {
-                el.innerHTML = `<code class="font-mono-code text-xs sm:text-sm font-bold">${tex}</code>`;
-            }
+        // =====================================================================
+        // CANVAS ZOOM, PAN & FULLSCREEN
+        // =====================================================================
+        const viewportEl = document.getElementById('canvas-viewport');
+        const panArea = document.getElementById('canvas-pan-area');
+
+        function applyCanvasTransform() {
+            viewportEl.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
         }
+
+        function resetCanvasTransform() {
+            zoomScale = 1; panX = 0; panY = 0;
+            applyCanvasTransform();
+        }
+
+        document.getElementById('zoom-in-btn').addEventListener('click', () => {
+            haptic('soft');
+            zoomScale = Math.min(2.4, +(zoomScale + 0.25).toFixed(2));
+            applyCanvasTransform();
+        });
+        document.getElementById('zoom-out-btn').addEventListener('click', () => {
+            haptic('soft');
+            zoomScale = Math.max(0.65, +(zoomScale - 0.25).toFixed(2));
+            applyCanvasTransform();
+        });
+        document.getElementById('zoom-reset-btn').addEventListener('click', () => {
+            haptic('soft');
+            resetCanvasTransform();
+        });
+
+        // Pointer drag pan
+        let isDragging = false, dragStartX = 0, dragStartY = 0, origPanX = 0, origPanY = 0;
+        panArea.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            dragStartX = e.clientX; dragStartY = e.clientY;
+            origPanX = panX; origPanY = panY;
+            viewportEl.classList.add('dragging');
+            panArea.setPointerCapture?.(e.pointerId);
+        });
+        panArea.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            panX = origPanX + (e.clientX - dragStartX);
+            panY = origPanY + (e.clientY - dragStartY);
+            applyCanvasTransform();
+        });
+        const stopDrag = () => { isDragging = false; viewportEl.classList.remove('dragging'); };
+        panArea.addEventListener('pointerup', stopDrag);
+        panArea.addEventListener('pointercancel', stopDrag);
+
+        // Fullscreen toggle
+        const stageWrapper = document.getElementById('solver-stage-wrapper');
+        document.getElementById('fullscreen-btn').addEventListener('click', () => {
+            haptic('soft');
+            const isFs = stageWrapper.classList.toggle('stage-fullscreen');
+            document.getElementById('fullscreen-icon').className = isFs ? 'fas fa-compress' : 'fas fa-expand';
+            document.body.style.overflow = isFs ? 'hidden' : '';
+        });
+
+        // Parameters toggle
+        document.getElementById('params-toggle-btn').addEventListener('click', () => {
+            haptic('soft');
+            const pop = document.getElementById('params-popover');
+            const hidden = pop.classList.toggle('hidden');
+            document.getElementById('params-chevron').style.transform = hidden ? '' : 'rotate(180deg)';
+        });
 
         // =====================================================================
-        // UI RENDERERS
+        // QUICK EXAM CHECK MODAL
         // =====================================================================
-        function updateMasteryUI() {
-            const done = completedLessons.size;
-            const total = LESSONS.length;
-            document.getElementById('mastery-text').textContent = `${done} / ${total} Completed`;
-            document.getElementById('mastery-bar').style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
-        }
+        const quizModal = document.getElementById('quiz-modal');
 
-        function renderSwitcher() {
-            const bar = document.getElementById('lesson-switcher-bar');
-            bar.innerHTML = LESSONS.map((lesson, i) => {
-                const active = i === currentLessonIdx;
-                const done = completedLessons.has(lesson.id);
-                return `
-                    <button type="button" data-lesson-idx="${i}" data-active="${active}"
-                            class="topic-pill px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-transparent text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10 inline-flex items-center gap-1.5 shrink-0">
-                        ${done ? '<i class="fas fa-check-circle text-emerald-400 text-[11px]"></i>' : ''}
-                        <span>${lesson.shortTitle}</span>
-                    </button>`;
-            }).join('');
-
-            bar.querySelectorAll('[data-lesson-idx]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    haptic('soft');
-                    stopAutoPlay();
-                    currentLessonIdx = Number(btn.dataset.lessonIdx);
-                    currentStepIdx = 0;
-                    renderLesson();
-                });
-            });
-
-            const activePill = bar.querySelector('[data-active="true"]');
-            activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
-
-        function renderStep() {
-            const lesson = LESSONS[currentLessonIdx];
-            const step = lesson.steps[currentStepIdx];
-            const total = lesson.steps.length;
-
-            document.getElementById('step-counter').textContent = `Step ${currentStepIdx + 1} / ${total}`;
-            document.getElementById('visual-badge').textContent = `Step ${currentStepIdx + 1}/${total}`;
-            document.getElementById('visual-caption').textContent = step.caption || lesson.title;
-            document.getElementById('visual-note-text').textContent = step.note || '';
-
-            const dotsEl = document.getElementById('step-dots');
-            dotsEl.innerHTML = lesson.steps.map((_, idx) => {
-                const stateCls = idx < currentStepIdx
-                    ? 'bg-emerald-500'
-                    : (idx === currentStepIdx ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-slate-200 dark:bg-white/10');
-                return `<button type="button" data-jump="${idx}" aria-label="Go to step ${idx + 1}" class="h-1.5 flex-1 rounded-full transition-all ${stateCls}"></button>`;
-            }).join('');
-
-            dotsEl.querySelectorAll('[data-jump]').forEach(dot => {
-                dot.addEventListener('click', () => {
-                    haptic('soft');
-                    stopAutoPlay();
-                    currentStepIdx = Number(dot.dataset.jump);
-                    renderStep();
-                });
-            });
-
-            const card = document.getElementById('active-step-card');
-            card.classList.remove('step-enter');
-            void card.offsetWidth;
-            card.classList.add('step-enter');
-
-            document.getElementById('step-label').textContent = `Step ${currentStepIdx + 1} of ${total}`;
-            document.getElementById('step-heading').textContent = step.heading;
-            document.getElementById('step-explain').textContent = step.explain;
-            document.getElementById('why-text').textContent = step.why;
-            document.getElementById('why-drawer').classList.add('hidden');
-
-            renderMathBox(step.math);
-            renderGraphSVG(step.graph || lesson.graph, step);
-
-            document.getElementById('prev-step-btn').disabled = currentStepIdx === 0;
-            const isLast = currentStepIdx === total - 1;
-            document.getElementById('next-step-label').textContent = isLast
-                ? (currentLessonIdx < LESSONS.length - 1 ? 'Next Lesson' : 'Finish Module')
-                : 'Next Step';
-            document.getElementById('next-step-icon').className = isLast
-                ? 'fas fa-forward-step text-[11px]'
-                : 'fas fa-arrow-right text-[11px]';
-
-            const trailList = document.getElementById('all-steps-list');
-            trailList.innerHTML = lesson.steps.map((st, idx) => `
-                <button type="button" data-trail-jump="${idx}"
-                        class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2.5 transition ${idx === currentStepIdx ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30' : 'inner-glass text-slate-600 dark:text-slate-300 hover:border-indigo-400/50'}">
-                    <span class="w-5 h-5 rounded-full text-[10px] font-mono-code font-black flex items-center justify-center shrink-0 ${idx === currentStepIdx ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-white/10'}">${idx + 1}</span>
-                    <span class="truncate">${st.heading}</span>
-                </button>`).join('');
-
-            trailList.querySelectorAll('[data-trail-jump]').forEach(b => {
-                b.addEventListener('click', () => {
-                    haptic('soft');
-                    stopAutoPlay();
-                    currentStepIdx = Number(b.dataset.trailJump);
-                    renderStep();
-                });
-            });
-        }
-
-        function renderQuiz(lesson) {
+        function openQuizModal() {
+            haptic('tap');
+            stopAutoPlay();
+            const lesson = activeModuleData.lessons[activeLessonIdx];
             const q = lesson.quiz;
             document.getElementById('quiz-question').textContent = q.q;
             const fb = document.getElementById('quiz-feedback');
             fb.classList.add('hidden');
-            document.getElementById('quiz-status-badge').classList.toggle('hidden', !completedLessons.has(lesson.id));
 
-            const optsEl = document.getElementById('quiz-options');
-            optsEl.innerHTML = q.options.map((opt, idx) => `
-                <button type="button" data-opt="${idx}"
-                        class="text-left px-3.5 py-2.5 rounded-xl inner-glass hover:border-indigo-500/60 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-[0.98]">
+            const opts = document.getElementById('quiz-options');
+            opts.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" data-qopt="${idx}"
+                        class="w-full text-left px-4 py-3 rounded-xl inner-glass hover:border-indigo-500/60 text-xs font-bold text-slate-800 dark:text-slate-100 transition active:scale-[0.98]">
                     ${opt}
                 </button>`).join('');
 
-            optsEl.querySelectorAll('[data-opt]').forEach(btn => {
+            opts.querySelectorAll('[data-qopt]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const picked = Number(btn.dataset.opt);
-                    const correct = picked === q.answer;
+                    const picked = Number(btn.dataset.qopt);
+                    const ok = picked === q.answer;
                     fb.classList.remove('hidden');
-
-                    if (correct) {
+                    if (ok) {
                         haptic('success');
-                        btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-800', 'dark:text-emerald-200');
-                        fb.className = 'text-xs font-bold mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+                        btn.classList.add('bg-emerald-500/20', 'border-emerald-500');
+                        fb.className = 'text-xs font-bold mt-3.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 leading-relaxed';
                         fb.textContent = `✓ Spot on! ${q.explanation}`;
-                        if (!completedLessons.has(lesson.id)) {
-                            completedLessons.add(lesson.id);
-                            saveCompleted(completedLessons);
-                            updateMasteryUI();
-                            renderSwitcher();
-                            document.getElementById('quiz-status-badge').classList.remove('hidden');
-                            notify('success', `Lesson mastered! (${completedLessons.size}/${LESSONS.length})`);
+                        const completed = loadCompleted(activeModuleId);
+                        if (!completed.has(lesson.id)) {
+                            completed.add(lesson.id);
+                            saveCompleted(activeModuleId, completed);
+                            document.getElementById('solver-mastered-pill').classList.remove('hidden');
+                            notify('success', `Question mastered! (${completed.size}/${activeModuleData.lessons.length})`);
                         }
                     } else {
                         haptic('error');
                         btn.classList.add('bg-rose-500/15', 'border-rose-500');
-                        fb.className = 'text-xs font-bold mt-3 px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
-                        fb.textContent = 'Not quite — try another option or review the steps above!';
+                        fb.className = 'text-xs font-bold mt-3.5 px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 leading-relaxed';
+                        fb.textContent = 'Not quite — try another option or review the Solving Guide!';
                     }
                 });
             });
+
+            quizModal.classList.remove('hidden');
+            quizModal.classList.add('flex');
         }
 
-        function renderCheatsheet(items = []) {
-            const sec = document.getElementById('cheatsheet-section');
-            if (!items.length) return;
-            const colors = [
-                'text-indigo-600 dark:text-indigo-400',
-                'text-emerald-600 dark:text-emerald-400',
-                'text-amber-600 dark:text-amber-400',
-                'text-purple-600 dark:text-purple-400'
-            ];
-            document.getElementById('cheatsheet-heading').textContent = `${MODULE_DATA.courseCode} ${MODULE_DATA.modulePrefix.replace(':', '')} — Key Formulas`;
-            document.getElementById('cheatsheet-code').textContent = MODULE_DATA.moduleTitle;
-            document.getElementById('cheatsheet-grid').innerHTML = items.map((c, i) => `
-                <div class="inner-glass rounded-2xl p-3.5">
-                    <p class="text-[10px] font-black uppercase ${colors[i % colors.length]}">${c.title}</p>
-                    <p class="font-mono-code font-bold text-slate-900 dark:text-white mt-1">${c.formula}</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${c.note}</p>
-                </div>`).join('');
-            sec.classList.remove('hidden');
+        function closeQuizModal() {
+            quizModal.classList.add('hidden');
+            quizModal.classList.remove('flex');
         }
 
-        function renderLesson() {
-            const lesson = LESSONS[currentLessonIdx];
-            document.getElementById('lesson-tag').textContent = lesson.tag;
-            document.getElementById('lesson-exam-badge').innerHTML = `<i class="fas fa-fire text-[9px]"></i> ${lesson.examBadge}`;
-            document.getElementById('lesson-title').textContent = lesson.title;
-            document.getElementById('lesson-problem').textContent = lesson.problem;
-            document.getElementById('all-steps-drawer').classList.add('hidden');
+        document.getElementById('close-quiz-btn').addEventListener('click', closeQuizModal);
+        quizModal.addEventListener('click', (e) => { if (e.target === quizModal) closeQuizModal(); });
+        document.getElementById('open-quiz-idle-btn').addEventListener('click', openQuizModal);
 
-            renderSwitcher();
-            renderStep();
-            renderQuiz(lesson);
-            updateMasteryUI();
-        }
-
+        // =====================================================================
+        // FLOATING DOCK & NAVIGATION CONTROLS
+        // =====================================================================
         function stopAutoPlay() {
             if (autoPlayTimer) {
                 clearInterval(autoPlayTimer);
                 autoPlayTimer = null;
-                document.getElementById('autoplay-icon').className = 'fas fa-play text-[10px] text-indigo-600 dark:text-indigo-400';
-                document.getElementById('autoplay-label').textContent = 'Play';
+                document.getElementById('dock-play-icon').className = 'fas fa-play';
             }
         }
 
-        // =====================================================================
-        // CONTROLS & KEYBOARD
-        // =====================================================================
-        document.getElementById('prev-step-btn').addEventListener('click', () => {
-            haptic('soft'); stopAutoPlay();
-            if (currentStepIdx > 0) { currentStepIdx--; renderStep(); }
+        document.getElementById('start-guide-btn').addEventListener('click', () => {
+            haptic('tap');
+            guideActive = true;
+            currentStepIdx = 0;
+            renderSolverMode();
         });
 
-        document.getElementById('next-step-btn').addEventListener('click', () => {
+        document.getElementById('exit-guide-btn').addEventListener('click', () => {
+            haptic('soft');
+            stopAutoPlay();
+            guideActive = false;
+            renderSolverMode();
+        });
+
+        document.getElementById('dock-prev-btn').addEventListener('click', () => {
+            haptic('soft'); stopAutoPlay();
+            if (currentStepIdx > 0) { currentStepIdx--; renderSolverMode(); }
+        });
+
+        document.getElementById('dock-next-btn').addEventListener('click', () => {
             haptic('tap'); stopAutoPlay();
-            const lesson = LESSONS[currentLessonIdx];
-            if (currentStepIdx < lesson.steps.length - 1) {
+            const total = activeModuleData.lessons[activeLessonIdx].steps.length;
+            if (currentStepIdx < total - 1) {
                 currentStepIdx++;
-                renderStep();
-            } else if (currentLessonIdx < LESSONS.length - 1) {
-                currentLessonIdx++;
-                currentStepIdx = 0;
-                renderLesson();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                renderSolverMode();
             } else {
-                haptic('success');
-                notify('success', `You finished all ${LESSONS.length} lessons!`);
+                openQuizModal();
             }
         });
 
-        document.getElementById('autoplay-btn').addEventListener('click', () => {
+        document.getElementById('dock-why-btn').addEventListener('click', () => {
+            haptic('soft');
+            document.getElementById('dock-why-drawer').classList.toggle('hidden');
+        });
+
+        document.getElementById('dock-play-btn').addEventListener('click', () => {
             haptic('select');
             if (autoPlayTimer) { stopAutoPlay(); return; }
-            if (currentStepIdx === LESSONS[currentLessonIdx].steps.length - 1) {
-                currentStepIdx = 0;
-                renderStep();
-            }
-            document.getElementById('autoplay-icon').className = 'fas fa-pause text-[10px] text-rose-500';
-            document.getElementById('autoplay-label').textContent = 'Pause';
+            const total = activeModuleData.lessons[activeLessonIdx].steps.length;
+            if (currentStepIdx === total - 1) { currentStepIdx = 0; renderSolverMode(); }
+            document.getElementById('dock-play-icon').className = 'fas fa-pause text-rose-500';
             autoPlayTimer = setInterval(() => {
-                if (currentStepIdx < LESSONS[currentLessonIdx].steps.length - 1) {
-                    currentStepIdx++;
-                    renderStep();
-                } else {
-                    stopAutoPlay();
-                }
-            }, 2800);
+                if (currentStepIdx < total - 1) { currentStepIdx++; renderSolverMode(); }
+                else stopAutoPlay();
+            }, 2600);
         });
 
-        document.getElementById('toggle-why-btn').addEventListener('click', () => {
+        // Prev / Next Question
+        document.getElementById('solver-prev-q').addEventListener('click', () => {
+            if (activeLessonIdx <= 0) return;
             haptic('soft');
-            document.getElementById('why-drawer').classList.toggle('hidden');
+            const prevIdx = activeLessonIdx - 1;
+            updateURL(activeModuleId, activeModuleData.lessons[prevIdx].id);
+            openSolverView(prevIdx);
         });
 
-        document.getElementById('all-steps-btn').addEventListener('click', () => {
+        document.getElementById('solver-next-q').addEventListener('click', () => {
+            if (activeLessonIdx >= activeModuleData.lessons.length - 1) return;
             haptic('soft');
-            document.getElementById('all-steps-drawer').classList.toggle('hidden');
+            const nextIdx = activeLessonIdx + 1;
+            updateURL(activeModuleId, activeModuleData.lessons[nextIdx].id);
+            openSolverView(nextIdx);
         });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') document.getElementById('next-step-btn').click();
-            if (e.key === 'ArrowLeft') document.getElementById('prev-step-btn').click();
+        // Breadcrumb Back Buttons
+        document.getElementById('back-to-hub-btn').addEventListener('click', () => {
+            haptic('soft');
+            updateURL(null, null);
+            openHubView();
         });
 
-        // =====================================================================
-        // LOAD MODULE JSON
-        // =====================================================================
-        async function bootModule() {
-            try {
-                const res = await fetch(`./data/${MODULE_ID}.json`, { cache: 'no-cache' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                MODULE_DATA = await res.json();
-                LESSONS = MODULE_DATA.lessons || [];
-                completedLessons = loadCompleted();
-
-                document.title = `${MODULE_DATA.courseCode} ${MODULE_DATA.modulePrefix} ${MODULE_DATA.moduleTitle} | Kerala Timetable Learn`;
-                document.getElementById('course-badge-label').textContent = MODULE_DATA.badge || 'KTU LEARN';
-                document.getElementById('course-code-pill').textContent = MODULE_DATA.courseCode || '';
-                document.getElementById('module-prefix').textContent = MODULE_DATA.modulePrefix || '';
-                document.getElementById('module-title').textContent = MODULE_DATA.moduleTitle || '';
-                document.getElementById('module-subtitle').textContent = MODULE_DATA.subtitle || '';
-
-                document.getElementById('learn-status-box').classList.add('hidden');
-                document.getElementById('learn-main').classList.remove('hidden');
-
-                renderCheatsheet(MODULE_DATA.cheatsheet || []);
-                renderLesson();
-
-                requestAnimationFrame(() => {
-                    if (window.KTULiquidGlass?.attachLiquidPill) {
-                        window.KTULiquidGlass.attachLiquidPill(document.getElementById('lesson-switcher-bar'), 18, 18);
-                    }
-                });
-            } catch (err) {
-                console.error(err);
-                document.getElementById('status-spinner').classList.add('hidden');
-                document.getElementById('status-title').textContent = `Could not load data/${MODULE_ID}.json`;
-                document.getElementById('status-sub').textContent = 'Make sure data/gamat401-m1.json is uploaded in the data/ folder (and open via HTTPS / localhost, not file://).';
+        document.getElementById('back-to-module-btn').addEventListener('click', () => {
+            haptic('soft');
+            if (stageWrapper.classList.contains('stage-fullscreen')) {
+                stageWrapper.classList.remove('stage-fullscreen');
+                document.body.style.overflow = '';
             }
-        }
+            updateURL(activeModuleId, null);
+            openModuleView();
+        });
 
-        window.addEventListener('load', bootModule);
+        // Filter & Search Events
+        document.getElementById('hub-search-input').addEventListener('input', renderHubCards);
+        document.getElementById('mod-search-input').addEventListener('input', renderModuleQuestions);
+        document.querySelectorAll('[data-mfilter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                haptic('soft');
+                document.querySelectorAll('[data-mfilter]').forEach(b => b.dataset.active = 'false');
+                btn.dataset.active = 'true';
+                modFilter = btn.dataset.mfilter;
+                renderModuleQuestions();
+            });
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+                e.preventDefault();
+                if (!document.getElementById('view-hub').classList.contains('hidden')) document.getElementById('hub-search-input').focus();
+                else if (!document.getElementById('view-module').classList.contains('hidden')) document.getElementById('mod-search-input').focus();
+            } else if (e.key === 'Escape') {
+                if (!quizModal.classList.contains('hidden')) closeQuizModal();
+                else if (stageWrapper.classList.contains('stage-fullscreen')) document.getElementById('fullscreen-btn').click();
+                else if (guideActive) document.getElementById('exit-guide-btn').click();
+            } else if (!document.getElementById('view-solver').classList.contains('hidden') && quizModal.classList.contains('hidden')) {
+                if (e.key === 'ArrowRight') {
+                    if (guideActive) document.getElementById('dock-next-btn').click();
+                    else document.getElementById('start-guide-btn').click();
+                } else if (e.key === 'ArrowLeft' && guideActive) {
+                    document.getElementById('dock-prev-btn').click();
+                }
+            }
+        });
+
+        window.addEventListener('load', navigateFromURL);
     </script>
 </body>
 </html>
