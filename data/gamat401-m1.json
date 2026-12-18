@@ -1,0 +1,996 @@
+{
+  "id": "gamat401-m1",
+  "badge": "KTU LEARN · BETA",
+  "courseCode": "GAMAT401",
+  "modulePrefix": "Module 1:",
+  "moduleTitle": "Introduction to Graph Theory",
+  "subtitle": "Complete 12-lesson interactive walkthrough covering every definition, application, worked example, and theorem proof.",
+  "cheatsheet": [
+    { "title": "Handshaking Lemma", "formula": "∑ deg(v) = 2|E|", "note": "Number of odd-degree vertices is always even." },
+    { "title": "Max Edges (Simple)", "formula": "|E| ≤ n(n − 1) / 2", "note": "Max degree of any vertex in a simple graph is n − 1." },
+    { "title": "k Components Bound", "formula": "|E| ≤ (n − k)(n − k + 1) / 2", "note": "Simple graph with n vertices & k components." },
+    { "title": "Hypercube Qₙ & Seating", "formula": "|V(Qₙ)| = 2ⁿ, |E| = n·2ⁿ⁻¹", "note": "Round-table seating: (n−1)/2 (odd n), (n−2)/2 (even n)." }
+  ],
+  "lessons": [
+    {
+      "id": "graph-basics",
+      "shortTitle": "1. Graph Basics",
+      "tag": "Definitions",
+      "examBadge": "Part-A Must-Know",
+      "title": "Graphs, Self-Loops, Parallel Edges & Vertex Types",
+      "problem": "Understand G = (V, E), self-loops, parallel edges, simple graphs, degree d(v), regular, isolated, pendant, null, and trivial graphs.",
+      "graph": {
+        "nodes": [
+          { "id": "v1", "x": 100, "y": 95, "label": "v₁" },
+          { "id": "v2", "x": 235, "y": 95, "label": "v₂" },
+          { "id": "v3", "x": 235, "y": 215, "label": "v₃" },
+          { "id": "v4", "x": 100, "y": 215, "label": "v₄" },
+          { "id": "v5", "x": 330, "y": 155, "label": "v₅" }
+        ],
+        "edges": [
+          { "id": "e1", "u": "v1", "v": "v2", "curve": -22 },
+          { "id": "e2", "u": "v1", "v": "v2", "curve": 22 },
+          { "id": "e3", "u": "v2", "v": "v3" },
+          { "id": "e4", "u": "v1", "v": "v1", "loopDir": "left" },
+          { "id": "e5", "u": "v3", "v": "v4" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Graph G = (V, E), Self-Loop & Parallel Edges",
+          "math": "G = (V, E), \\quad e_k = (v_i, v_j)",
+          "explain": "A graph consists of vertices V (points/nodes/0-cells) and edges E (lines/arcs/1-cells). Edge e₄ at v₁ has the same vertex as both endpoints → Self-Loop. Edges e₁, e₂ join the same pair (v₁, v₂) → Parallel Edges.",
+          "why": "A graph with NEITHER self-loops NOR parallel edges is called a Simple Graph.",
+          "caption": "Self-loop at v₁ (rose) & Parallel edges (amber)",
+          "note": "e₄ is a self-loop; e₁ and e₂ are parallel edges between v₁ and v₂.",
+          "hiEdges": { "e4": "hi-rose", "e1": "hi-amber", "e2": "hi-amber" },
+          "hiNodes": { "v1": "hi-rose", "v2": "hi-amber" },
+          "subLabels": { "v1": "loop", "v2": "parallel" }
+        },
+        {
+          "heading": "Incidence, Adjacency & Degree d(v)",
+          "math": "d(v_1) = 4, \\quad d(v_2) = 3, \\quad d(v_3) = 2, \\quad d(v_4) = 1, \\quad d(v_5) = 0",
+          "explain": "Degree (valency) d(v) is the number of edges incident on v, with every self-loop counted TWICE. Here v₁ has 2 parallel edges + 1 self-loop (= 2) → d(v₁) = 4.",
+          "why": "Two vertices joined by an edge are adjacent; two non-parallel edges sharing a vertex are adjacent edges.",
+          "caption": "Degrees of all 5 vertices (self-loop counts ×2)",
+          "note": "Total degree sum = 4 + 3 + 2 + 1 + 0 = 10 = 2 × 5 edges.",
+          "hiNodes": { "v1": "hi-indigo", "v2": "hi-indigo", "v3": "hi-indigo", "v4": "hi-indigo", "v5": "hi-indigo" },
+          "subLabels": { "v1": "d=4", "v2": "d=3", "v3": "d=2", "v4": "d=1", "v5": "d=0" }
+        },
+        {
+          "heading": "Isolated Vertex, Pendant Vertex, Null & Trivial Graphs",
+          "math": "d(v_5) = 0 \\;(\\text{Isolated}), \\qquad d(v_4) = 1 \\;(\\text{Pendant / End Vertex})",
+          "explain": "v₅ has degree 0 (no incident edges) → Isolated Vertex. v₄ has degree 1 → Pendant (End) Vertex. A graph with NO edges is a Null Graph (every vertex is isolated). A graph with 1 vertex and 0 edges is a Trivial Graph.",
+          "why": "Order = |V| (number of vertices); Size = |E| (number of edges). A finite graph has finite |V| and |E|.",
+          "caption": "v₄ = Pendant (emerald), v₅ = Isolated (rose)",
+          "note": "A graph must have at least one vertex, though it may have zero edges.",
+          "hiNodes": { "v4": "hi-emerald", "v5": "hi-rose" },
+          "hiEdges": { "e5": "hi-emerald" },
+          "subLabels": { "v4": "Pendant (d=1)", "v5": "Isolated (d=0)" }
+        },
+        {
+          "heading": "k-Regular Graph",
+          "math": "\\forall v \\in V,\\; \\deg(v) = k \\implies G \\text{ is a } k\\text{-regular graph}",
+          "explain": "A graph in which EVERY vertex has the exact same degree k is called a k-regular graph (e.g., a triangle C₃ or square C₄ is 2-regular; a cube Q₃ is 3-regular).",
+          "why": "For a k-regular graph with n vertices, the Handshaking Lemma gives nk = 2|E|, so |E| = nk / 2.",
+          "caption": "Example: Our graph is NOT regular (degrees differ)",
+          "note": "Degrees are 4, 3, 2, 1, 0 — not equal, so this graph is irregular.",
+          "hiNodes": { "v1": "hi-indigo", "v2": "hi-amber", "v3": "hi-emerald", "v4": "hi-rose", "v5": "dim" },
+          "subLabels": { "v1": "4", "v2": "3", "v3": "2", "v4": "1", "v5": "0" }
+        }
+      ],
+      "quiz": {
+        "q": "If vertex v has 2 incident edges and 1 self-loop, what is deg(v)?",
+        "options": ["2", "3", "4", "5"],
+        "answer": 2,
+        "explanation": "A self-loop contributes 2 to the degree, so deg(v) = 2 + 2 = 4."
+      }
+    },
+    {
+      "id": "handshaking",
+      "shortTitle": "2. Handshaking Lemma",
+      "tag": "Core Theorem",
+      "examBadge": "Must-Know Proof",
+      "title": "Handshaking Lemma & Odd-Degree Vertices Theorem",
+      "problem": "Prove that in any graph G = (V, E), ∑ deg(v) = 2|E|, and hence the number of vertices of odd degree is always even.",
+      "graph": {
+        "nodes": [
+          { "id": "v1", "x": 95, "y": 80, "label": "v₁" },
+          { "id": "v2", "x": 240, "y": 75, "label": "v₂" },
+          { "id": "v3", "x": 315, "y": 185, "label": "v₃" },
+          { "id": "v4", "x": 185, "y": 235, "label": "v₄" },
+          { "id": "v5", "x": 75, "y": 195, "label": "v₅" }
+        ],
+        "edges": [
+          { "id": "e1", "u": "v1", "v": "v2" },
+          { "id": "e2", "u": "v2", "v": "v3" },
+          { "id": "e3", "u": "v3", "v": "v4" },
+          { "id": "e4", "u": "v4", "v": "v1" },
+          { "id": "e5", "u": "v2", "v": "v4" },
+          { "id": "e6", "u": "v4", "v": "v5" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Theorem 2: Every Edge Contributes 2 to Degree Sum",
+          "math": "\\sum_{v \\in V} \\deg(v) = 2|E|",
+          "explain": "Every edge joins two endpoints (a self-loop counts twice), so each edge contributes exactly 2 to the sum of degrees of all vertices. Here: 2 + 3 + 2 + 4 + 1 = 12 = 2 × 6.",
+          "why": "Because 2|E| is always a multiple of 2, the total degree sum of ANY graph is always even.",
+          "caption": "Handshaking Lemma: ∑ deg(v) = 12 = 2 × 6",
+          "note": "Each of the 6 highlighted edges adds +2 to the total degree sum.",
+          "hiEdges": { "e1": "hi-indigo", "e2": "hi-indigo", "e3": "hi-indigo", "e4": "hi-indigo", "e5": "hi-indigo", "e6": "hi-indigo" },
+          "subLabels": { "v1": "d=2", "v2": "d=3", "v3": "d=2", "v4": "d=4", "v5": "d=1" }
+        },
+        {
+          "heading": "Partition V into Odd-Degree (V₁) and Even-Degree (V₂)",
+          "math": "\\sum_{v \\in V_1} \\deg(v) + \\sum_{v \\in V_2} \\deg(v) = 2|E|",
+          "explain": "Let V₁ be the set of all odd-degree vertices (v₂, v₅) and V₂ be the set of all even-degree vertices (v₁, v₃, v₄).",
+          "why": "Every vertex degree is either odd or even, so V = V₁ ∪ V₂ with V₁ ∩ V₂ = ∅.",
+          "caption": "V₁ (Odd: amber) vs V₂ (Even: indigo)",
+          "note": "v₂ (d=3) and v₅ (d=1) are odd; v₁, v₃, v₄ are even.",
+          "hiNodes": { "v2": "hi-amber", "v5": "hi-amber", "v1": "hi-indigo", "v3": "hi-indigo", "v4": "hi-indigo" },
+          "subLabels": { "v1": "even", "v2": "odd (3)", "v3": "even", "v4": "even", "v5": "odd (1)" }
+        },
+        {
+          "heading": "Show the Odd-Degree Sum Must Be Even",
+          "math": "\\sum_{v \\in V_1} \\deg(v) = 2|E| - \\sum_{v \\in V_2} \\deg(v) = \\text{Even} - \\text{Even} = \\text{Even}",
+          "explain": "Both 2|E| and the sum of even degrees are even, so their difference (the sum over V₁) must also be even.",
+          "why": "Here d(v₂) + d(v₅) = 3 + 1 = 4 (even).",
+          "caption": "Odd sum = 3 + 1 = 4 (Even)",
+          "note": "Focusing only on V₁ = {v₂, v₅}.",
+          "hiNodes": { "v2": "hi-amber", "v5": "hi-amber", "v1": "dim", "v3": "dim", "v4": "dim" },
+          "hiEdges": { "e1": "dim", "e2": "dim", "e3": "dim", "e4": "dim", "e5": "dim", "e6": "dim" },
+          "subLabels": { "v2": "3", "v5": "1" }
+        },
+        {
+          "heading": "Conclude |V₁| Is Even (Theorem 1 Proved)",
+          "math": "\\underbrace{\\text{odd} + \\text{odd} + \\cdots + \\text{odd}}_{|V_1| \\text{ terms}} = \\text{Even} \\implies |V_1| \\text{ is Even}",
+          "explain": "A sum of odd integers is even if and only if the number of terms is EVEN. Thus the number of odd-degree vertices in any graph is always even.",
+          "why": "Odd + Odd = Even, whereas Odd + Odd + Odd = Odd. Odd vertices always come in pairs!",
+          "caption": "Q.E.D. — |V₁| = 2 (Even)",
+          "note": "Verified on G: exactly 2 odd-degree vertices.",
+          "hiNodes": { "v2": "hi-emerald", "v5": "hi-emerald" },
+          "subLabels": { "v2": "Odd #1", "v5": "Odd #2" }
+        }
+      ],
+      "quiz": {
+        "q": "Can a graph have degree sequence (3, 3, 2, 2, 1)?",
+        "options": ["Yes", "No — it has 3 odd-degree vertices", "Yes, if it has a self-loop", "Only if it is disconnected"],
+        "answer": 1,
+        "explanation": "There are 3 odd-degree vertices (and sum = 11 is odd), violating the Handshaking Lemma."
+      }
+    },
+    {
+      "id": "konigsberg",
+      "shortTitle": "3. Königsberg Bridges",
+      "tag": "Application",
+      "examBadge": "Classic 5-Mark",
+      "title": "Königsberg Bridge Problem (Euler, 1736)",
+      "problem": "Can a person walk across all 7 bridges connecting islands C, D and banks A, B of the Pregel River exactly once and return to the start?",
+      "graph": {
+        "nodes": [
+          { "id": "A", "x": 200, "y": 55, "label": "A" },
+          { "id": "C", "x": 85, "y": 155, "label": "C" },
+          { "id": "D", "x": 315, "y": 155, "label": "D" },
+          { "id": "B", "x": 200, "y": 250, "label": "B" }
+        ],
+        "edges": [
+          { "id": "b1", "u": "A", "v": "C", "curve": -32 },
+          { "id": "b2", "u": "A", "v": "C", "curve": 18 },
+          { "id": "b3", "u": "B", "v": "C", "curve": -18 },
+          { "id": "b4", "u": "B", "v": "C", "curve": 32 },
+          { "id": "b5", "u": "C", "v": "D" },
+          { "id": "b6", "u": "A", "v": "D" },
+          { "id": "b7", "u": "B", "v": "D" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Model Landmasses as Vertices & Bridges as Edges",
+          "math": "V = \\{A, B, C, D\\}, \\quad |V| = 4, \\quad |E| = 7",
+          "explain": "Euler replaced the 4 landmasses with 4 vertices and the 7 bridges with 7 edges (twin bridges between A–C and B–C become parallel edges).",
+          "why": "Exact river geometry doesn't matter — only the connectivity (graph structure) matters.",
+          "caption": "Euler’s 4-Vertex, 7-Edge Multigraph",
+          "note": "Parallel edges represent the twin bridges from island C to banks A and B.",
+          "hiEdges": { "b1": "hi-indigo", "b2": "hi-indigo", "b3": "hi-indigo", "b4": "hi-indigo", "b5": "hi-indigo", "b6": "hi-indigo", "b7": "hi-indigo" }
+        },
+        {
+          "heading": "Compute Vertex Degrees",
+          "math": "d(A) = 3, \\quad d(B) = 3, \\quad d(C) = 5, \\quad d(D) = 3",
+          "explain": "Every single vertex has an ODD degree! Sum = 3 + 3 + 5 + 3 = 14 = 2 × 7.",
+          "why": "To enter a landmass and leave it without retracing, bridges must pair up (even degree).",
+          "caption": "All 4 vertices have ODD degrees",
+          "note": "d(C) = 5, and d(A) = d(B) = d(D) = 3.",
+          "hiNodes": { "A": "hi-amber", "B": "hi-amber", "C": "hi-rose", "D": "hi-amber" },
+          "subLabels": { "A": "deg 3", "B": "deg 3", "C": "deg 5", "D": "deg 3" }
+        },
+        {
+          "heading": "Conclusion: No Euler Tour Exists",
+          "math": "\\text{Closed Euler Tour} \\iff \\forall v,\\; \\deg(v) \\text{ is even} \\implies \\text{Impossible!}",
+          "explain": "Because vertices have odd degrees, it is impossible to traverse all 7 bridges once and return (equivalent to drawing the figure without lifting the pen or retracing).",
+          "why": "Even an open walk allows at most 2 odd-degree vertices; Königsberg has 4.",
+          "caption": "Proven Impossible by Euler (1736)",
+          "note": "This 1736 solution marked the birth of Graph Theory.",
+          "hiNodes": { "A": "hi-rose", "B": "hi-rose", "C": "hi-rose", "D": "hi-rose" },
+          "subLabels": { "A": "Odd ✗", "B": "Odd ✗", "C": "Odd ✗", "D": "Odd ✗" }
+        }
+      ],
+      "quiz": {
+        "q": "The Königsberg Bridge Problem is equivalent to which pen-and-paper puzzle?",
+        "options": ["Coloring a map with 4 colors", "Drawing a figure without lifting the pen or retracing a line", "Finding the shortest path", "Connecting 3 houses to 3 utilities"],
+        "answer": 1,
+        "explanation": "Traversing every edge exactly once without retracing is identical to drawing the graph in one continuous pen stroke."
+      }
+    },
+    {
+      "id": "applications-k33-seating",
+      "shortTitle": "4. Utilities, Networks & Seating",
+      "tag": "Applications",
+      "examBadge": "5-Mark Examples",
+      "title": "Utilities (K₃,₃), Electrical Topology & Seating Problem",
+      "problem": "Model three classic applications from Module 1: the Three Utilities Problem (K₃,₃), Electrical Network Topology, and the 9-Member Round-Table Seating Problem.",
+      "graph": {
+        "nodes": [
+          { "id": "H1", "x": 90, "y": 75, "label": "H₁" },
+          { "id": "H2", "x": 200, "y": 75, "label": "H₂" },
+          { "id": "H3", "x": 310, "y": 75, "label": "H₃" },
+          { "id": "W", "x": 90, "y": 225, "label": "W" },
+          { "id": "G", "x": 200, "y": 225, "label": "G" },
+          { "id": "E", "x": 310, "y": 225, "label": "E" }
+        ],
+        "edges": [
+          { "id": "e1", "u": "H1", "v": "W" }, { "id": "e2", "u": "H1", "v": "G" }, { "id": "e3", "u": "H1", "v": "E" },
+          { "id": "e4", "u": "H2", "v": "W" }, { "id": "e5", "u": "H2", "v": "G" }, { "id": "e6", "u": "H2", "v": "E" },
+          { "id": "e7", "u": "H3", "v": "W" }, { "id": "e8", "u": "H3", "v": "G" }, { "id": "e9", "u": "H3", "v": "E" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Example 2: Three Utilities Problem (K₃,₃)",
+          "math": "V_1 = \\{H_1, H_2, H_3\\}, \\quad V_2 = \\{W, G, E\\}, \\quad |E(K_{3,3})| = 3 \\times 3 = 9",
+          "explain": "Connect 3 houses (H₁, H₂, H₃) to Water (W), Gas (G), and Electricity (E) without any conduits crossing. This forms the Complete Bipartite Graph K₃,₃.",
+          "why": "K₃,₃ is non-planar — it CANNOT be drawn in a plane without at least one edge crossing. So the answer to the Utilities Problem is NO.",
+          "caption": "Complete Bipartite Graph K₃,₃ (Non-Planar)",
+          "note": "Houses (indigo) connect to every utility (amber) — crossings are unavoidable in 2D.",
+          "hiNodes": { "H1": "hi-indigo", "H2": "hi-indigo", "H3": "hi-indigo", "W": "hi-amber", "G": "hi-amber", "E": "hi-amber" },
+          "hiEdges": { "e3": "hi-rose", "e4": "hi-rose" }
+        },
+        {
+          "heading": "Example 3: Electrical Network Topology",
+          "math": "\\text{Junctions} \\leftrightarrow \\text{Vertices}, \\qquad \\text{Branches (R, L, C, sources)} \\leftrightarrow \\text{Edges}",
+          "explain": "An electrical network's behavior depends on (1) element values (R, L, C, transistors) and (2) how they are connected (topology). Graph theory separates topology from element values.",
+          "why": "Kirchhoff’s Current and Voltage Laws (KCL/KVL) depend purely on the graph's incidence structure!",
+          "caption": "Electrical Network → Abstract Graph Topology",
+          "note": "Each branch becomes a simple edge regardless of whether it holds a resistor or inductor.",
+          "graph": {
+            "nodes": [
+              { "id": "a", "x": 110, "y": 85, "label": "a" },
+              { "id": "b", "x": 290, "y": 85, "label": "b" },
+              { "id": "c", "x": 290, "y": 220, "label": "c" },
+              { "id": "d", "x": 110, "y": 220, "label": "d" }
+            ],
+            "edges": [
+              { "id": "r1", "u": "a", "v": "b" },
+              { "id": "r2", "u": "b", "v": "c" },
+              { "id": "r3", "u": "c", "v": "d" },
+              { "id": "r4", "u": "d", "v": "a" },
+              { "id": "r5", "u": "a", "v": "c" }
+            ]
+          },
+          "hiNodes": { "a": "hi-emerald", "b": "hi-emerald", "c": "hi-emerald", "d": "hi-emerald" },
+          "hiEdges": { "r1": "hi-indigo", "r2": "hi-indigo", "r3": "hi-indigo", "r4": "hi-indigo", "r5": "hi-amber" },
+          "subLabels": { "a": "Node a", "b": "Node b", "c": "Node c", "d": "Node d" }
+        },
+        {
+          "heading": "Example 4: 9-Member Round-Table Seating Problem",
+          "math": "\\text{Days} = \\begin{cases} \\dfrac{n-1}{2} & \\text{if } n \\text{ is odd} \\\\[6pt] \\dfrac{n-2}{2} & \\text{if } n \\text{ is even} \\end{cases} \\quad \\Longrightarrow \\quad n = 9 \\implies \\frac{9-1}{2} = 4 \\text{ days}",
+          "explain": "9 club members sit at a round table daily so nobody sits next to the same neighbor twice. Each seating is an edge-disjoint Hamiltonian cycle in K₉: (1) 1-2-3-4-5-6-7-8-9-1, (2) 1-3-5-2-7-4-9-6-8-1, (3) 1-5-7-3-9-2-8-4-6-1, (4) 1-7-9-5-8-3-6-2-4-1.",
+          "why": "Each person has n − 1 = 8 possible neighbors and uses 2 neighbors per day (left & right), so at most 8 / 2 = 4 days are possible!",
+          "caption": "2 of 4 Edge-Disjoint Seatings for n = 9",
+          "note": "Solid indigo cycle = Day 1; dashed amber cycle = Day 2 (zero shared neighbor edges).",
+          "graph": {
+            "nodes": [
+              { "id": "1", "x": 200, "y": 42, "label": "1" },
+              { "id": "2", "x": 272, "y": 66, "label": "2" },
+              { "id": "3", "x": 310, "y": 130, "label": "3" },
+              { "id": "4", "x": 298, "y": 202, "label": "4" },
+              { "id": "5", "x": 238, "y": 252, "label": "5" },
+              { "id": "6", "x": 162, "y": 252, "label": "6" },
+              { "id": "7", "x": 102, "y": 202, "label": "7" },
+              { "id": "8", "x": 90, "y": 130, "label": "8" },
+              { "id": "9", "x": 128, "y": 66, "label": "9" }
+            ],
+            "edges": [
+              { "id": "s1", "u": "1", "v": "2" }, { "id": "s2", "u": "2", "v": "3" }, { "id": "s3", "u": "3", "v": "4" },
+              { "id": "s4", "u": "4", "v": "5" }, { "id": "s5", "u": "5", "v": "6" }, { "id": "s6", "u": "6", "v": "7" },
+              { "id": "s7", "u": "7", "v": "8" }, { "id": "s8", "u": "8", "v": "9" }, { "id": "s9", "u": "9", "v": "1" },
+              { "id": "d1", "u": "1", "v": "3" }, { "id": "d2", "u": "3", "v": "5" }, { "id": "d3", "u": "5", "v": "2" },
+              { "id": "d4", "u": "2", "v": "7" }, { "id": "d5", "u": "7", "v": "4" }, { "id": "d6", "u": "4", "v": "9" },
+              { "id": "d7", "u": "9", "v": "6" }, { "id": "d8", "u": "6", "v": "8" }, { "id": "d9", "u": "8", "v": "1" }
+            ]
+          },
+          "hiEdges": {
+            "s1": "hi-indigo", "s2": "hi-indigo", "s3": "hi-indigo", "s4": "hi-indigo", "s5": "hi-indigo", "s6": "hi-indigo", "s7": "hi-indigo", "s8": "hi-indigo", "s9": "hi-indigo",
+            "d1": "hi-amber dashed", "d2": "hi-amber dashed", "d3": "hi-amber dashed", "d4": "hi-amber dashed", "d5": "hi-amber dashed", "d6": "hi-amber dashed", "d7": "hi-amber dashed", "d8": "hi-amber dashed", "d9": "hi-amber dashed"
+          }
+        }
+      ],
+      "quiz": {
+        "q": "For 11 club members sitting at a round table with new neighbors each day, how many days can the arrangement last?",
+        "options": ["4 days", "5 days", "6 days", "10 days"],
+        "answer": 1,
+        "explanation": "Since n = 11 is odd, the number of arrangements is (n − 1) / 2 = (11 − 1) / 2 = 5 days."
+      }
+    },
+    {
+      "id": "isomorphism",
+      "shortTitle": "5. Isomorphism & Deg Seq",
+      "tag": "Worked Example",
+      "examBadge": "Common PYQ",
+      "title": "Graph Isomorphism (G ≅ H) & Degree Sequence",
+      "problem": "Check isomorphism via bijection f : V(G) → V(H), understand why invariants are necessary but not sufficient, and write degree sequences.",
+      "graph": {
+        "nodes": [
+          { "id": "w", "x": 60, "y": 85, "label": "w" },
+          { "id": "x", "x": 155, "y": 85, "label": "x" },
+          { "id": "y", "x": 155, "y": 215, "label": "y" },
+          { "id": "z", "x": 60, "y": 215, "label": "z" },
+          { "id": "a", "x": 250, "y": 85, "label": "a" },
+          { "id": "d", "x": 345, "y": 85, "label": "d" },
+          { "id": "b", "x": 250, "y": 215, "label": "b" },
+          { "id": "c", "x": 345, "y": 215, "label": "c" }
+        ],
+        "edges": [
+          { "id": "g1", "u": "w", "v": "x" },
+          { "id": "g2", "u": "x", "v": "y" },
+          { "id": "g3", "u": "y", "v": "z" },
+          { "id": "h1", "u": "a", "v": "d" },
+          { "id": "h2", "u": "d", "v": "b" },
+          { "id": "h3", "u": "b", "v": "c" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Degree Sequence & Necessary Conditions",
+          "math": "|V(G)| = |V(H)| = 4, \\quad |E(G)| = |E(H)| = 3, \\quad \\text{Deg Seq: } (1, 1, 2, 2)",
+          "explain": "Writing vertex degrees in non-decreasing order gives the Degree Sequence (e.g. 1, 2, 2, 3 or 2, 2, 3, 3, 4, 4). Two isomorphic graphs MUST share |V|, |E|, and the exact same degree sequence.",
+          "why": "These 3 conditions are NECESSARY, NOT SUFFICIENT: two non-isomorphic graphs can share |V| = 6, |E| = 5, and the same degree sequence (e.g., a path vs a triangle + edge).",
+          "caption": "Graph G (left) vs Graph H (right)",
+          "note": "Both have 4 vertices, 3 edges, and degree sequence (1, 1, 2, 2).",
+          "subLabels": { "w": "d=1", "x": "d=2", "y": "d=2", "z": "d=1", "a": "d=1", "d": "d=2", "b": "d=2", "c": "d=1" }
+        },
+        {
+          "heading": "Match Pendant Vertices (Degree 1)",
+          "math": "f(w) = a, \\qquad f(z) = c",
+          "explain": "An isomorphism f : V(G) → V(H) must preserve degrees, so map degree-1 vertices {w, z} to degree-1 vertices {a, c}.",
+          "why": "Always lock in unique or lowest-degree vertices first to narrow down valid bijections.",
+          "caption": "Mapping endpoints: w → a, z → c",
+          "note": "Amber nodes show matched degree-1 endpoints.",
+          "hiNodes": { "w": "hi-amber", "a": "hi-amber", "z": "hi-amber", "c": "hi-amber" },
+          "subLabels": { "w": "→ a", "z": "→ c", "a": "f(w)", "c": "f(z)" }
+        },
+        {
+          "heading": "Preserve Adjacency to Map Remaining Vertices",
+          "math": "uv \\in E(G) \\iff f(u)f(v) \\in E(H) \\implies f(x) = d, \\quad f(y) = b",
+          "explain": "Since wx ∈ E(G) and a is adjacent to d in H, we set f(x) = d. Similarly zy ∈ E(G) and c is adjacent to b forces f(y) = b.",
+          "why": "For non-simple graphs, there must also be a bijection between E(G) and E(H) preserving endpoints.",
+          "caption": "Mapping internal nodes: x → d, y → b",
+          "note": "Indigo nodes show matched degree-2 vertices.",
+          "hiNodes": { "x": "hi-indigo", "d": "hi-indigo", "y": "hi-indigo", "b": "hi-indigo" },
+          "hiEdges": { "g1": "hi-amber", "h1": "hi-amber", "g3": "hi-amber", "h3": "hi-amber" },
+          "subLabels": { "x": "→ d", "y": "→ b", "d": "f(x)", "b": "f(y)" }
+        },
+        {
+          "heading": "Verify 1-to-1 Edge Preservation (G ≅ H)",
+          "math": "wx \\leftrightarrow ad, \\quad xy \\leftrightarrow db, \\quad yz \\leftrightarrow bc \\implies G \\cong H",
+          "explain": "Every edge in G maps cleanly to a unique edge in H, and non-edges map to non-edges. Thus G ≅ H!",
+          "why": "Even though H looks crossed in the middle, its connectivity is identical to G.",
+          "caption": "Confirmed: G ≅ H (Bijection Verified)",
+          "note": "All 3 edges correspond 1-to-1 under f.",
+          "hiNodes": { "w": "hi-emerald", "x": "hi-emerald", "y": "hi-emerald", "z": "hi-emerald", "a": "hi-emerald", "b": "hi-emerald", "c": "hi-emerald", "d": "hi-emerald" },
+          "hiEdges": { "g1": "hi-emerald", "g2": "hi-emerald", "g3": "hi-emerald", "h1": "hi-emerald", "h2": "hi-emerald", "h3": "hi-emerald" }
+        }
+      ],
+      "quiz": {
+        "q": "Are equal |V|, equal |E|, and equal degree sequence SUFFICIENT to prove two graphs are isomorphic?",
+        "options": ["Yes, always sufficient", "No — they are necessary conditions, not sufficient", "Only for simple graphs", "Only if |V| ≥ 5"],
+        "answer": 1,
+        "explanation": "They are necessary conditions (if they fail, graphs are definitely not isomorphic), but not sufficient — you must exhibit an adjacency-preserving bijection."
+      }
+    },
+    {
+      "id": "complement-clique-bipartite",
+      "shortTitle": "6. Clique, Complement & Bipartite",
+      "tag": "Core Concepts",
+      "examBadge": "Part-A & B",
+      "title": "Complement Ḡ, Clique, Independent Set, Bipartite & Kₚ",
+      "problem": "Identify the Complement Ḡ, Clique, Independent (Stable) Set, Bipartite Graph, Complete Bipartite Graph, and Complete Graph Kₚ.",
+      "graph": {
+        "nodes": [
+          { "id": "u", "x": 200, "y": 55, "label": "u" },
+          { "id": "y", "x": 95, "y": 135, "label": "y" },
+          { "id": "v", "x": 305, "y": 135, "label": "v" },
+          { "id": "x", "x": 125, "y": 240, "label": "x" },
+          { "id": "w", "x": 275, "y": 240, "label": "w" }
+        ],
+        "edges": [
+          { "id": "uy", "u": "u", "v": "y" },
+          { "id": "yx", "u": "y", "v": "x" },
+          { "id": "ux", "u": "u", "v": "x" },
+          { "id": "uv", "u": "u", "v": "v" },
+          { "id": "vw", "u": "v", "v": "w" },
+          { "id": "xw", "u": "x", "v": "w" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Clique (Pairwise Adjacent Vertices)",
+          "math": "C = \\{u, x, y\\} \\text{ is a Clique of size } 3",
+          "explain": "A clique is a subset of vertices where EVERY pair is joined by an edge. Here u, x, y form a triangle (K₃) inside G.",
+          "why": "Every edge between {u, x, y} exists: uy, yx, and ux are all present.",
+          "caption": "Clique {u, x, y} of size 3 (emerald)",
+          "note": "All 3 vertices in {u, x, y} are mutually adjacent.",
+          "hiNodes": { "u": "hi-emerald", "x": "hi-emerald", "y": "hi-emerald", "v": "dim", "w": "dim" },
+          "hiEdges": { "uy": "hi-emerald", "yx": "hi-emerald", "ux": "hi-emerald", "uv": "dim", "vw": "dim", "xw": "dim" }
+        },
+        {
+          "heading": "Independent (Stable) Set",
+          "math": "I = \\{u, w\\} \\text{ is an Independent Set of size } 2",
+          "explain": "An independent (or stable) set is a subset of vertices that are pairwise NON-adjacent — no edge connects any two vertices inside the set.",
+          "why": "Notice there is NO edge directly between u and w (similarly {y, v} or {y, w} are independent sets).",
+          "caption": "Independent Set {u, w} (amber)",
+          "note": "No edge joins u and w directly.",
+          "hiNodes": { "u": "hi-amber", "w": "hi-amber", "y": "dim", "x": "dim", "v": "dim" },
+          "hiEdges": { "uy": "dim", "yx": "dim", "ux": "dim", "uv": "dim", "vw": "dim", "xw": "dim" },
+          "subLabels": { "u": "no edge", "w": "to u" }
+        },
+        {
+          "heading": "Complement of a Simple Graph (Ḡ)",
+          "math": "V(\\overline{G}) = V(G), \\qquad uv \\in E(\\overline{G}) \\iff uv \\notin E(G)",
+          "explain": "The complement Ḡ keeps the exact same vertices, removes all existing edges of G, and adds all missing edges! Together, G ∪ Ḡ = Complete Graph Kₙ.",
+          "why": "If G has 5 vertices and 6 edges, Ḡ has 10 − 6 = 4 edges (dashed indigo edges shown).",
+          "caption": "Complement Ḡ: Only the 4 missing edges",
+          "note": "Dashed edges {uw, yv, yw, xv} form Ḡ.",
+          "graph": {
+            "nodes": [
+              { "id": "u", "x": 200, "y": 55, "label": "u" },
+              { "id": "y", "x": 95, "y": 135, "label": "y" },
+              { "id": "v", "x": 305, "y": 135, "label": "v" },
+              { "id": "x", "x": 125, "y": 240, "label": "x" },
+              { "id": "w", "x": 275, "y": 240, "label": "w" }
+            ],
+            "edges": [
+              { "id": "c1", "u": "u", "v": "w" },
+              { "id": "c2", "u": "y", "v": "v" },
+              { "id": "c3", "u": "y", "v": "w" },
+              { "id": "c4", "u": "x", "v": "v" }
+            ]
+          },
+          "hiNodes": { "u": "hi-indigo", "y": "hi-indigo", "v": "hi-indigo", "x": "hi-indigo", "w": "hi-indigo" },
+          "hiEdges": { "c1": "hi-indigo dashed", "c2": "hi-indigo dashed", "c3": "hi-indigo dashed", "c4": "hi-indigo dashed" }
+        },
+        {
+          "heading": "Bipartite, Complete Bipartite & Complete Graph (Kₚ)",
+          "math": "V(G) = V_1 \\cup V_2, \\; V_1 \\cap V_2 = \\emptyset, \\; \\text{every edge joins } V_1 \\text{ to } V_2",
+          "explain": "A graph is Bipartite if V splits into two disjoint independent sets V₁, V₂ (no edge inside V₁ or inside V₂). If EVERY vertex of V₁ connects to EVERY vertex of V₂, it is Complete Bipartite (Kₘ,ₙ). A Complete Graph Kₚ connects every pair of p distinct vertices.",
+          "why": "Our first graph had triangle {u,x,y}, so it wasn't bipartite. Removing the odd cycle yields a clean bipartite partition!",
+          "caption": "Complete Bipartite K₂,₃ (V₁ indigo, V₂ amber)",
+          "note": "Every edge crosses between V₁ and V₂ — zero edges inside V₁ or V₂.",
+          "graph": {
+            "nodes": [
+              { "id": "a1", "x": 140, "y": 75, "label": "u₁" },
+              { "id": "a2", "x": 260, "y": 75, "label": "u₂" },
+              { "id": "b1", "x": 95, "y": 225, "label": "v₁" },
+              { "id": "b2", "x": 200, "y": 225, "label": "v₂" },
+              { "id": "b3", "x": 305, "y": 225, "label": "v₃" }
+            ],
+            "edges": [
+              { "id": "k1", "u": "a1", "v": "b1" }, { "id": "k2", "u": "a1", "v": "b2" }, { "id": "k3", "u": "a1", "v": "b3" },
+              { "id": "k4", "u": "a2", "v": "b1" }, { "id": "k5", "u": "a2", "v": "b2" }, { "id": "k6", "u": "a2", "v": "b3" }
+            ]
+          },
+          "hiNodes": { "a1": "hi-indigo", "a2": "hi-indigo", "b1": "hi-amber", "b2": "hi-amber", "b3": "hi-amber" },
+          "hiEdges": { "k1": "hi-emerald", "k2": "hi-emerald", "k3": "hi-emerald", "k4": "hi-emerald", "k5": "hi-emerald", "k6": "hi-emerald" }
+        }
+      ],
+      "quiz": {
+        "q": "In a simple graph G with 6 vertices and 7 edges, how many edges does its complement Ḡ have?",
+        "options": ["6", "7", "8", "15"],
+        "answer": 2,
+        "explanation": "K₆ has 6×5/2 = 15 edges total. Since |E(G)| + |E(Ḡ)| = 15, |E(Ḡ)| = 15 − 7 = 8."
+      }
+    },
+    {
+      "id": "subgraphs",
+      "shortTitle": "7. Subgraphs",
+      "tag": "Core Concepts",
+      "examBadge": "Frequent Short Q",
+      "title": "Subgraphs: Spanning, Induced & Disjoint Subgraphs",
+      "problem": "Differentiate between a Subgraph, Supergraph, Edge-Disjoint, Vertex-Disjoint, Spanning Subgraph, and Induced Subgraph G[V(H)].",
+      "graph": {
+        "nodes": [
+          { "id": "1", "x": 145, "y": 55, "label": "1" },
+          { "id": "2", "x": 145, "y": 150, "label": "2" },
+          { "id": "3", "x": 145, "y": 245, "label": "3" },
+          { "id": "4", "x": 245, "y": 150, "label": "4" },
+          { "id": "5", "x": 340, "y": 110, "label": "5" },
+          { "id": "6", "x": 65, "y": 150, "label": "6" }
+        ],
+        "edges": [
+          { "id": "a", "u": "1", "v": "4" },
+          { "id": "b", "u": "1", "v": "2" },
+          { "id": "c", "u": "2", "v": "4" },
+          { "id": "d", "u": "2", "v": "3" },
+          { "id": "e", "u": "3", "v": "4" },
+          { "id": "f", "u": "1", "v": "5" },
+          { "id": "g", "u": "3", "v": "5" },
+          { "id": "h", "u": "4", "v": "5" },
+          { "id": "i", "u": "1", "v": "6" },
+          { "id": "j", "u": "3", "v": "6" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Subgraph H ⊆ G & Supergraph",
+          "math": "H \\subseteq G \\iff V(H) \\subseteq V(G) \\;\\text{ and }\\; E(H) \\subseteq E(G)",
+          "explain": "All vertices and edges of H belong to G with the same endpoints. Here H on {1, 2, 3, 4} (emerald) is a subgraph of G, and G is the supergraph of H.",
+          "why": "Key remarks: Every graph is its own subgraph; if I ⊆ H and H ⊆ G then I ⊆ G; a single vertex or a single edge with its endpoints is also a subgraph.",
+          "caption": "Subgraph H (emerald) inside Supergraph G",
+          "note": "Vertices {1, 2, 3, 4} and edges {a, b, c, d, e} form subgraph H.",
+          "hiNodes": { "1": "hi-emerald", "2": "hi-emerald", "3": "hi-emerald", "4": "hi-emerald", "5": "dim", "6": "dim" },
+          "hiEdges": { "a": "hi-emerald", "b": "hi-emerald", "c": "hi-emerald", "d": "hi-emerald", "e": "hi-emerald", "f": "dim", "g": "dim", "h": "dim", "i": "dim", "j": "dim" }
+        },
+        {
+          "heading": "Edge-Disjoint vs Vertex-Disjoint Subgraphs",
+          "math": "E(g_1) \\cap E(g_2) = \\emptyset \\;(\\text{Edge-Disjoint}), \\qquad V(g_1) \\cap V(g_2) = \\emptyset \\;(\\text{Vertex-Disjoint})",
+          "explain": "Two subgraphs g₁ and g₂ are edge-disjoint if they share NO common edges (they may still share vertices). They are vertex-disjoint if they share NO common vertices.",
+          "why": "Important Note: Vertex-disjoint subgraphs are ALWAYS edge-disjoint too (if no vertices are shared, no edges can be shared)!",
+          "caption": "Vertex-disjoint: {6–1–2} (indigo) & {4–5–3} (amber)",
+          "note": "g₁ and g₂ share zero vertices and zero edges.",
+          "hiNodes": { "6": "hi-indigo", "1": "hi-indigo", "2": "hi-indigo", "4": "hi-amber", "5": "hi-amber", "3": "hi-amber" },
+          "hiEdges": { "i": "hi-indigo", "b": "hi-indigo", "h": "hi-amber", "g": "hi-amber", "a": "dim", "c": "dim", "d": "dim", "e": "dim", "f": "dim", "j": "dim" }
+        },
+        {
+          "heading": "Spanning Subgraph",
+          "math": "H \\text{ is a Spanning Subgraph of } G \\iff V(H) = V(G)",
+          "explain": "A spanning subgraph keeps ALL vertices of G, while keeping only a subset of edges (for example, a spanning tree or a path visiting all 6 vertices).",
+          "why": "Remember: Spanning = Same Vertices (V(H) = V(G)), fewer or equal edges.",
+          "caption": "Spanning Subgraph: All 6 vertices, 5 edges",
+          "note": "Every vertex 1–6 is included, with only 5 edges kept.",
+          "hiNodes": { "1": "hi-indigo", "2": "hi-indigo", "3": "hi-indigo", "4": "hi-indigo", "5": "hi-indigo", "6": "hi-indigo" },
+          "hiEdges": { "i": "hi-indigo", "b": "hi-indigo", "d": "hi-indigo", "e": "hi-indigo", "h": "hi-indigo", "a": "dim", "c": "dim", "f": "dim", "g": "dim", "j": "dim" }
+        },
+        {
+          "heading": "Induced Subgraph G[V(H)]",
+          "math": "E(H) = \\{\\, uv \\in E(G) \\mid u \\in V(H) \\text{ and } v \\in V(H) \\,\\}",
+          "explain": "Pick a vertex subset V(H) ⊆ V(G) — the induced subgraph G[V(H)] MUST include EVERY edge of G whose both endpoints lie inside V(H).",
+          "why": "For V(H) = {1, 3, 4, 5}, you MUST include all 5 edges {a, e, f, g, h} between them — leaving out even one means it's no longer induced!",
+          "caption": "Induced Subgraph G[{1, 3, 4, 5}]",
+          "note": "All edges of G having both endpoints in {1, 3, 4, 5} are mandatory.",
+          "hiNodes": { "1": "hi-rose", "3": "hi-rose", "4": "hi-rose", "5": "hi-rose", "2": "dim", "6": "dim" },
+          "hiEdges": { "a": "hi-rose", "e": "hi-rose", "f": "hi-rose", "g": "hi-rose", "h": "hi-rose", "b": "dim", "c": "dim", "d": "dim", "i": "dim", "j": "dim" }
+        }
+      ],
+      "quiz": {
+        "q": "Which of the following is ALWAYS true about two vertex-disjoint subgraphs g₁ and g₂?",
+        "options": ["They are also edge-disjoint", "They are spanning subgraphs", "They must be isomorphic", "They share at least one edge"],
+        "answer": 0,
+        "explanation": "If two subgraphs share no vertices, they cannot possibly share any edge either — so vertex-disjoint always implies edge-disjoint."
+      }
+    },
+    {
+      "id": "walks-paths",
+      "shortTitle": "8. Walks, Paths & Components",
+      "tag": "Definitions",
+      "examBadge": "Part-A Favourite",
+      "title": "Walk, Trail, Path, Circuit & Graph Components ω(G)",
+      "problem": "Distinguish Walk, Trail, Path, and Circuit, and understand Connected Graphs and Number of Components ω(G).",
+      "graph": {
+        "nodes": [
+          { "id": "v1", "x": 75, "y": 75, "label": "v₁" },
+          { "id": "v2", "x": 255, "y": 75, "label": "v₂" },
+          { "id": "v3", "x": 135, "y": 155, "label": "v₃" },
+          { "id": "v4", "x": 135, "y": 245, "label": "v₄" },
+          { "id": "v5", "x": 295, "y": 235, "label": "v₅" }
+        ],
+        "edges": [
+          { "id": "a", "u": "v1", "v": "v2" },
+          { "id": "b", "u": "v2", "v": "v3" },
+          { "id": "d", "u": "v3", "v": "v4" },
+          { "id": "e", "u": "v4", "v": "v2" },
+          { "id": "f", "u": "v4", "v": "v5" },
+          { "id": "h", "u": "v2", "v": "v5" },
+          { "id": "lp", "u": "v3", "v": "v3", "loopDir": "left" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Walk (Open vs Closed) & Length",
+          "math": "W = v_1 \\xrightarrow{a} v_2 \\xrightarrow{b} v_3 \\xrightarrow{d} v_4 \\xrightarrow{e} v_2 \\xrightarrow{h} v_5 \\quad (\\text{Length} = 5)",
+          "explain": "A finite alternating sequence of vertices & edges starting and ending at terminal vertices. Same terminal vertices → Closed Walk; distinct → Open Walk. Length = number of edges.",
+          "why": "A walk is also called an edge train or chain. Vertices and edges may repeat.",
+          "caption": "Open Walk of length 5 (v₂ repeated)",
+          "note": "Terminal vertices: v₁ (start) and v₅ (end); internal vertices in between.",
+          "hiNodes": { "v1": "hi-indigo", "v2": "hi-amber", "v3": "hi-indigo", "v4": "hi-indigo", "v5": "hi-indigo" },
+          "hiEdges": { "a": "hi-indigo", "b": "hi-indigo", "d": "hi-indigo", "e": "hi-indigo", "h": "hi-indigo", "f": "dim", "lp": "dim" },
+          "subLabels": { "v1": "Start", "v2": "2×", "v5": "End" }
+        },
+        {
+          "heading": "Trail vs Path (Simple / Elementary Path)",
+          "math": "\\text{Trail: no repeated edge} \\qquad \\text{Path: open walk, no repeated vertex}",
+          "explain": "Path P = v₁ → v₂ → v₃ → v₄ → v₅ visits every vertex at most once. A self-loop can appear in a walk, NEVER in a path. Terminal vertices of a path have degree 1; internal vertices have degree 2.",
+          "why": "Every Path is a Trail, and every Trail is a Walk — never the reverse!",
+          "caption": "Simple Path: v₁ → v₂ → v₃ → v₄ → v₅",
+          "note": "No vertex is repeated and self-loop at v₃ is excluded.",
+          "hiNodes": { "v1": "hi-emerald", "v2": "hi-emerald", "v3": "hi-emerald", "v4": "hi-emerald", "v5": "hi-emerald" },
+          "hiEdges": { "a": "hi-emerald", "b": "hi-emerald", "d": "hi-emerald", "f": "hi-emerald", "e": "dim", "h": "dim", "lp": "dim" }
+        },
+        {
+          "heading": "Circuit / Cycle & Self-Loop Rule",
+          "math": "C = v_2 \\xrightarrow{b} v_3 \\xrightarrow{d} v_4 \\xrightarrow{e} v_2",
+          "explain": "A closed walk in which no vertex (except the initial/final vertex) repeats is a Circuit (cycle / polygon). Note: Every self-loop is a circuit (length 1), but not every circuit is a self-loop.",
+          "why": "The self-loop at v₃ is itself a valid circuit of length 1!",
+          "caption": "Circuit v₂–v₃–v₄–v₂ (rose) & Self-Loop (amber)",
+          "note": "Both are valid circuits.",
+          "hiNodes": { "v2": "hi-rose", "v3": "hi-rose", "v4": "hi-rose", "v1": "dim", "v5": "dim" },
+          "hiEdges": { "b": "hi-rose", "d": "hi-rose", "e": "hi-rose", "lp": "hi-amber", "a": "dim", "f": "dim", "h": "dim" }
+        },
+        {
+          "heading": "Connected Graph & Components ω(G)",
+          "math": "\\omega(G) = 1 \\;(\\text{Connected}), \\qquad \\omega(N_n) = n \\;(\\text{Null graph on } n \\text{ vertices})",
+          "explain": "G is Connected if there is at least one path between EVERY pair of vertices; otherwise G is Disconnected. Each maximal connected piece is a Component, and their count is ω(G).",
+          "why": "A null graph with more than 1 vertex is disconnected and has ω(G) = n components.",
+          "caption": "Disconnected graph with ω(G) = 3 components",
+          "note": "3 separate connected subgraphs → ω(G) = 3.",
+          "graph": {
+            "nodes": [
+              { "id": "c1", "x": 65, "y": 95, "label": "1" }, { "id": "c2", "x": 140, "y": 95, "label": "2" }, { "id": "c3", "x": 102, "y": 200, "label": "3" },
+              { "id": "c4", "x": 205, "y": 110, "label": "4" }, { "id": "c5", "x": 205, "y": 205, "label": "5" },
+              { "id": "c6", "x": 285, "y": 100, "label": "6" }, { "id": "c7", "x": 350, "y": 155, "label": "7" }, { "id": "c8", "x": 285, "y": 215, "label": "8" }
+            ],
+            "edges": [
+              { "id": "e1", "u": "c1", "v": "c2" }, { "id": "e2", "u": "c2", "v": "c3" }, { "id": "e3", "u": "c3", "v": "c1" },
+              { "id": "e4", "u": "c4", "v": "c5" },
+              { "id": "e5", "u": "c6", "v": "c7" }, { "id": "e6", "u": "c7", "v": "c8" }, { "id": "e7", "u": "c8", "v": "c6" }, { "id": "e8", "u": "c6", "v": "c6", "loopDir": "top" }
+            ]
+          },
+          "hiNodes": { "c1": "hi-indigo", "c2": "hi-indigo", "c3": "hi-indigo", "c4": "hi-amber", "c5": "hi-amber", "c6": "hi-emerald", "c7": "hi-emerald", "c8": "hi-emerald" },
+          "hiEdges": { "e1": "hi-indigo", "e2": "hi-indigo", "e3": "hi-indigo", "e4": "hi-amber", "e5": "hi-emerald", "e6": "hi-emerald", "e7": "hi-emerald", "e8": "hi-emerald" }
+        }
+      ],
+      "quiz": {
+        "q": "What is the number of components ω(G) of a null graph with 6 vertices?",
+        "options": ["0", "1", "3", "6"],
+        "answer": 3,
+        "explanation": "A null graph has 0 edges, so every single vertex is its own isolated component → ω(G) = 6."
+      }
+    },
+    {
+      "id": "disconnected-two-odd",
+      "shortTitle": "9. Partition & 2-Odd Proofs",
+      "tag": "IMP Theorems",
+      "examBadge": "High-Yield Proofs",
+      "title": "Disconnected Partition & Exactly-Two-Odd-Vertices Theorems",
+      "problem": "Prove: (A) G is disconnected ⇔ V partitions into non-empty disjoint V₁, V₂ with no crossing edges. (B) If G has exactly 2 odd-degree vertices, there must be a path joining them.",
+      "graph": {
+        "nodes": [
+          { "id": "a", "x": 75, "y": 150, "label": "a" },
+          { "id": "u1", "x": 150, "y": 85, "label": "u₁" },
+          { "id": "u2", "x": 150, "y": 215, "label": "u₂" },
+          { "id": "b", "x": 265, "y": 150, "label": "b" },
+          { "id": "w1", "x": 340, "y": 95, "label": "w₁" },
+          { "id": "w2", "x": 340, "y": 205, "label": "w₂" }
+        ],
+        "edges": [
+          { "id": "e1", "u": "a", "v": "u1" },
+          { "id": "e2", "u": "u1", "v": "u2" },
+          { "id": "e3", "u": "u2", "v": "a" },
+          { "id": "e4", "u": "b", "v": "w1" },
+          { "id": "e5", "u": "b", "v": "w2" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Theorem A (⇒): Disconnected Implies Partition (V₁, V₂)",
+          "math": "V_1 = \\{\\, v \\in V \\mid \\text{path exists from } a \\text{ to } v \\,\\}, \\qquad V_2 = V \\setminus V_1",
+          "explain": "Assume G is disconnected and pick any vertex a. Let V₁ be all vertices reachable from a by paths. Since G is disconnected, V₁ does not include all of V — so V₂ = V \\ V₁ is non-empty.",
+          "why": "No edge can join any vertex in V₁ to any vertex in V₂ — otherwise that V₂ vertex would be reachable from a and would already belong to V₁!",
+          "caption": "V₁ (reachable from a: indigo) vs V₂ (amber)",
+          "note": "Zero edges cross between V₁ = {a, u₁, u₂} and V₂ = {b, w₁, w₂}.",
+          "hiNodes": { "a": "hi-indigo", "u1": "hi-indigo", "u2": "hi-indigo", "b": "hi-amber", "w1": "hi-amber", "w2": "hi-amber" },
+          "hiEdges": { "e1": "hi-indigo", "e2": "hi-indigo", "e3": "hi-indigo", "e4": "hi-amber", "e5": "hi-amber" },
+          "subLabels": { "a": "V₁", "b": "V₂" }
+        },
+        {
+          "heading": "Theorem A (⇐): Partition Implies Disconnected",
+          "math": "a \\in V_1, \\; b \\in V_2, \\; \\text{no edge between } V_1 \\& V_2 \\implies \\text{no } a\\text{–}b \\text{ path}",
+          "explain": "Conversely, suppose V = V₁ ∪ V₂ (disjoint, non-empty) with no crossing edges. Pick any a ∈ V₁ and b ∈ V₂. No path can cross from V₁ to V₂, so by definition G is disconnected. Q.E.D.",
+          "why": "That proves both directions (if and only if) cleanly in 4 lines.",
+          "caption": "No path can bridge V₁ and V₂ ⇒ Disconnected",
+          "note": "Both directions of the 'if and only if' theorem are complete.",
+          "hiNodes": { "a": "hi-rose", "b": "hi-rose" },
+          "subLabels": { "a": "a ∈ V₁", "b": "b ∈ V₂" }
+        },
+        {
+          "heading": "Theorem B (IMP): Exactly Two Odd-Degree Vertices",
+          "math": "\\text{Only } v_1, v_2 \\text{ have odd degree} \\implies v_1, v_2 \\text{ must lie in the SAME component}",
+          "explain": "Every component of G is itself a graph, so by Theorem 1 each component MUST contain an EVEN number of odd-degree vertices (0, 2, 4, ...).",
+          "why": "If v₁ and v₂ were in DIFFERENT components, each of those components would contain just ONE (odd number!) odd-degree vertex — a contradiction!",
+          "caption": "w₁ (d=1) & w₂ (d=1) MUST be in the same component",
+          "note": "In our diagram, the only two odd vertices are w₁ and w₂ — both sit inside V₂!",
+          "hiNodes": { "w1": "hi-emerald", "w2": "hi-emerald", "b": "hi-amber", "a": "dim", "u1": "dim", "u2": "dim" },
+          "hiEdges": { "e4": "hi-emerald", "e5": "hi-emerald", "e1": "dim", "e2": "dim", "e3": "dim" },
+          "subLabels": { "w1": "Odd #1", "w2": "Odd #2" }
+        },
+        {
+          "heading": "Conclude a Path Must Join v₁ and v₂ (Q.E.D.)",
+          "math": "v_1, v_2 \\in \\text{same connected component} \\implies \\exists \\text{ path between } v_1 \\text{ and } v_2",
+          "explain": "Since v₁ and v₂ belong to the same connected component, by definition of connectivity there MUST exist a path joining them (here w₁ – b – w₂). Q.E.D.",
+          "why": "Works whether the overall graph G is connected OR disconnected!",
+          "caption": "Path exists: w₁ → b → w₂",
+          "note": "A favorite 4–5 mark KTU proof because it chains Theorem 1 + Components.",
+          "hiNodes": { "w1": "hi-emerald", "b": "hi-emerald", "w2": "hi-emerald", "a": "dim", "u1": "dim", "u2": "dim" },
+          "hiEdges": { "e4": "hi-emerald", "e5": "hi-emerald", "e1": "dim", "e2": "dim", "e3": "dim" }
+        }
+      ],
+      "quiz": {
+        "q": "Why can't the only two odd-degree vertices of a graph lie in two different components?",
+        "options": ["Because every component must have an even number of odd-degree vertices", "Because components cannot have odd vertices", "Because graphs with 2 odd vertices are always connected", "Because edges would cross components"],
+        "answer": 0,
+        "explanation": "Every component is a graph in its own right, so it cannot have just 1 odd-degree vertex (an odd count)."
+      }
+    },
+    {
+      "id": "max-edges-induction",
+      "shortTitle": "10. Max Edges & Max Deg",
+      "tag": "Induction Proof",
+      "examBadge": "Repeated PYQ",
+      "title": "Max Edges n(n−1)/2 (Induction) & Max Degree (n−1)",
+      "problem": "Prove by Mathematical Induction that an n-vertex simple graph has at most n(n − 1) / 2 edges, and show that the maximum degree of any vertex is n − 1.",
+      "graph": {
+        "nodes": [
+          { "id": "v1", "x": 110, "y": 80, "label": "v₁" },
+          { "id": "v2", "x": 290, "y": 80, "label": "v₂" },
+          { "id": "v3", "x": 290, "y": 225, "label": "v₃" },
+          { "id": "v4", "x": 110, "y": 225, "label": "v₄" },
+          { "id": "v5", "x": 200, "y": 152, "label": "v₅" }
+        ],
+        "edges": [
+          { "id": "e12", "u": "v1", "v": "v2" }, { "id": "e23", "u": "v2", "v": "v3" },
+          { "id": "e34", "u": "v3", "v": "v4" }, { "id": "e41", "u": "v4", "v": "v1" },
+          { "id": "e13", "u": "v1", "v": "v3", "curve": -18 }, { "id": "e24", "u": "v2", "v": "v4", "curve": -18 },
+          { "id": "e51", "u": "v5", "v": "v1" }, { "id": "e52", "u": "v5", "v": "v2" },
+          { "id": "e53", "u": "v5", "v": "v3" }, { "id": "e54", "u": "v5", "v": "v4" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Base Case: n = 1 and n = 2",
+          "math": "n = 1: \\frac{1(0)}{2} = 0, \\qquad n = 2: \\frac{2(1)}{2} = 1",
+          "explain": "A simple graph has no loops or parallel edges. With 1 vertex → 0 edges. With 2 vertices → at most 1 edge. Base cases hold.",
+          "why": "Always check n = 1 and n = 2 explicitly at the start of an induction proof.",
+          "caption": "Base Case: n = 2 → max 1 edge",
+          "note": "Only v₁ and v₂ active.",
+          "hiNodes": { "v1": "hi-indigo", "v2": "hi-indigo", "v3": "dim", "v4": "dim", "v5": "dim" },
+          "hiEdges": { "e12": "hi-indigo", "e23": "dim", "e34": "dim", "e41": "dim", "e13": "dim", "e24": "dim", "e51": "dim", "e52": "dim", "e53": "dim", "e54": "dim" }
+        },
+        {
+          "heading": "Inductive Hypothesis: Assume True for n = k",
+          "math": "|E(G')| \\le \\frac{k(k-1)}{2} \\quad \\text{for } k \\text{ vertices}",
+          "explain": "Assume any simple graph G' with k vertices has at most k(k−1)/2 edges (for k = 4: 6 edges max).",
+          "why": "Removing one vertex from a (k+1)-vertex graph leaves G' with k vertices.",
+          "caption": "Hypothesis: k = 4 → max 6 edges",
+          "note": "K₄ on {v₁, v₂, v₃, v₄} has 6 edges.",
+          "hiNodes": { "v1": "hi-indigo", "v2": "hi-indigo", "v3": "hi-indigo", "v4": "hi-indigo", "v5": "dim" },
+          "hiEdges": { "e12": "hi-indigo", "e23": "hi-indigo", "e34": "hi-indigo", "e41": "hi-indigo", "e13": "hi-indigo", "e24": "hi-indigo", "e51": "dim", "e52": "dim", "e53": "dim", "e54": "dim" }
+        },
+        {
+          "heading": "Inductive Step: Add the (k + 1)-th Vertex",
+          "math": "|E(G)| \\le \\frac{k(k-1)}{2} + k = \\frac{k^2 - k + 2k}{2} = \\frac{k(k+1)}{2}",
+          "explain": "Adding vertex v₅ can connect to at most ALL k existing vertices (+k green edges). Simplifying gives k(k+1)/2, matching n(n−1)/2 for n = k + 1. Q.E.D.",
+          "why": "No self-loops or parallel edges are permitted, capping the new edges at k.",
+          "caption": "Adding v₅ adds at most k = 4 edges → 10 total",
+          "note": "K₅ achieves the exact maximum: 5(4)/2 = 10 edges.",
+          "hiNodes": { "v1": "hi-indigo", "v2": "hi-indigo", "v3": "hi-indigo", "v4": "hi-indigo", "v5": "hi-emerald" },
+          "hiEdges": { "e12": "hi-indigo", "e23": "hi-indigo", "e34": "hi-indigo", "e41": "hi-indigo", "e13": "hi-indigo", "e24": "hi-indigo", "e51": "hi-emerald", "e52": "hi-emerald", "e53": "hi-emerald", "e54": "hi-emerald" },
+          "subLabels": { "v5": "+k edges" }
+        },
+        {
+          "heading": "Theorem: Maximum Degree in a Simple Graph is n − 1",
+          "math": "\\forall v \\in V(G), \\quad \\deg(v) \\le n - 1",
+          "explain": "In an n-vertex simple graph, vertex v can be adjacent to at most all the OTHER (n − 1) vertices. Because loops and parallel edges are banned, max degree is n − 1.",
+          "why": "Here n = 5, so v₅ has maximum possible degree 5 − 1 = 4.",
+          "caption": "Max degree of v₅ = n − 1 = 4",
+          "note": "v₅ connects to every other vertex exactly once.",
+          "hiNodes": { "v5": "hi-amber", "v1": "hi-emerald", "v2": "hi-emerald", "v3": "hi-emerald", "v4": "hi-emerald" },
+          "hiEdges": { "e51": "hi-amber", "e52": "hi-amber", "e53": "hi-amber", "e54": "hi-amber", "e12": "dim", "e23": "dim", "e34": "dim", "e41": "dim", "e13": "dim", "e24": "dim" },
+          "subLabels": { "v5": "max d = 4" }
+        }
+      ],
+      "quiz": {
+        "q": "What is the maximum number of edges and maximum vertex degree in a simple graph with 7 vertices?",
+        "options": ["21 edges, max degree 6", "21 edges, max degree 7", "42 edges, max degree 6", "14 edges, max degree 6"],
+        "answer": 0,
+        "explanation": "Max edges = 7(6)/2 = 21, and max degree = n − 1 = 6."
+      }
+    },
+    {
+      "id": "k-components",
+      "shortTitle": "11. k-Components Theorem",
+      "tag": "IMP Theorem",
+      "examBadge": "7-Mark Favourite",
+      "title": "Max Edges with n Vertices & k Components",
+      "problem": "Prove that a simple graph with n vertices and k components can have at most (n − k)(n − k + 1) / 2 edges.",
+      "graph": {
+        "nodes": [
+          { "id": "a1", "x": 95, "y": 75, "label": "1" },
+          { "id": "a2", "x": 205, "y": 75, "label": "2" },
+          { "id": "a3", "x": 235, "y": 175, "label": "3" },
+          { "id": "a4", "x": 150, "y": 245, "label": "4" },
+          { "id": "a5", "x": 65, "y": 175, "label": "5" },
+          { "id": "b1", "x": 335, "y": 155, "label": "6" }
+        ],
+        "edges": [
+          { "id": "e12", "u": "a1", "v": "a2" }, { "id": "e23", "u": "a2", "v": "a3" },
+          { "id": "e34", "u": "a3", "v": "a4" }, { "id": "e45", "u": "a4", "v": "a5" },
+          { "id": "e51", "u": "a5", "v": "a1" }, { "id": "e13", "u": "a1", "v": "a3" },
+          { "id": "e14", "u": "a1", "v": "a4" }, { "id": "e24", "u": "a2", "v": "a4" },
+          { "id": "e25", "u": "a2", "v": "a5" }, { "id": "e35", "u": "a3", "v": "a5" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Assign Vertex Counts n₁, n₂, ..., nₖ",
+          "math": "\\sum_{i=1}^{k} n_i = n \\implies \\sum_{i=1}^{k} (n_i - 1) = n - k",
+          "explain": "Let the k components have n₁, n₂, ..., nₖ vertices (nᵢ ≥ 1). Subtracting 1 from each of the k terms lowers the total by k.",
+          "why": "Example: n = 6, k = 2 → n₁ = 5 (K₅) and n₂ = 1 (isolated vertex 6). Sum of (nᵢ − 1) = 4 + 0 = 4 = n − k.",
+          "caption": "n = 6, k = 2 components (K₅ + K₁)",
+          "note": "Putting almost all vertices in one clique maximizes total edges.",
+          "hiNodes": { "a1": "hi-indigo", "a2": "hi-indigo", "a3": "hi-indigo", "a4": "hi-indigo", "a5": "hi-indigo", "b1": "hi-amber" },
+          "subLabels": { "a4": "n₁ = 5", "b1": "n₂ = 1" }
+        },
+        {
+          "heading": "Square Both Sides & Drop Cross-Terms",
+          "math": "\\sum_{i=1}^{k} (n_i - 1)^2 \\le \\left[\\sum_{i=1}^{k} (n_i - 1)\\right]^2 = (n - k)^2",
+          "explain": "Since every (nᵢ − 1) ≥ 0, squaring the sum equals the sum of squares PLUS non-negative cross-terms. Dropping the cross-terms gives the ≤ inequality.",
+          "why": "Just like a² + b² ≤ (a + b)² for a, b ≥ 0.",
+          "caption": "Key Step: ∑(nᵢ − 1)² ≤ (n − k)²",
+          "note": "Equality holds when k − 1 components have size 1.",
+          "hiNodes": { "a1": "hi-indigo", "a2": "hi-indigo", "a3": "hi-indigo", "a4": "hi-indigo", "a5": "hi-indigo", "b1": "hi-amber" }
+        },
+        {
+          "heading": "Expand to Isolate ∑ nᵢ² — Equation (1)",
+          "math": "\\sum_{i=1}^{k} n_i^2 - 2n + k \\le (n - k)^2 \\implies \\sum_{i=1}^{k} n_i^2 \\le (n - k)^2 + 2n - k \\quad \\text{--- (1)}",
+          "explain": "Expand (nᵢ − 1)² = nᵢ² − 2nᵢ + 1, substitute ∑ nᵢ = n and ∑ 1 = k, then move −2n + k to the right side.",
+          "why": "Check for n = 6, k = 2: 5² + 1² = 26 ≤ 4² + 12 − 2 = 26.",
+          "caption": "Bound (1) ready for edge substitution",
+          "note": "Keep Equation (1) ready for the next step.",
+          "hiEdges": { "e12": "hi-indigo", "e23": "hi-indigo", "e34": "hi-indigo", "e45": "hi-indigo", "e51": "hi-indigo" }
+        },
+        {
+          "heading": "Sum Max Edges Across All k Components",
+          "math": "|E| \\le \\sum_{i=1}^{k} \\frac{n_i(n_i - 1)}{2} = \\frac{1}{2}\\left(\\sum_{i=1}^{k} n_i^2 - \\sum_{i=1}^{k} n_i\\right) = \\frac{1}{2}\\left(\\sum_{i=1}^{k} n_i^2 - n\\right)",
+          "explain": "Each simple component i has at most nᵢ(nᵢ − 1)/2 edges, and no edges cross between components.",
+          "why": "Now substitute Equation (1) directly in place of ∑ nᵢ²!",
+          "caption": "Max edges = ½(∑ nᵢ² − n)",
+          "note": "K₅ has 10 edges + K₁ has 0 edges = 10.",
+          "hiEdges": { "e12": "hi-emerald", "e23": "hi-emerald", "e34": "hi-emerald", "e45": "hi-emerald", "e51": "hi-emerald", "e13": "hi-emerald", "e14": "hi-emerald", "e24": "hi-emerald", "e25": "hi-emerald", "e35": "hi-emerald" }
+        },
+        {
+          "heading": "Substitute (1) & Factor (Q.E.D.)",
+          "math": "|E| \\le \\frac{1}{2}\\big[(n - k)^2 + 2n - k - n\\big] = \\frac{1}{2}\\big[(n - k)^2 + (n - k)\\big] = \\frac{(n - k)(n - k + 1)}{2}",
+          "explain": "Simplify 2n − k − n = n − k and factor out (n − k). Theorem proved!",
+          "why": "Check: (6 − 2)(6 − 2 + 1)/2 = 4 × 5 / 2 = 10 edges — exact match!",
+          "caption": "Q.E.D. — Max = 10 edges",
+          "note": "Setting k = 1 recovers n(n − 1)/2.",
+          "hiNodes": { "a1": "hi-emerald", "a2": "hi-emerald", "a3": "hi-emerald", "a4": "hi-emerald", "a5": "hi-emerald", "b1": "hi-emerald" },
+          "hiEdges": { "e12": "hi-emerald", "e23": "hi-emerald", "e34": "hi-emerald", "e45": "hi-emerald", "e51": "hi-emerald", "e13": "hi-emerald", "e14": "hi-emerald", "e24": "hi-emerald", "e25": "hi-emerald", "e35": "hi-emerald" }
+        }
+      ],
+      "quiz": {
+        "q": "What is the maximum number of edges in a simple graph with n = 8 vertices and k = 3 components?",
+        "options": ["15", "21", "10", "28"],
+        "answer": 0,
+        "explanation": "(n − k)(n − k + 1)/2 = (8 − 3)(8 − 3 + 1)/2 = 5 × 6 / 2 = 15."
+      }
+    },
+    {
+      "id": "operations-wheel-cube",
+      "shortTitle": "12. Deletion, Wheel & Qₙ",
+      "tag": "Special Graphs",
+      "examBadge": "Quick Marks",
+      "title": "Edge/Vertex Deletion, Wheel Graph (Wₙ) & Hypercube (Qₙ)",
+      "problem": "Master Edge Deletion (G − e), Vertex Deletion (G − v), Wheel Graphs (W₃, W₄, W₆), and n-Cubes / Hypercubes (Q₁, Q₂, Q₃).",
+      "graph": {
+        "nodes": [
+          { "id": "v1", "x": 95, "y": 70, "label": "v₁" },
+          { "id": "v2", "x": 235, "y": 70, "label": "v₂" },
+          { "id": "v3", "x": 95, "y": 215, "label": "v₃" },
+          { "id": "v4", "x": 235, "y": 215, "label": "v₄" },
+          { "id": "v5", "x": 345, "y": 215, "label": "v₅" }
+        ],
+        "edges": [
+          { "id": "e1", "u": "v1", "v": "v2" },
+          { "id": "e2", "u": "v1", "v": "v3" },
+          { "id": "e3", "u": "v2", "v": "v3" },
+          { "id": "e4", "u": "v2", "v": "v4" },
+          { "id": "e5", "u": "v3", "v": "v4" },
+          { "id": "e6", "u": "v4", "v": "v5" }
+        ]
+      },
+      "steps": [
+        {
+          "heading": "Edge Deletion (G − e) vs Vertex Deletion (G − v)",
+          "math": "G - e = (V,\\; E \\setminus \\{e\\}), \\qquad G - v_1 = (V \\setminus \\{v_1\\},\\; E \\setminus \\{\\text{edges incident to } v_1\\})",
+          "explain": "Deleting an edge removes ONLY that edge (all vertices remain). Deleting vertex v₁ removes v₁ AND all edges incident with v₁ (dashed rose edges e₁, e₂).",
+          "why": "Similarly G − E' deletes a subset of edges, and G − V' deletes a subset of vertices with all their incident edges.",
+          "caption": "Vertex Deletion: G − v₁ (v₁ & incident edges gone)",
+          "note": "Removing v₁ automatically removes edges (v₁, v₂) and (v₁, v₃).",
+          "hiNodes": { "v1": "dim", "v2": "hi-emerald", "v3": "hi-emerald", "v4": "hi-emerald", "v5": "hi-emerald" },
+          "hiEdges": { "e1": "hi-rose dashed dim", "e2": "hi-rose dashed dim", "e3": "hi-emerald", "e4": "hi-emerald", "e5": "hi-emerald", "e6": "hi-emerald" },
+          "subLabels": { "v1": "deleted" }
+        },
+        {
+          "heading": "Wheel Graph (Wₙ)",
+          "math": "W_n = C_n + K_1 \\implies |V(W_n)| = n + 1, \\quad |E(W_n)| = 2n",
+          "explain": "A Wheel Graph Wₙ is obtained by adding ONE new hub vertex to cycle Cₙ and connecting it to EVERY vertex of Cₙ (shown: W₄ with 5 vertices & 8 edges).",
+          "why": "Notice W₃ has 4 vertices where every pair is adjacent → W₃ ≅ K₄.",
+          "caption": "Wheel Graph W₄ = Cycle C₄ + Center Hub",
+          "note": "Amber hub connects to all 4 rim vertices of C₄.",
+          "graph": {
+            "nodes": [
+              { "id": "h", "x": 200, "y": 150, "label": "h" },
+              { "id": "c1", "x": 100, "y": 65, "label": "1" },
+              { "id": "c2", "x": 300, "y": 65, "label": "2" },
+              { "id": "c3", "x": 300, "y": 235, "label": "3" },
+              { "id": "c4", "x": 100, "y": 235, "label": "4" }
+            ],
+            "edges": [
+              { "id": "r1", "u": "c1", "v": "c2" }, { "id": "r2", "u": "c2", "v": "c3" },
+              { "id": "r3", "u": "c3", "v": "c4" }, { "id": "r4", "u": "c4", "v": "c1" },
+              { "id": "s1", "u": "h", "v": "c1" }, { "id": "s2", "u": "h", "v": "c2" },
+              { "id": "s3", "u": "h", "v": "c3" }, { "id": "s4", "u": "h", "v": "c4" }
+            ]
+          },
+          "hiNodes": { "h": "hi-amber", "c1": "hi-indigo", "c2": "hi-indigo", "c3": "hi-indigo", "c4": "hi-indigo" },
+          "hiEdges": { "r1": "hi-indigo", "r2": "hi-indigo", "r3": "hi-indigo", "r4": "hi-indigo", "s1": "hi-amber", "s2": "hi-amber", "s3": "hi-amber", "s4": "hi-amber" }
+        },
+        {
+          "heading": "n-Cube / Hypercube (Qₙ)",
+          "math": "|V(Q_n)| = 2^n, \\quad \\deg(v) = n, \\quad |E(Q_n)| = n \\cdot 2^{n-1}",
+          "explain": "Vertices of Qₙ are all n-bit binary strings. Two vertices are adjacent iff their bit strings differ in EXACTLY ONE bit position (Q₁ = edge, Q₂ = square, Q₃ = 3D cube).",
+          "why": "Check 000 (emerald): its 3 neighbors are 001, 010, and 100 — each flips exactly 1 bit!",
+          "caption": "3-Cube (Q₃): 8 vertices, 12 edges, 3-regular",
+          "note": "000 connects only to 001, 010, and 100 (differ by 1 bit).",
+          "graph": {
+            "nodes": [
+              { "id": "000", "x": 110, "y": 230, "label": "000" },
+              { "id": "001", "x": 250, "y": 230, "label": "001" },
+              { "id": "010", "x": 155, "y": 180, "label": "010" },
+              { "id": "011", "x": 295, "y": 180, "label": "011" },
+              { "id": "100", "x": 110, "y": 105, "label": "100" },
+              { "id": "101", "x": 250, "y": 105, "label": "101" },
+              { "id": "110", "x": 155, "y": 55, "label": "110" },
+              { "id": "111", "x": 295, "y": 55, "label": "111" }
+            ],
+            "edges": [
+              { "id": "q1", "u": "000", "v": "001" }, { "id": "q2", "u": "000", "v": "010" }, { "id": "q3", "u": "000", "v": "100" },
+              { "id": "q4", "u": "001", "v": "011" }, { "id": "q5", "u": "001", "v": "101" },
+              { "id": "q6", "u": "010", "v": "011" }, { "id": "q7", "u": "010", "v": "110" },
+              { "id": "q8", "u": "100", "v": "101" }, { "id": "q9", "u": "100", "v": "110" },
+              { "id": "q10", "u": "011", "v": "111" }, { "id": "q11", "u": "101", "v": "111" }, { "id": "q12", "u": "110", "v": "111" }
+            ]
+          },
+          "hiNodes": { "000": "hi-emerald", "001": "hi-indigo", "010": "hi-indigo", "100": "hi-indigo" },
+          "hiEdges": { "q1": "hi-emerald", "q2": "hi-emerald", "q3": "hi-emerald" }
+        }
+      ],
+      "quiz": {
+        "q": "How many vertices and edges does the Wheel graph W₆ have?",
+        "options": ["6 vertices, 12 edges", "7 vertices, 12 edges", "7 vertices, 14 edges", "6 vertices, 10 edges"],
+        "answer": 1,
+        "explanation": "W₆ = C₆ + K₁ has n + 1 = 7 vertices and 2n = 12 edges."
+      }
+    }
+  ]
+}
