@@ -206,4 +206,121 @@ window.timetablesData = [
     "viewLink": "timetable_pages/btech-s5-minor-november-2026-2024-scheme.html",
     "pdfLink": "downloads_timetable/2026-12-04_B.TechS5(Minor)Nov2026approved.pdf"
 }
+,
+{
+    "id": "btech_s3_pt_jan2027_2019",
+    "title": "B.Tech S3 (PT) (S, FE) Exam January 2027 (2019 Scheme)",
+    "semester": "S3",
+    "categoryBadge": "S3",
+    "type": "Supply",
+    "scheme": "2019 Scheme",
+    "startDate": "2027-01-07T13:30:00",
+    "endDate": "2027-01-29T17:00:00",
+    "viewLink": "timetable_pages/btech-s3-pt-supply-january-2027-2019-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-17_B.TechS3(PT)(S,FE)2026(2019sch)approved.pdf"
+}
+,
+{
+    "id": "mca_integrated_s1_dec2026_2020",
+    "title": "MCA Integrated S1 (R, S) Exam December 2026 (2020 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2020 Scheme",
+    "startDate": "2026-12-18T09:30:00",
+    "endDate": "2027-01-07T09:30:00",
+    "viewLink": "timetable_pages/mca-integrated-s1-regular-supply-december-2026-2020-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-15_MCAIntegratedS1(R,S)December2026approved.pdf"
+}
+,
+{
+    "id": "mca_two_year_s1_dec2026_2020",
+    "title": "MCA Two-Year S1 (R, S) Exam December 2026 (2020 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2020 Scheme",
+    "startDate": "2026-12-18T09:30:00",
+    "endDate": "2027-01-04T09:30:00",
+    "viewLink": "timetable_pages/mca-two-year-s1-regular-supply-december-2026-2020-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-15_MCATwo-YearS1(R,S)ExamDecemberapproved.pdf"
+}
+,
+{
+    "id": "mba_integrated_s1_dec2026_2026",
+    "title": "MBA Integrated S1 (R) Exam December 2026 (2026 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular",
+    "scheme": "2026 Scheme",
+    "startDate": "2026-12-16T09:30:00",
+    "endDate": "2027-01-11T09:30:00",
+    "viewLink": "timetable_pages/mba-integrated-s1-regular-december-2026-2026-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-14_MBAIntegratedS1(R)(2026approved.pdf"
+}
+,
+{
+    "id": "bba_honours_s1_dec2026_2024",
+    "title": "BBA Honours S1 (R, S) Exam December 2026 (2024 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-12-16T09:30:00",
+    "endDate": "2027-01-11T09:30:00",
+    "viewLink": "timetable_pages/bba-honours-s1-regular-supply-december-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-14_BBAHonoursS1(R,S)December2026(2024sch)approved..pdf"
+}
+,
+{
+    "id": "bhmct_s6_dec2026_2018",
+    "title": "BHMCT S6 (S, FE) Exam December 2026 (2018 Scheme)",
+    "semester": "S6",
+    "categoryBadge": "S6",
+    "type": "Supply",
+    "scheme": "2018 Scheme",
+    "startDate": "2026-12-16T09:30:00",
+    "endDate": "2027-01-04T09:30:00",
+    "viewLink": "timetable_pages/bhmct-s6-supply-december-2026-2018-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-13_BHMCTS6(S,FE)Examination,DcemberAPPROVED.pdf"
+}
+,
+{
+    "id": "mba_s1_dec2026_2020",
+    "title": "MBA S1 (R, S) Exam December 2026 (2020 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2020 Scheme",
+    "startDate": "2026-12-18T09:30:00",
+    "endDate": "2027-01-13T09:30:00",
+    "viewLink": "timetable_pages/mba-s1-regular-supply-december-2026-2020-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-11_DetailedTimeTableofMBAS1(R,S)(2020approved.pdf"
+}
+,
+{
+    "id": "bhmct_s5_dec2026_2018",
+    "title": "BHMCT S5 (S,FE) Exam December 2026 (2018 Scheme)",
+    "semester": "S5",
+    "categoryBadge": "S5",
+    "type": "Supply",
+    "scheme": "2018 Scheme",
+    "startDate": "2026-12-15T13:30:00",
+    "endDate": "2027-01-07T13:30:00",
+    "viewLink": "timetable_pages/bhmct-s5-supply-fe-december-2026-2018-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-11_BHMCTS5(S,FE)Examination,Decemberapproved.pdf"
+}
+,
+{
+    "id": "bca_honours_s1_dec2026_2024",
+    "title": "BCA Honours S1 (R, S) Exam December 2026 (2024 Scheme)",
+    "semester": "S1",
+    "categoryBadge": "S1",
+    "type": "Regular/Supply",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-12-14T09:30:00",
+    "endDate": "2027-01-04T09:30:00",
+    "viewLink": "timetable_pages/bca-honours-s1-regular-supply-december-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-12-11_BCAHonoursS1(R,S)approved.pdf"
+}
 ];
