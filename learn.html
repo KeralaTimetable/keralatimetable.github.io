@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
+
+    <title>KTU Learn — Interactive Step-by-Step Solver | Kerala Timetable</title>
+    <link rel="canonical" href="https://keralatimetable.in/learn.html" />
+    <meta name="description" content="Interactive step-by-step KTU B.Tech Maths & Engineering visual solver. Master theorems, proofs, and worked problems one step at a time.">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <meta name="theme-color" content="#eef2ff">
+
+    <!-- Tailwind CSS (Class-Based Dark Mode Sync) -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+
+    <!-- Icons, Fonts & KaTeX -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+    <style>
+        :root {
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --glassMaterialBackground: rgba(248, 250, 252, 0.62);
+            --glassMaterialShadowColor: rgba(15, 23, 42, 0.12);
+        }
+
+        html.dark {
+            --glassMaterialBackground: rgba(24, 30, 46, 0.68);
+            --glassMaterialShadowColor: rgba(0, 0, 0, 0.58);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            letter-spacing: -0.01em;
+        }
+
+        .font-mono-code { font-family: 'Fira Code', monospace; }
+
+        .real-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.70) 100%);
+            backdrop-filter: blur(22px) saturate(190%);
+            -webkit-backdrop-filter: blur(22px) saturate(190%);
+            border: 1.5px solid rgba(15, 23, 42, 0.09);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.96), 0 16px 38px -10px rgba(31, 38, 135, 0.07);
+        }
+        html.dark .real-glass {
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border-color: rgba(255, 255, 255, 0.11);
+            box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .inner-glass {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(15, 23, 42, 0.09);
+        }
+        html.dark .inner-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.10);
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #7c3aed 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 20px -6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.18s var(--ease-spring), filter 0.2s ease, opacity 0.2s ease;
+        }
+        .cta-btn:hover { filter: brightness(1.06); }
+        .cta-btn:active { transform: scale(0.96); }
+        .cta-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+        .topic-pill {
+            white-space: nowrap;
+            transition: all 0.22s var(--ease-spring);
+        }
+        .topic-pill:active { transform: scale(0.95); }
+        .topic-pill[data-active="true"] {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff !important;
+            border-color: transparent !important;
+            box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.55);
+        }
+
+        /* Interactive SVG Graph Stage */
+        .graph-stage {
+            background: radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.08), rgba(248, 250, 252, 0.75));
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        html.dark .graph-stage {
+            background: radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.16), rgba(2, 6, 23, 0.72));
+            border-color: rgba(255, 255, 255, 0.10);
+        }
+
+        .svg-edge {
+            stroke: #94a3b8;
+            stroke-width: 2.4;
+            fill: none;
+            transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
+        }
+        html.dark .svg-edge { stroke: #475569; }
+        .svg-edge.hi-indigo { stroke: #4f46e5; stroke-width: 3.6; }
+        .svg-edge.hi-emerald { stroke: #10b981; stroke-width: 3.8; }
+        .svg-edge.hi-amber { stroke: #f59e0b; stroke-width: 3.6; }
+        .svg-edge.hi-rose { stroke: #f43f5e; stroke-width: 3.6; }
+        .svg-edge.dim { opacity: 0.22; }
+        .svg-edge.dashed { stroke-dasharray: 6 5; }
+
+        .svg-node {
+            transition: transform 0.3s var(--ease-spring), opacity 0.3s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .svg-node-circle {
+            fill: #ffffff;
+            stroke: #475569;
+            stroke-width: 2.5;
+            transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+        }
+        html.dark .svg-node-circle {
+            fill: #1e293b;
+            stroke: #94a3b8;
+        }
+        .svg-node.hi-indigo .svg-node-circle { fill: #4f46e5; stroke: #818cf8; stroke-width: 3.2; }
+        .svg-node.hi-emerald .svg-node-circle { fill: #10b981; stroke: #6ee7b7; stroke-width: 3.2; }
+        .svg-node.hi-amber .svg-node-circle { fill: #f59e0b; stroke: #fcd34d; stroke-width: 3.2; }
+        .svg-node.hi-rose .svg-node-circle { fill: #f43f5e; stroke: #fda4af; stroke-width: 3.2; }
+        .svg-node.dim { opacity: 0.22; }
+
+        .svg-node-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            fill: #0f172a;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+        html.dark .svg-node-label { fill: #f8fafc; }
+        .svg-node.hi-indigo .svg-node-label,
+        .svg-node.hi-emerald .svg-node-label,
+        .svg-node.hi-amber .svg-node-label,
+        .svg-node.hi-rose .svg-node-label { fill: #ffffff; }
+
+        .svg-sub-label {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 800;
+            fill: #4f46e5;
+            text-anchor: middle;
+        }
+        html.dark .svg-sub-label { fill: #a5b4fc; }
+
+        @keyframes stepEnter {
+            0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        .step-enter { animation: stepEnter 0.28s var(--ease-spring) forwards; }
+
+        .math-box {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+        .math-box .katex-display { margin: 0.25rem 0; }
+        .math-box .katex { font-size: 1.06em; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col relative text-slate-800 dark:text-slate-100 selection:bg-indigo-600 selection:text-white">
+
+    <!-- Shared Global Navigation -->
+    <div id="navigation-container" class="z-50 sticky top-0"></div>
+
+    <!-- LOADING / ERROR STATE -->
+    <div id="learn-status-box" class="w-full max-w-2xl mx-auto px-4 pt-16 pb-20 text-center relative z-10">
+        <div class="real-glass rounded-[2rem] p-8">
+            <div id="status-spinner" class="w-10 h-10 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin mx-auto mb-3"></div>
+            <p id="status-title" class="text-sm font-black text-slate-900 dark:text-white">Loading interactive module...</p>
+            <p id="status-sub" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+    </div>
+
+    <!-- MAIN STUDIO (SHOWN ONCE JSON LOADS) -->
+    <main id="learn-main" class="hidden w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-20 flex-grow relative z-10">
+
+        <!-- 1. COURSE HEADER + MODULE PROGRESS -->
+        <header class="mb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full real-glass text-[10px] sm:text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300 mb-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="course-badge-label">KTU LEARN</span>
+                    <span class="text-slate-300 dark:text-slate-600">•</span>
+                    <span id="course-code-pill" class="font-mono-code">GAMAT401</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                    <span id="module-prefix">Module 1:</span>
+                    <span id="module-title" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400">Graph Theory</span>
+                </h1>
+                <p id="module-subtitle" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1"></p>
+            </div>
+
+            <!-- Progress Pill -->
+            <div class="real-glass rounded-2xl px-4 py-2.5 flex items-center gap-3.5 shrink-0">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Module Mastery</p>
+                    <p id="mastery-text" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">0 / 12 Completed</p>
+                </div>
+                <div class="w-24 sm:w-28 h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                    <div id="mastery-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-500" style="width:0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. STICKY OPENBLAST LIQUID GLASS LESSON SWITCHER -->
+        <div class="sticky top-[64px] sm:top-[74px] z-30 mb-5">
+            <div id="lesson-switcher-bar" class="glass-pill rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar"></div>
+        </div>
+
+        <!-- 3. INTERACTIVE SPLIT WORKSPACE -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT: LIVE INTERACTIVE GRAPH CANVAS (5 COLS) -->
+            <div class="lg:col-span-5 real-glass rounded-[1.75rem] p-4 sm:p-5 lg:sticky lg:top-[136px]">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0">
+                            <i class="fas fa-diagram-project"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Live Visual Stage</p>
+                            <h2 id="visual-caption" class="text-xs font-black text-slate-900 dark:text-white truncate">Visual Diagram</h2>
+                        </div>
+                    </div>
+                    <span id="visual-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono-code font-black shrink-0">
+                        Step 1
+                    </span>
+                </div>
+
+                <div class="graph-stage rounded-2xl w-full aspect-[4/3] flex items-center justify-center overflow-hidden relative">
+                    <svg id="graph-svg" viewBox="0 0 400 300" class="w-full h-full select-none" role="img" aria-label="Interactive graph diagram"></svg>
+                </div>
+
+                <div id="visual-note" class="mt-3 px-3.5 py-2.5 rounded-xl inner-glass text-[11px] font-semibold text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2">
+                    <i class="fas fa-sparkles text-indigo-500 mt-0.5 shrink-0"></i>
+                    <span id="visual-note-text">Diagram updates automatically at every step.</span>
+                </div>
+            </div>
+
+            <!-- RIGHT: STEP-BY-STEP SOLVER (7 COLS) -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="real-glass rounded-[1.75rem] p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="lesson-tag" class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 text-[10px] font-black uppercase tracking-wider">Theorem</span>
+                            <span id="lesson-exam-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black inline-flex items-center gap-1"></span>
+                        </div>
+                        <span id="step-counter" class="text-xs font-mono-code font-black text-slate-500 dark:text-slate-400">Step 1 / 4</span>
+                    </div>
+
+                    <h2 id="lesson-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug"></h2>
+                    <p id="lesson-problem" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+
+                    <!-- Segmented Step Progress Bar -->
+                    <div id="step-dots" class="flex items-center gap-1.5 mt-4 mb-5"></div>
+
+                    <!-- ACTIVE STEP CARD -->
+                    <div id="active-step-card" class="inner-glass rounded-2xl p-4 sm:p-5 space-y-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span id="step-label" class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Step 1</span>
+                                <h3 id="step-heading" class="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5"></h3>
+                            </div>
+                            <button type="button" id="toggle-why-btn"
+                                    class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white text-[11px] font-extrabold flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                                <i class="fas fa-lightbulb text-[10px]"></i>
+                                <span>Why?</span>
+                            </button>
+                        </div>
+
+                        <div id="step-math" class="math-box px-3.5 py-3 rounded-xl bg-slate-900/[0.04] dark:bg-slate-950/60 border border-slate-200/70 dark:border-white/10 text-slate-900 dark:text-white text-center"></div>
+
+                        <p id="step-explain" class="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+                        <div id="why-drawer" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 text-xs font-semibold text-amber-900 dark:text-amber-200 leading-relaxed">
+                            <span class="font-black uppercase text-[10px] tracking-wider block text-amber-600 dark:text-amber-400 mb-0.5">Rule / Intuition</span>
+                            <span id="why-text"></span>
+                        </div>
+                    </div>
+
+                    <!-- STEPPER CONTROLS -->
+                    <div class="mt-5 flex items-center justify-between gap-2.5">
+                        <button type="button" id="prev-step-btn"
+                                class="px-4 py-2.5 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-2 transition active:scale-95 disabled:opacity-40">
+                            <i class="fas fa-arrow-left text-[11px]"></i>
+                            <span>Prev</span>
+                        </button>
+
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="autoplay-btn" title="Auto-play steps"
+                                    class="px-3.5 py-2.5 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+                                <i id="autoplay-icon" class="fas fa-play text-[10px] text-indigo-600 dark:text-indigo-400"></i>
+                                <span id="autoplay-label" class="hidden sm:inline">Play</span>
+                            </button>
+                            <button type="button" id="all-steps-btn" title="Toggle all steps list"
+                                    class="px-3.5 py-2.5 rounded-xl inner-glass hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+                                <i class="fas fa-list-ol text-[11px]"></i>
+                                <span class="hidden sm:inline">All Steps</span>
+                            </button>
+                        </div>
+
+                        <button type="button" id="next-step-btn"
+                                class="cta-btn px-5 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-2">
+                            <span id="next-step-label">Next Step</span>
+                            <i id="next-step-icon" class="fas fa-arrow-right text-[11px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- FULL PROOF TRAIL -->
+                    <div id="all-steps-drawer" class="hidden mt-5 pt-4 border-t border-slate-200/70 dark:border-white/10 space-y-2">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Full Step Trail (Tap any step to jump)</p>
+                        <div id="all-steps-list" class="space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- QUICK EXAM CHECK -->
+                <div id="quiz-card" class="real-glass rounded-[1.75rem] p-5">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                            <i class="fas fa-circle-check"></i> Quick Exam Check
+                        </span>
+                        <span id="quiz-status-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">Mastered ✓</span>
+                    </div>
+                    <p id="quiz-question" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug"></p>
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div>
+                    <p id="quiz-feedback" class="hidden text-xs font-bold mt-3 px-3 py-2 rounded-xl"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DYNAMIC FORMULA CHEATSHEET -->
+        <section id="cheatsheet-section" class="hidden mt-8 real-glass rounded-[1.75rem] p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Exam Quick Reference</span>
+                    <h2 id="cheatsheet-heading" class="text-base sm:text-lg font-black text-slate-900 dark:text-white">Key Formulas</h2>
+                </div>
+                <span id="cheatsheet-code" class="text-[11px] font-mono-code font-bold text-slate-400"></span>
+            </div>
+            <div id="cheatsheet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto border-t border-slate-200/60 dark:border-white/10 bg-white/55 dark:bg-slate-950/60 backdrop-blur-md py-6 text-center relative z-10">
+        <div class="flex flex-wrap items-center justify-center gap-3.5 text-xs font-semibold text-slate-400 px-4">
+            <span>Kerala Timetable Learn</span>
+            <span>·</span>
+            <a href="/notes.html" class="hover:text-indigo-500 transition">Notes</a>
+            <span>·</span>
+            <a href="/pyq.html" class="hover:text-indigo-500 transition">PYQs</a>
+            <span>·</span>
+            <a href="/calendar.html" class="hover:text-indigo-500 transition">Calendar</a>
+        </div>
+    </footer>
+
+    <!-- Shared Global Components -->
+    <script src="/components.js?v=26" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script>
+        if (typeof loadNavigation === 'function') {
+            loadNavigation('notes', '/', false);
+        }
+
+        // =====================================================================
+        // STATE & UTILITIES
+        // =====================================================================
+        const params = new URLSearchParams(window.location.search);
+        const MODULE_ID = (params.get('m') || 'gamat401-m1').replace(/[^a-zA-Z0-9_-]/g, '');
+
+        let MODULE_DATA = null;
+        let LESSONS = [];
+        let currentLessonIdx = 0;
+        let currentStepIdx = 0;
+        let autoPlayTimer = null;
+        let completedLessons = new Set();
+
+        const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
+        const haptic = (type = 'tap') => {
+            if (typeof window.KTUFlow?.haptic === 'function') window.KTUFlow.haptic(type);
+            else try { navigator.vibrate?.(8); } catch (_) {}
+        };
+
+        function getProgressKey() {
+            const s = window.KTUFlow?.getAccountSession?.();
+            const idPart = s && (s.uid || s.username) ? String(s.uid || s.username).toLowerCase() : 'guest';
+            return `kt_learn_${MODULE_ID}_${idPart}`;
+        }
+
+        function loadCompleted() {
+            try { return new Set(JSON.parse(localStorage.getItem(getProgressKey()) || '[]')); }
+            catch (_) { return new Set(); }
+        }
+
+        function saveCompleted(setObj) {
+            try { localStorage.setItem(getProgressKey(), JSON.stringify([...setObj])); } catch (_) {}
+        }
+
+        // =====================================================================
+        // INTERACTIVE SVG GRAPH RENDERER (LINES, CURVES & SELF-LOOPS)
+        // =====================================================================
+        function renderGraphSVG(graph, step) {
+            const svg = document.getElementById('graph-svg');
+            if (!graph || !Array.isArray(graph.nodes)) {
+                svg.innerHTML = '';
+                return;
+            }
+            const nodeMap = Object.fromEntries(graph.nodes.map(n => [n.id, n]));
+            const hiEdges = step.hiEdges || {};
+            const hiNodes = step.hiNodes || {};
+            const subLabels = step.subLabels || {};
+
+            let html = '';
+
+            // 1. Edges (straight, curved parallel, or self-loops when u === v)
+            (graph.edges || []).forEach(edge => {
+                const a = nodeMap[edge.u];
+                const b = nodeMap[edge.v];
+                if (!a || !b) return;
+                const cls = `svg-edge ${hiEdges[edge.id] || ''}`;
+
+                if (edge.u === edge.v) {
+                    const dir = edge.loopDir || 'top';
+                    let d = '';
+                    if (dir === 'left') {
+                        d = `M ${a.x - 10} ${a.y - 10} C ${a.x - 52} ${a.y - 34}, ${a.x - 52} ${a.y + 34}, ${a.x - 10} ${a.y + 10}`;
+                    } else if (dir === 'right') {
+                        d = `M ${a.x + 10} ${a.y - 10} C ${a.x + 52} ${a.y - 34}, ${a.x + 52} ${a.y + 34}, ${a.x + 10} ${a.y + 10}`;
+                    } else {
+                        d = `M ${a.x - 10} ${a.y - 10} C ${a.x - 32} ${a.y - 54}, ${a.x + 32} ${a.y - 54}, ${a.x + 10} ${a.y - 10}`;
+                    }
+                    html += `<path d="${d}" class="${cls}" />`;
+                } else if (edge.curve) {
+                    const mx = (a.x + b.x) / 2;
+                    const my = (a.y + b.y) / 2;
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const cx = mx - (dy / len) * edge.curve;
+                    const cy = my + (dx / len) * edge.curve;
+                    html += `<path d="M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}" class="${cls}" />`;
+                } else {
+                    html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="${cls}" />`;
+                }
+            });
+
+            // 2. Nodes + Labels
+            graph.nodes.forEach(node => {
+                const nCls = `svg-node ${hiNodes[node.id] || ''}`;
+                const sub = subLabels[node.id] || '';
+                const r = node.label.length >= 3 ? 17 : 15;
+                html += `
+                    <g class="${nCls}">
+                        <circle cx="${node.x}" cy="${node.y}" r="${r}" class="svg-node-circle" />
+                        <text x="${node.x}" y="${node.y}" class="svg-node-label">${node.label}</text>
+                        ${sub ? `<text x="${node.x}" y="${node.y + r + 13}" class="svg-sub-label">${sub}</text>` : ''}
+                    </g>`;
+            });
+
+            svg.innerHTML = html;
+        }
+
+        function renderMathBox(tex) {
+            const el = document.getElementById('step-math');
+            if (window.katex && typeof window.katex.render === 'function') {
+                window.katex.render(tex, el, { displayMode: true, throwOnError: false });
+            } else {
+                el.innerHTML = `<code class="font-mono-code text-xs sm:text-sm font-bold">${tex}</code>`;
+            }
+        }
+
+        // =====================================================================
+        // UI RENDERERS
+        // =====================================================================
+        function updateMasteryUI() {
+            const done = completedLessons.size;
+            const total = LESSONS.length;
+            document.getElementById('mastery-text').textContent = `${done} / ${total} Completed`;
+            document.getElementById('mastery-bar').style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+        }
+
+        function renderSwitcher() {
+            const bar = document.getElementById('lesson-switcher-bar');
+            bar.innerHTML = LESSONS.map((lesson, i) => {
+                const active = i === currentLessonIdx;
+                const done = completedLessons.has(lesson.id);
+                return `
+                    <button type="button" data-lesson-idx="${i}" data-active="${active}"
+                            class="topic-pill px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-transparent text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10 inline-flex items-center gap-1.5 shrink-0">
+                        ${done ? '<i class="fas fa-check-circle text-emerald-400 text-[11px]"></i>' : ''}
+                        <span>${lesson.shortTitle}</span>
+                    </button>`;
+            }).join('');
+
+            bar.querySelectorAll('[data-lesson-idx]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    haptic('soft');
+                    stopAutoPlay();
+                    currentLessonIdx = Number(btn.dataset.lessonIdx);
+                    currentStepIdx = 0;
+                    renderLesson();
+                });
+            });
+
+            const activePill = bar.querySelector('[data-active="true"]');
+            activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+
+        function renderStep() {
+            const lesson = LESSONS[currentLessonIdx];
+            const step = lesson.steps[currentStepIdx];
+            const total = lesson.steps.length;
+
+            document.getElementById('step-counter').textContent = `Step ${currentStepIdx + 1} / ${total}`;
+            document.getElementById('visual-badge').textContent = `Step ${currentStepIdx + 1}/${total}`;
+            document.getElementById('visual-caption').textContent = step.caption || lesson.title;
+            document.getElementById('visual-note-text').textContent = step.note || '';
+
+            const dotsEl = document.getElementById('step-dots');
+            dotsEl.innerHTML = lesson.steps.map((_, idx) => {
+                const stateCls = idx < currentStepIdx
+                    ? 'bg-emerald-500'
+                    : (idx === currentStepIdx ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-slate-200 dark:bg-white/10');
+                return `<button type="button" data-jump="${idx}" aria-label="Go to step ${idx + 1}" class="h-1.5 flex-1 rounded-full transition-all ${stateCls}"></button>`;
+            }).join('');
+
+            dotsEl.querySelectorAll('[data-jump]').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    haptic('soft');
+                    stopAutoPlay();
+                    currentStepIdx = Number(dot.dataset.jump);
+                    renderStep();
+                });
+            });
+
+            const card = document.getElementById('active-step-card');
+            card.classList.remove('step-enter');
+            void card.offsetWidth;
+            card.classList.add('step-enter');
+
+            document.getElementById('step-label').textContent = `Step ${currentStepIdx + 1} of ${total}`;
+            document.getElementById('step-heading').textContent = step.heading;
+            document.getElementById('step-explain').textContent = step.explain;
+            document.getElementById('why-text').textContent = step.why;
+            document.getElementById('why-drawer').classList.add('hidden');
+
+            renderMathBox(step.math);
+            renderGraphSVG(step.graph || lesson.graph, step);
+
+            document.getElementById('prev-step-btn').disabled = currentStepIdx === 0;
+            const isLast = currentStepIdx === total - 1;
+            document.getElementById('next-step-label').textContent = isLast
+                ? (currentLessonIdx < LESSONS.length - 1 ? 'Next Lesson' : 'Finish Module')
+                : 'Next Step';
+            document.getElementById('next-step-icon').className = isLast
+                ? 'fas fa-forward-step text-[11px]'
+                : 'fas fa-arrow-right text-[11px]';
+
+            const trailList = document.getElementById('all-steps-list');
+            trailList.innerHTML = lesson.steps.map((st, idx) => `
+                <button type="button" data-trail-jump="${idx}"
+                        class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2.5 transition ${idx === currentStepIdx ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30' : 'inner-glass text-slate-600 dark:text-slate-300 hover:border-indigo-400/50'}">
+                    <span class="w-5 h-5 rounded-full text-[10px] font-mono-code font-black flex items-center justify-center shrink-0 ${idx === currentStepIdx ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-white/10'}">${idx + 1}</span>
+                    <span class="truncate">${st.heading}</span>
+                </button>`).join('');
+
+            trailList.querySelectorAll('[data-trail-jump]').forEach(b => {
+                b.addEventListener('click', () => {
+                    haptic('soft');
+                    stopAutoPlay();
+                    currentStepIdx = Number(b.dataset.trailJump);
+                    renderStep();
+                });
+            });
+        }
+
+        function renderQuiz(lesson) {
+            const q = lesson.quiz;
+            document.getElementById('quiz-question').textContent = q.q;
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+            document.getElementById('quiz-status-badge').classList.toggle('hidden', !completedLessons.has(lesson.id));
+
+            const optsEl = document.getElementById('quiz-options');
+            optsEl.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" data-opt="${idx}"
+                        class="text-left px-3.5 py-2.5 rounded-xl inner-glass hover:border-indigo-500/60 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-[0.98]">
+                    ${opt}
+                </button>`).join('');
+
+            optsEl.querySelectorAll('[data-opt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const picked = Number(btn.dataset.opt);
+                    const correct = picked === q.answer;
+                    fb.classList.remove('hidden');
+
+                    if (correct) {
+                        haptic('success');
+                        btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-800', 'dark:text-emerald-200');
+                        fb.className = 'text-xs font-bold mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+                        fb.textContent = `✓ Spot on! ${q.explanation}`;
+                        if (!completedLessons.has(lesson.id)) {
+                            completedLessons.add(lesson.id);
+                            saveCompleted(completedLessons);
+                            updateMasteryUI();
+                            renderSwitcher();
+                            document.getElementById('quiz-status-badge').classList.remove('hidden');
+                            notify('success', `Lesson mastered! (${completedLessons.size}/${LESSONS.length})`);
+                        }
+                    } else {
+                        haptic('error');
+                        btn.classList.add('bg-rose-500/15', 'border-rose-500');
+                        fb.className = 'text-xs font-bold mt-3 px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+                        fb.textContent = 'Not quite — try another option or review the steps above!';
+                    }
+                });
+            });
+        }
+
+        function renderCheatsheet(items = []) {
+            const sec = document.getElementById('cheatsheet-section');
+            if (!items.length) return;
+            const colors = [
+                'text-indigo-600 dark:text-indigo-400',
+                'text-emerald-600 dark:text-emerald-400',
+                'text-amber-600 dark:text-amber-400',
+                'text-purple-600 dark:text-purple-400'
+            ];
+            document.getElementById('cheatsheet-heading').textContent = `${MODULE_DATA.courseCode} ${MODULE_DATA.modulePrefix.replace(':', '')} — Key Formulas`;
+            document.getElementById('cheatsheet-code').textContent = MODULE_DATA.moduleTitle;
+            document.getElementById('cheatsheet-grid').innerHTML = items.map((c, i) => `
+                <div class="inner-glass rounded-2xl p-3.5">
+                    <p class="text-[10px] font-black uppercase ${colors[i % colors.length]}">${c.title}</p>
+                    <p class="font-mono-code font-bold text-slate-900 dark:text-white mt-1">${c.formula}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${c.note}</p>
+                </div>`).join('');
+            sec.classList.remove('hidden');
+        }
+
+        function renderLesson() {
+            const lesson = LESSONS[currentLessonIdx];
+            document.getElementById('lesson-tag').textContent = lesson.tag;
+            document.getElementById('lesson-exam-badge').innerHTML = `<i class="fas fa-fire text-[9px]"></i> ${lesson.examBadge}`;
+            document.getElementById('lesson-title').textContent = lesson.title;
+            document.getElementById('lesson-problem').textContent = lesson.problem;
+            document.getElementById('all-steps-drawer').classList.add('hidden');
+
+            renderSwitcher();
+            renderStep();
+            renderQuiz(lesson);
+            updateMasteryUI();
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                document.getElementById('autoplay-icon').className = 'fas fa-play text-[10px] text-indigo-600 dark:text-indigo-400';
+                document.getElementById('autoplay-label').textContent = 'Play';
+            }
+        }
+
+        // =====================================================================
+        // CONTROLS & KEYBOARD
+        // =====================================================================
+        document.getElementById('prev-step-btn').addEventListener('click', () => {
+            haptic('soft'); stopAutoPlay();
+            if (currentStepIdx > 0) { currentStepIdx--; renderStep(); }
+        });
+
+        document.getElementById('next-step-btn').addEventListener('click', () => {
+            haptic('tap'); stopAutoPlay();
+            const lesson = LESSONS[currentLessonIdx];
+            if (currentStepIdx < lesson.steps.length - 1) {
+                currentStepIdx++;
+                renderStep();
+            } else if (currentLessonIdx < LESSONS.length - 1) {
+                currentLessonIdx++;
+                currentStepIdx = 0;
+                renderLesson();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                haptic('success');
+                notify('success', `You finished all ${LESSONS.length} lessons!`);
+            }
+        });
+
+        document.getElementById('autoplay-btn').addEventListener('click', () => {
+            haptic('select');
+            if (autoPlayTimer) { stopAutoPlay(); return; }
+            if (currentStepIdx === LESSONS[currentLessonIdx].steps.length - 1) {
+                currentStepIdx = 0;
+                renderStep();
+            }
+            document.getElementById('autoplay-icon').className = 'fas fa-pause text-[10px] text-rose-500';
+            document.getElementById('autoplay-label').textContent = 'Pause';
+            autoPlayTimer = setInterval(() => {
+                if (currentStepIdx < LESSONS[currentLessonIdx].steps.length - 1) {
+                    currentStepIdx++;
+                    renderStep();
+                } else {
+                    stopAutoPlay();
+                }
+            }, 2800);
+        });
+
+        document.getElementById('toggle-why-btn').addEventListener('click', () => {
+            haptic('soft');
+            document.getElementById('why-drawer').classList.toggle('hidden');
+        });
+
+        document.getElementById('all-steps-btn').addEventListener('click', () => {
+            haptic('soft');
+            document.getElementById('all-steps-drawer').classList.toggle('hidden');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') document.getElementById('next-step-btn').click();
+            if (e.key === 'ArrowLeft') document.getElementById('prev-step-btn').click();
+        });
+
+        // =====================================================================
+        // LOAD MODULE JSON
+        // =====================================================================
+        async function bootModule() {
+            try {
+                const res = await fetch(`./data/${MODULE_ID}.json`, { cache: 'no-cache' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                MODULE_DATA = await res.json();
+                LESSONS = MODULE_DATA.lessons || [];
+                completedLessons = loadCompleted();
+
+                document.title = `${MODULE_DATA.courseCode} ${MODULE_DATA.modulePrefix} ${MODULE_DATA.moduleTitle} | Kerala Timetable Learn`;
+                document.getElementById('course-badge-label').textContent = MODULE_DATA.badge || 'KTU LEARN';
+                document.getElementById('course-code-pill').textContent = MODULE_DATA.courseCode || '';
+                document.getElementById('module-prefix').textContent = MODULE_DATA.modulePrefix || '';
+                document.getElementById('module-title').textContent = MODULE_DATA.moduleTitle || '';
+                document.getElementById('module-subtitle').textContent = MODULE_DATA.subtitle || '';
+
+                document.getElementById('learn-status-box').classList.add('hidden');
+                document.getElementById('learn-main').classList.remove('hidden');
+
+                renderCheatsheet(MODULE_DATA.cheatsheet || []);
+                renderLesson();
+
+                requestAnimationFrame(() => {
+                    if (window.KTULiquidGlass?.attachLiquidPill) {
+                        window.KTULiquidGlass.attachLiquidPill(document.getElementById('lesson-switcher-bar'), 18, 18);
+                    }
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('status-spinner').classList.add('hidden');
+                document.getElementById('status-title').textContent = `Could not load data/${MODULE_ID}.json`;
+                document.getElementById('status-sub').textContent = 'Make sure data/gamat401-m1.json is uploaded in the data/ folder (and open via HTTPS / localhost, not file://).';
+            }
+        }
+
+        window.addEventListener('load', bootModule);
+    </script>
+</body>
+</html>
