@@ -21,7 +21,7 @@ export function getCurrentMonthKey(date = getISTShiftedDate()) {
 }
 
 export function getCurrentWeekKey(date = getISTShiftedDate()) {
-    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getMonth(), date.getDate()));
     const dayNum = d.getUTCDay() || 7;
     d.setUTCDate(d.getUTCDate() + 4 - dayNum);
     const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
@@ -43,7 +43,7 @@ export const XP_REWARDS = {
 };
 
 // =========================================================================
-// CROSS-SUBDOMAIN COOKIE HELPERS (Prevents double XP across subdomains)
+// CROSS-SUBDOMAIN COOKIE HELPERS (Prevents double XP & shares streak)
 // =========================================================================
 function getCookie(name) {
     const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"));
@@ -55,6 +55,67 @@ function setCrossDomainCookie(name, value, maxAgeSeconds = 172800) {
     const domainPart = isKT ? "; domain=.keralatimetable.in" : "";
     const securePart = location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${name}=${encodeURIComponent(value)}; path=/${domainPart}; max-age=${maxAgeSeconds}; SameSite=Lax${securePart}`;
+}
+
+export function getCachedStreak(username = "") {
+    const session = window.KTUFlow?.getAccountSession?.() || null;
+    const handle = String(username || session?.username || "").trim().replace(/^@/, "").toLowerCase();
+    if (!handle) return 0;
+    let localVal = 0;
+    try { localVal = Number(localStorage.getItem(`kt_xp_streak_${handle}`)) || 0; } catch (_) {}
+    const cookieVal = Number(getCookie(`kt_xp_streak_${handle}`)) || 0;
+    const best = Math.max(cookieVal, localVal);
+    return best > 0 ? best : 0;
+}
+
+export function setCachedStreak(username, count) {
+    const handle = String(username || "").trim().replace(/^@/, "").toLowerCase();
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    if (!handle || !n) return;
+    setCrossDomainCookie(`kt_xp_streak_${handle}`, String(n), 259200);
+    try { localStorage.setItem(`kt_xp_streak_${handle}`, String(n)); } catch (_) {}
+    window.KTUStreak = n;
+    window.dispatchEvent(new CustomEvent("ktu:streak-updated", { detail: { username: handle, streak: n } }));
+}
+
+export function computeStreakFromHistory(items = []) {
+    const dateSet = new Set();
+    for (const it of items) {
+        const match = String(it?.detail || "").match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+        if (match) {
+            dateSet.add(match[1]);
+        } else if (it?.createdAt) {
+            const d = new Date(Number(it.createdAt) + IST_OFFSET_MS);
+            dateSet.add(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`);
+        }
+    }
+
+    const sorted = [...dateSet].sort();
+    if (!sorted.length) return { count: 0, best: 0, freezeUsedMonth: "" };
+
+    const dayDiff = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+    let run = 1, best = 1, freezeUsedMonth = "";
+
+    for (let i = 1; i < sorted.length; i++) {
+        const diff = dayDiff(sorted[i - 1], sorted[i]);
+        const currMonth = sorted[i].slice(0, 7);
+        if (diff === 1) {
+            run += 1;
+        } else if (diff === 2 && freezeUsedMonth !== currMonth) {
+            run += 1;
+            freezeUsedMonth = currMonth;
+        } else {
+            run = 1;
+        }
+        if (run > best) best = run;
+    }
+
+    const today = getTodayISTKey(0);
+    const gapToToday = dayDiff(sorted[sorted.length - 1], today);
+    const curMonth = getCurrentMonthKey();
+    const count = (gapToToday <= 1 || (gapToToday === 2 && freezeUsedMonth !== curMonth)) ? run : 0;
+
+    return { count, best, freezeUsedMonth };
 }
 
 function triggerHaptic(type = "success") {
@@ -387,7 +448,7 @@ export async function awardXP(db, auth, profile, points, options = {}) {
             updatedAt: serverTimestamp()
         };
 
-        const streakCount = Number(profile?.streak?.count || profile?.streak) || 0;
+        const streakCount = Number(profile?.streak?.count || profile?.streak) || getCachedStreak(username) || 0;
 
         const paths = [
             `leaderboards/lifetime/${username}`,
@@ -408,7 +469,6 @@ export async function awardXP(db, auth, profile, points, options = {}) {
             }
         }
 
-        // Append chronological entry to public read-only xpHistory/{username}
         const histKey = push(ref(db, `xpHistory/${username}`)).key;
         updates[`xpHistory/${username}/${histKey}`] = {
             xp,
@@ -472,12 +532,18 @@ export async function runAutoDailyCheckIn(db = null, auth = null, profile = null
 
     if (!uid || !username) return { ok: false, guest: true };
 
+    const cachedStreak = getCachedStreak(username);
+    if (cachedStreak > 0) {
+        window.KTUStreak = cachedStreak;
+        window.dispatchEvent(new CustomEvent("ktu:streak-updated", { detail: { username, streak: cachedStreak } }));
+    }
+
     const todayKey = getTodayISTKey();
     const cookieName = `kt_xp_checkin_${username}`;
     const localDoneKey = `kt_xp_done_${username}_checkin_${todayKey}`;
 
     if (dailyCheckInInFlight || getCookie(cookieName) === todayKey || localStorage.getItem(localDoneKey) === "1") {
-        return { ok: true, skipped: true };
+        return { ok: true, skipped: true, streak: cachedStreak };
     }
 
     dailyCheckInInFlight = true;
@@ -493,12 +559,20 @@ export async function runAutoDailyCheckIn(db = null, auth = null, profile = null
             setCrossDomainCookie(cookieName, todayKey, 172800);
             try { localStorage.setItem(localDoneKey, "1"); } catch (_) {}
 
+            const streak = Number(data.streak) || cachedStreak || 1;
+            setCachedStreak(username, streak);
+
             if (data.ok) {
                 const awarded = Number(data.xp) || XP_REWARDS.DAILY_CHECKIN;
-                showXPNotification(awarded, "Daily Visit Bonus", `@${username} · Tap to see your live rank`);
-                return { ok: true, skipped: false, awarded };
+                const freezeNote = data.freezeTriggered ? " · Freeze used" : "";
+                showXPNotification(
+                    awarded,
+                    `Daily Visit Bonus · ${streak}-Day Streak`,
+                    `@${username}${freezeNote} · Tap to view rank`
+                );
+                return { ok: true, skipped: false, awarded, streak };
             }
-            return { ok: true, skipped: true };
+            return { ok: true, skipped: true, streak };
         }
 
         return { ok: false, error: data.detail || "Daily check-in request failed" };
