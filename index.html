@@ -167,6 +167,9 @@
         @media (min-width: 768px) {
             .hero-slide { inset: 2rem; }
         }
+        @media (min-width: 1024px) {
+            .hero-slide { inset: 2rem 4.25rem; }
+        }
 
         /* Staggered Blur-to-Crisp Inner Elements */
         .hero-slide .slide-stagger {
@@ -434,7 +437,7 @@
             <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
                 <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
                     <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-50/90 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
-                        <i class="fas fa-sparkles text-purple-500"></i> <span id="slide-acc-badge">Student Accounts &amp; Events</span>
+                        <i class="fas fa-star text-purple-500"></i> <span id="slide-acc-badge">Student Accounts &amp; Events</span>
                     </div>
 
                     <h2 id="slide-acc-title" class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
@@ -584,7 +587,7 @@
             </div>
 
             <!-- Carousel Pill Indicators with Live Progress Fill -->
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 flex items-center gap-2 z-30 bg-white/50 dark:bg-slate-900/55 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 lg:left-[4.25rem] flex items-center gap-2 z-30 bg-white/50 dark:bg-slate-900/55 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
                 <button aria-label="Slide 1" class="carousel-dot is-active w-8 h-1.5 rounded-full bg-slate-400/40 transition-all duration-300" data-index="0"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 2" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="1"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 3" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="2"><span class="carousel-dot-fill"></span></button>
@@ -592,13 +595,17 @@
                 <button aria-label="Slide 5" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="4"><span class="carousel-dot-fill"></span></button>
             </div>
 
-            <!-- Carousel Arrows (120fps Liquid Glass from components.js) -->
-            <button id="btn-prev" aria-label="Previous slide" class="ot-press glass-pill hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full items-center justify-center text-slate-700 dark:text-slate-200 hover:text-indigo-600 z-30">
-                <i class="fas fa-chevron-left text-xs relative z-10"></i>
-            </button>
-            <button id="btn-next" aria-label="Next slide" class="ot-press glass-pill hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full items-center justify-center text-slate-700 dark:text-slate-200 hover:text-indigo-600 z-30">
-                <i class="fas fa-chevron-right text-xs relative z-10"></i>
-            </button>
+            <!-- Carousel Arrows (Wrapped so .glass-pill never overrides absolute positioning) -->
+            <div class="hidden lg:block absolute left-4 top-1/2 -translate-y-1/2 z-30">
+                <button id="btn-prev" aria-label="Previous slide" class="ot-press glass-pill w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-indigo-600">
+                    <i class="fas fa-chevron-left text-xs relative z-10"></i>
+                </button>
+            </div>
+            <div class="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 z-30">
+                <button id="btn-next" aria-label="Next slide" class="ot-press glass-pill w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-indigo-600">
+                    <i class="fas fa-chevron-right text-xs relative z-10"></i>
+                </button>
+            </div>
         </div>
 
         <!-- SMART SEARCH BAR (Liquid Glass Pill) -->
@@ -951,13 +958,16 @@
                     </div>
                 </a>
 
-                <a href="btech/s2/supply-2026.html" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
+                <a href="https://keralatimetable.in/calendar/ug-even-2026-27.html" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
                     <div class="w-12 h-12 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors border border-rose-200 dark:border-rose-500/30">
                         <i class="fas fa-calendar-alt text-xl"></i>
                     </div>
-                    <div>
-                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">S2 Supply Timetable</h4>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">Official APJAKTU schedules for May 2026 exams.</p>
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5 flex items-center gap-1.5 flex-wrap">
+                            <span>KTU Academic Calendar 2026–27</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[9px] font-black uppercase">New</span>
+                        </h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">Latest schedule for B.Tech, B.Des, B.Arch, BHMCT, BCA &amp; BBA.</p>
                     </div>
                 </a>
 
