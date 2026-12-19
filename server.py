@@ -4,8 +4,9 @@ server.py
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
 + native .ics calendar export + protected FCM push broadcast + cross-subdomain
-daily XP check-in + secure Telegram, Gemini, Groq, OpenRouter & queued Vision
-Audit relay (NVIDIA NIM -> Groq waterfall with per-account daily IST quota).
+daily XP check-in + live IST streak sync + secure Telegram, Gemini, Groq,
+OpenRouter & queued Vision Audit relay (NVIDIA NIM -> Groq waterfall with
+per-account daily IST quota).
 """
 
 from __future__ import annotations
@@ -304,7 +305,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="KTU Papers API",
-    version="2.2",
+    version="2.3",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -391,6 +392,103 @@ def _award_leaderboard_xp(path: str, delta: int, meta: dict) -> int:
 
     updated = fb_db.reference(path).transaction(_tx)
     return int(updated.get("xp", delta)) if isinstance(updated, dict) else delta
+
+
+def _extract_history_streak(handle: str, up_to_date: str | None = None) -> tuple[int, int, str, str]:
+    """Reconstructs (count, best, last_date, freeze_used_month) from xpHistory for existing users."""
+    try:
+        raw = fb_db.reference(f"xpHistory/{handle}").order_by_child("createdAt").limit_to_last(40).get()
+    except Exception:
+        raw = fb_db.reference(f"xpHistory/{handle}").get()
+
+    if not isinstance(raw, dict):
+        return 0, 0, "", ""
+
+    dates: set[str] = set()
+    for item in raw.values():
+        if not isinstance(item, dict):
+            continue
+        detail = str(item.get("detail") or "")
+        m = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", detail)
+        if m:
+            d_key = m.group(1)
+        elif item.get("createdAt"):
+            try:
+                ts_sec = float(item["createdAt"]) / 1000.0
+                d_key = datetime.fromtimestamp(ts_sec, tz=IST).strftime("%Y-%m-%d")
+            except Exception:
+                continue
+        else:
+            continue
+
+        if up_to_date is None or d_key <= up_to_date:
+            dates.add(d_key)
+
+    sorted_dates = sorted(dates)
+    if not sorted_dates:
+        return 0, 0, "", ""
+
+    run = 1
+    best = 1
+    freeze_used_month = ""
+
+    for i in range(1, len(sorted_dates)):
+        prev_d = datetime.strptime(sorted_dates[i - 1], "%Y-%m-%d").date()
+        curr_d = datetime.strptime(sorted_dates[i], "%Y-%m-%d").date()
+        diff = (curr_d - prev_d).days
+        curr_month = sorted_dates[i][:7]
+
+        if diff == 1:
+            run += 1
+        elif diff == 2 and freeze_used_month != curr_month:
+            run += 1
+            freeze_used_month = curr_month
+        else:
+            run = 1
+
+        if run > best:
+            best = run
+
+    return run, best, sorted_dates[-1], freeze_used_month
+
+
+def _compute_next_streak(uid: str, handle: str, profile: dict, today_key: str) -> tuple[dict, bool]:
+    """Calculates today's updated streak + monthly freeze state."""
+    today_date = datetime.strptime(today_key, "%Y-%m-%d").date()
+    yesterday_key = (today_date - timedelta(days=1)).strftime("%Y-%m-%d")
+    two_days_ago_key = (today_date - timedelta(days=2)).strftime("%Y-%m-%d")
+    cur_month = today_key[:7]
+
+    prev = profile.get("streak") if isinstance(profile.get("streak"), dict) else {}
+    last_date = str(prev.get("lastDate") or "")
+
+    if last_date:
+        count = int(prev.get("count") or 0)
+        best = int(prev.get("best") or count)
+        freeze_used_month = str(prev.get("freezeUsedMonth") or "")
+    else:
+        count, best, last_date, freeze_used_month = _extract_history_streak(handle, up_to_date=yesterday_key)
+
+    freeze_triggered = False
+    if last_date == today_key and count > 0:
+        pass
+    elif last_date == yesterday_key and count > 0:
+        count += 1
+    elif last_date == two_days_ago_key and count > 0 and freeze_used_month != cur_month:
+        count += 1
+        freeze_used_month = cur_month
+        freeze_triggered = True
+    else:
+        count = 1
+
+    best = max(best, count)
+    next_streak = {
+        "count": count,
+        "best": best,
+        "lastDate": today_key,
+        "freezeUsedMonth": freeze_used_month,
+    }
+    return next_streak, freeze_triggered
 
 
 def _sanitize_uid(raw_uid: str) -> str:
@@ -702,7 +800,7 @@ async def gemini_auth(request: Request):
 
 @app.post("/xp/daily-checkin")
 def xp_daily_checkin(request: Request, req: DailyCheckInReq):
-    """Cross-subdomain daily +5 XP check-in. Atomically locked to once per IST day across all pages."""
+    """Cross-subdomain daily +5 XP check-in + live streak sync across all pages."""
     _check_origin(request)
     if not FIREBASE_READY:
         raise HTTPException(500, "FIREBASE_CREDENTIALS not configured in Space Secrets")
@@ -725,13 +823,34 @@ def xp_daily_checkin(request: Request, req: DailyCheckInReq):
 
     stored_token = claim_ref.transaction(_claim_tx)
     if stored_token != claim_token:
-        return {"ok": False, "already_claimed": True, "date": today_key, "xp": 0}
+        prev_streak = fb_db.reference(f"users/{uid}/streak").get()
+        streak_count = int(prev_streak.get("count") or 0) if isinstance(prev_streak, dict) else 0
+        if streak_count <= 0:
+            run, best, last_d, freeze_m = _extract_history_streak(handle, up_to_date=today_key)
+            streak_count = max(1, run)
+            fb_db.reference(f"users/{uid}/streak").set({
+                "count": streak_count,
+                "best": max(streak_count, best),
+                "lastDate": last_d or today_key,
+                "freezeUsedMonth": freeze_m,
+            })
+        return {
+            "ok": False,
+            "already_claimed": True,
+            "date": today_key,
+            "xp": 0,
+            "streak": streak_count,
+        }
 
     profile = fb_db.reference(f"users/{uid}").get() or {}
+    next_streak, freeze_triggered = _compute_next_streak(uid, handle, profile, today_key)
+    fb_db.reference(f"users/{uid}/streak").set(next_streak)
+
     meta = {
         "name": profile.get("name") or handle,
         "sem": profile.get("sem") or "",
         "branch": profile.get("branch") or "",
+        "streak": next_streak["count"],
         "avatar": profile.get("avatar") or {
             "style": "notionists",
             "seed": handle,
@@ -758,6 +877,9 @@ def xp_daily_checkin(request: Request, req: DailyCheckInReq):
         "xp": DAILY_CHECKIN_XP,
         "date": today_key,
         "lifetime_xp": lifetime_xp,
+        "streak": next_streak["count"],
+        "best": next_streak["best"],
+        "freezeTriggered": freeze_triggered,
     }
 
 
