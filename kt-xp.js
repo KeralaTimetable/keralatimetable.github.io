@@ -1,23 +1,27 @@
-// kt-xp.js — Registered-Only XP Engine + XP Activity History + True OpenBlast Liquid Glass Toast + Cross-Subdomain Auto Daily Check-In
+// kt-xp.js — Registered-Only XP Engine + XP Activity History + Streak Sync + OpenBlast Liquid Glass Toast + Cross-Subdomain Auto Daily Check-In
 import { ref, update, push, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const DAILY_CHECKIN_API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api/xp/daily-checkin";
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
-function getISTDate() {
-    const istString = new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
-    return new Date(istString);
+function getISTShiftedDate(daysOffset = 0) {
+    return new Date(Date.now() + IST_OFFSET_MS + (daysOffset * 86400000));
 }
 
-export function getTodayISTKey() {
-    return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // "YYYY-MM-DD"
+export function getTodayISTKey(daysOffset = 0) {
+    const d = getISTShiftedDate(daysOffset);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`; // "YYYY-MM-DD"
 }
 
-export function getCurrentMonthKey(date = getISTDate()) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+export function getCurrentMonthKey(date = getISTShiftedDate()) {
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-export function getCurrentWeekKey(date = getISTDate()) {
-    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+export function getCurrentWeekKey(date = getISTShiftedDate()) {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
     const dayNum = d.getUTCDay() || 7;
     d.setUTCDate(d.getUTCDate() + 4 - dayNum);
     const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
@@ -30,8 +34,11 @@ export const XP_REWARDS = {
     PYQ_COMPLETE: 5,
     POLL_VOTE: 10,
     QUIZ_PARTICIPATE: 15,
-    QUIZ_HIGH_SCORE: 25,
+    REFERRAL_SIGNUP: 15,
     DOUBT_ANSWER: 15,
+    QUIZ_HIGH_SCORE: 25,
+    STREAK_7_DAY: 25,
+    STREAK_30_DAY: 50,
     NOTES_UPLOAD_APPROVED: 50
 };
 
@@ -96,7 +103,6 @@ function injectXPStyles() {
             100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
         }
 
-        /* Direct-element Liquid Glass (matches working #floating-merge-dock fix) */
         .kt-xp-toast,
         .kt-xp-toast.glass-pill {
             position: fixed !important;
@@ -133,7 +139,6 @@ function injectXPStyles() {
             animation: ktXpBottomIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Active OpenBlast Optical Refraction (Chromium) */
         .kt-xp-toast[data-liquid],
         .kt-xp-toast.glass-pill[data-liquid] {
             background-color: rgba(255, 255, 255, 0.36) !important;
@@ -142,7 +147,6 @@ function injectXPStyles() {
             backdrop-filter: var(--liquid-filter) blur(5px) saturate(1.85) brightness(1.04) !important;
         }
 
-        /* Dark Mode Surface & Specular Rim */
         html.dark .kt-xp-toast,
         html.dark .kt-xp-toast.glass-pill {
             background-color: rgba(15, 23, 42, 0.62) !important;
@@ -159,14 +163,12 @@ function injectXPStyles() {
             background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 48%) !important;
         }
 
-        /* Disable .glass-pill ::before so Chromium samples the real page backdrop directly */
         .kt-xp-toast::before,
         .kt-xp-toast.glass-pill::before,
         .kt-xp-toast.glass-pill[data-liquid]::before {
             display: none !important;
         }
 
-        /* Top 4-Layer Specular Rim Highlight */
         .kt-xp-toast::after,
         .kt-xp-toast.glass-pill::after,
         .kt-xp-toast.glass-pill[data-liquid]::after {
@@ -284,7 +286,6 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
     const toast = document.createElement("div");
     toast.className = "kt-xp-toast glass-pill";
 
-    // Auto-lift above bottom docks (e.g., leaderboard pinned rank bar, points dock, or return dock)
     const hasBottomDock =
         (document.getElementById("pinned-rank-dock") && !document.getElementById("pinned-rank-dock").classList.contains("hidden")) ||
         (document.getElementById("return-flow-dock") && !document.getElementById("return-flow-dock").classList.contains("hidden")) ||
@@ -304,7 +305,6 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
     toast.querySelector(".kt-xp-title").textContent = label;
     toast.querySelector(".kt-xp-sub").textContent = subtext;
 
-    // 10 celebratory burst sparks
     const colors = ["#6366f1", "#a855f7", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"];
     for (let i = 0; i < 10; i++) {
         const spark = document.createElement("span");
@@ -321,7 +321,6 @@ export function showXPNotification(points, label = "XP Claimed!", subtext = "Ran
 
     document.body.appendChild(toast);
 
-    // Attach OpenBlast Liquid Glass optical refraction on next frame (after layout settles)
     let detachLiquid = null;
     requestAnimationFrame(() => {
         if (typeof window.LiquidGlass?.attach === "function") {
@@ -388,6 +387,8 @@ export async function awardXP(db, auth, profile, points, options = {}) {
             updatedAt: serverTimestamp()
         };
 
+        const streakCount = Number(profile?.streak?.count || profile?.streak) || 0;
+
         const paths = [
             `leaderboards/lifetime/${username}`,
             `leaderboards/monthly/${monthKey}/${username}`,
@@ -402,6 +403,9 @@ export async function awardXP(db, auth, profile, points, options = {}) {
             updates[`${basePath}/branch`] = snapshotMeta.branch;
             updates[`${basePath}/avatar`] = snapshotMeta.avatar;
             updates[`${basePath}/updatedAt`] = snapshotMeta.updatedAt;
+            if (streakCount > 0) {
+                updates[`${basePath}/streak`] = streakCount;
+            }
         }
 
         // Append chronological entry to public read-only xpHistory/{username}
@@ -432,6 +436,30 @@ export async function awardXP(db, auth, profile, points, options = {}) {
 }
 
 // =========================================================================
+// OPTIONAL STREAK MILESTONE BONUS HELPER (7-Day & 30-Day)
+// =========================================================================
+export async function awardStreakMilestoneXP(db, auth, profile, streakCount) {
+    const count = Number(streakCount) || 0;
+    if (count === 7) {
+        return awardXP(db, auth, profile, XP_REWARDS.STREAK_7_DAY, {
+            actionKey: `streak_milestone_7_${getCurrentMonthKey()}`,
+            label: "7-Day Streak Bonus",
+            detail: "7 consecutive days active",
+            type: "bonus"
+        });
+    }
+    if (count === 30) {
+        return awardXP(db, auth, profile, XP_REWARDS.STREAK_30_DAY, {
+            actionKey: `streak_milestone_30_${getCurrentMonthKey()}`,
+            label: "30-Day Streak Bonus",
+            detail: "30 consecutive days active",
+            type: "bonus"
+        });
+    }
+    return { ok: true, skipped: true };
+}
+
+// =========================================================================
 // CROSS-SUBDOMAIN AUTO DAILY CHECK-IN (Once/day across all pages & devices)
 // Works on both keralatimetable.in and account.keralatimetable.in
 // =========================================================================
@@ -448,7 +476,6 @@ export async function runAutoDailyCheckIn(db = null, auth = null, profile = null
     const cookieName = `kt_xp_checkin_${username}`;
     const localDoneKey = `kt_xp_done_${username}_checkin_${todayKey}`;
 
-    // Fast-path skip if already claimed today on any subdomain
     if (dailyCheckInInFlight || getCookie(cookieName) === todayKey || localStorage.getItem(localDoneKey) === "1") {
         return { ok: true, skipped: true };
     }
