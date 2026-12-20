@@ -4,22 +4,22 @@ ktu_repo.py
 Search KTU question papers and fetch paper details (course code, exam session
 like "December 2025", PDF URL) directly from the source DSpace repository.
 
-Source of truth: the public DSpace digital library used by KTUSPOT-style sites
-(Jyothi Engineering College repository). We harvest it ONCE via OAI-PMH into a
-local SQLite index, then search instantly offline. Re-run harvest() periodically
-(e.g. daily cron) to pick up newly uploaded papers.
-
-This is the same idea behind the "search_cache" you saw on ktuspot.in:
-harvest -> index -> serve fast.
+Hardened for Cloudflare Worker + HTTPS proxy deployments:
+- SQLite WAL mode + busy_timeout for safe concurrent reads/writes
+- Incremental OAI-PMH harvesting (`from_date`) + URL-safe resumptionToken
+- True chronological sorting (Year DESC, Month DESC)
+- SSRF-safe handle-based PDF downloads + Worker proxy URL support
 """
 
 from __future__ import annotations
+import os
 import re
 import sqlite3
 import time
 import html
 from dataclasses import dataclass, asdict
 from typing import Optional
+from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 import requests
@@ -27,19 +27,26 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 # ----------------------------------------------------------------------------- config
-REPO_HOST   = "http://202.88.225.92"           # DSpace host (change if it moves)
-XMLUI       = f"{REPO_HOST}/xmlui"
-OAI_URL     = f"{REPO_HOST}/oai/request"
-DB_PATH     = "ktu_index.db"
-USER_AGENT  = "Mozilla/5.0 (compatible; KTUPaperBot/1.0)"
+REPO_HOST  = os.getenv("KTU_REPO_HOST", "http://202.88.225.92").rstrip("/")
+XMLUI      = f"{REPO_HOST}/xmlui"
+OAI_URL    = f"{REPO_HOST}/oai/request"
+DB_PATH    = os.getenv("KTU_DB_PATH", "ktu_index.db")
+USER_AGENT = "Mozilla/5.0 (compatible; KTUPaperBot/1.0)"
+
+# Optional: set to e.g. "https://api.keralatimetable.in/api/pyq/pdf" so search()
+# automatically includes an HTTPS Cloudflare Worker proxy URL for each paper.
+PDF_PROXY_BASE = os.getenv("KTU_PDF_PROXY_BASE", "").rstrip("/")
 
 # ----------------------------------------------------------------------------- http session with retries
 def make_session() -> requests.Session:
     s = requests.Session()
     s.headers.update({"User-Agent": USER_AGENT})
-    retry = Retry(total=5, backoff_factor=1.5,
-                  status_forcelist=[429, 500, 502, 503, 504],
-                  allowed_methods=["GET"])
+    retry = Retry(
+        total=4,
+        backoff_factor=1.2,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],
+    )
     s.mount("http://", HTTPAdapter(max_retries=retry))
     s.mount("https://", HTTPAdapter(max_retries=retry))
     return s
@@ -47,10 +54,23 @@ def make_session() -> requests.Session:
 SESSION = make_session()
 
 # ----------------------------------------------------------------------------- parsing helpers
-MONTHS = ("JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|"
-          "SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER")
-_SESSION_RE = re.compile(rf'\b({MONTHS})\b[\s,./-]*([0-9]{{4}})', re.I)
-_COURSE_RE  = re.compile(r'\b([A-Z]{2,6})\s*0?\s*([0-9]{3}[A-Z]?)\b')  # supports 2019 (MAT101) & 2024 (GAMAT101) schemes
+MONTHS = (
+    "JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|"
+    "SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER"
+)
+_SESSION_RE = re.compile(rf"\b({MONTHS})\b[\s,./-]*([0-9]{{4}})", re.I)
+_COURSE_RE  = re.compile(r"\b([A-Z]{2,6})\s*0?\s*([0-9]{3}[A-Z]?)\b")
+_HANDLE_RE  = re.compile(r"^\d+/\d+$")
+
+_MONTH_ORDER_SQL = """
+CASE LOWER(exam_month)
+    WHEN 'december'  THEN 12 WHEN 'november'  THEN 11 WHEN 'october'   THEN 10
+    WHEN 'september' THEN 9  WHEN 'august'    THEN 8  WHEN 'july'      THEN 7
+    WHEN 'june'      THEN 6  WHEN 'may'       THEN 5  WHEN 'april'     THEN 4
+    WHEN 'march'     THEN 3  WHEN 'february'  THEN 2  WHEN 'january'   THEN 1
+    ELSE 0
+END
+"""
 
 def parse_session(title: str):
     """Return (month, year, 'Month Year') extracted from the paper title."""
@@ -62,28 +82,37 @@ def parse_session(title: str):
     return month, year, f"{month} {year}"
 
 def parse_course_code(title: str) -> Optional[str]:
-    """Return a normalised course code like 'MAT101' / 'CST201' if present."""
+    """Return a normalised course code like 'MAT101' / 'GAMAT101' if present."""
     m = _COURSE_RE.search((title or "").upper())
     return (m.group(1) + m.group(2)) if m else None
+
+def validate_handle(handle: str) -> str:
+    """Validate DSpace handle format (e.g. '1/8891') to prevent path/SSRF abuse."""
+    h = (handle or "").strip()
+    if not _HANDLE_RE.match(h):
+        raise ValueError(f"Invalid handle: {handle!r}")
+    return h
 
 # ----------------------------------------------------------------------------- data model
 @dataclass
 class Paper:
-    handle: str            # e.g. "1/8891"
+    handle: str
     title: str
     course_code: Optional[str]
     exam_month: Optional[str]
     exam_year: Optional[int]
-    exam_session: Optional[str]   # "December 2025"
-    item_url: str          # human page
-    pdf_url: Optional[str] # direct bitstream (resolved lazily)
+    exam_session: Optional[str]
+    item_url: str
+    pdf_url: Optional[str]
 
     def to_dict(self):
         return asdict(self)
 
 # ----------------------------------------------------------------------------- DB
-def _connect():
-    con = sqlite3.connect(DB_PATH)
+def _connect() -> sqlite3.Connection:
+    con = sqlite3.connect(DB_PATH, timeout=30.0)
+    con.execute("PRAGMA journal_mode=WAL;")
+    con.execute("PRAGMA busy_timeout=5000;")
     con.execute("""CREATE TABLE IF NOT EXISTS papers(
         handle TEXT PRIMARY KEY,
         title TEXT,
@@ -95,137 +124,198 @@ def _connect():
         pdf_url TEXT
     )""")
     con.execute("CREATE INDEX IF NOT EXISTS idx_course ON papers(course_code)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_year ON papers(exam_year DESC)")
     con.commit()
     return con
 
 # ----------------------------------------------------------------------------- harvest (OAI-PMH)
-_OAI_NS = {"oai": "http://www.openarchives.org/OAI/2.0/",
-           "dc":  "http://purl.org/dc/elements/1.1/",
-           "od":  "http://www.openarchives.org/OAI/2.0/oai_dc/"}
+_OAI_NS = {
+    "oai": "http://www.openarchives.org/OAI/2.0/",
+    "dc":  "http://purl.org/dc/elements/1.1/",
+    "od":  "http://www.openarchives.org/OAI/2.0/oai_dc/",
+}
 
-def harvest(max_pages: int | None = None, sleep: float = 0.5) -> int:
-    """Harvest all records via OAI-PMH into the local SQLite index.
-    Returns number of records stored. Safe to re-run (upserts)."""
+def harvest(
+    max_pages: int | None = None,
+    sleep: float = 0.5,
+    from_date: Optional[str] = None,
+) -> int:
+    """Harvest records via OAI-PMH into the local SQLite index.
+    Pass `from_date='YYYY-MM-DD'` for fast incremental daily syncs.
+    Safe to re-run (upserts without wiping cached pdf_url)."""
     con = _connect()
     url = f"{OAI_URL}?verb=ListRecords&metadataPrefix=oai_dc"
+    if from_date:
+        url += f"&from={quote(from_date, safe='')}"
+
     stored, pages = 0, 0
-    while url:
-        r = SESSION.get(url, timeout=60)
-        r.raise_for_status()
-        root = ET.fromstring(r.text)
-        for rec in root.findall(".//oai:record", _OAI_NS):
-            oai_id = rec.findtext(".//oai:identifier", default="", namespaces=_OAI_NS)
-            # oai:localhost:1/8891  ->  handle "1/8891"
-            handle = oai_id.split(":")[-1] if oai_id else ""
-            dc = rec.find(".//od:dc", _OAI_NS)
-            if not handle or dc is None:
-                continue
-            title = (dc.findtext("dc:title", default="", namespaces=_OAI_NS) or "").strip()
-            if not title:
-                continue
-            month, year, sess = parse_session(title)
-            p = Paper(handle=handle, title=title,
-                      course_code=parse_course_code(title),
-                      exam_month=month, exam_year=year, exam_session=sess,
-                      item_url=f"{XMLUI}/handle/{handle}", pdf_url=None)
-            con.execute("""INSERT INTO papers
-                (handle,title,course_code,exam_month,exam_year,exam_session,item_url,pdf_url)
-                VALUES(?,?,?,?,?,?,?,?)
-                ON CONFLICT(handle) DO UPDATE SET
-                title=excluded.title, course_code=excluded.course_code,
-                exam_month=excluded.exam_month, exam_year=excluded.exam_year,
-                exam_session=excluded.exam_session, item_url=excluded.item_url""",
-                (p.handle, p.title, p.course_code, p.exam_month, p.exam_year,
-                 p.exam_session, p.item_url, None))
-            stored += 1
-        con.commit()
-        pages += 1
-        # follow resumptionToken for next page
-        token_el = root.find(".//oai:resumptionToken", _OAI_NS)
-        token = token_el.text if token_el is not None else None
-        if token and (max_pages is None or pages < max_pages):
-            url = f"{OAI_URL}?verb=ListRecords&resumptionToken={token}"
-            time.sleep(sleep)
-        else:
-            url = None
-    con.close()
+    try:
+        while url:
+            r = SESSION.get(url, timeout=(10, 50))
+            r.raise_for_status()
+            root = ET.fromstring(r.text)
+
+            for rec in root.findall(".//oai:record", _OAI_NS):
+                header = rec.find("oai:header", _OAI_NS)
+                if header is not None and header.attrib.get("status") == "deleted":
+                    continue
+
+                oai_id = rec.findtext(".//oai:identifier", default="", namespaces=_OAI_NS)
+                handle = oai_id.split(":")[-1] if oai_id else ""
+                dc = rec.find(".//od:dc", _OAI_NS)
+                if not handle or dc is None:
+                    continue
+
+                title = (dc.findtext("dc:title", default="", namespaces=_OAI_NS) or "").strip()
+                if not title:
+                    continue
+
+                month, year, sess = parse_session(title)
+                p = Paper(
+                    handle=handle,
+                    title=title,
+                    course_code=parse_course_code(title),
+                    exam_month=month,
+                    exam_year=year,
+                    exam_session=sess,
+                    item_url=f"{XMLUI}/handle/{handle}",
+                    pdf_url=None,
+                )
+                con.execute(
+                    """INSERT INTO papers
+                       (handle,title,course_code,exam_month,exam_year,exam_session,item_url,pdf_url)
+                       VALUES(?,?,?,?,?,?,?,?)
+                       ON CONFLICT(handle) DO UPDATE SET
+                       title=excluded.title, course_code=excluded.course_code,
+                       exam_month=excluded.exam_month, exam_year=excluded.exam_year,
+                       exam_session=excluded.exam_session, item_url=excluded.item_url""",
+                    (
+                        p.handle, p.title, p.course_code, p.exam_month,
+                        p.exam_year, p.exam_session, p.item_url, None,
+                    ),
+                )
+                stored += 1
+
+            con.commit()
+            pages += 1
+
+            token_el = root.find(".//oai:resumptionToken", _OAI_NS)
+            token = (token_el.text or "").strip() if token_el is not None else ""
+            if token and (max_pages is None or pages < max_pages):
+                url = f"{OAI_URL}?verb=ListRecords&resumptionToken={quote(token, safe='')}"
+                time.sleep(sleep)
+            else:
+                url = None
+    finally:
+        con.close()
+
     return stored
 
 # ----------------------------------------------------------------------------- search
-def search(query: str, year: int | None = None, limit: int = 50,
-           dedupe: bool = True) -> list[dict]:
-    """Search the local index by course code or any keyword in the title.
-    Optionally filter by exam year. Newest papers first.
-
-    dedupe=True collapses duplicate uploads of the same paper
-    (same course_code + exam_session) that exist in the repository,
-    keeping the first handle. Set dedupe=False to see every raw item.
-    """
+def search(
+    query: str,
+    year: int | None = None,
+    limit: int = 50,
+    dedupe: bool = True,
+) -> list[dict]:
+    """Search the local index by course code or title keyword. Newest first."""
     con = _connect()
-    q = f"%{query.strip()}%"
-    sql = ("SELECT handle,title,course_code,exam_month,exam_year,exam_session,"
-           "item_url,pdf_url FROM papers "
-           "WHERE (course_code LIKE ? OR title LIKE ?)")
-    args = [q, q]
-    if year:
-        sql += " AND exam_year = ?"
-        args.append(year)
-    sql += " ORDER BY exam_year DESC, title"
-    rows = con.execute(sql, args).fetchall()
-    con.close()
-    cols = ["handle","title","course_code","exam_month","exam_year",
-            "exam_session","item_url","pdf_url"]
+    try:
+        q = f"%{query.strip()}%"
+        sql = (
+            "SELECT handle,title,course_code,exam_month,exam_year,exam_session,"
+            "item_url,pdf_url FROM papers "
+            "WHERE (course_code LIKE ? OR title LIKE ?)"
+        )
+        args: list = [q, q]
+        if year:
+            sql += " AND exam_year = ?"
+            args.append(year)
+        sql += f" ORDER BY exam_year DESC, {_MONTH_ORDER_SQL} DESC, title"
+        rows = con.execute(sql, args).fetchall()
+    finally:
+        con.close()
+
+    cols = [
+        "handle", "title", "course_code", "exam_month",
+        "exam_year", "exam_session", "item_url", "pdf_url",
+    ]
     results = [dict(zip(cols, r)) for r in rows]
 
     if dedupe:
         seen, unique = set(), []
         for r in results:
-            # key on course_code+session when known, else fall back to title
-            key = (r["course_code"], r["exam_session"]) if r["course_code"] and r["exam_session"] else (r["title"],)
+            key = (
+                (r["course_code"], r["exam_session"])
+                if r["course_code"] and r["exam_session"]
+                else (r["title"],)
+            )
             if key in seen:
                 continue
             seen.add(key)
             unique.append(r)
         results = unique
 
+    if PDF_PROXY_BASE:
+        for r in results:
+            r["proxy_pdf_url"] = f"{PDF_PROXY_BASE}?handle={quote(r['handle'], safe='')}"
+
     return results[:limit]
 
 # ----------------------------------------------------------------------------- resolve PDF url (lazy)
 def resolve_pdf_url(handle: str) -> Optional[str]:
     """Fetch the item page and extract the real PDF bitstream URL. Cached in DB."""
+    handle = validate_handle(handle)
     con = _connect()
-    cached = con.execute("SELECT pdf_url FROM papers WHERE handle=?", (handle,)).fetchone()
-    if cached and cached[0]:
+    try:
+        cached = con.execute(
+            "SELECT pdf_url FROM papers WHERE handle=?", (handle,)
+        ).fetchone()
+        if cached and cached[0]:
+            return cached[0]
+
+        r = SESSION.get(f"{XMLUI}/handle/{handle}", timeout=(10, 35))
+        r.raise_for_status()
+
+        links = re.findall(r'(/xmlui/bitstream/handle/[^"\']+?\?sequence=\d+[^"\']*)', r.text)
+        pdf_url = None
+        for link in links:
+            if link.lower().split("?")[0].endswith(".pdf"):
+                pdf_url = REPO_HOST + html.unescape(link)
+                break
+        if not pdf_url and links:
+            pdf_url = REPO_HOST + html.unescape(links[0])
+
+        if pdf_url:
+            con.execute("UPDATE papers SET pdf_url=? WHERE handle=?", (pdf_url, handle))
+            con.commit()
+        return pdf_url
+    finally:
         con.close()
-        return cached[0]
-    r = SESSION.get(f"{XMLUI}/handle/{handle}", timeout=60)
-    links = re.findall(r'(/xmlui/bitstream/handle/[^"\']+?\?sequence=\d+)', r.text)
-    pdf_url = None
-    for l in links:
-        if l.lower().split("?")[0].endswith(".pdf"):
-            pdf_url = REPO_HOST + html.unescape(l)
-            break
-    if not pdf_url and links:                      # fall back to first bitstream
-        pdf_url = REPO_HOST + html.unescape(links[0])
-    if pdf_url:
-        con.execute("UPDATE papers SET pdf_url=? WHERE handle=?", (pdf_url, handle))
-        con.commit()
-    con.close()
-    return pdf_url
 
 # ----------------------------------------------------------------------------- download (server-side proxy)
 def download_pdf(pdf_url: str) -> bytes:
-    """Download raw PDF bytes server-side (bypasses browser CORS / http issues)."""
-    r = SESSION.get(pdf_url, timeout=120)
+    """Download raw PDF bytes server-side (restricted strictly to REPO_HOST)."""
+    if not pdf_url or not pdf_url.startswith(f"{REPO_HOST}/"):
+        raise ValueError("Refusing to fetch URL outside configured REPO_HOST")
+    r = SESSION.get(pdf_url, timeout=(10, 45))
     r.raise_for_status()
     return r.content
+
+def download_pdf_by_handle(handle: str) -> tuple[bytes, str]:
+    """Safe entry point for API routes: resolve handle -> download PDF bytes."""
+    pdf_url = resolve_pdf_url(handle)
+    if not pdf_url:
+        raise FileNotFoundError(f"No PDF bitstream found for handle {handle}")
+    return download_pdf(pdf_url), pdf_url
 
 
 if __name__ == "__main__":
     import sys, json
     if len(sys.argv) > 1 and sys.argv[1] == "harvest":
-        print("Harvesting OAI-PMH... (this takes a few minutes the first time)")
-        n = harvest()
+        from_arg = sys.argv[2] if len(sys.argv) > 2 else None
+        print(f"Harvesting OAI-PMH (from={from_arg or 'all'})...")
+        n = harvest(from_date=from_arg)
         print(f"Stored/updated {n} records into {DB_PATH}")
     else:
         q = sys.argv[1] if len(sys.argv) > 1 else "MAT101"
