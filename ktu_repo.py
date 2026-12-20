@@ -6,7 +6,7 @@ like "December 2025", PDF URL) directly from the source DSpace repository.
 
 Hardened for Cloudflare Worker + HTTPS proxy deployments:
 - SQLite WAL mode + busy_timeout for safe concurrent reads/writes
-- Incremental OAI-PMH harvesting (`from_date`) + URL-safe resumptionToken
+- OAI-PMH harvesting + XMLUI web fallback (catches new uploads when OAI is stale)
 - True chronological sorting (Year DESC, Month DESC)
 - SSRF-safe handle-based PDF downloads + Worker proxy URL support
 """
@@ -33,8 +33,6 @@ OAI_URL    = f"{REPO_HOST}/oai/request"
 DB_PATH    = os.getenv("KTU_DB_PATH", "ktu_index.db")
 USER_AGENT = "Mozilla/5.0 (compatible; KTUPaperBot/1.0)"
 
-# Optional: set to e.g. "https://api.keralatimetable.in/api/pyq/pdf" so search()
-# automatically includes an HTTPS Cloudflare Worker proxy URL for each paper.
 PDF_PROXY_BASE = os.getenv("KTU_PDF_PROXY_BASE", "").rstrip("/")
 
 # ----------------------------------------------------------------------------- http session with retries
@@ -61,6 +59,10 @@ MONTHS = (
 _SESSION_RE = re.compile(rf"\b({MONTHS})\b[\s,./-]*([0-9]{{4}})", re.I)
 _COURSE_RE  = re.compile(r"\b([A-Z]{2,6})\s*0?\s*([0-9]{3}[A-Z]?)\b")
 _HANDLE_RE  = re.compile(r"^\d+/\d+$")
+_XMLUI_LINK_RE = re.compile(
+    r'<a[^>]+href=["\'](?:/xmlui)?/handle/(\d+/\d+)["\'][^>]*>(.*?)</a>',
+    re.I | re.S,
+)
 
 _MONTH_ORDER_SQL = """
 CASE LOWER(exam_month)
@@ -128,6 +130,32 @@ def _connect() -> sqlite3.Connection:
     con.commit()
     return con
 
+def _upsert_paper(con: sqlite3.Connection, handle: str, title: str) -> None:
+    month, year, sess = parse_session(title)
+    p = Paper(
+        handle=handle,
+        title=title,
+        course_code=parse_course_code(title),
+        exam_month=month,
+        exam_year=year,
+        exam_session=sess,
+        item_url=f"{XMLUI}/handle/{handle}",
+        pdf_url=None,
+    )
+    con.execute(
+        """INSERT INTO papers
+           (handle,title,course_code,exam_month,exam_year,exam_session,item_url,pdf_url)
+           VALUES(?,?,?,?,?,?,?,?)
+           ON CONFLICT(handle) DO UPDATE SET
+           title=excluded.title, course_code=excluded.course_code,
+           exam_month=excluded.exam_month, exam_year=excluded.exam_year,
+           exam_session=excluded.exam_session, item_url=excluded.item_url""",
+        (
+            p.handle, p.title, p.course_code, p.exam_month,
+            p.exam_year, p.exam_session, p.item_url, None,
+        ),
+    )
+
 # ----------------------------------------------------------------------------- harvest (OAI-PMH)
 _OAI_NS = {
     "oai": "http://www.openarchives.org/OAI/2.0/",
@@ -170,30 +198,7 @@ def harvest(
                 if not title:
                     continue
 
-                month, year, sess = parse_session(title)
-                p = Paper(
-                    handle=handle,
-                    title=title,
-                    course_code=parse_course_code(title),
-                    exam_month=month,
-                    exam_year=year,
-                    exam_session=sess,
-                    item_url=f"{XMLUI}/handle/{handle}",
-                    pdf_url=None,
-                )
-                con.execute(
-                    """INSERT INTO papers
-                       (handle,title,course_code,exam_month,exam_year,exam_session,item_url,pdf_url)
-                       VALUES(?,?,?,?,?,?,?,?)
-                       ON CONFLICT(handle) DO UPDATE SET
-                       title=excluded.title, course_code=excluded.course_code,
-                       exam_month=excluded.exam_month, exam_year=excluded.exam_year,
-                       exam_session=excluded.exam_session, item_url=excluded.item_url""",
-                    (
-                        p.handle, p.title, p.course_code, p.exam_month,
-                        p.exam_year, p.exam_session, p.item_url, None,
-                    ),
-                )
+                _upsert_paper(con, handle, title)
                 stored += 1
 
             con.commit()
@@ -210,6 +215,76 @@ def harvest(
         con.close()
 
     return stored
+
+# ----------------------------------------------------------------------------- harvest (XMLUI web fallback)
+def harvest_xmlui(
+    max_pages: int = 30,
+    sleep: float = 0.4,
+    stop_when_known: bool = True,
+) -> int:
+    """Scrape DSpace XMLUI recent-submissions & browse-by-date pages.
+    Catches newly uploaded papers even when DSpace's OAI-PMH index is stale."""
+    con = _connect()
+    existing = {row[0] for row in con.execute("SELECT handle FROM papers").fetchall()}
+    added = 0
+
+    feeds = [
+        (f"{XMLUI}/recent-submissions?offset={{offset}}", 20),
+        (f"{XMLUI}/browse?type=dateissued&order=DESC&rpp=100&offset={{offset}}", 100),
+    ]
+
+    try:
+        for url_tpl, page_size in feeds:
+            empty_new_streak = 0
+            for page in range(max_pages):
+                url = url_tpl.format(offset=page * page_size)
+                try:
+                    r = SESSION.get(url, timeout=(10, 35))
+                    r.raise_for_status()
+                except Exception as e:
+                    print(f"⚠️ XMLUI fetch failed ({url}): {e}")
+                    break
+
+                page_items = 0
+                page_new = 0
+                seen_on_page = set()
+
+                for handle, raw_title in _XMLUI_LINK_RE.findall(r.text):
+                    if handle in seen_on_page:
+                        continue
+                    title = html.unescape(re.sub(r"<[^>]+>", " ", raw_title))
+                    title = re.sub(r"\s+", " ", title).strip()
+                    if not title:
+                        continue
+                    # Skip community/collection/nav links; keep real paper items
+                    if not (parse_course_code(title) or parse_session(title)[2]):
+                        continue
+
+                    seen_on_page.add(handle)
+                    page_items += 1
+                    _upsert_paper(con, handle, title)
+                    if handle not in existing:
+                        existing.add(handle)
+                        page_new += 1
+                        added += 1
+
+                con.commit()
+                if page_items == 0:
+                    break
+
+                if stop_when_known:
+                    if page_new == 0:
+                        empty_new_streak += 1
+                        if empty_new_streak >= 2:
+                            break
+                    else:
+                        empty_new_streak = 0
+
+                time.sleep(sleep)
+    finally:
+        con.close()
+
+    return added
 
 # ----------------------------------------------------------------------------- search
 def search(
@@ -312,12 +387,19 @@ def download_pdf_by_handle(handle: str) -> tuple[bytes, str]:
 
 if __name__ == "__main__":
     import sys, json
-    if len(sys.argv) > 1 and sys.argv[1] == "harvest":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "harvest":
         from_arg = sys.argv[2] if len(sys.argv) > 2 else None
         print(f"Harvesting OAI-PMH (from={from_arg or 'all'})...")
-        n = harvest(from_date=from_arg)
-        print(f"Stored/updated {n} records into {DB_PATH}")
+        n_oai = harvest(from_date=from_arg)
+        print(f"OAI-PMH stored/updated {n_oai} records.")
+        print("Harvesting XMLUI recent submissions & newest pages...")
+        n_xmlui = harvest_xmlui(max_pages=40 if not from_arg else 15)
+        print(f"XMLUI added {n_xmlui} new records into {DB_PATH}")
+    elif cmd == "xmlui":
+        n_xmlui = harvest_xmlui(max_pages=40, stop_when_known=True)
+        print(f"XMLUI added {n_xmlui} new records into {DB_PATH}")
     else:
-        q = sys.argv[1] if len(sys.argv) > 1 else "MAT101"
+        q = cmd or "MAT101"
         results = search(q, limit=10)
         print(json.dumps(results, indent=2, ensure_ascii=False))
