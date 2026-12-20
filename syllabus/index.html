@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
+    <meta name="theme-color" content="#eef2ff">
 
     <!-- Primary SEO Meta Tags -->
     <title id="dynamic-page-title">KTU B.Tech Syllabus Finder 2024 Scheme (S1–S8) - Kerala Timetable</title>
@@ -90,13 +91,8 @@
     }
     </script>
 
-    <!-- Tailwind CSS with Class-Based Dark Mode Sync -->
-    <script src="/tailwind-local.js"
-            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
-            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
-    <script>
-        if (window.tailwind) tailwind.config = { darkMode: 'class' };
-    </script>
+    <!-- Patched Tailwind Local (includes pre-paint dark guard & default darkMode: 'class') -->
+    <script src="/tailwind-local.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
@@ -104,13 +100,6 @@
         :root {
             --ot-ease-emph: cubic-bezier(0.2, 0, 0, 1);
             --ot-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-            --glassMaterialBackground: rgba(248, 250, 252, 0.62);
-            --glassMaterialShadowColor: rgba(15, 23, 42, 0.12);
-        }
-
-        html.dark {
-            --glassMaterialBackground: rgba(30, 36, 52, 0.68);
-            --glassMaterialShadowColor: rgba(0, 0, 0, 0.65);
         }
 
         body {
@@ -123,212 +112,217 @@
 
         /* Specular Glass Containers & Cards */
         .real-glass {
-            background: rgba(255, 255, 255, 0.62);
-            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 52%);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            background: rgba(255, 255, 255, 0.66);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 52%);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
             border: none;
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fffffff2,
                 inset -1.5px -1.5px 0 -0.5px #fff9,
-                inset 0 0 0 0.5px #00000014,
+                inset 0 0 0 0.5px #00000012,
                 inset 0 0 14px #fff3,
-                0 20px 44px -15px rgba(31, 38, 135, 0.09);
+                0 20px 44px -16px rgba(15, 23, 42, 0.09);
             transition: transform 0.24s var(--ot-ease-settle), box-shadow 0.24s ease;
         }
         html.dark .real-glass {
-            background: rgba(15, 23, 42, 0.78);
-            background-image: none;
+            background: linear-gradient(145deg, rgba(22, 28, 46, 0.84) 0%, rgba(12, 16, 28, 0.90) 100%);
             box-shadow:
-                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.16),
-                0 20px 44px -15px rgba(0, 0, 0, 0.6);
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.20),
+                inset -1.5px -1.5px 0 -0.5px rgba(255, 255, 255, 0.08),
+                0 20px 44px -15px rgba(0, 0, 0, 0.62);
         }
 
         .result-glass {
-            background: rgba(255, 255, 255, 0.68);
-            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 55%);
-            backdrop-filter: blur(18px) saturate(190%);
-            -webkit-backdrop-filter: blur(18px) saturate(190%);
+            background: rgba(255, 255, 255, 0.72);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 55%);
+            backdrop-filter: blur(16px) saturate(185%);
+            -webkit-backdrop-filter: blur(16px) saturate(185%);
             border: none;
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #fffffff2,
                 inset -1.5px -1.5px 0 -0.5px #fff9,
-                inset 0 0 0 0.5px #00000014,
-                inset 0 0 14px #fff3,
-                0 8px 24px -4px rgba(31, 38, 135, 0.05);
-            transition: transform 0.28s var(--ot-ease-settle), box-shadow 0.24s ease, background-color 0.2s ease;
+                inset 0 0 0 0.5px #00000012,
+                0 8px 22px -6px rgba(15, 23, 42, 0.06);
+            transition: transform 0.24s var(--ot-ease-settle), box-shadow 0.22s ease, background-color 0.2s ease;
         }
         html.dark .result-glass {
-            background: rgba(15, 23, 42, 0.80);
-            background-image: none;
+            background: linear-gradient(145deg, rgba(24, 32, 52, 0.86) 0%, rgba(13, 19, 34, 0.92) 100%);
             box-shadow:
-                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.14),
-                0 12px 28px -6px rgba(0, 0, 0, 0.55);
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.16),
+                0 10px 26px -6px rgba(0, 0, 0, 0.55);
         }
 
         @media (hover: hover) {
             .result-glass:hover {
-                transform: translateY(-3px) scale(1.008);
-                background-color: rgba(255, 255, 255, 0.90);
+                transform: translateY(-2px);
+                background-color: rgba(255, 255, 255, 0.92);
                 box-shadow:
                     inset 1.5px 1.5px 0 -0.5px #ffffff,
-                    inset -1.5px -1.5px 0 -0.5px #ffffff,
-                    inset 0 0 0 1px rgba(37, 99, 235, 0.36),
-                    0 14px 28px -8px rgba(37, 99, 235, 0.14);
+                    inset 0 0 0 1px rgba(79, 70, 229, 0.34),
+                    0 14px 28px -8px rgba(79, 70, 229, 0.13);
             }
             html.dark .result-glass:hover {
-                background-color: rgba(30, 41, 59, 0.90);
+                background: linear-gradient(145deg, rgba(30, 41, 68, 0.94) 0%, rgba(17, 25, 44, 0.98) 100%);
                 box-shadow:
-                    inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.24),
-                    inset 0 0 0 1px rgba(96, 165, 250, 0.45),
-                    0 16px 32px -8px rgba(0, 0, 0, 0.65);
+                    inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.28),
+                    inset 0 0 0 1px rgba(99, 102, 241, 0.45),
+                    0 14px 30px -8px rgba(0, 0, 0, 0.68);
             }
         }
 
         /* ==========================================================================
-           COMPACT 1:1 SEMESTER TILES (4x2 Grid: Vibrant Blue S1–S8)
+           MODERN FROSTED GLASS SEMESTER TILES (4x2 Grid)
            ========================================================================== */
-        .sem-tile-active {
-            background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 58%, #3730a3 100%);
-            color: #ffffff;
+        .sem-tile {
+            position: relative;
+            background: rgba(255, 255, 255, 0.78);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(248, 250, 252, 0.28) 100%);
+            color: #0f172a;
             box-shadow:
-                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.44),
-                inset -1.5px -1.5px 0 -0.5px rgba(255, 255, 255, 0.15),
-                0 10px 22px -7px rgba(37, 99, 235, 0.48);
-            transition: transform 0.22s var(--ot-ease-settle), box-shadow 0.22s ease, filter 0.2s ease;
+                inset 1.5px 1.5px 0 -0.5px #ffffff,
+                inset 0 0 0 0.75px rgba(15, 23, 42, 0.08),
+                0 6px 16px -6px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s var(--ot-ease-settle), box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
         }
-        .sem-tile-active:hover {
-            transform: translateY(-3px) scale(1.03);
-            filter: brightness(1.06);
+        html.dark .sem-tile {
+            background: rgba(30, 41, 59, 0.65);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 100%);
+            color: #f8fafc;
             box-shadow:
-                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.55),
-                inset -1.5px -1.5px 0 -0.5px rgba(255, 255, 255, 0.2),
-                0 16px 30px -8px rgba(37, 99, 235, 0.58);
+                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.16),
+                inset 0 0 0 0.75px rgba(255, 255, 255, 0.08),
+                0 8px 18px -6px rgba(0, 0, 0, 0.45);
+        }
+        @media (hover: hover) {
+            .sem-tile:hover {
+                transform: translateY(-2px);
+                background: linear-gradient(145deg, #4f46e5 0%, #2563eb 100%);
+                color: #ffffff;
+                box-shadow:
+                    inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+                    0 12px 24px -8px rgba(79, 70, 229, 0.5);
+            }
+            .sem-tile:hover .sem-sub {
+                color: rgba(255, 255, 255, 0.8) !important;
+            }
+        }
+        /* Highlight user's active/saved semester */
+        .sem-tile.is-my-sem {
+            background: linear-gradient(145deg, #4f46e5 0%, #2563eb 100%) !important;
+            color: #ffffff !important;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.42),
+                0 10px 22px -7px rgba(79, 70, 229, 0.52) !important;
+        }
+        .sem-tile.is-my-sem .sem-sub {
+            color: rgba(255, 255, 255, 0.82) !important;
         }
 
         .glass-input {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.84);
             border: 1px solid rgba(15, 23, 42, 0.10);
             color: #0f172a;
             box-shadow:
                 inset 1px 1px 0 rgba(255, 255, 255, 0.9),
-                inset 0 2px 4px rgba(15, 23, 42, 0.03);
-            transition: all 0.22s ease;
+                inset 0 2px 4px rgba(15, 23, 42, 0.02);
+            transition: all 0.2s ease;
         }
         html.dark .glass-input {
-            background: rgba(15, 23, 42, 0.85);
-            border-color: rgba(255, 255, 255, 0.14);
+            background: rgba(10, 15, 28, 0.86);
+            border-color: rgba(255, 255, 255, 0.12);
             color: #f8fafc;
             box-shadow: none;
         }
         .glass-input:focus {
             outline: none;
             background: #ffffff;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 8px 20px -4px rgba(37, 99, 235, 0.10);
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3.5px rgba(79, 70, 229, 0.14);
         }
         html.dark .glass-input:focus {
             background: rgba(15, 23, 42, 0.96);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.22);
         }
 
         .autocomplete-glass {
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #ffffff,
-                inset 0 0 0 0.5px rgba(15, 23, 42, 0.12),
+                inset 0 0 0 0.5px rgba(15, 23, 42, 0.10),
                 0 20px 40px -10px rgba(15, 23, 42, 0.16);
         }
         html.dark .autocomplete-glass {
-            background: rgba(15, 23, 42, 0.96);
+            background: rgba(15, 23, 42, 0.97);
             box-shadow:
-                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.22),
+                inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.18),
                 0 20px 40px -10px rgba(0, 0, 0, 0.72);
         }
 
         /* Active Filter Chip */
         .filter-chip-active {
-            background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
+            background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
             color: #ffffff !important;
             border-color: transparent !important;
-            box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45) !important;
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45) !important;
         }
 
         /* Highlighted Deep-Linked Course */
         .course-highlight {
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px #ffffff,
-                inset 0 0 0 2px rgba(37, 99, 235, 0.85),
-                0 16px 32px -8px rgba(37, 99, 235, 0.24) !important;
+                inset 0 0 0 2px rgba(79, 70, 229, 0.85),
+                0 16px 32px -8px rgba(79, 70, 229, 0.24) !important;
         }
         html.dark .course-highlight {
             box-shadow:
                 inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.45),
-                inset 0 0 0 2px rgba(96, 165, 250, 0.85),
-                0 16px 32px -8px rgba(37, 99, 235, 0.42) !important;
+                inset 0 0 0 2px rgba(99, 102, 241, 0.85),
+                0 16px 32px -8px rgba(79, 70, 229, 0.42) !important;
         }
 
         .liquid-cta-btn {
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
             box-shadow:
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
                 0 10px 20px -6px rgba(79, 70, 229, 0.45);
-            transition: transform 0.22s var(--ot-ease-settle), box-shadow 0.22s ease;
+            transition: transform 0.2s var(--ot-ease-settle), box-shadow 0.2s ease, filter 0.2s ease;
         }
-        .liquid-cta-btn:hover {
-            background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
-        }
+        .liquid-cta-btn:hover { filter: brightness(1.06); }
 
         /* Smooth Directional Step Transitions */
         @keyframes stepEnterForward {
-            0% { opacity: 0; transform: translate3d(26px, 5px, 0) scale(0.985); }
+            0% { opacity: 0; transform: translate3d(20px, 4px, 0) scale(0.99); }
             100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes stepEnterBack {
-            0% { opacity: 0; transform: translate3d(-26px, 5px, 0) scale(0.985); }
+            0% { opacity: 0; transform: translate3d(-20px, 4px, 0) scale(0.99); }
             100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes fadeUpSoft {
-            0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
-            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
-        .step-anim-forward {
-            animation: stepEnterForward 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-            will-change: transform, opacity;
-        }
-        .step-anim-back {
-            animation: stepEnterBack 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-            will-change: transform, opacity;
-        }
-        .ot-swap-in {
-            animation: fadeUpSoft 0.26s var(--ot-ease-emph) both;
-        }
+        .step-anim-forward { animation: stepEnterForward 0.30s var(--ot-ease-settle) both; }
+        .step-anim-back { animation: stepEnterBack 0.30s var(--ot-ease-settle) both; }
+        .ot-swap-in { animation: fadeUpSoft 0.24s var(--ot-ease-emph) both; }
 
-        .ot-press {
-            transition: transform 0.16s var(--ot-ease-settle);
-        }
-        .ot-press:not(:disabled):active {
-            transition-duration: 80ms;
-            transform: scale(0.94);
-        }
-
-        #wizard-progress-fill {
-            transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        .ot-press { transition: transform 0.15s var(--ot-ease-settle); }
+        .ot-press:not(:disabled):active { transition-duration: 75ms; transform: scale(0.95); }
 
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         @media (prefers-reduced-motion: reduce) {
-            .step-anim-forward, .step-anim-back, .ot-swap-in {
-                animation: none !important;
-            }
+            .step-anim-forward, .step-anim-back, .ot-swap-in { animation: none !important; }
         }
     </style>
 </head>
 
-<body class="antialiased min-h-screen flex flex-col relative text-slate-800 dark:text-slate-100 selection:bg-blue-600 selection:text-white">
+<body class="antialiased min-h-screen flex flex-col relative text-slate-800 dark:text-slate-100 selection:bg-indigo-600 selection:text-white">
 
     <!-- Global Header Container (Managed by components.js) -->
     <div id="navigation-container" class="z-50 sticky top-0"></div>
@@ -337,113 +331,109 @@
     <div id="coloros-live-capsule"></div>
 
     <!-- Fallback Toast Notification -->
-    <div id="fallback-toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-2xl real-glass text-xs font-bold text-slate-800 dark:text-slate-100 shadow-lg border border-blue-200 dark:border-white/10 items-center gap-2">
-        <i id="fallback-toast-icon" class="fas fa-info-circle text-blue-600"></i>
+    <div id="fallback-toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-2xl real-glass text-xs font-bold text-slate-800 dark:text-slate-100 shadow-lg items-center gap-2">
+        <i id="fallback-toast-icon" class="fas fa-info-circle text-indigo-600"></i>
         <span id="fallback-toast-msg"></span>
     </div>
 
     <!-- MAIN BODY -->
-    <main class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-8 md:pt-10 pb-20 relative z-10 flex flex-col items-center">
+    <main class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-8 pb-20 relative z-10 flex flex-col items-center">
 
-        <!-- MAIN PAGE TITLE & DESCRIPTION -->
-        <div class="text-center mb-5 sm:mb-7 max-w-2xl mx-auto">
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-2">
-                KTU B.Tech Syllabus Finder — <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400">2024 Scheme</span>
+        <!-- COMPACT HERO -->
+        <div class="text-center mb-5 sm:mb-6 max-w-xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full real-glass text-[10px] sm:text-[11px] font-extrabold tracking-wide text-indigo-700 dark:text-indigo-300 mb-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                <span>KTU 2024 SCHEME · S1–S8</span>
+                <span id="account-handle-pill" class="hidden pl-1.5 border-l border-indigo-300/60 dark:border-indigo-500/40 text-slate-700 dark:text-slate-200 lowercase"></span>
+            </div>
+
+            <h1 class="text-[28px] sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.12]">
+                B.Tech <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-purple-600 dark:from-indigo-400 dark:via-blue-400 dark:to-purple-400">Syllabus</span> Finder
             </h1>
-            <p class="text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-sm md:text-base max-w-xl mx-auto leading-relaxed">
-                Select your semester and branch to preview or download official APJAKTU B.Tech subject-wise syllabus PDFs — cleanly split without scrolling through 400-page books.
+            <p class="text-slate-500 dark:text-slate-400 font-semibold text-xs sm:text-sm mt-1.5 leading-relaxed">
+                Clean subject-wise APJAKTU PDFs — preview, save &amp; download.
             </p>
         </div>
 
-        <!-- GUEST ACCOUNT NUDGE (Shown when signed out on Step 1) -->
-        <div id="guest-account-nudge" class="hidden w-full max-w-xl mb-4 z-30 ot-swap-in">
-            <div class="real-glass rounded-2xl md:rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
+        <!-- GUEST ACCOUNT NUDGE (Compact, Shown when signed out on Step 1) -->
+        <div id="guest-account-nudge" class="hidden w-full max-w-xl mb-3.5 z-30 ot-swap-in">
+            <div class="real-glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-7 h-7 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0">
+                    <span class="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0">
                         <i class="fas fa-bookmark"></i>
                     </span>
                     <p class="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
-                        Sign in to auto-match your semester &amp; save subject PDFs
+                        Sign in to bookmark subject PDFs &amp; auto-match semester
                     </p>
                 </div>
-                <a id="guest-login-btn" href="https://account.keralatimetable.in/" class="px-3.5 py-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-extrabold shrink-0 transition active:scale-95">
+                <a id="guest-login-btn" href="https://account.keralatimetable.in/" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-extrabold shrink-0 transition active:scale-95">
                     Sign In
                 </a>
             </div>
         </div>
 
-        <!-- STEP COUNTER + PROGRESS + CLICKABLE BREADCRUMB BAR -->
-        <div id="wizard-nav-wrap" class="w-full max-w-xl mb-4 z-30">
-            <div class="flex items-center justify-between gap-2 px-1 mb-2">
-                <div class="flex items-center gap-2 text-xs font-extrabold">
-                    <span id="step-badge-pill" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black tracking-wide shadow-sm">Step 1 of 3</span>
-                    <span id="step-caption-text" class="text-slate-600 dark:text-slate-300">Select Semester or Search</span>
-                </div>
-                <span id="account-handle-pill" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold lowercase truncate max-w-[140px]"></span>
-            </div>
-
-            <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden mb-3">
-                <div id="wizard-progress-fill" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600" style="width: 33.3%;"></div>
-            </div>
-
-            <!-- Clickable Breadcrumb + Back (Visible on Step 2 & Step 3) -->
-            <div id="wizard-breadcrumb-bar" class="hidden real-glass rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2 ot-swap-in">
-                <button type="button" onclick="goBackStep()" class="ot-press px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0">
-                    <i class="fas fa-arrow-left text-[10px] text-blue-600 dark:text-blue-400"></i>
+        <!-- CONTEXTUAL BREADCRUMB BAR (Only shown on Step 2 & Step 3 — zero clutter on Step 1) -->
+        <div id="wizard-nav-wrap" class="hidden w-full max-w-xl mb-4 z-30 ot-swap-in">
+            <div id="wizard-breadcrumb-bar" class="real-glass rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2">
+                <button type="button" onclick="goBackStep()" class="ot-press px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0">
+                    <i class="fas fa-arrow-left text-[10px] text-indigo-600 dark:text-indigo-400"></i>
                     <span>Back</span>
                 </button>
 
                 <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar text-xs font-bold min-w-0">
-                    <button type="button" id="crumb-sem" onclick="goToStep(1, 'back')" class="ot-press px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-400/25 whitespace-nowrap transition-colors">
+                    <button type="button" id="crumb-sem" onclick="goToStep(1, 'back')" class="ot-press px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 whitespace-nowrap transition-colors">
                         S1
                     </button>
                     <i id="crumb-sep-1" class="fas fa-chevron-right text-[9px] text-slate-400 hidden shrink-0"></i>
-                    <button type="button" id="crumb-branch" onclick="goToStep(2, 'back')" class="hidden ot-press px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-400/25 whitespace-nowrap truncate max-w-[160px] sm:max-w-[240px] transition-colors">
+                    <button type="button" id="crumb-branch" onclick="goToStep(2, 'back')" class="hidden ot-press px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 whitespace-nowrap truncate max-w-[160px] sm:max-w-[240px] transition-colors">
                         CSE
                     </button>
                 </div>
 
-                <button type="button" id="btn-start-over" onclick="goToStep(1, 'back')" class="ot-press w-8 h-8 rounded-xl text-slate-500 dark:text-slate-300 hover:text-blue-600 hover:bg-white/60 dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0" title="Start over">
-                    <i class="fas fa-home text-xs"></i>
-                </button>
+                <!-- Minimal 3-Dot Step Indicator -->
+                <div class="flex items-center gap-1 pr-1 shrink-0">
+                    <span id="dot-s1" class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                    <span id="dot-s2" class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                    <span id="dot-s3" class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                </div>
             </div>
         </div>
 
-        <!-- ==================== STEP 1: DIRECT SEARCH OR SEMESTER (4x2 COMPACT 1:1 TILES) ==================== -->
-        <section id="step-1-panel" class="w-full max-w-xl z-30 step-anim-forward space-y-4">
-            <div class="real-glass rounded-[1.8rem] sm:rounded-[2rem] p-4 sm:p-6 flex flex-col gap-4">
+        <!-- ==================== STEP 1: SEARCH & FROSTED SEMESTER GRID ==================== -->
+        <section id="step-1-panel" class="w-full max-w-xl z-30 step-anim-forward space-y-3.5">
+            <div class="real-glass rounded-[1.85rem] p-4 sm:p-5 flex flex-col gap-4">
 
-                <!-- Account / Returning Student 1-Tap Shortcut -->
+                <!-- Account / Returning Student 1-Tap Shortcut (Clean 2-Line Layout, No Truncation) -->
                 <div id="returning-shortcut-wrap" class="hidden">
-                    <button type="button" onclick="openSavedSelection()" class="ot-press w-full py-2.5 px-3.5 rounded-2xl bg-blue-50/90 dark:bg-indigo-500/15 hover:bg-blue-100/80 dark:hover:bg-indigo-500/25 border border-blue-200/80 dark:border-indigo-400/25 flex items-center justify-between gap-2 text-left transition-all group">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="returning-shortcut-icon" class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
+                    <button type="button" onclick="openSavedSelection()" class="ot-press w-full p-3 rounded-2xl bg-indigo-50/85 dark:bg-indigo-500/15 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/25 border border-indigo-200/75 dark:border-indigo-400/25 flex items-center justify-between gap-3 text-left transition-all group">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span id="returning-shortcut-icon" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
                                 <i class="fas fa-bolt"></i>
                             </span>
                             <div class="min-w-0">
-                                <span id="returning-shortcut-sub" class="hidden text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300 block leading-tight lowercase"></span>
-                                <span id="returning-shortcut-label" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate block">S1 • CSE</span>
+                                <span id="returning-shortcut-sub" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 block leading-tight">Quick Resume</span>
+                                <span id="returning-shortcut-label" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate block mt-0.5">S4 · CSE</span>
                             </div>
                         </div>
-                        <span class="text-[11px] font-extrabold text-blue-600 dark:text-blue-300 shrink-0 flex items-center gap-1">
+                        <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-white/10 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300 shrink-0 flex items-center gap-1 shadow-sm">
                             <span>Open</span>
-                            <i class="fas fa-arrow-right text-[10px]"></i>
+                            <i class="fas fa-arrow-right text-[9px]"></i>
                         </span>
                     </button>
                 </div>
 
-                <!-- Direct Search Bar -->
+                <!-- Direct Search Bar (Clean Short Placeholder) -->
                 <div class="relative">
                     <form id="directSearchForm" onsubmit="executeDirectSearch(event)" class="relative flex items-center">
-                        <i class="fas fa-search absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                        <i class="fas fa-search absolute left-3.5 text-slate-400 text-sm pointer-events-none"></i>
                         <input type="text" id="directSearchInput" autocomplete="off"
-                               placeholder="Search subject code or name (e.g. GAMAT101, PCCST303, Python)..."
+                               placeholder="Search code or subject (e.g. PCCST303)..."
                                class="glass-input w-full rounded-2xl py-3 pl-10 pr-20 text-xs sm:text-sm font-semibold">
                         <button type="button" id="clearDirectSearchBtn" onclick="clearDirectSearch()" aria-label="Clear search"
-                                class="hidden absolute right-14 w-7 h-7 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 items-center justify-center transition-all">
+                                class="hidden absolute right-12 w-7 h-7 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 items-center justify-center transition-all">
                             <i class="fas fa-times text-xs"></i>
                         </button>
-                        <button type="submit" aria-label="Search" class="ot-press absolute right-1.5 h-9 px-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl flex items-center justify-center font-bold text-xs shadow-sm transition-all">
+                        <button type="submit" aria-label="Search" class="ot-press absolute right-1.5 h-9 w-9 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl flex items-center justify-center font-bold text-xs shadow-sm transition-all">
                             <i class="fas fa-arrow-right text-xs"></i>
                         </button>
                     </form>
@@ -452,51 +442,58 @@
                     <div id="direct-autocomplete" class="hidden autocomplete-glass rounded-2xl mt-1.5 max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 absolute left-0 right-0 z-50"></div>
                 </div>
 
-                <!-- Clean Divider -->
-                <div class="flex items-center gap-3">
-                    <div class="flex-1 h-px bg-slate-200/80 dark:bg-white/10"></div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Or Select Semester</span>
-                    <div class="flex-1 h-px bg-slate-200/80 dark:bg-white/10"></div>
+                <!-- Clean Section Label -->
+                <div class="flex items-center justify-between px-0.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Select Semester</span>
+                    <span class="text-[10px] font-bold text-slate-400">B.Tech 2024</span>
                 </div>
 
-                <!-- Compact 4x2 1:1 Square Semester Grid (All S1–S8 Active!) -->
-                <div id="semester-grid" class="grid grid-cols-4 gap-2.5 sm:gap-3">
-                    <button type="button" onclick="pickSemester('S1')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S1</span>
+                <!-- Modern Frosted-Glass 4x2 Semester Grid -->
+                <div id="semester-grid" class="grid grid-cols-4 gap-2.5">
+                    <button type="button" data-sem="S1" onclick="pickSemester('S1')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S1</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 1</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S2')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S2</span>
+                    <button type="button" data-sem="S2" onclick="pickSemester('S2')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S2</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 1</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S3')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S3</span>
+                    <button type="button" data-sem="S3" onclick="pickSemester('S3')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S3</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 2</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S4')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S4</span>
+                    <button type="button" data-sem="S4" onclick="pickSemester('S4')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S4</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 2</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S5')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S5</span>
+                    <button type="button" data-sem="S5" onclick="pickSemester('S5')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S5</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 3</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S6')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S6</span>
+                    <button type="button" data-sem="S6" onclick="pickSemester('S6')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S6</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 3</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S7')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S7</span>
+                    <button type="button" data-sem="S7" onclick="pickSemester('S7')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S7</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 4</span>
                     </button>
 
-                    <button type="button" onclick="pickSemester('S8')" class="ot-press sem-tile-active aspect-square rounded-2xl sm:rounded-[1.35rem] flex flex-col items-center justify-center focus:outline-none">
-                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">S8</span>
+                    <button type="button" data-sem="S8" onclick="pickSemester('S8')" class="ot-press sem-tile aspect-square rounded-2xl flex flex-col items-center justify-center gap-0.5 focus:outline-none">
+                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">S8</span>
+                        <span class="sem-sub text-[9px] font-bold text-slate-400 uppercase tracking-wider">Year 4</span>
                     </button>
                 </div>
             </div>
 
             <!-- SAVED SYLLABI QUICK BAR (Signed-in Account Members Only) -->
-            <div id="saved-syllabi-bar" class="hidden real-glass rounded-[1.6rem] p-4 ot-swap-in">
+            <div id="saved-syllabi-bar" class="hidden real-glass rounded-[1.6rem] p-3.5 sm:p-4 ot-swap-in">
                 <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5">
                     <div class="flex items-center gap-2 min-w-0">
                         <i class="fas fa-bookmark text-amber-500 text-xs shrink-0"></i>
@@ -509,19 +506,22 @@
             </div>
         </section>
 
-        <!-- ==================== STEP 2: SELECT BRANCH (Replaces Step 1) ==================== -->
+        <!-- ==================== STEP 2: SELECT BRANCH ==================== -->
         <section id="step-2-panel" class="hidden w-full max-w-xl z-30">
-            <div class="real-glass rounded-[1.8rem] sm:rounded-[2rem] p-4 sm:p-6 flex flex-col gap-3.5">
+            <div class="real-glass rounded-[1.85rem] p-4 sm:p-5 flex flex-col gap-3.5">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">Select Your Branch</h2>
-                    <span id="step2-sem-tag" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25">S1</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">Choose Your Branch</h2>
+                        <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Subjects will be filtered for your stream</p>
+                    </div>
+                    <span id="step2-sem-tag" class="text-xs font-black px-3 py-1 rounded-xl bg-indigo-600 text-white shadow-sm">S1</span>
                 </div>
 
                 <!-- Quick Branch Filter -->
                 <div class="relative flex items-center">
                     <i class="fas fa-search absolute left-3.5 text-slate-400 text-xs pointer-events-none"></i>
                     <input type="text" id="branchFilterInput" autocomplete="off"
-                           placeholder="Filter branch (CSE, AI & ML, ECE, EEE, ME, CE...)"
+                           placeholder="Filter branch (CSE, AI & ML, ECE, EEE...)"
                            class="glass-input w-full rounded-xl py-2.5 pl-9 pr-9 text-xs sm:text-sm font-semibold">
                     <button type="button" id="clearBranchFilterBtn" onclick="clearBranchFilter()" aria-label="Clear branch filter"
                             class="hidden absolute right-2.5 w-6 h-6 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 items-center justify-center transition-all">
@@ -531,13 +531,13 @@
 
                 <!-- Primary 6 Branches -->
                 <div id="popular-branches-wrap">
-                    <div id="popular-branches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    <div id="popular-branches-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <!-- Expandable Allied Branches (S1/S2 only) -->
                 <div id="more-branches-wrap">
                     <button type="button" id="toggle-more-branches-btn" onclick="toggleMoreBranches()"
-                            class="ot-press w-full py-2.5 px-3.5 rounded-xl bg-slate-100/85 dark:bg-white/10 hover:bg-blue-50/90 text-slate-700 dark:text-slate-200 hover:text-blue-700 border border-slate-200/80 dark:border-white/10 text-xs font-extrabold flex items-center justify-between transition-colors">
+                            class="ot-press w-full py-2.5 px-3.5 rounded-xl bg-slate-100/85 dark:bg-white/10 hover:bg-indigo-50/90 text-slate-700 dark:text-slate-200 hover:text-indigo-700 border border-slate-200/80 dark:border-white/10 text-xs font-extrabold flex items-center justify-between transition-colors">
                         <span id="more-branches-btn-label">All Other Branches</span>
                         <i id="more-branches-chevron" class="fas fa-chevron-down text-[11px] transition-transform duration-200"></i>
                     </button>
@@ -545,9 +545,9 @@
                     <div id="more-branches-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 ot-swap-in"></div>
                 </div>
 
-                <!-- Subtle Notice for S3–S8 (More branches coming soon) -->
-                <div id="s3s8-more-branches-note" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2 text-center">
-                    <i class="fas fa-clock text-blue-500 text-[10px]"></i>
+                <!-- Subtle Notice for S3–S8 -->
+                <div id="s3s8-more-branches-note" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2 text-center">
+                    <i class="fas fa-clock text-indigo-500 text-[10px]"></i>
                     <span>More branches coming soon for S3–S8</span>
                 </div>
 
@@ -558,16 +558,16 @@
             </div>
         </section>
 
-        <!-- ==================== STEP 3: SUBJECT PDFs (Auto-Scrolled) ==================== -->
+        <!-- ==================== STEP 3: SUBJECT PDFs ==================== -->
         <section id="step-3-panel" class="hidden w-full max-w-4xl z-20 scroll-mt-24">
 
             <!-- Slim Context Header -->
-            <div class="real-glass rounded-[1.5rem] p-3.5 sm:p-4 mb-4 flex flex-col gap-3">
+            <div class="real-glass rounded-[1.6rem] p-3.5 sm:p-4 mb-4 flex flex-col gap-3">
                 <div class="flex flex-wrap items-center justify-between gap-2.5">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 mb-0.5">
-                            <span id="step3-group-badge" class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">Group A</span>
-                            <span id="step3-count-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold border border-slate-200/70 dark:border-white/10">9 Subjects</span>
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span id="step3-group-badge" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Group A</span>
+                            <span id="step3-count-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold">9 Subjects</span>
                         </div>
                         <h2 id="step3-title" class="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug truncate">
                             S1 — Computer Science &amp; Engg
@@ -575,24 +575,24 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="btn-quick-switch-sem" onclick="quickSwitchSemester()" class="ot-press px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25 text-xs font-extrabold flex items-center gap-1.5 transition-all">
+                        <button type="button" id="btn-quick-switch-sem" onclick="quickSwitchSemester()" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-400/25 text-xs font-extrabold flex items-center gap-1.5 transition-all">
                             <i class="fas fa-exchange-alt text-[10px]"></i>
                             <span id="quick-switch-sem-label">S2</span>
                         </button>
-                        <button type="button" onclick="shareCurrentView()" class="ot-press w-8 h-8 sm:w-auto sm:px-3 sm:py-1.5 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" title="Copy link">
-                            <i class="fas fa-share-alt text-blue-600 dark:text-blue-400 text-[11px]"></i>
+                        <button type="button" onclick="shareCurrentView()" class="ot-press w-8 h-8 sm:w-auto sm:px-3 sm:py-1.5 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" title="Copy link">
+                            <i class="fas fa-share-alt text-indigo-600 dark:text-indigo-400 text-[11px]"></i>
                             <span class="hidden sm:inline">Share</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Compact Type Chips + Search Refine -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
                     <div id="step3-type-chips" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar"></div>
 
                     <div id="step3-refine-wrap" class="hidden w-full sm:w-60 relative">
                         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] pointer-events-none"></i>
-                        <input type="text" id="step3SearchInput" autocomplete="off" placeholder="Search code or subject..."
+                        <input type="text" id="step3SearchInput" autocomplete="off" placeholder="Refine code or subject..."
                                class="glass-input w-full rounded-xl py-1.5 pl-8 pr-3 text-xs font-semibold">
                     </div>
                 </div>
@@ -606,7 +606,7 @@
         <div id="error-state" class="hidden w-full max-w-xl py-6 px-5 text-center real-glass rounded-[1.6rem] mt-4 z-20">
             <i class="fas fa-exclamation-triangle text-xl text-rose-500 mb-2"></i>
             <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white mb-3">Could not load syllabus data.</p>
-            <button type="button" onclick="loadSyllabusData()" class="ot-press px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm">
+            <button type="button" onclick="loadSyllabusData()" class="ot-press px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm">
                 <i class="fas fa-redo mr-1"></i> Retry
             </button>
         </div>
@@ -621,7 +621,7 @@
                 <i class="fas fa-times text-xs"></i>
             </button>
 
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-500/30 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-500/30 mb-4">
                 <i class="fas fa-bookmark"></i>
             </div>
 
@@ -679,7 +679,7 @@
                             title="Save Syllabus">
                         <i id="preview-save-icon" class="far fa-bookmark text-xs"></i>
                     </button>
-                    <a id="preview-pyq-link" href="/pyq.html" class="hidden sm:inline-flex ot-press px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25 text-xs font-bold items-center gap-1.5 transition-all">
+                    <a id="preview-pyq-link" href="/pyq.html" class="hidden sm:inline-flex ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-400/25 text-xs font-bold items-center gap-1.5 transition-all">
                         <i class="fas fa-file-alt text-[10px]"></i>
                         <span>PYQs</span>
                     </a>
@@ -687,7 +687,7 @@
                         <i class="fas fa-external-link-alt text-[10px]"></i>
                         <span class="hidden sm:inline">Open</span>
                     </a>
-                    <a id="preview-download-link" href="#" download class="ot-press px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                    <a id="preview-download-link" href="#" download class="ot-press px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
                         <i class="fas fa-download text-[10px]"></i>
                         <span>Save</span>
                     </a>
@@ -697,7 +697,7 @@
                 </div>
             </div>
 
-            <div class="sm:hidden px-4 py-2 bg-blue-50/90 dark:bg-blue-950/60 border-b border-blue-100 dark:border-blue-900/50 flex items-center justify-between gap-2 text-[11px] text-blue-800 dark:text-blue-200 font-semibold shrink-0">
+            <div class="sm:hidden px-4 py-2 bg-indigo-50/90 dark:bg-indigo-950/60 border-b border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between gap-2 text-[11px] text-indigo-800 dark:text-indigo-200 font-semibold shrink-0">
                 <span>Full-screen reader:</span>
                 <a id="preview-mobile-open" href="#" target="_blank" rel="noopener noreferrer" class="underline font-extrabold shrink-0">Open PDF <i class="fas fa-arrow-up-right-from-square text-[9px]"></i></a>
             </div>
@@ -1015,7 +1015,7 @@
                 return `
                     <button type="button" onclick="openPdfPreview('${escapeHtml(item.id || item.code)}')"
                             class="ot-press shrink-0 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-left flex flex-col leading-tight hover:border-amber-400/60 transition-colors">
-                        <span class="font-mono-code text-[11px] font-black text-blue-600 dark:text-blue-400">${escapeHtml(item.code)}</span>
+                        <span class="font-mono-code text-[11px] font-black text-indigo-600 dark:text-indigo-400">${escapeHtml(item.code)}</span>
                         <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(shortTitle)}</span>
                     </button>
                 `;
@@ -1054,7 +1054,7 @@
             if (iconEl) {
                 iconEl.className = state === 'error'
                     ? 'fas fa-exclamation-circle text-rose-500'
-                    : 'fas fa-check-circle text-blue-600';
+                    : 'fas fa-check-circle text-indigo-600';
             }
             toastEl.classList.remove('hidden');
             toastEl.classList.add('flex');
@@ -1270,7 +1270,7 @@
         }
 
         // =====================================================================
-        // 4. STEP TRANSITIONS, STEP COUNTER & AUTO-SCROLL
+        // 4. STEP TRANSITIONS & MINIMAL BREADCRUMB
         // =====================================================================
         function scrollToAnchor(id) {
             requestAnimationFrame(() => {
@@ -1332,41 +1332,34 @@
         }
 
         function updateWizardChrome() {
-            const badge = document.getElementById('step-badge-pill');
-            const caption = document.getElementById('step-caption-text');
-            const fill = document.getElementById('wizard-progress-fill');
-            const bar = document.getElementById('wizard-breadcrumb-bar');
+            const navWrap = document.getElementById('wizard-nav-wrap');
             const crumbSem = document.getElementById('crumb-sem');
             const sep1 = document.getElementById('crumb-sep-1');
             const crumbBranch = document.getElementById('crumb-branch');
+            const d2 = document.getElementById('dot-s2');
+            const d3 = document.getElementById('dot-s3');
 
             if (wizard.step === 1) {
-                if (badge) badge.textContent = 'Step 1 of 3';
-                if (caption) caption.textContent = 'Select Semester or Search';
-                fill.style.width = '33.3%';
-                bar.classList.add('hidden');
-            } else if (wizard.step === 2) {
-                if (badge) badge.textContent = 'Step 2 of 3';
-                if (caption) caption.textContent = 'Select Your Branch';
-                fill.style.width = '66.6%';
-                bar.classList.remove('hidden');
+                navWrap?.classList.add('hidden');
+                return;
+            }
+
+            navWrap?.classList.remove('hidden');
+            if (d2) d2.className = `w-1.5 h-1.5 rounded-full ${wizard.step >= 2 ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`;
+            if (d3) d3.className = `w-1.5 h-1.5 rounded-full ${wizard.step >= 3 ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`;
+
+            if (wizard.step === 2) {
                 crumbSem.textContent = wizard.semester;
                 sep1.classList.add('hidden');
                 crumbBranch.classList.add('hidden');
             } else {
-                fill.style.width = '100%';
-                bar.classList.remove('hidden');
                 if (wizard.mode === 'saved') {
-                    if (badge) badge.textContent = 'Saved Syllabi';
-                    if (caption) caption.textContent = 'Your bookmarked subject PDFs';
                     crumbSem.textContent = 'Home';
                     sep1.classList.remove('hidden');
                     crumbBranch.classList.remove('hidden');
                     crumbBranch.textContent = 'Saved';
                     crumbBranch.onclick = () => goToStep(1, 'back');
                 } else if (wizard.mode === 'search') {
-                    if (badge) badge.textContent = 'Direct Search';
-                    if (caption) caption.textContent = `Results for "${wizard.searchQuery}"`;
                     crumbSem.textContent = 'Search';
                     sep1.classList.remove('hidden');
                     crumbBranch.classList.remove('hidden');
@@ -1374,8 +1367,6 @@
                     crumbBranch.onclick = () => goToStep(1, 'back');
                 } else {
                     const br = getBranchById(wizard.branchId, wizard.semester);
-                    if (badge) badge.textContent = 'Step 3 of 3';
-                    if (caption) caption.textContent = 'Your Subject PDFs';
                     crumbSem.textContent = wizard.semester;
                     sep1.classList.remove('hidden');
                     crumbBranch.classList.remove('hidden');
@@ -1429,19 +1420,21 @@
             const label = document.getElementById('returning-shortcut-label');
             const sub = document.getElementById('returning-shortcut-sub');
             const iconBox = document.getElementById('returning-shortcut-icon');
-            if (!wrap || !label) return;
 
             const pref = getPreferredSelection();
             const br = pref && getBranchById(pref.branchId, pref.semester);
+
+            // Highlight user's active/saved semester tile cleanly
+            document.querySelectorAll('.sem-tile').forEach(btn => {
+                btn.classList.toggle('is-my-sem', Boolean(pref && btn.dataset.sem === pref.semester));
+            });
+
+            if (!wrap || !label) return;
             if (pref && br) {
-                label.textContent = `${pref.semester} • ${br.name}`;
-                if (pref.fromAccount && sub && iconBox) {
-                    sub.textContent = `${pref.handle} · Your Semester`;
-                    sub.classList.remove('hidden');
-                    iconBox.innerHTML = '<i class="fas fa-user-check"></i>';
-                } else if (sub && iconBox) {
-                    sub.classList.add('hidden');
-                    iconBox.innerHTML = '<i class="fas fa-bolt"></i>';
+                label.textContent = `${pref.semester} · ${br.short} — ${br.name}`;
+                if (sub && iconBox) {
+                    sub.textContent = pref.fromAccount ? `${pref.handle} · Your Semester` : 'Recently Viewed';
+                    iconBox.innerHTML = pref.fromAccount ? '<i class="fas fa-user-check"></i>' : '<i class="fas fa-bolt"></i>';
                 }
                 wrap.classList.remove('hidden');
                 return;
@@ -1482,9 +1475,9 @@
                 return;
             }
             directAuto.innerHTML = matches.map(c => `
-                <button type="button" onclick="openCourseDirectly('${escapeHtml(c.code)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/90 dark:hover:bg-slate-800/80 transition-colors flex items-center justify-between gap-2">
+                <button type="button" onclick="openCourseDirectly('${escapeHtml(c.code)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-indigo-50/90 dark:hover:bg-slate-800/80 transition-colors flex items-center justify-between gap-2">
                     <div class="min-w-0 truncate">
-                        <span class="font-mono-code font-extrabold text-xs text-blue-600 dark:text-blue-400 mr-1.5">${escapeHtml(c.code)}</span>
+                        <span class="font-mono-code font-extrabold text-xs text-indigo-600 dark:text-indigo-400 mr-1.5">${escapeHtml(c.code)}</span>
                         <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(c.title)}</span>
                     </div>
                     <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${escapeHtml((c.semesters || []).join('/'))}</span>
@@ -1541,13 +1534,13 @@
         function createBranchCardHTML(b) {
             return `
                 <button type="button" onclick="pickBranch('${escapeHtml(b.id)}')"
-                        class="ot-press result-glass rounded-2xl p-3 text-left flex items-center gap-2.5 group focus:outline-none">
-                    <span class="w-8 h-8 rounded-xl ${b.badgeColor} flex items-center justify-center text-xs shrink-0">
+                        class="ot-press result-glass rounded-2xl p-3 text-left flex items-center gap-3 group focus:outline-none">
+                    <span class="w-9 h-9 rounded-xl ${b.badgeColor} flex items-center justify-center text-xs shrink-0">
                         <i class="fas ${b.icon}"></i>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">${escapeHtml(b.short)}</div>
-                        <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(b.name)}</p>
+                        <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">${escapeHtml(b.short)}</div>
+                        <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(b.name)}</p>
                     </div>
                 </button>
             `;
@@ -1776,7 +1769,7 @@
                 cntBadge.textContent = 'Loading...';
                 grid.innerHTML = `
                     <div class="col-span-full py-10 px-4 text-center real-glass rounded-2xl">
-                        <i class="fas fa-circle-notch fa-spin text-blue-600 text-lg mb-2"></i>
+                        <i class="fas fa-circle-notch fa-spin text-indigo-600 text-lg mb-2"></i>
                         <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Loading ${escapeHtml(br.short)} syllabus...</p>
                     </div>
                 `;
@@ -1788,7 +1781,7 @@
                     grid.innerHTML = `
                         <div class="col-span-full py-8 px-4 text-center real-glass rounded-2xl">
                             <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mb-3">Could not load ${escapeHtml(br.short)} syllabus.</p>
-                            <button type="button" onclick="renderStep3Subjects()" class="ot-press px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Retry</button>
+                            <button type="button" onclick="renderStep3Subjects()" class="ot-press px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Retry</button>
                         </div>
                     `;
                     return;
@@ -1818,7 +1811,7 @@
                 grid.innerHTML = `
                     <div class="col-span-full py-8 px-4 text-center real-glass rounded-2xl ot-swap-in">
                         <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mb-3">${wizard.mode === 'saved' || wizard.typeFilter === 'SAVED' ? 'No saved syllabi yet. Tap the bookmark icon on any subject to save it.' : 'No subjects found.'}</p>
-                        <button type="button" onclick="${wizard.mode === 'saved' ? "goToStep(1, 'back')" : "setStep3TypeFilter('ALL')"}" class="ot-press px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">${wizard.mode === 'saved' ? 'Browse Semesters' : 'Show All'}</button>
+                        <button type="button" onclick="${wizard.mode === 'saved' ? "goToStep(1, 'back')" : "setStep3TypeFilter('ALL')"}" class="ot-press px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${wizard.mode === 'saved' ? 'Browse Semesters' : 'Show All'}</button>
                     </div>
                 `;
                 return;
@@ -1835,11 +1828,11 @@
                 const rightMeta = c.pages ? `${c.pages}p` : (c.credits ? `${c.credits}cr` : '');
 
                 return `
-                    <article class="result-glass ${isHighlighted ? 'course-highlight' : ''} rounded-[1.35rem] p-3.5 sm:p-4 flex flex-col justify-between gap-3 h-full ot-swap-in">
+                    <article class="result-glass ${isHighlighted ? 'course-highlight' : ''} rounded-[1.4rem] p-3.5 sm:p-4 flex flex-col justify-between gap-3 h-full ot-swap-in">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2 py-0.5 bg-blue-50 dark:bg-blue-500/20 border border-blue-200 dark:border-blue-400/25 text-blue-700 dark:text-blue-300 text-[11px] font-extrabold font-mono-code rounded-md">
+                                    <span class="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold font-mono-code rounded-md">
                                         ${escapeHtml(c.code)}
                                     </span>
                                     ${typeBadge}
@@ -1853,7 +1846,7 @@
                                         <i class="${isSaved ? 'fas' : 'far'} fa-bookmark text-[11px]"></i>
                                     </button>
                                     <button type="button" onclick="shareCourse('${escapeHtml(c.code)}', '${escapeHtml(c.title).replace(/'/g, "\\'")}')"
-                                            class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-blue-600 flex items-center justify-center transition-colors"
+                                            class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-indigo-600 flex items-center justify-center transition-colors"
                                             title="Copy link">
                                         <i class="fas fa-link text-[10px]"></i>
                                     </button>
@@ -1867,20 +1860,20 @@
 
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="openPdfPreview('${escapeHtml(courseKey)}')"
-                                    class="ot-press px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-white/10 hover:bg-slate-200/80 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                                    class="ot-press px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-white/10 hover:bg-slate-200/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
                                 <i class="far fa-eye"></i>
                                 <span>Preview</span>
                             </button>
 
                             <a href="${escapeHtml(pdfUrl)}" download="${escapeHtml(dlName)}"
                                onclick="triggerCapsule('success', 'Downloading ${escapeHtml(c.code)} PDF')"
-                               class="ot-press flex-1 bg-white dark:bg-white/10 hover:bg-blue-600 text-slate-700 dark:text-white hover:text-white border border-slate-200 dark:border-white/15 hover:border-blue-600 text-xs font-extrabold py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all">
-                                <i class="fas fa-file-pdf"></i>
+                               class="ot-press flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-500/20 transition-all">
+                                <i class="fas fa-download text-[11px]"></i>
                                 <span>Download</span>
                             </a>
 
                             <a href="/pyq.html?q=${encodeURIComponent(c.code)}"
-                               class="ot-press px-2.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white border border-blue-200/80 dark:border-blue-400/25 hover:border-blue-600 text-[11px] font-extrabold flex items-center justify-center gap-1 shrink-0 transition-all"
+                               class="ot-press px-2.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-600 text-indigo-700 dark:text-indigo-300 hover:text-white border border-indigo-200/80 dark:border-indigo-400/25 hover:border-indigo-600 text-[11px] font-extrabold flex items-center justify-center gap-1 shrink-0 transition-all"
                                title="Question Papers">
                                 <span>PYQ</span>
                                 <i class="fas fa-arrow-up-right-from-square text-[9px]"></i>
