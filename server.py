@@ -294,6 +294,7 @@ async def _vision_worker() -> None:
 
 
 _index_etag = ""
+_index_status: dict = {"refreshed_at": None, "error": None, "runs": 0}
 
 
 async def _refresh_index_db() -> None:
@@ -313,15 +314,20 @@ async def _refresh_index_db() -> None:
         f.write(res.content)
     os.replace(tmp, repo.DB_PATH)
     _index_etag = etag
-    print(f"[index] refreshed {repo.DB_PATH} ({len(res.content)} bytes)")
+    _index_status["refreshed_at"] = datetime.now(IST).isoformat()
+    print(f"[index] refreshed {repo.DB_PATH} ({len(res.content)} bytes)", flush=True)
 
 
 async def _index_refresher() -> None:
+    print("[index] refresher started", flush=True)
     while True:
+        _index_status["runs"] += 1
         try:
             await _refresh_index_db()
+            _index_status["error"] = None
         except Exception as e:
-            print(f"[index] refresh failed: {e}")
+            _index_status["error"] = repr(e)
+            print(f"[index] refresh failed: {e!r}", flush=True)
         await asyncio.sleep(INDEX_REFRESH_SEC)
 
 
@@ -695,6 +701,17 @@ def search(q: str = Query(..., min_length=2), year: int | None = None, limit: in
 
     final_results = unique_results[:limit]
     return {"query": q, "year": year, "count": len(final_results), "results": final_results}
+
+
+@app.get("/index-status")
+def index_status():
+    """Shows whether the search index is being refreshed from the HF dataset."""
+    con = repo._connect()
+    try:
+        row = con.execute("SELECT COUNT(*), MAX(CAST(SUBSTR(handle, INSTR(handle, '/') + 1) AS INTEGER)) FROM papers").fetchone()
+    finally:
+        con.close()
+    return {**_index_status, "etag": _index_etag, "db_path": repo.DB_PATH, "papers": row[0], "max_handle": row[1]}
 
 
 @app.get("/paper/{prefix}/{num}")
