@@ -568,12 +568,16 @@
         }
         initNav();
 
-        // Preload Kerala Timetable logo for canvas card (falls back gracefully to crisp vector K)
+        // Preload transparent /k.png from root for the shareable story card
         let brandLogoImg = null;
+        let lastCardPayload = null;
         const logoProbe = new Image();
         logoProbe.crossOrigin = "anonymous";
-        logoProbe.onload = () => { brandLogoImg = logoProbe; };
-        logoProbe.src = "/favicon.png";
+        logoProbe.onload = () => {
+            brandLogoImg = logoProbe;
+            if (lastCardPayload) drawWrappedCard(lastCardPayload);
+        };
+        logoProbe.src = "/k.png";
 
         // Parallax & Card Tilt
         let scrollTicking = false;
@@ -897,12 +901,8 @@
         }, 1200);
 
         window.openAccountSignIn = function () {
-            if (window.KTUFlow && typeof window.KTUFlow.openAuthModal === 'function') {
-                window.KTUFlow.openAuthModal();
-                return;
-            }
-            const redirect = encodeURIComponent(window.location.pathname);
-            window.location.href = `/account/?redirect=${redirect}`;
+            const redirect = encodeURIComponent(window.location.href);
+            window.location.href = `https://account.keralatimetable.in/?redirect=${redirect}`;
         };
 
         // ==================== QUIZ ENGINE ====================
@@ -1108,14 +1108,15 @@
             );
             document.getElementById('whatsapp-challenge-btn').href = `https://api.whatsapp.com/send?text=${shareText}`;
 
-            drawWrappedCard({
+            lastCardPayload = {
                 name: state.cardName,
                 score: totalCorrect,
                 total: WRAPPED_QUESTIONS.length,
                 accuracy,
                 persona,
                 roundScores
-            });
+            };
+            drawWrappedCard(lastCardPayload);
 
             playCelebrationChime();
             fireConfetti();
@@ -1172,60 +1173,29 @@
             return currY;
         }
 
-        function drawKeralaTimetableBrandPill(ctx, W) {
-            // Pill Container
-            const pillW = 540, pillH = 92;
-            const pillX = (W - pillW) / 2, pillY = 104;
+        function drawKeralaTimetableHeader(ctx, W) {
+            const brandText = 'Kerala Timetable';
+            ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
+            const textW = ctx.measureText(brandText).width;
 
-            drawRoundRect(ctx, pillX, pillY, pillW, pillH, 46);
-            ctx.fillStyle = '#0F172A';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-            ctx.stroke();
+            const hasLogo = brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0;
+            const logoH = 66;
+            const logoW = hasLogo
+                ? Math.round((brandLogoImg.naturalWidth / brandLogoImg.naturalHeight) * logoH)
+                : 0;
+            const gap = hasLogo ? 18 : 0;
 
-            // K Logo Badge inside pill (Left)
-            const iconSize = 62;
-            const iconX = pillX + 20;
-            const iconY = pillY + (pillH - iconSize) / 2;
+            const totalW = logoW + gap + textW;
+            const startX = (W - totalW) / 2;
+            const topY = 114;
 
-            drawRoundRect(ctx, iconX, iconY, iconSize, iconSize, 18);
-            const kGrad = ctx.createLinearGradient(iconX, iconY, iconX + iconSize, iconY + iconSize);
-            kGrad.addColorStop(0, '#4F46E5');
-            kGrad.addColorStop(1, '#0EA5E9');
-            ctx.fillStyle = kGrad;
-            ctx.fill();
-
-            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
-                ctx.save();
-                drawRoundRect(ctx, iconX + 4, iconY + 4, iconSize - 8, iconSize - 8, 14);
-                ctx.clip();
-                ctx.drawImage(brandLogoImg, iconX + 4, iconY + 4, iconSize - 8, iconSize - 8);
-                ctx.restore();
-            } else {
-                // Crisp Stylized Vector "K" Emblem
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath();
-                ctx.fillRect(iconX + 16, iconY + 13, 10, 36);
-                ctx.moveTo(iconX + 27, iconY + 31);
-                ctx.lineTo(iconX + 44, iconY + 13);
-                ctx.lineTo(iconX + 51, iconY + 13);
-                ctx.lineTo(iconX + 35, iconY + 31);
-                ctx.lineTo(iconX + 51, iconY + 49);
-                ctx.lineTo(iconX + 43, iconY + 49);
-                ctx.closePath();
-                ctx.fill();
+            if (hasLogo) {
+                ctx.drawImage(brandLogoImg, startX, topY, logoW, logoH);
             }
 
-            // "Kerala Timetable" Styled Wordmark
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '900 38px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('Kerala', iconX + iconSize + 20, pillY + 60);
-
-            const keralaW = ctx.measureText('Kerala ').width;
-            ctx.fillStyle = '#FACC15';
-            ctx.fillText('Timetable', iconX + iconSize + 20 + keralaW, pillY + 60);
+            ctx.fillStyle = '#0F172A';
+            ctx.fillText(brandText, startX + logoW + gap, topY + 49);
         }
 
         function drawWrappedCard({ name, score, total, accuracy, persona, roundScores }) {
@@ -1277,8 +1247,8 @@
                 }
             }
 
-            // 3. K Logo + Kerala Timetable Brand Pill
-            drawKeralaTimetableBrandPill(ctx, W);
+            // 3. Clean Transparent /k.png + Kerala Timetable Wordmark (No Pill)
+            drawKeralaTimetableHeader(ctx, W);
 
             // Big Title
             ctx.textAlign = 'center';
