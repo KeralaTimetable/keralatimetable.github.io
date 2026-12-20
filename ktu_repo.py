@@ -60,7 +60,7 @@ _SESSION_RE = re.compile(rf"\b({MONTHS})\b[\s,./-]*([0-9]{{4}})", re.I)
 _COURSE_RE  = re.compile(r"\b([A-Z]{2,6})\s*0?\s*([0-9]{3}[A-Z]?)\b")
 _HANDLE_RE  = re.compile(r"^\d+/\d+$")
 _XMLUI_LINK_RE = re.compile(
-    r'<a[^>]+href=["\'](?:/xmlui)?/handle/(\d+/\d+)["\'][^>]*>(.*?)</a>',
+    r'<a[^>]+href=["\'](?:https?://[^"\']+)?(?:/xmlui)?/?handle/(\d+/\d+)(?:[;?][^"\']*)?["\'][^>]*>(.*?)</a>',
     re.I | re.S,
 )
 
@@ -218,45 +218,61 @@ def harvest(
 
 # ----------------------------------------------------------------------------- harvest (XMLUI web fallback)
 def harvest_xmlui(
-    max_pages: int = 30,
+    max_pages: int = 25,
     sleep: float = 0.4,
     stop_when_known: bool = True,
 ) -> int:
-    """Scrape DSpace XMLUI recent-submissions & browse-by-date pages.
+    """Scrape DSpace XMLUI discovery, recent-submissions & browse-by-date pages.
     Catches newly uploaded papers even when DSpace's OAI-PMH index is stale."""
     con = _connect()
     existing = {row[0] for row in con.execute("SELECT handle FROM papers").fetchall()}
     added = 0
 
+    # Prime session cookie once so Tomcat stops appending ;jsessionid
+    try:
+        SESSION.get(XMLUI, timeout=(10, 20))
+    except Exception:
+        pass
+
     feeds = [
-        (f"{XMLUI}/recent-submissions?offset={{offset}}", 20),
-        (f"{XMLUI}/browse?type=dateissued&order=DESC&rpp=100&offset={{offset}}", 100),
+        ("discover", f"{XMLUI}/discover?rpp=100&etal=0&group_by=none&sort_by=dc.date.accessioned_dt&order=desc&page={{page}}", "page"),
+        ("browse",   f"{XMLUI}/browse?type=dateissued&order=DESC&rpp=100&offset={{offset}}", "offset"),
+        ("recent",   f"{XMLUI}/recent-submissions?offset={{offset}}", "offset"),
     ]
 
     try:
-        for url_tpl, page_size in feeds:
+        for name, url_tpl, mode in feeds:
+            page_size = 20 if name == "recent" else 100
             empty_new_streak = 0
+            feed_added = 0
+
             for page in range(max_pages):
-                url = url_tpl.format(offset=page * page_size)
+                url = (
+                    url_tpl.format(page=page + 1)
+                    if mode == "page"
+                    else url_tpl.format(offset=page * page_size)
+                )
                 try:
                     r = SESSION.get(url, timeout=(10, 35))
-                    r.raise_for_status()
+                    if r.status_code != 200:
+                        print(f"⚠️ XMLUI [{name}] HTTP {r.status_code} on page {page + 1}")
+                        break
                 except Exception as e:
-                    print(f"⚠️ XMLUI fetch failed ({url}): {e}")
+                    print(f"⚠️ XMLUI [{name}] fetch failed: {e}")
                     break
 
+                raw_links = _XMLUI_LINK_RE.findall(r.text)
                 page_items = 0
                 page_new = 0
                 seen_on_page = set()
 
-                for handle, raw_title in _XMLUI_LINK_RE.findall(r.text):
+                for handle, raw_title in raw_links:
                     if handle in seen_on_page:
                         continue
                     title = html.unescape(re.sub(r"<[^>]+>", " ", raw_title))
                     title = re.sub(r"\s+", " ", title).strip()
                     if not title:
                         continue
-                    # Skip community/collection/nav links; keep real paper items
                     if not (parse_course_code(title) or parse_session(title)[2]):
                         continue
 
@@ -266,21 +282,27 @@ def harvest_xmlui(
                     if handle not in existing:
                         existing.add(handle)
                         page_new += 1
+                        feed_added += 1
                         added += 1
 
                 con.commit()
+                if page == 0:
+                    print(f"XMLUI [{name}] page 1: {len(raw_links)} raw links -> {page_items} papers ({page_new} new)")
+
                 if page_items == 0:
                     break
 
                 if stop_when_known:
                     if page_new == 0:
                         empty_new_streak += 1
-                        if empty_new_streak >= 2:
+                        if empty_new_streak >= 5:
                             break
                     else:
                         empty_new_streak = 0
 
                 time.sleep(sleep)
+
+            print(f"XMLUI [{name}] total new: {feed_added}")
     finally:
         con.close()
 
@@ -393,7 +415,7 @@ if __name__ == "__main__":
         print(f"Harvesting OAI-PMH (from={from_arg or 'all'})...")
         n_oai = harvest(from_date=from_arg)
         print(f"OAI-PMH stored/updated {n_oai} records.")
-        print("Harvesting XMLUI recent submissions & newest pages...")
+        print("Harvesting XMLUI discovery, recent submissions & newest pages...")
         n_xmlui = harvest_xmlui(max_pages=40 if not from_arg else 15)
         print(f"XMLUI added {n_xmlui} new records into {DB_PATH}")
     elif cmd == "xmlui":
