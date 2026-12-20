@@ -4,6 +4,14 @@ on:
   schedule:
     # Runs automatically every night at 2:00 AM UTC (7:30 AM IST)
     - cron: '0 2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - 'ktu_index.db'
+      - 'keralattlogo.png'
   workflow_dispatch:
     inputs:
       full_harvest:
@@ -57,7 +65,7 @@ jobs:
             echo "Running FULL harvest..."
             python ktu_repo.py harvest
           else
-            FROM_DATE=$(date -u -d "7 days ago" +%Y-%m-%d)
+            FROM_DATE=$(date -u -d "30 days ago" +%Y-%m-%d)
             echo "Running INCREMENTAL harvest from $FROM_DATE..."
             python ktu_repo.py harvest "$FROM_DATE"
           fi
@@ -66,3 +74,66 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_WRITE_TOKEN }}
         run: python hf_sync.py
+
+  deploy-space:
+    needs: sync-pdfs
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+        with:
+          lfs: true
+
+      - name: Pull latest ktu_index.db from Dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_WRITE_TOKEN }}
+        run: |
+          python - << 'EOF'
+          import os
+          from huggingface_hub import hf_hub_download
+          try:
+              hf_hub_download(
+                  repo_id="KeralaTimetable/ktu-pyq-archive",
+                  repo_type="dataset",
+                  filename="ktu_index.db",
+                  local_dir=".",
+                  token=os.getenv("HF_TOKEN"),
+              )
+          except Exception as e:
+              print(f"Using repo ktu_index.db: {e}")
+          EOF
+
+      - name: Build & Push Clean Bundle to HF Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_WRITE_TOKEN }}
+        run: |
+          rm -rf ../deploy_bundle
+          mkdir -p ../deploy_bundle
+          cp requirements.txt Dockerfile ktu_index.db ../deploy_bundle/
+          cp *.py ../deploy_bundle/ 2>/dev/null || true
+          cp keralattlogo.png ../deploy_bundle/ 2>/dev/null || true
+
+          cd ../deploy_bundle
+          git init -b main
+          git config user.email "action@github.com"
+          git config user.name "GitHub Action"
+          git lfs install
+          git lfs track "ktu_index.db"
+
+          cat << 'EOF' > README.md
+          ---
+          title: ktu-papers-api
+          emoji: 🐳
+          colorFrom: blue
+          colorTo: indigo
+          sdk: docker
+          pinned: false
+          ---
+
+          # KTU Papers API
+          Hosted on Hugging Face Spaces using Docker.
+          EOF
+
+          git add .
+          git commit -m "Deploy clean API instance with LFS and README metadata"
+          git push --force "https://KeralaTimetable:${HF_TOKEN}@huggingface.co/spaces/KeralaTimetable/ktu-papers-api" main
