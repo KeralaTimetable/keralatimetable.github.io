@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WRAPPED '26 — The 2026 Rewind Quiz | Kerala Timetable</title>
+    <meta name="description" content="How chronically online were you in 2026? Take the 15-question Wrapped '26 rewind quiz and share your custom 2026 story card.">
+    <meta property="og:title" content="WRAPPED '26 — The 2026 Rewind Quiz | Kerala Timetable">
+    <meta property="og:description" content="15 viral 2026 trends, memes, AI & Kerala moments. Take the quiz and flex your Wrapped '26 card!">
+    <meta property="og:image" content="https://www.keralatimetable.in/social-preview.png">
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <!-- Tailwind Local with CDN Fallback -->
+    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            background-color: #FEF08A;
+            background-image:
+                radial-gradient(at 8% 8%, rgba(250, 204, 21, 0.95) 0px, transparent 52%),
+                radial-gradient(at 92% 14%, rgba(251, 146, 60, 0.42) 0px, transparent 48%),
+                radial-gradient(at 85% 88%, rgba(244, 63, 94, 0.22) 0px, transparent 50%),
+                radial-gradient(at 10% 90%, rgba(253, 224, 71, 0.9) 0px, transparent 55%),
+                linear-gradient(155deg, #FEF9C3 0%, #FDE047 45%, #FACC15 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        /* Subtle editorial halftone dot texture */
+        .bg-dots {
+            background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1.25px, transparent 1.25px);
+            background-size: 22px 22px;
+        }
+
+        /* Warm Liquid Glass System */
+        .real-glass {
+            background: rgba(255, 253, 244, 0.78);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 24px 54px -14px rgba(120, 53, 15, 0.16),
+                0 1px 2px 0 rgba(255, 255, 255, 0.95) inset;
+        }
+
+        .inner-glass {
+            background: rgba(255, 255, 255, 0.66);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                0 4px 16px -2px rgba(120, 53, 15, 0.06),
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
+            transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .inner-glass:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(15, 23, 42, 0.2);
+            box-shadow: 0 10px 26px -6px rgba(120, 53, 15, 0.12);
+        }
+
+        /* Abstract Floating Shapes Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            50% { transform: translate(18px, -22px) rotate(6deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            50% { transform: translate(-20px, 18px) rotate(-8deg); }
+        }
+        .abstract-float-1 { animation: floatSlow 14s ease-in-out infinite; }
+        .abstract-float-2 { animation: floatReverse 17s ease-in-out infinite; }
+
+        /* Shimmer Wave */
+        @keyframes shimmer-sweep {
+            0% { transform: translateX(-150%) skewX(-20deg); }
+            100% { transform: translateX(250%) skewX(-20deg); }
+        }
+        .shimmer-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            transform: translateX(-150%) skewX(-20deg);
+            animation: shimmer-sweep 5s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes fadeUpEntry {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { opacity: 0; animation: fadeUpEntry 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .delay-100 { animation-delay: 80ms; }
+        .delay-200 { animation-delay: 160ms; }
+
+        /* Interactive Option Pill */
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 0.95rem 1.05rem;
+            border-radius: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 0.7rem;
+            touch-action: manipulation;
+        }
+        .option-label:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #0f172a;
+        }
+        .option-label:active { transform: scale(0.985); }
+        .option-label.selected {
+            background: #0f172a;
+            color: #fef08a;
+            border-color: #0f172a;
+            box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.35);
+            transform: translateY(-1px);
+        }
+        .option-label.selected .opt-letter {
+            background: #facc15;
+            color: #0f172a;
+            border-color: #facc15;
+        }
+        .option-label.selected .opt-text {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Palette Status */
+        .status-answered {
+            background: #0f172a;
+            color: #facc15;
+            border-color: #0f172a;
+        }
+        .status-not-answered {
+            background: rgba(255, 255, 255, 0.85);
+            color: #9a3412;
+            border-color: #fdba74;
+        }
+        .status-unvisited {
+            background: rgba(255, 255, 255, 0.55);
+            color: #78716c;
+            border-color: rgba(15, 23, 42, 0.14);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pb-safe { padding-bottom: max(1.1rem, env(safe-area-inset-bottom)); }
+    </style>
+</head>
+
+<body class="bg-dots text-slate-900 antialiased flex flex-col min-h-screen relative selection:bg-slate-900 selection:text-yellow-300">
+
+    <!-- Global Navigation Container -->
+    <div id="navigation-container" class="transition-opacity duration-300 relative z-50"></div>
+
+    <!-- Abstract Yellow Editorial Background Artwork -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <!-- Bold Sweeping Ribbon Top-Left -->
+        <svg class="abstract-float-1 absolute -top-24 -left-24 w-[28rem] h-[28rem] sm:w-[38rem] sm:h-[38rem] opacity-90" viewBox="0 0 400 400" fill="none">
+            <path d="M56 122C118 28 258 18 326 92C394 166 352 296 254 338C156 380 42 326 24 234C6 142 18 178 56 122Z" fill="#F59E0B" fill-opacity="0.32"/>
+            <path d="M22 210C96 142 224 128 310 198" stroke="#0F172A" stroke-width="14" stroke-linecap="round" stroke-opacity="0.12"/>
+            <circle cx="315" cy="95" r="24" fill="#FB7185" fill-opacity="0.55"/>
+        </svg>
+
+        <!-- Geometric Concentric Arcs Top-Right -->
+        <svg class="abstract-float-2 absolute top-16 -right-24 w-[24rem] h-[24rem] sm:w-[34rem] sm:h-[34rem] opacity-90" viewBox="0 0 400 400" fill="none">
+            <circle cx="230" cy="180" r="150" stroke="#0F172A" stroke-width="22" stroke-dasharray="32 24" stroke-opacity="0.09"/>
+            <circle cx="230" cy="180" r="95" fill="#EA580C" fill-opacity="0.22"/>
+            <rect x="65" y="250" width="90" height="90" rx="28" transform="rotate(-18 65 250)" fill="#FACC15" stroke="#0F172A" stroke-width="4" stroke-opacity="0.16"/>
+        </svg>
+
+        <!-- Abstract Organic Blob Bottom-Left -->
+        <svg class="abstract-float-1 absolute -bottom-28 left-[4%] w-[26rem] h-[26rem] sm:w-[34rem] sm:h-[34rem] opacity-85" viewBox="0 0 400 400" fill="none">
+            <path d="M84 96C150 38 288 64 336 148C384 232 324 344 218 358C112 372 34 294 38 202C42 110 46 128 84 96Z" fill="#F43F5E" fill-opacity="0.16"/>
+            <path d="M60 280Q180 210 340 270" stroke="#0F172A" stroke-width="10" stroke-linecap="round" stroke-opacity="0.12"/>
+        </svg>
+    </div>
+
+    <!-- ==================== LANDING VIEW ==================== -->
+    <main id="main-container" class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-14 relative z-10 flex flex-col justify-center">
+        <div id="landing-view" class="max-w-2xl mx-auto w-full space-y-5">
+
+            <!-- Hero Heading -->
+            <div class="text-center mb-5 sm:mb-7">
+                <div class="animate-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-yellow-300 shadow-md text-[11px] sm:text-xs font-black uppercase tracking-widest mb-4">
+                    <span class="w-2 h-2 rounded-full bg-yellow-300 animate-ping inline-block"></span>
+                    2026 Rewind • Kerala Timetable
+                </div>
+                <h1 class="animate-fade-up delay-100 text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter text-slate-950 leading-[1.03] mb-3">
+                    WRAPPED <span class="inline-block bg-slate-950 text-yellow-300 px-3 py-0.5 rounded-2xl -rotate-2 shadow-lg">'26</span>
+                </h1>
+                <p class="animate-fade-up delay-200 text-slate-800 text-xs sm:text-sm md:text-base font-semibold max-w-xl mx-auto leading-relaxed px-2">
+                    15 viral memes, AI trends, pop culture & Kerala moments from 2026. Finish in 3 minutes and flex your custom story card.
+                </p>
+            </div>
+
+            <!-- Main Glass Card -->
+            <div class="animate-fade-up delay-200 real-glass rounded-[2rem] sm:rounded-[2.4rem] p-5 sm:p-8 relative overflow-hidden">
+
+                <!-- Quick Metrics -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-6">
+                    <div class="inner-glass p-3 sm:p-4 rounded-2xl text-center">
+                        <div class="text-[10px] font-extrabold text-amber-700 uppercase tracking-widest">Questions</div>
+                        <div class="font-black text-slate-950 text-base sm:text-lg mt-0.5">15 Fun Qs</div>
+                    </div>
+                    <div class="inner-glass p-3 sm:p-4 rounded-2xl text-center">
+                        <div class="text-[10px] font-extrabold text-amber-700 uppercase tracking-widest">Time</div>
+                        <div class="font-black text-slate-950 text-base sm:text-lg mt-0.5">~3 Mins</div>
+                    </div>
+                    <div class="inner-glass p-3 sm:p-4 rounded-2xl text-center">
+                        <div class="text-[10px] font-extrabold text-amber-700 uppercase tracking-widest">Reward</div>
+                        <div class="font-black text-slate-950 text-base sm:text-lg mt-0.5">Story Card</div>
+                    </div>
+                </div>
+
+                <!-- Round Preview Pills -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+                    <span class="px-3 py-1 rounded-full bg-yellow-200/90 border border-amber-400/50 text-slate-900 text-[11px] font-extrabold">
+                        <i class="fas fa-fire text-orange-600 mr-1"></i> Viral Memes & Reels
+                    </span>
+                    <span class="px-3 py-1 rounded-full bg-orange-100/90 border border-orange-300/60 text-slate-900 text-[11px] font-extrabold">
+                        <i class="fas fa-robot text-rose-600 mr-1"></i> AI & Internet '26
+                    </span>
+                    <span class="px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300/60 text-slate-900 text-[11px] font-extrabold">
+                        <i class="fas fa-film text-amber-700 mr-1"></i> Pop & Kerala Lore
+                    </span>
+                </div>
+
+                <!-- STATE A: Checking Account -->
+                <div id="auth-loading-box" class="inner-glass rounded-2xl p-6 text-center space-y-2">
+                    <i class="fas fa-circle-notch fa-spin text-2xl text-slate-900"></i>
+                    <p class="text-xs sm:text-sm font-bold text-slate-700">Verifying your Kerala Timetable account...</p>
+                </div>
+
+                <!-- STATE B: Locked (Not Logged In) -->
+                <div id="auth-locked-box" class="hidden inner-glass rounded-2xl p-5 sm:p-6 text-center border-2 border-slate-900/15 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-950 text-yellow-300 flex items-center justify-center mx-auto shadow-md">
+                        <i class="fas fa-lock text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-950">Registered Accounts Only</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium mt-1 max-w-md mx-auto">
+                            Sign in with your free Kerala Timetable account to play <strong>Wrapped '26</strong> and print your verified name on your shareable story card.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+                        <button onclick="openAccountSignIn()" class="shimmer-card bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3.5 px-6 rounded-xl shadow-lg transition active:scale-95 flex items-center justify-center gap-2 text-sm">
+                            <i class="fas fa-user-circle"></i> Sign In / Register Free
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STATE C: Unlocked (Logged In) -->
+                <div id="auth-ready-box" class="hidden space-y-4">
+                    <div class="inner-glass rounded-2xl p-4 flex items-center justify-between gap-3 border border-emerald-500/30 bg-emerald-50/50">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-slate-950 text-yellow-300 font-black flex items-center justify-center shrink-0 text-sm" id="user-avatar-initial">U</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs sm:text-sm font-black text-slate-950 truncate" id="verified-user-name">Student</span>
+                                    <i class="fas fa-check-circle text-emerald-600 text-xs shrink-0"></i>
+                                </div>
+                                <p class="text-[11px] font-semibold text-slate-600 truncate" id="verified-user-email">verified@keralatimetable.in</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shrink-0">Verified</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1.5 ml-1">Name on Your Wrapped '26 Card</label>
+                        <input type="text" id="card-display-name" maxlength="28" placeholder="Your name or @handle" class="inner-glass w-full text-slate-950 font-bold text-sm sm:text-base rounded-xl px-4 py-3 focus:bg-white focus:border-slate-950 focus:outline-none">
+                    </div>
+
+                    <button onclick="startQuiz()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-4 px-6 rounded-2xl shadow-xl transform transition duration-150 active:scale-[0.98] flex justify-center items-center gap-2.5 text-sm sm:text-base">
+                        <span>Start Wrapped '26</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+
+                <p class="mt-5 text-center text-[11px] font-semibold text-slate-600">
+                    100% Free • Instant 9:16 Story Card • Built for KTU & Kerala Students
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== QUIZ VIEW ==================== -->
+    <div id="quiz-view" class="hidden fixed inset-0 bg-transparent z-50 flex flex-col h-[100dvh] overflow-hidden">
+
+        <!-- Top Bar -->
+        <header class="real-glass border-b border-t-0 border-l-0 border-r-0 rounded-none w-full px-4 sm:px-6 py-3 flex justify-between items-center z-20 flex-shrink-0">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 bg-slate-950 rounded-xl flex items-center justify-center text-yellow-300 font-black text-xs shadow-md shrink-0">
+                    '26
+                </div>
+                <div>
+                    <h1 class="font-black text-slate-950 text-xs sm:text-sm leading-tight">WRAPPED '26</h1>
+                    <p id="round-subtitle" class="text-[10px] sm:text-xs font-bold text-amber-800">Round 1: Viral Memes & Reels</p>
+                </div>
+            </div>
+            <div class="inner-glass px-3 py-1.5 rounded-xl flex items-center gap-2 bg-white/85">
+                <i class="far fa-clock text-slate-900 text-xs"></i>
+                <span id="timer" class="font-black text-slate-950 font-mono text-xs sm:text-sm">00:00</span>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-950/10 h-1.5 flex-shrink-0">
+            <div id="progress-bar" class="bg-slate-950 h-1.5 transition-all duration-300" style="width: 6%"></div>
+        </div>
+
+        <!-- Question Canvas -->
+        <div class="flex-grow overflow-y-auto px-3.5 py-5 sm:px-8 pb-[210px] sm:pb-[175px]">
+            <div class="max-w-3xl mx-auto real-glass p-5 sm:p-8 rounded-[2rem] shadow-md">
+                <div class="mb-4 flex flex-wrap justify-between items-center gap-2 border-b border-slate-900/10 pb-3">
+                    <span id="question-indicator" class="text-[11px] font-black text-slate-950 uppercase tracking-widest bg-yellow-300 border border-slate-900/15 px-3 py-1 rounded-full">
+                        Question 1 of 15
+                    </span>
+                    <span id="topic-pill" class="text-[11px] font-extrabold text-amber-900 bg-amber-100/90 px-3 py-1 rounded-full">
+                        Viral Trend
+                    </span>
+                </div>
+
+                <div class="mb-6">
+                    <p id="question-text" class="text-base sm:text-xl font-black text-slate-950 leading-snug">
+                        Loading...
+                    </p>
+                </div>
+
+                <div id="options-container" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- Sticky Bottom Controls -->
+        <footer class="real-glass border-t border-b-0 border-l-0 border-r-0 rounded-none w-full absolute bottom-0 left-0 z-20 px-3 py-2.5 sm:px-6 sm:py-3.5 flex flex-col gap-2.5 pb-safe">
+            <div class="w-full max-w-4xl mx-auto">
+                <div id="palette-horizontal" class="flex overflow-x-auto gap-1.5 sm:gap-2 pb-1 hide-scrollbar items-center px-1"></div>
+            </div>
+            <div class="w-full max-w-4xl mx-auto flex items-center justify-between gap-2">
+                <button id="prev-btn" onclick="navigateQuestion(-1)" class="inner-glass text-slate-900 font-bold py-2.5 px-4 sm:py-3 sm:px-5 rounded-xl text-xs sm:text-sm hover:bg-white transition flex items-center gap-1.5 disabled:opacity-35 active:scale-95">
+                    <i class="fas fa-arrow-left text-[10px]"></i> Back
+                </button>
+                <div id="action-btn-wrapper">
+                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-md transition active:scale-95 flex items-center gap-1.5">
+                        <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== RESULT & SHARE CARD VIEW ==================== -->
+    <div id="result-view" class="hidden relative z-[60] w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10">
+        <div class="animate-fade-up real-glass rounded-[2rem] sm:rounded-[2.4rem] p-5 sm:p-8 shadow-2xl relative">
+
+            <div id="db-save-status" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 bg-white/80 px-3 py-1 rounded-full border border-slate-200 mb-4">
+                <i class="fas fa-spinner fa-spin text-amber-600"></i> Saving your Wrapped '26...
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+
+                <!-- Left: Live 9:16 Shareable Story Card Preview -->
+                <div class="md:col-span-5 flex flex-col items-center">
+                    <div class="w-full max-w-[290px] rounded-[1.8rem] overflow-hidden shadow-2xl border-4 border-slate-950 bg-yellow-400">
+                        <canvas id="wrapped-canvas" width="1080" height="1920" class="w-full h-auto block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right: Score Summary & Share Actions -->
+                <div class="md:col-span-7 space-y-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-slate-950 text-yellow-300 text-[10px] font-black uppercase tracking-widest mb-2">
+                            Your 2026 Persona
+                        </span>
+                        <h2 id="persona-title" class="text-2xl sm:text-3xl font-black text-slate-950 leading-tight">
+                            Certified 2026 Main Character
+                        </h2>
+                        <p id="persona-sub" class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">
+                            You lived through every reel, meme, and chaos drop of 2026.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="inner-glass rounded-2xl p-3">
+                            <div class="text-2xl font-black text-slate-950" id="res-score">0/15</div>
+                            <div class="text-[10px] font-extrabold text-slate-500 uppercase">Score</div>
+                        </div>
+                        <div class="inner-glass rounded-2xl p-3">
+                            <div class="text-2xl font-black text-amber-700" id="res-accuracy">0%</div>
+                            <div class="text-[10px] font-extrabold text-slate-500 uppercase">2026 Vibe</div>
+                        </div>
+                        <div class="inner-glass rounded-2xl p-3">
+                            <div class="text-2xl font-black text-slate-950" id="res-time">0m 0s</div>
+                            <div class="text-[10px] font-extrabold text-slate-500 uppercase">Time</div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Share Buttons -->
+                    <div class="space-y-2.5 pt-1">
+                        <button onclick="shareWrappedCard()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-4 px-6 rounded-2xl shadow-xl transition active:scale-[0.98] flex items-center justify-center gap-2.5 text-sm sm:text-base">
+                            <i class="fas fa-share-alt"></i> Share Story Card (Instagram / WhatsApp)
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="downloadWrappedCard()" class="inner-glass bg-white/85 hover:bg-white text-slate-950 font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95">
+                                <i class="fas fa-download text-amber-600"></i> Save PNG
+                            </button>
+                            <a id="whatsapp-challenge-btn" href="#" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md active:scale-95">
+                                <i class="fab fa-whatsapp text-base"></i> Challenge Friends
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Actions -->
+                    <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-900/10">
+                        <button onclick="showReviewView()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <i class="fas fa-eye text-amber-700"></i> Review Answers
+                        </button>
+                        <button onclick="retakeQuiz()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <i class="fas fa-redo text-slate-700"></i> Play Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REVIEW VIEW ==================== -->
+    <div id="review-view" class="hidden relative z-[70] w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10">
+        <div class="animate-fade-up real-glass rounded-[2rem] sm:rounded-[2.4rem] p-5 sm:p-8 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-900/10 pb-4 mb-5 gap-3">
+                <h2 class="text-lg sm:text-2xl font-black text-slate-950 flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-slate-950 text-yellow-300 flex items-center justify-center text-sm"><i class="fas fa-bolt"></i></span>
+                    2026 Rewind Answers
+                </h2>
+                <button onclick="hideReviewView()" class="inner-glass hover:bg-white text-slate-900 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+                    <i class="fas fa-times mr-1"></i> Close
+                </button>
+            </div>
+            <div id="review-container" class="space-y-3.5"></div>
+            <div class="mt-6 pt-4 border-t border-slate-900/10 text-center">
+                <button onclick="hideReviewView()" class="bg-slate-950 text-yellow-300 font-black py-3 px-8 rounded-xl shadow-lg text-xs sm:text-sm">
+                    Back to My Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Navigation Component -->
+    <script src="/components.js?v=16" onerror="this.onerror=null;this.src='../components.js';"></script>
+
+    <!-- Main App Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "kerala-timetable-db.firebaseapp.com",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        // Load Nav safely
+        function initNav() {
+            if (typeof loadNavigation === 'function') {
+                loadNavigation('', '/', false);
+            } else {
+                setTimeout(() => {
+                    if (typeof loadNavigation === 'function') loadNavigation('', '/', false);
+                }, 400);
+            }
+        }
+        initNav();
+
+        // ==================== 15 FUN 2026 REWIND QUESTIONS ====================
+        const WRAPPED_QUESTIONS = [
+            // Round 1: Viral Memes & Reels
+            {
+                round: "Memes & Reels",
+                topic: "The #1 Meme Number",
+                q: "Which random number—paired with the palms-up-and-down hand gesture—topped meme searches in India in 2026?",
+                o: ["67 (Six-Seven)", "42", "99", "24"],
+                a: "A",
+                note: "'67 / Six-Seven' took over Reels and college classrooms everywhere in 2026."
+            },
+            {
+                round: "Memes & Reels",
+                topic: "Malayalam Audio Takeover",
+                q: "Which stretched-out Malayalam song audio went so viral on Instagram Reels in 2026 that even Delhi Police used it?",
+                o: ["\"Gangayyyy\"", "\"Entha Mwone\"", "\"Pookkalam\"", "\"Scene Contra\""],
+                a: "A",
+                note: "The dramatic 'Gangayyyy' edit became a pan-India Reel staple."
+            },
+            {
+                round: "Memes & Reels",
+                topic: "Mood of 2026",
+                q: "A clip of which animal walking away alone from its colony became everyone's go-to meme for Monday blues?",
+                o: ["A golden retriever", "The Antarctic / Nihilist Penguin", "A capybara", "A red panda"],
+                a: "B",
+                note: "The lone penguin marching toward the mountains summed up every Monday morning."
+            },
+            {
+                round: "Memes & Reels",
+                topic: "Podcast Philosophy",
+                q: "Who gave the internet the iconic 2026 catchphrase \"Money follows, my brother\" (plus the viral Gucci walk)?",
+                o: ["Pankaj Tripathi", "Ravi Kishan", "Manoj Bajpayee", "Anurag Kashyap"],
+                a: "B",
+                note: "Ravi Kishan's unapologetic podcast philosophy turned into instant meme gold."
+            },
+            {
+                round: "Memes & Reels",
+                topic: "The Smirk",
+                q: "Which Bollywood actor's one-sided grin during Border 2 promotions became one of India's top reaction memes?",
+                o: ["Varun Dhawan", "Kartik Aaryan", "Ranveer Singh", "Vicky Kaushal"],
+                a: "A",
+                note: "That single crooked smirk got edited onto literally every relatable situation."
+            },
+
+            // Round 2: AI, Gaming & Internet Culture
+            {
+                round: "AI & Internet",
+                topic: "The AI Selfie Wave",
+                q: "In 2026, everyone flooded Instagram using AI to turn their selfies into vintage studio portraits from which decade?",
+                o: ["The 1950s", "The 1980s", "The 1920s", "The 2000s"],
+                a: "B",
+                note: "Retro 1980s studio backdrops and big hair took over almost every profile pic."
+            },
+            {
+                round: "AI & Internet",
+                topic: "End of an Era",
+                q: "Which massive game finally killed the \"We got ___ before ___\" meme forever in 2026?",
+                o: ["Minecraft 2", "GTA VI", "FIFA 30", "Half-Life 3"],
+                a: "B",
+                note: "After a decade of jokes, GTA VI actually arrived and retired the meme."
+            },
+            {
+                round: "AI & Internet",
+                topic: "Nostalgia Trend",
+                q: "Early in 2026, people dug up 10-year-old photos and dog-ear Snapchat filters for the \"2026 is the new ____\" trend—which year?",
+                o: ["2012", "2016", "2019", "2010"],
+                a: "B",
+                note: "2016 nostalgia hit hard—10 years later, everyone missed the old filters."
+            },
+            {
+                round: "AI & Internet",
+                topic: "The Chocolate Heist",
+                q: "After 12 tonnes of which chocolate were stolen from a truck in March 2026, every brand posted a fake 'official statement'?",
+                o: ["Dairy Milk", "KitKat", "Snickers", "Munch"],
+                a: "B",
+                note: "The great 12-tonne KitKat heist turned brand Twitter/Instagram into a crime drama."
+            },
+            {
+                round: "AI & Internet",
+                topic: "Unexpected Gen Z Slang",
+                q: "Which iconic Indian TV bahu shocked the internet in 2026 by dropping \"Don't be so salty\", \"rizz\", and \"aura farming\"?",
+                o: ["Gopi Bahu", "Anupamaa", "Kokilaben", "Tulsi"],
+                a: "B",
+                note: "Anupamaa casually using Gen Z slang broke Indian meme pages."
+            },
+
+            // Round 3: Pop Culture & Kerala Vibes
+            {
+                round: "Pop & Kerala",
+                topic: "Two-Word Reaction",
+                q: "Which Bollywood superstar's casual \"It's done bro\" clip became everyone's favourite reaction meme in 2026?",
+                o: ["Shah Rukh Khan", "Salman Khan", "Akshay Kumar", "Ajay Devgn"],
+                a: "B",
+                note: "Salman Khan's deadpan 'It's done bro' worked for exams, breakups, and deadlines."
+            },
+            {
+                round: "Pop & Kerala",
+                topic: "Big Screen Dialogue",
+                q: "Alongside Ramayana, Ranveer Singh's Dhurandhar dominated 2026—which dialogue from Dhurandhar flooded Reels?",
+                o: ["\"Bachcha hai tu mera\"", "\"Picture abhi baaki hai\"", "\"Pushpa jhukega nahi\"", "\"Khela hobe\""],
+                a: "A",
+                note: "'Bachcha hai tu mera' became the go-to audio for gym and gaming edits."
+            },
+            {
+                round: "Pop & Kerala",
+                topic: "Kerala Internet Lore",
+                q: "Alongside \"Pookie CM\", which classic Malayalam literary legend got turned into the viral \"Absolute ____\" meme in Kerala?",
+                o: ["Absolute Ezhuthachan", "Absolute Basheer", "Absolute Kumaranasan", "Absolute MT"],
+                a: "A",
+                note: "'Absolute Ezhuthachan' became Kerala's ultimate seal of approval."
+            },
+            {
+                round: "Pop & Kerala",
+                topic: "Sweetest Viral Star",
+                q: "Which adorable animal won the entire internet's heart in 2026?",
+                o: ["Moo Deng, the hippo", "Punch, the monkey", "Kabosu, the dog", "Pesto, the penguin"],
+                a: "B",
+                note: "Punch the monkey melted timelines worldwide in 2026."
+            },
+            {
+                round: "Pop & Kerala",
+                topic: "December Tradition (Free Point!)",
+                q: "Every December, people post a crossed-out pyramid promising \"____ will definitely be my year.\" What's next?",
+                o: ["2027", "2027 (fr this time)", "2027 (no cap)", "All of the above — it's 2027!"],
+                a: "ANY",
+                note: "Free bonus point! Here's to 2027 actually being your year."
+            }
+        ];
+
+        // ==================== ACCOUNT-ONLY AUTH GATE ====================
+        let verifiedUser = null;
+
+        function resolveAccountSession() {
+            // 1. Check Kerala Timetable global session helper if present
+            if (window.KTUFlow && typeof window.KTUFlow.getAccountSession === 'function') {
+                try {
+                    const s = window.KTUFlow.getAccountSession();
+                    if (s && (s.email || s.uid || s.username)) {
+                        return {
+                            uid: s.uid || s.id || s.email,
+                            name: s.name || s.displayName || s.username || "KTU Student",
+                            email: s.email || `${s.username}@keralatimetable.in`,
+                            handle: s.username ? `@${s.username.replace(/^@/, '')}` : ""
+                        };
+                    }
+                } catch (e) {}
+            }
+            // 2. Check Firebase Auth currentUser
+            if (auth.currentUser) {
+                const u = auth.currentUser;
+                return {
+                    uid: u.uid,
+                    name: u.displayName || (u.email ? u.email.split('@')[0] : "KTU Student"),
+                    email: u.email || "",
+                    handle: ""
+                };
+            }
+            return null;
+        }
+
+        function applyAuthUI(user) {
+            const loadingBox = document.getElementById('auth-loading-box');
+            const lockedBox = document.getElementById('auth-locked-box');
+            const readyBox = document.getElementById('auth-ready-box');
+
+            loadingBox.classList.add('hidden');
+            if (user) {
+                verifiedUser = user;
+                lockedBox.classList.add('hidden');
+                readyBox.classList.remove('hidden');
+
+                document.getElementById('verified-user-name').textContent = user.name;
+                document.getElementById('verified-user-email').textContent = user.email;
+                document.getElementById('user-avatar-initial').textContent = (user.name || "U").charAt(0).toUpperCase();
+                document.getElementById('card-display-name').value = user.handle || user.name;
+            } else {
+                verifiedUser = null;
+                readyBox.classList.add('hidden');
+                lockedBox.classList.remove('hidden');
+            }
+        }
+
+        // Watch Firebase Auth + wait briefly for components.js / KTUFlow
+        let authResolved = false;
+        onAuthStateChanged(auth, (fbUser) => {
+            const session = resolveAccountSession();
+            if (session) {
+                authResolved = true;
+                applyAuthUI(session);
+            } else if (!authResolved) {
+                setTimeout(() => {
+                    authResolved = true;
+                    applyAuthUI(resolveAccountSession());
+                }, 450);
+            }
+        });
+
+        // Fallback if Firebase auth takes a moment
+        setTimeout(() => {
+            if (!authResolved) {
+                authResolved = true;
+                applyAuthUI(resolveAccountSession());
+            }
+        }, 1200);
+
+        window.openAccountSignIn = function () {
+            if (window.KTUFlow && typeof window.KTUFlow.openAuthModal === 'function') {
+                window.KTUFlow.openAuthModal();
+                return;
+            }
+            const redirect = encodeURIComponent(window.location.pathname);
+            window.location.href = `/account/?redirect=${redirect}`;
+        };
+
+        // ==================== QUIZ ENGINE ====================
+        let state = {
+            cardName: "",
+            index: 0,
+            answers: {},
+            visited: { 0: true },
+            seconds: 0,
+            timerId: null
+        };
+
+        window.startQuiz = function () {
+            if (!verifiedUser) return window.openAccountSignIn();
+            const customName = document.getElementById('card-display-name').value.trim();
+            state.cardName = customName || verifiedUser.name;
+            state.index = 0;
+            state.answers = {};
+            state.visited = { 0: true };
+            state.seconds = 0;
+
+            document.getElementById('main-container').classList.add('hidden');
+            const nav = document.getElementById('navigation-container');
+            if (nav) nav.classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+
+            startTimer();
+            renderQuestion();
+        };
+
+        function startTimer() {
+            if (state.timerId) clearInterval(state.timerId);
+            state.timerId = setInterval(() => {
+                state.seconds++;
+                const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+                const s = String(state.seconds % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function buildPalette() {
+            const palette = document.getElementById('palette-horizontal');
+            palette.innerHTML = "";
+            WRAPPED_QUESTIONS.forEach((_, i) => {
+                const isActive = i === state.index;
+                const status = state.answers[i]
+                    ? 'status-answered'
+                    : (state.visited[i] ? 'status-not-answered' : 'status-unvisited');
+                const ring = isActive ? 'ring-2 ring-slate-950 ring-offset-2 ring-offset-yellow-200 scale-110' : 'border';
+
+                const btn = document.createElement('button');
+                btn.id = `pal-${i}`;
+                btn.onclick = () => jumpTo(i);
+                btn.className = `min-w-[36px] h-[36px] rounded-xl flex-shrink-0 flex items-center justify-center font-black text-xs ${status} ${ring} transition-all active:scale-90`;
+                btn.textContent = i + 1;
+                palette.appendChild(btn);
+            });
+            document.getElementById(`pal-${state.index}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+
+        function renderQuestion() {
+            const item = WRAPPED_QUESTIONS[state.index];
+            const letters = ["A", "B", "C", "D"];
+
+            document.getElementById('question-indicator').textContent = `Question ${state.index + 1} of ${WRAPPED_QUESTIONS.length}`;
+            document.getElementById('topic-pill').textContent = item.topic;
+            document.getElementById('round-subtitle').textContent = `Round: ${item.round}`;
+            document.getElementById('question-text').textContent = item.q;
+            document.getElementById('progress-bar').style.width = `${((state.index + 1) / WRAPPED_QUESTIONS.length) * 100}%`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+            item.o.forEach((optText, idx) => {
+                const letter = letters[idx];
+                const isSelected = state.answers[state.index] === letter;
+                container.insertAdjacentHTML('beforeend', `
+                    <label class="option-label inner-glass ${isSelected ? 'selected' : ''}" id="opt-${letter}" onclick="selectOption('${letter}')">
+                        <span class="opt-letter w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs bg-white border border-slate-300 text-slate-800 mr-3.5 shrink-0 transition-colors">${letter}</span>
+                        <span class="opt-text text-sm sm:text-base font-semibold text-slate-900 leading-snug">${optText}</span>
+                    </label>
+                `);
+            });
+
+            document.getElementById('prev-btn').disabled = (state.index === 0);
+            const actionWrap = document.getElementById('action-btn-wrapper');
+            if (state.index === WRAPPED_QUESTIONS.length - 1) {
+                actionWrap.innerHTML = `
+                    <button onclick="finishQuiz()" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-2">
+                        <span>Reveal My Wrapped '26</span> <i class="fas fa-sparkles text-xs"></i>
+                    </button>
+                `;
+            } else {
+                actionWrap.innerHTML = `
+                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-md transition active:scale-95 flex items-center gap-1.5">
+                        <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
+                    </button>
+                `;
+            }
+            buildPalette();
+        }
+
+        window.selectOption = function (letter) {
+            state.answers[state.index] = letter;
+            document.querySelectorAll('.option-label').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`opt-${letter}`)?.classList.add('selected');
+            buildPalette();
+        };
+
+        window.navigateQuestion = function (delta) {
+            const next = state.index + delta;
+            if (next >= 0 && next < WRAPPED_QUESTIONS.length) jumpTo(next);
+        };
+
+        function jumpTo(i) {
+            state.index = i;
+            state.visited[i] = true;
+            renderQuestion();
+        }
+
+        // ==================== RESULTS & 9:16 CANVAS CARD ====================
+        function getPersona(score) {
+            if (score >= 13) return {
+                title: "Certified 2026 Main Character",
+                badge: "TOP 1% CHRONICLE",
+                sub: "Zero trends escaped your feed. Pure 2026 aura."
+            };
+            if (score >= 9) return {
+                title: "Chronically Online (In a Good Way)",
+                badge: "CERTIFIED SCROLLER",
+                sub: "You caught almost every meme, drop, and Reel of 2026."
+            };
+            if (score >= 5) return {
+                title: "Casual 2026 Time Traveller",
+                badge: "TOUCHED SOME GRASS",
+                sub: "Balanced life—caught the big moments without frying your screen time."
+            };
+            return {
+                title: "Still Buffering in 2025",
+                badge: "OFFLINE LEGEND",
+                sub: "Honestly? Respect. You probably actually studied this year."
+            };
+        }
+
+        window.finishQuiz = function () {
+            clearInterval(state.timerId);
+            document.getElementById('quiz-view').classList.add('hidden');
+            const nav = document.getElementById('navigation-container');
+            if (nav) nav.classList.remove('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+
+            let totalCorrect = 0;
+            const roundScores = { "Memes & Reels": 0, "AI & Internet": 0, "Pop & Kerala": 0 };
+
+            WRAPPED_QUESTIONS.forEach((item, i) => {
+                const ans = state.answers[i];
+                const isRight = item.a === "ANY" ? Boolean(ans) : (ans === item.a);
+                if (isRight) {
+                    totalCorrect++;
+                    roundScores[item.round]++;
+                }
+            });
+
+            const accuracy = Math.round((totalCorrect / WRAPPED_QUESTIONS.length) * 100);
+            const persona = getPersona(totalCorrect);
+            const mins = Math.floor(state.seconds / 60);
+            const secs = state.seconds % 60;
+
+            document.getElementById('persona-title').textContent = persona.title;
+            document.getElementById('persona-sub').textContent = persona.sub;
+            document.getElementById('res-score').textContent = `${totalCorrect}/${WRAPPED_QUESTIONS.length}`;
+            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('res-time').textContent = `${mins}m ${secs}s`;
+
+            const shareText = encodeURIComponent(
+                `⚡ I got ${totalCorrect}/15 (${persona.title}) on Kerala Timetable's WRAPPED '26 Quiz! Can you beat my 2026 score? 👉 https://keralatimetable.in/wrapped26/`
+            );
+            document.getElementById('whatsapp-challenge-btn').href = `https://api.whatsapp.com/send?text=${shareText}`;
+
+            drawWrappedCard({
+                name: state.cardName,
+                score: totalCorrect,
+                total: WRAPPED_QUESTIONS.length,
+                accuracy,
+                persona,
+                roundScores
+            });
+
+            saveToFirebase(totalCorrect, accuracy, persona.title);
+        };
+
+        async function saveToFirebase(score, accuracy, personaTitle) {
+            const statusEl = document.getElementById('db-save-status');
+            try {
+                const dbRef = ref(db, 'wrapped26_quiz_results');
+                await set(push(dbRef), {
+                    uid: verifiedUser?.uid || "",
+                    name: state.cardName,
+                    email: verifiedUser?.email || "",
+                    score,
+                    totalQuestions: WRAPPED_QUESTIONS.length,
+                    accuracyPercent: accuracy,
+                    persona: personaTitle,
+                    timeSeconds: state.seconds,
+                    completedAt: new Date().toISOString()
+                });
+                statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Saved to your Wrapped '26 record`;
+            } catch (err) {
+                console.error(err);
+                statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Your Wrapped '26 card is ready!`;
+            }
+        }
+
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, currY);
+                    line = words[n] + ' ';
+                    currY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), x, currY);
+            return currY;
+        }
+
+        function drawWrappedCard({ name, score, total, accuracy, persona, roundScores }) {
+            const canvas = document.getElementById('wrapped-canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 1080, H = 1920;
+
+            // 1. Vibrant Yellow Editorial Background
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, '#FEF08A');
+            grad.addColorStop(0.45, '#FACC15');
+            grad.addColorStop(1, '#F59E0B');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Abstract Geometric & Organic Art Layer
+            // Top-left coral circle
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+            ctx.beginPath();
+            ctx.arc(120, 180, 260, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Top-right bold black abstract curve
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.lineWidth = 44;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(960, 240, 280, Math.PI * 0.4, Math.PI * 1.45);
+            ctx.stroke();
+
+            // Sweeping dark ribbon behind card
+            ctx.fillStyle = '#0F172A';
+            ctx.save();
+            ctx.translate(W / 2, 1650);
+            ctx.rotate(-0.14);
+            ctx.fillRect(-750, -140, 1500, 340);
+            ctx.restore();
+
+            // Subtle dot grid accents
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+            for (let gx = 70; gx < W; gx += 58) {
+                for (let gy = 80; gy < 460; gy += 58) {
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // 3. Header Pill
+            drawRoundRect(ctx, 310, 115, 460, 74, 37);
+            ctx.fillStyle = '#0F172A';
+            ctx.fill();
+            ctx.fillStyle = '#FDE047';
+            ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('KERALA TIMETABLE', W / 2, 163);
+
+            // Big Title
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '900 124px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText("WRAPPED '26", W / 2, 330);
+
+            ctx.fillStyle = '#451A03';
+            ctx.font = '700 36px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('OFFICIAL 2026 REWIND SCORECARD', W / 2, 392);
+
+            // 4. Frosted Main Glass Panel
+            drawRoundRect(ctx, 84, 460, W - 168, 1020, 64);
+            ctx.fillStyle = 'rgba(255, 253, 244, 0.9)';
+            ctx.fill();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#0F172A';
+            ctx.stroke();
+
+            // Player Name Pill
+            ctx.fillStyle = '#78350F';
+            ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('PLAYED BY', W / 2, 550);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '900 54px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(name.slice(0, 26), W / 2, 618);
+
+            // Score Hero Block
+            drawRoundRect(ctx, 164, 675, W - 328, 250, 44);
+            ctx.fillStyle = '#0F172A';
+            ctx.fill();
+
+            ctx.fillStyle = '#FACC15';
+            ctx.font = '900 132px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`${score}/${total}`, W / 2, 822);
+
+            ctx.fillStyle = '#FEF9C3';
+            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`${accuracy}% CHRONICLE ACCURACY`, W / 2, 888);
+
+            // Persona Badge + Title
+            drawRoundRect(ctx, 290, 965, 500, 56, 28);
+            ctx.fillStyle = '#FDE047';
+            ctx.fill();
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(persona.badge, W / 2, 1003);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '900 48px "Plus Jakarta Sans", sans-serif';
+            wrapText(ctx, persona.title, W / 2, 1085, 780, 58);
+
+            // 3-Round Breakdown Bars
+            const rounds = [
+                { label: "Viral Memes & Reels", val: roundScores["Memes & Reels"], color: "#F59E0B" },
+                { label: "AI & Internet '26", val: roundScores["AI & Internet"], color: "#FB7185" },
+                { label: "Pop & Kerala Lore", val: roundScores["Pop & Kerala"], color: "#0F172A" }
+            ];
+
+            let barY = 1220;
+            rounds.forEach((r) => {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#334155';
+                ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(r.label, 164, barY);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#0F172A';
+                ctx.fillText(`${r.val}/5`, W - 164, barY);
+
+                // Track
+                drawRoundRect(ctx, 164, barY + 16, W - 328, 22, 11);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.1)';
+                ctx.fill();
+
+                // Fill
+                const fillW = Math.max(24, ((W - 328) * r.val) / 5);
+                drawRoundRect(ctx, 164, barY + 16, fillW, 22, 11);
+                ctx.fillStyle = r.color;
+                ctx.fill();
+
+                barY += 78;
+            });
+
+            // 5. Footer CTA on Dark Ribbon
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#FDE047';
+            ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('keralatimetable.in/wrapped26', W / 2, 1650);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Can you beat my 2026 rewind score?', W / 2, 1715);
+        }
+
+        window.downloadWrappedCard = function () {
+            const canvas = document.getElementById('wrapped-canvas');
+            const link = document.createElement('a');
+            link.download = `Wrapped26_${(state.cardName || 'Card').replace(/[^a-z0-9]/gi, '_')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        };
+
+        window.shareWrappedCard = async function () {
+            const canvas = document.getElementById('wrapped-canvas');
+            canvas.toBlob(async (blob) => {
+                if (!blob) return window.downloadWrappedCard();
+                const file = new File([blob], 'Wrapped26_KeralaTimetable.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: "My WRAPPED '26 Card",
+                            text: "Check out my 2026 Rewind score on Kerala Timetable! Take yours at keralatimetable.in/wrapped26",
+                            files: [file]
+                        });
+                        return;
+                    } catch (e) {
+                        if (e.name === 'AbortError') return;
+                    }
+                }
+                window.downloadWrappedCard();
+            }, 'image/png');
+        };
+
+        window.showReviewView = function () {
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('review-view').classList.remove('hidden');
+
+            const container = document.getElementById('review-container');
+            container.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            WRAPPED_QUESTIONS.forEach((item, idx) => {
+                const userAns = state.answers[idx];
+                const isRight = item.a === "ANY" ? Boolean(userAns) : (userAns === item.a);
+                const badge = isRight
+                    ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">Correct</span>`
+                    : `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">${userAns ? 'Missed' : 'Skipped'}</span>`;
+
+                const correctIdx = item.a === "ANY" ? 3 : letters.indexOf(item.a);
+                const correctText = item.o[correctIdx];
+
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="inner-glass p-4 rounded-2xl border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
+                        <div class="flex justify-between items-start gap-2 mb-1.5">
+                            <h3 class="font-extrabold text-slate-950 text-xs sm:text-sm">${idx + 1}. ${item.q}</h3>
+                            ${badge}
+                        </div>
+                        <p class="text-xs font-bold text-emerald-700 mb-1">Answer: ${correctText}</p>
+                        <p class="text-[11px] font-medium text-slate-600">${item.note}</p>
+                    </div>
+                `);
+            });
+        };
+
+        window.hideReviewView = function () {
+            document.getElementById('review-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+        };
+
+        window.retakeQuiz = function () {
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('main-container').classList.remove('hidden');
+        };
+    </script>
+</body>
+</html>
