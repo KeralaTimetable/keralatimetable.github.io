@@ -36,7 +36,6 @@
             min-height: 100dvh;
         }
 
-        /* Editorial Halftone Dot Texture */
         .bg-dots {
             background-image: radial-gradient(rgba(15, 23, 42, 0.085) 1.3px, transparent 1.3px);
             background-size: 22px 22px;
@@ -44,7 +43,7 @@
 
         /* High-Blur Warm Liquid Glass */
         .real-glass {
-            background: linear-gradient(145deg, rgba(255, 254, 247, 0.84) 0%, rgba(255, 251, 235, 0.72) 100%);
+            background: linear-gradient(145deg, rgba(255, 254, 247, 0.85) 0%, rgba(255, 251, 235, 0.74) 100%);
             backdrop-filter: blur(30px) saturate(210%);
             -webkit-backdrop-filter: blur(30px) saturate(210%);
             border: 1.5px solid rgba(255, 255, 255, 0.92);
@@ -55,7 +54,7 @@
         }
 
         .inner-glass {
-            background: rgba(255, 255, 255, 0.68);
+            background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(20px) saturate(180%);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
             border: 1.5px solid rgba(255, 255, 255, 0.88);
@@ -65,13 +64,58 @@
             transition: transform 0.25s var(--ease-silk), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
-        .inner-glass:hover {
-            background: rgba(255, 255, 255, 0.92);
-            border-color: rgba(15, 23, 42, 0.22);
-            box-shadow: 0 12px 28px -6px rgba(120, 53, 15, 0.13);
+        /* Dedicated Quiz Option Pill (Isolated from components.js overrides) */
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 0.92rem 1.05rem;
+            border-radius: 1.15rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.86) !important;
+            border: 1.5px solid rgba(15, 23, 42, 0.1) !important;
+            box-shadow: 0 4px 14px -4px rgba(120, 53, 15, 0.08);
+            transition: transform 0.18s var(--ease-bounce), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+            margin-bottom: 0.65rem;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (hover: hover) {
+            .quiz-option:hover {
+                transform: translateY(-2px);
+                background: #ffffff !important;
+                border-color: #0f172a !important;
+            }
+        }
+        .quiz-option:active {
+            transform: scale(0.98);
+        }
+        .quiz-option .opt-text {
+            color: #0f172a !important;
+        }
+        .quiz-option.selected,
+        .quiz-option.selected:hover,
+        .quiz-option.selected:active {
+            background: #0f172a !important;
+            border-color: #0f172a !important;
+            box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.45) !important;
+            animation: popBounce 0.26s var(--ease-bounce);
+        }
+        .quiz-option.selected .opt-letter {
+            background: #facc15 !important;
+            color: #0f172a !important;
+            border-color: #facc15 !important;
+            transform: rotate(-6deg) scale(1.08);
+        }
+        .quiz-option.selected .opt-text {
+            color: #fef9c3 !important;
+            font-weight: 800 !important;
+        }
+        .quiz-option.selected .opt-check {
+            opacity: 1 !important;
+            transform: scale(1) !important;
         }
 
-        /* Kinetic Marquee Ribbon */
+        /* Kinetic Marquee */
         @keyframes marqueeScroll {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
@@ -81,9 +125,8 @@
             width: max-content;
             animation: marqueeScroll 24s linear infinite;
         }
-        .marquee-track:hover { animation-play-state: paused; }
 
-        /* Abstract Floating Shapes */
+        /* Floating Abstract Shapes */
         @keyframes floatSlow {
             0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
             50% { transform: translate(22px, -26px) rotate(7deg) scale(1.04); }
@@ -100,7 +143,7 @@
         .abstract-float-2 { animation: floatReverse 16s ease-in-out infinite; }
         .spin-slow { animation: spinVerySlow 34s linear infinite; transform-origin: center; }
 
-        /* Liquid Sheen Sweep */
+        /* Shimmer Sweep */
         @keyframes shimmer-sweep {
             0% { transform: translateX(-160%) skewX(-22deg); }
             100% { transform: translateX(260%) skewX(-22deg); }
@@ -113,72 +156,30 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
             transform: translateX(-160%) skewX(-22deg);
             animation: shimmer-sweep 4.2s infinite ease-in-out;
             pointer-events: none;
         }
 
-        /* Entry & Question Transition Animations */
+        /* Entry & Question Animations */
         @keyframes fadeUpEntry {
-            0% { opacity: 0; transform: translateY(22px) scale(0.98); }
+            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes qSlideIn {
-            0% { opacity: 0; transform: translateX(24px) scale(0.985); }
+            0% { opacity: 0; transform: translateX(22px) scale(0.985); }
             100% { opacity: 1; transform: translateX(0) scale(1); }
         }
         @keyframes popBounce {
-            0% { transform: scale(0.92); }
-            60% { transform: scale(1.03); }
+            0% { transform: scale(0.94); }
+            60% { transform: scale(1.025); }
             100% { transform: scale(1); }
         }
-        .animate-fade-up { opacity: 0; animation: fadeUpEntry 0.6s var(--ease-silk) forwards; }
+        .animate-fade-up { opacity: 0; animation: fadeUpEntry 0.55s var(--ease-silk) forwards; }
         .delay-100 { animation-delay: 80ms; }
         .delay-200 { animation-delay: 160ms; }
-        .delay-300 { animation-delay: 240ms; }
-        .q-enter { animation: qSlideIn 0.34s var(--ease-silk) forwards; }
-
-        /* Interactive Option Pill */
-        .option-label {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.1rem;
-            border-radius: 1.15rem;
-            cursor: pointer;
-            transition: transform 0.2s var(--ease-bounce), background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
-            margin-bottom: 0.72rem;
-            touch-action: manipulation;
-            position: relative;
-            overflow: hidden;
-        }
-        .option-label:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.96);
-            border-color: #0f172a;
-        }
-        .option-label:active { transform: scale(0.975); }
-        .option-label.selected {
-            background: #0f172a;
-            color: #fef08a;
-            border-color: #0f172a;
-            box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.42);
-            animation: popBounce 0.28s var(--ease-bounce);
-        }
-        .option-label.selected .opt-letter {
-            background: #facc15;
-            color: #0f172a;
-            border-color: #facc15;
-            transform: rotate(-6deg) scale(1.08);
-        }
-        .option-label.selected .opt-text {
-            color: #ffffff;
-            font-weight: 800;
-        }
-        .option-label.selected .opt-check {
-            opacity: 1;
-            transform: scale(1);
-        }
+        .q-enter { animation: qSlideIn 0.32s var(--ease-silk) forwards; }
 
         /* Palette Status */
         .status-answered {
@@ -193,23 +194,17 @@
             border-color: #fdba74;
         }
         .status-unvisited {
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.6);
             color: #78716c;
             border-color: rgba(15, 23, 42, 0.14);
         }
 
-        /* Interactive Card Tilt Wrapper */
-        .card-tilt-wrap {
-            perspective: 1000px;
-        }
-        .card-tilt-inner {
-            transition: transform 0.22s var(--ease-silk), box-shadow 0.22s ease;
-            transform-style: preserve-3d;
-        }
+        .card-tilt-wrap { perspective: 1000px; }
+        .card-tilt-inner { transition: transform 0.22s var(--ease-silk); transform-style: preserve-3d; }
 
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .pb-safe { padding-bottom: max(1.1rem, env(safe-area-inset-bottom)); }
+        .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
     </style>
 </head>
 
@@ -223,7 +218,6 @@
 
     <!-- Abstract Yellow Editorial Background Artwork -->
     <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <!-- Sweeping Ribbon + Coral Blob Top-Left -->
         <div id="parallax-1" class="absolute -top-24 -left-24 w-[28rem] h-[28rem] sm:w-[40rem] sm:h-[40rem]">
             <svg class="abstract-float-1 w-full h-full opacity-95" viewBox="0 0 400 400" fill="none">
                 <path d="M56 122C118 28 258 18 326 92C394 166 352 296 254 338C156 380 42 326 24 234C6 142 18 178 56 122Z" fill="#F59E0B" fill-opacity="0.34"/>
@@ -231,8 +225,6 @@
                 <circle cx="315" cy="95" r="28" fill="#FB7185" fill-opacity="0.6"/>
             </svg>
         </div>
-
-        <!-- Rotating Dashed Concentric Ring Top-Right -->
         <div id="parallax-2" class="absolute top-12 -right-24 w-[24rem] h-[24rem] sm:w-[34rem] sm:h-[34rem]">
             <svg class="abstract-float-2 w-full h-full opacity-95" viewBox="0 0 400 400" fill="none">
                 <circle class="spin-slow" cx="220" cy="190" r="145" stroke="#0F172A" stroke-width="20" stroke-dasharray="34 26" stroke-opacity="0.09"/>
@@ -240,8 +232,6 @@
                 <rect x="65" y="248" width="88" height="88" rx="26" transform="rotate(-18 65 248)" fill="#FACC15" stroke="#0F172A" stroke-width="5" stroke-opacity="0.18"/>
             </svg>
         </div>
-
-        <!-- Organic Coral Wave Bottom-Left -->
         <div id="parallax-3" class="absolute -bottom-28 left-[4%] w-[26rem] h-[26rem] sm:w-[36rem] sm:h-[36rem]">
             <svg class="abstract-float-1 w-full h-full opacity-90" viewBox="0 0 400 400" fill="none">
                 <path d="M84 96C150 38 288 64 336 148C384 232 324 344 218 358C112 372 34 294 38 202C42 110 46 128 84 96Z" fill="#F43F5E" fill-opacity="0.18"/>
@@ -257,121 +247,115 @@
             <span class="mx-4 text-rose-400">★ 67 SIX-SEVEN</span>
             <span class="mx-4">🎵 GANGAYYYY</span>
             <span class="mx-4 text-amber-400">🐧 NIHILIST PENGUIN</span>
-            <span class="mx-4">🎮 GTA VI</span>
+            <span class="mx-4">🔥 SHAJI PAPPAN</span>
             <span class="mx-4 text-rose-400">📜 ABSOLUTE EZHUTHACHAN</span>
-            <span class="mx-4">🐒 PUNCH</span>
-            <span class="mx-4 text-amber-400">🍫 KITKAT HEIST</span>
+            <span class="mx-4">🎮 GTA VI</span>
+            <span class="mx-4 text-amber-400">🐒 PUNCH</span>
             <span class="mx-4">⚡ WRAPPED '26</span>
             <span class="mx-4 text-rose-400">★ 67 SIX-SEVEN</span>
             <span class="mx-4">🎵 GANGAYYYY</span>
             <span class="mx-4 text-amber-400">🐧 NIHILIST PENGUIN</span>
-            <span class="mx-4">🎮 GTA VI</span>
+            <span class="mx-4">🔥 SHAJI PAPPAN</span>
             <span class="mx-4 text-rose-400">📜 ABSOLUTE EZHUTHACHAN</span>
-            <span class="mx-4">🐒 PUNCH</span>
-            <span class="mx-4 text-amber-400">🍫 KITKAT HEIST</span>
+            <span class="mx-4">🎮 GTA VI</span>
+            <span class="mx-4 text-amber-400">🐒 PUNCH</span>
         </div>
     </div>
 
     <!-- ==================== LANDING VIEW ==================== -->
-    <main id="main-container" class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-12 relative z-10 flex flex-col justify-center">
-        <div id="landing-view" class="max-w-2xl mx-auto w-full space-y-5">
+    <main id="main-container" class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 relative z-10 flex flex-col justify-center">
+        <div id="landing-view" class="max-w-2xl mx-auto w-full space-y-4">
 
-            <!-- Hero Heading -->
-            <div class="text-center mb-4 sm:mb-6">
-                <div class="animate-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950 text-yellow-300 shadow-lg text-[11px] sm:text-xs font-black uppercase tracking-widest mb-4">
+            <div class="text-center mb-3 sm:mb-5">
+                <div class="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950 text-yellow-300 shadow-lg text-[10px] sm:text-xs font-black uppercase tracking-widest mb-3">
                     <span class="w-2 h-2 rounded-full bg-yellow-300 animate-ping inline-block"></span>
                     2026 Rewind • Kerala Timetable
                 </div>
-                <h1 class="animate-fade-up delay-100 text-5xl sm:text-6xl md:text-7xl font-black tracking-tighter text-slate-950 leading-[0.98] mb-3">
-                    WRAPPED <span class="inline-block bg-slate-950 text-yellow-300 px-3.5 py-1 rounded-2xl -rotate-2 shadow-xl border-2 border-yellow-200/40">'26</span>
+                <h1 class="animate-fade-up delay-100 text-4xl sm:text-6xl font-black tracking-tighter text-slate-950 leading-[0.98] mb-2.5">
+                    WRAPPED <span class="inline-block bg-slate-950 text-yellow-300 px-3 py-0.5 rounded-2xl -rotate-2 shadow-xl">'26</span>
                 </h1>
-                <p class="animate-fade-up delay-200 text-slate-800 text-xs sm:text-sm md:text-base font-bold max-w-xl mx-auto leading-relaxed px-2">
-                    15 viral memes, AI trends, pop culture & Kerala moments from 2026. Finish in 3 minutes and unlock your custom 9:16 story card.
+                <p class="animate-fade-up delay-200 text-slate-800 text-xs sm:text-sm font-bold max-w-lg mx-auto leading-relaxed px-2">
+                    15 viral memes, AI drops & Kerala moments from 2026. Finish in 3 minutes and flex your custom 9:16 story card.
                 </p>
             </div>
 
-            <!-- Master Liquid Glass Card -->
-            <div class="animate-fade-up delay-200 real-glass rounded-[2.1rem] sm:rounded-[2.5rem] p-5 sm:p-8 relative overflow-hidden">
+            <div class="animate-fade-up delay-200 real-glass rounded-[2rem] sm:rounded-[2.4rem] p-4 sm:p-7 relative overflow-hidden">
 
-                <!-- Quick Metrics -->
-                <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-5">
-                    <div class="inner-glass p-3 sm:p-4 rounded-2xl text-center">
-                        <div class="text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Questions</div>
-                        <div class="font-black text-slate-950 text-base sm:text-lg mt-0.5">15 Fun Qs</div>
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+                    <div class="inner-glass p-2.5 sm:p-3.5 rounded-2xl text-center">
+                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Questions</div>
+                        <div class="font-black text-slate-950 text-sm sm:text-base mt-0.5">15 Fun Qs</div>
                     </div>
-                    <div class="inner-glass p-3 sm:p-4 rounded-2xl text-center">
-                        <div class="text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Duration</div>
-                        <div class="font-black text-slate-950 text-base sm:text-lg mt-0.5">~3 Mins</div>
+                    <div class="inner-glass p-2.5 sm:p-3.5 rounded-2xl text-center">
+                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Duration</div>
+                        <div class="font-black text-slate-950 text-sm sm:text-base mt-0.5">~3 Mins</div>
                     </div>
-                    <div class="inner-glass p-3 sm:p-4 rounded-2xl text-center">
-                        <div class="text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Unlock</div>
-                        <div class="font-black text-slate-950 text-base sm:text-lg mt-0.5">Story Card</div>
+                    <div class="inner-glass p-2.5 sm:p-3.5 rounded-2xl text-center">
+                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Unlock</div>
+                        <div class="font-black text-slate-950 text-sm sm:text-base mt-0.5">Story Card</div>
                     </div>
                 </div>
 
-                <!-- Round Pills -->
-                <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-                    <span class="px-3 py-1 rounded-full bg-yellow-200/90 border border-amber-400/60 text-slate-950 text-[11px] font-extrabold shadow-sm">
-                        <i class="fas fa-fire text-orange-600 mr-1"></i> Viral Memes & Reels
+                <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-5">
+                    <span class="px-2.5 py-1 rounded-full bg-yellow-200/90 border border-amber-400/60 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">
+                        <i class="fas fa-fire text-orange-600 mr-1"></i> Viral Memes
                     </span>
-                    <span class="px-3 py-1 rounded-full bg-rose-100/90 border border-rose-300/60 text-slate-950 text-[11px] font-extrabold shadow-sm">
+                    <span class="px-2.5 py-1 rounded-full bg-rose-100/90 border border-rose-300/60 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">
                         <i class="fas fa-robot text-rose-600 mr-1"></i> AI & Internet '26
                     </span>
-                    <span class="px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300/60 text-slate-950 text-[11px] font-extrabold shadow-sm">
-                        <i class="fas fa-film text-amber-700 mr-1"></i> Pop & Kerala Lore
+                    <span class="px-2.5 py-1 rounded-full bg-amber-100/90 border border-amber-300/60 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">
+                        <i class="fas fa-film text-amber-700 mr-1"></i> Kerala & Mollywood
                     </span>
                 </div>
 
                 <!-- STATE A: Verifying Account -->
-                <div id="auth-loading-box" class="inner-glass rounded-2xl p-6 text-center space-y-2.5">
-                    <i class="fas fa-circle-notch fa-spin text-2xl text-slate-950"></i>
+                <div id="auth-loading-box" class="inner-glass rounded-2xl p-5 text-center space-y-2">
+                    <i class="fas fa-circle-notch fa-spin text-xl text-slate-950"></i>
                     <p class="text-xs sm:text-sm font-bold text-slate-700">Checking your Kerala Timetable account...</p>
                 </div>
 
                 <!-- STATE B: Account Locked -->
-                <div id="auth-locked-box" class="hidden inner-glass rounded-2xl p-5 sm:p-6 text-center border-2 border-slate-950/15 space-y-4">
-                    <div class="w-14 h-14 rounded-2xl bg-slate-950 text-yellow-300 flex items-center justify-center mx-auto shadow-lg">
-                        <i class="fas fa-lock text-xl"></i>
+                <div id="auth-locked-box" class="hidden inner-glass rounded-2xl p-5 text-center border-2 border-slate-950/15 space-y-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-950 text-yellow-300 flex items-center justify-center mx-auto shadow-lg">
+                        <i class="fas fa-lock text-lg"></i>
                     </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-black text-slate-950">Registered Accounts Only</h3>
-                        <p class="text-xs sm:text-sm text-slate-700 font-medium mt-1 max-w-md mx-auto">
-                            Sign in with your free Kerala Timetable account to play <strong>Wrapped '26</strong> and print your verified account name on your shareable card.
+                        <h3 class="text-base font-black text-slate-950">Registered Accounts Only</h3>
+                        <p class="text-xs text-slate-700 font-medium mt-1 max-w-md mx-auto">
+                            Sign in with your free Kerala Timetable account to play <strong>Wrapped '26</strong> and print your verified name on your story card.
                         </p>
                     </div>
-                    <button onclick="openAccountSignIn()" class="shimmer-card w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3.5 px-7 rounded-xl shadow-xl transition active:scale-95 inline-flex items-center justify-center gap-2 text-sm">
+                    <button onclick="openAccountSignIn()" class="shimmer-card w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3 px-6 rounded-xl shadow-xl transition active:scale-95 inline-flex items-center justify-center gap-2 text-xs sm:text-sm">
                         <i class="fas fa-user-circle"></i> Sign In / Register Free
                     </button>
                 </div>
 
-                <!-- STATE C: Account Verified (Auto-Loaded Name, Zero Inputs) -->
-                <div id="auth-ready-box" class="hidden space-y-4">
-                    <div class="inner-glass rounded-2xl p-4 flex items-center justify-between gap-3 border-2 border-emerald-500/35 bg-emerald-50/55">
+                <!-- STATE C: Account Verified -->
+                <div id="auth-ready-box" class="hidden space-y-3.5">
+                    <div class="inner-glass rounded-2xl p-3.5 flex items-center justify-between gap-3 border-2 border-emerald-500/35 bg-emerald-50/55">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-slate-950 text-yellow-300 font-black flex items-center justify-center shrink-0 text-base shadow-md" id="user-avatar-initial">U</div>
+                            <div class="w-10 h-10 rounded-xl bg-slate-950 text-yellow-300 font-black flex items-center justify-center shrink-0 text-sm shadow-md" id="user-avatar-initial">U</div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-sm sm:text-base font-black text-slate-950 truncate" id="verified-user-name">Student</span>
+                                    <span class="text-sm font-black text-slate-950 truncate" id="verified-user-name">Student</span>
                                     <i class="fas fa-check-circle text-emerald-600 text-xs shrink-0"></i>
                                 </div>
                                 <p class="text-[11px] font-semibold text-slate-600 truncate" id="verified-user-email">verified@keralatimetable.in</p>
                             </div>
                         </div>
-                        <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shrink-0 shadow-sm">
-                            Ready
-                        </span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shrink-0">Ready</span>
                     </div>
 
-                    <button onclick="startQuiz()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-4 px-6 rounded-2xl shadow-2xl transform transition duration-150 hover:-translate-y-0.5 active:scale-[0.98] flex justify-center items-center gap-2.5 text-sm sm:text-base">
+                    <button onclick="startQuiz()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3.5 px-6 rounded-2xl shadow-2xl transform transition duration-150 hover:-translate-y-0.5 active:scale-[0.98] flex justify-center items-center gap-2 text-sm sm:text-base">
                         <span>Start Wrapped '26</span>
                         <i class="fas fa-arrow-right text-xs"></i>
                     </button>
                 </div>
 
-                <div class="mt-5 flex items-center justify-center gap-3 text-[11px] font-bold text-slate-600">
+                <div class="mt-4 flex items-center justify-center gap-3 text-[11px] font-bold text-slate-600">
                     <span><i class="fas fa-bolt text-amber-600 mr-1"></i>100% Free</span>
                     <span>•</span>
-                    <span><i class="fas fa-mobile-alt text-slate-800 mr-1"></i>9:16 Story Card</span>
+                    <span><i class="fas fa-mobile-alt text-slate-800 mr-1"></i>9:16 Card</span>
                     <span>•</span>
                     <button onclick="toggleSound()" id="landing-sound-btn" class="hover:text-slate-950 transition">
                         <i class="fas fa-volume-up text-amber-700 mr-1"></i>SFX On
@@ -384,66 +368,63 @@
     <!-- ==================== QUIZ VIEW ==================== -->
     <div id="quiz-view" class="hidden fixed inset-0 bg-transparent z-50 flex flex-col h-[100dvh] overflow-hidden">
 
-        <!-- Top Bar -->
-        <header class="real-glass border-b border-t-0 border-l-0 border-r-0 rounded-none w-full px-4 sm:px-6 py-3 flex justify-between items-center z-20 flex-shrink-0">
+        <header class="real-glass border-b border-t-0 border-l-0 border-r-0 rounded-none w-full px-4 sm:px-6 py-2.5 flex justify-between items-center z-20 flex-shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 bg-slate-950 rounded-xl flex items-center justify-center text-yellow-300 font-black text-xs shadow-md shrink-0 -rotate-3">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 bg-slate-950 rounded-xl flex items-center justify-center text-yellow-300 font-black text-xs shadow-md shrink-0 -rotate-3">
                     '26
                 </div>
                 <div>
                     <h1 class="font-black text-slate-950 text-xs sm:text-sm leading-tight">WRAPPED '26</h1>
-                    <p id="round-subtitle" class="text-[10px] sm:text-xs font-extrabold text-amber-800">Round 1: Viral Memes & Reels</p>
+                    <p id="round-subtitle" class="text-[10px] sm:text-xs font-extrabold text-amber-800">Round: Viral Memes & Reels</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="toggleSound()" id="quiz-sound-btn" class="inner-glass w-9 h-9 rounded-xl flex items-center justify-center text-slate-900 bg-white/80 active:scale-90" title="Toggle Sound Effects">
+                <button onclick="toggleSound()" id="quiz-sound-btn" class="inner-glass w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-slate-900 bg-white/80 active:scale-90" title="Toggle Sound">
                     <i class="fas fa-volume-up text-xs"></i>
                 </button>
-                <div class="inner-glass px-3 py-1.5 rounded-xl flex items-center gap-2 bg-white/85">
+                <div class="inner-glass px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 bg-white/85">
                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                     <span id="timer" class="font-black text-slate-950 font-mono text-xs sm:text-sm">00:00</span>
                 </div>
             </div>
         </header>
 
-        <!-- Liquid Progress Bar -->
-        <div class="w-full bg-slate-950/10 h-2 flex-shrink-0 overflow-hidden">
-            <div id="progress-bar" class="bg-gradient-to-r from-slate-950 via-amber-600 to-rose-500 h-2 transition-all duration-500 ease-out rounded-r-full" style="width: 6%"></div>
+        <div class="w-full bg-slate-950/10 h-1.5 flex-shrink-0 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-slate-950 via-amber-600 to-rose-500 h-1.5 transition-all duration-500 ease-out rounded-r-full" style="width: 6%"></div>
         </div>
 
-        <!-- Question Canvas -->
-        <div class="flex-grow overflow-y-auto px-3.5 py-5 sm:px-8 pb-[215px] sm:pb-[180px]">
-            <div id="question-card" class="max-w-3xl mx-auto real-glass p-5 sm:p-8 rounded-[2.1rem] shadow-lg">
-                <div class="mb-4 flex flex-wrap justify-between items-center gap-2 border-b border-slate-900/10 pb-3.5">
-                    <span id="question-indicator" class="text-[11px] font-black text-slate-950 uppercase tracking-widest bg-yellow-300 border border-slate-900/15 px-3.5 py-1 rounded-full shadow-sm">
+        <!-- Extra top padding avoids overlap with floating alert capsule -->
+        <div class="flex-grow overflow-y-auto px-3.5 pt-11 sm:pt-7 pb-[195px] sm:pb-[170px]">
+            <div id="question-card" class="max-w-3xl mx-auto real-glass p-4 sm:p-7 rounded-[1.9rem] shadow-lg">
+                <div class="mb-3.5 flex flex-wrap justify-between items-center gap-2 border-b border-slate-900/10 pb-3">
+                    <span id="question-indicator" class="text-[10px] sm:text-[11px] font-black text-slate-950 uppercase tracking-widest bg-yellow-300 border border-slate-900/15 px-3 py-1 rounded-full shadow-sm">
                         Question 1 of 15
                     </span>
-                    <span id="topic-pill" class="text-[11px] font-extrabold text-amber-950 bg-amber-100/95 border border-amber-300/60 px-3 py-1 rounded-full">
+                    <span id="topic-pill" class="text-[10px] sm:text-[11px] font-extrabold text-amber-950 bg-amber-100/95 border border-amber-300/60 px-2.5 py-1 rounded-full">
                         Viral Trend
                     </span>
                 </div>
 
-                <div class="mb-6">
-                    <p id="question-text" class="text-lg sm:text-xl md:text-2xl font-black text-slate-950 leading-snug">
+                <div class="mb-5">
+                    <p id="question-text" class="text-base sm:text-xl font-black text-slate-950 leading-snug">
                         Loading...
                     </p>
                 </div>
 
-                <div id="options-container" class="space-y-2.5"></div>
+                <div id="options-container"></div>
             </div>
         </div>
 
-        <!-- Sticky Bottom Controls -->
-        <footer class="real-glass border-t border-b-0 border-l-0 border-r-0 rounded-none w-full absolute bottom-0 left-0 z-20 px-3 py-2.5 sm:px-6 sm:py-3.5 flex flex-col gap-2.5 pb-safe">
+        <footer class="real-glass border-t border-b-0 border-l-0 border-r-0 rounded-none w-full absolute bottom-0 left-0 z-20 px-3 py-2 sm:px-6 sm:py-3 flex flex-col gap-2 pb-safe">
             <div class="w-full max-w-4xl mx-auto">
-                <div id="palette-horizontal" class="flex overflow-x-auto gap-1.5 sm:gap-2 pb-1 hide-scrollbar items-center px-1"></div>
+                <div id="palette-horizontal" class="flex overflow-x-auto gap-1.5 pb-1 hide-scrollbar items-center px-1"></div>
             </div>
             <div class="w-full max-w-4xl mx-auto flex items-center justify-between gap-2">
-                <button id="prev-btn" onclick="navigateQuestion(-1)" class="inner-glass text-slate-900 font-extrabold py-2.5 px-4 sm:py-3 sm:px-5 rounded-xl text-xs sm:text-sm hover:bg-white transition flex items-center gap-1.5 disabled:opacity-35 active:scale-95">
+                <button id="prev-btn" onclick="navigateQuestion(-1)" class="inner-glass text-slate-900 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm hover:bg-white transition flex items-center gap-1.5 disabled:opacity-35 active:scale-95">
                     <i class="fas fa-arrow-left text-[10px]"></i> Back
                 </button>
                 <div id="action-btn-wrapper">
-                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
+                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
                         <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
                     </button>
                 </div>
@@ -451,79 +432,79 @@
         </footer>
     </div>
 
-    <!-- ==================== RESULT & SHARE CARD VIEW ==================== -->
-    <div id="result-view" class="hidden relative z-[60] w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10">
-        <div class="animate-fade-up real-glass rounded-[2.1rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-2xl relative">
+    <!-- ==================== COMPACT RESULT & SHARE CARD VIEW ==================== -->
+    <div id="result-view" class="hidden relative z-[60] w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-8">
+        <div class="animate-fade-up real-glass rounded-[1.8rem] sm:rounded-[2.3rem] p-4 sm:p-7 shadow-2xl relative">
 
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-                <div id="db-save-status" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-slate-700 bg-white/85 px-3.5 py-1.5 rounded-full border border-slate-900/10 shadow-sm">
-                    <i class="fas fa-spinner fa-spin text-amber-600"></i> Saving your Wrapped '26...
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <div id="db-save-status" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold text-slate-700 bg-white/85 px-2.5 py-1 rounded-full border border-slate-900/10">
+                    <i class="fas fa-spinner fa-spin text-amber-600"></i> Saving...
                 </div>
-                <span class="text-[11px] font-black uppercase tracking-widest text-amber-900 bg-yellow-200/90 px-3 py-1 rounded-full">
+                <span class="text-[10px] font-black uppercase tracking-wider text-amber-950 bg-yellow-200/90 px-2.5 py-1 rounded-full">
                     ✨ 9:16 Story Ready
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
 
-                <!-- Left: Interactive Tilt 9:16 Story Card Preview -->
+                <!-- Compact 9:16 Story Card Preview -->
                 <div class="md:col-span-5 flex flex-col items-center card-tilt-wrap">
-                    <div id="card-tilt-box" class="card-tilt-inner w-full max-w-[295px] rounded-[1.9rem] overflow-hidden shadow-[0_24px_50px_-12px_rgba(15,23,42,0.45)] border-4 border-slate-950 bg-yellow-400 relative">
+                    <div id="card-tilt-box" class="card-tilt-inner w-full max-w-[195px] sm:max-w-[255px] rounded-[1.4rem] sm:rounded-[1.7rem] overflow-hidden shadow-[0_18px_40px_-10px_rgba(15,23,42,0.45)] border-[3px] border-slate-950 bg-yellow-400">
                         <canvas id="wrapped-canvas" width="1080" height="1920" class="w-full h-auto block"></canvas>
                     </div>
                 </div>
 
-                <!-- Right: Score Summary & Share Actions -->
-                <div class="md:col-span-7 space-y-4">
-                    <div>
-                        <span id="persona-badge-pill" class="inline-block px-3.5 py-1 rounded-full bg-slate-950 text-yellow-300 text-[10px] font-black uppercase tracking-widest mb-2 shadow-sm">
+                <!-- Compact Score Summary & Share Actions -->
+                <div class="md:col-span-7 space-y-3">
+                    <div class="text-center md:text-left">
+                        <span id="persona-badge-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-slate-950 text-yellow-300 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">
                             YOUR 2026 PERSONA
                         </span>
-                        <h2 id="persona-title" class="text-2xl sm:text-3xl font-black text-slate-950 leading-tight">
+                        <h2 id="persona-title" class="text-lg sm:text-2xl font-black text-slate-950 leading-tight">
                             Certified 2026 Main Character
                         </h2>
-                        <p id="persona-sub" class="text-xs sm:text-sm font-semibold text-slate-700 mt-1.5 leading-relaxed">
+                        <p id="persona-sub" class="text-[11px] sm:text-xs font-semibold text-slate-700 mt-0.5 leading-snug">
                             You lived through every reel, meme, and chaos drop of 2026.
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2.5 text-center">
-                        <div class="inner-glass rounded-2xl p-3.5">
-                            <div class="text-2xl sm:text-3xl font-black text-slate-950" id="res-score">0/15</div>
-                            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mt-0.5">Score</div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="inner-glass rounded-xl p-2 sm:p-3">
+                            <div class="text-lg sm:text-2xl font-black text-slate-950" id="res-score">0/15</div>
+                            <div class="text-[9px] font-extrabold text-slate-500 uppercase">Score</div>
                         </div>
-                        <div class="inner-glass rounded-2xl p-3.5">
-                            <div class="text-2xl sm:text-3xl font-black text-amber-700" id="res-accuracy">0%</div>
-                            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mt-0.5">2026 Vibe</div>
+                        <div class="inner-glass rounded-xl p-2 sm:p-3">
+                            <div class="text-lg sm:text-2xl font-black text-amber-700" id="res-accuracy">0%</div>
+                            <div class="text-[9px] font-extrabold text-slate-500 uppercase">2026 Vibe</div>
                         </div>
-                        <div class="inner-glass rounded-2xl p-3.5">
-                            <div class="text-2xl sm:text-3xl font-black text-slate-950" id="res-time">0m 0s</div>
-                            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mt-0.5">Time</div>
+                        <div class="inner-glass rounded-xl p-2 sm:p-3">
+                            <div class="text-lg sm:text-2xl font-black text-slate-950" id="res-time">0m 0s</div>
+                            <div class="text-[9px] font-extrabold text-slate-500 uppercase">Time</div>
                         </div>
                     </div>
 
                     <!-- Primary Share Buttons -->
-                    <div class="space-y-2.5 pt-1">
-                        <button onclick="shareWrappedCard()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-4 px-6 rounded-2xl shadow-xl transition hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5 text-sm sm:text-base">
+                    <div class="space-y-2">
+                        <button onclick="shareWrappedCard()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3 px-4 rounded-xl shadow-lg transition active:scale-[0.98] flex items-center justify-center gap-2 text-xs sm:text-sm">
                             <i class="fas fa-share-alt"></i> Share Story Card (Instagram / WhatsApp)
                         </button>
 
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="downloadWrappedCard()" class="inner-glass bg-white/85 hover:bg-white text-slate-950 font-extrabold py-3.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="downloadWrappedCard()" class="inner-glass bg-white/90 hover:bg-white text-slate-950 font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 active:scale-95">
                                 <i class="fas fa-download text-amber-600"></i> Save PNG
                             </button>
-                            <a id="whatsapp-challenge-btn" href="#" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
-                                <i class="fab fa-whatsapp text-base"></i> Challenge Friends
+                            <a id="whatsapp-challenge-btn" href="#" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95">
+                                <i class="fab fa-whatsapp text-sm"></i> Challenge
                             </a>
                         </div>
                     </div>
 
                     <!-- Secondary Actions -->
-                    <div class="flex flex-wrap gap-2.5 pt-3 border-t border-slate-900/10">
-                        <button onclick="showReviewView()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <div class="flex gap-2 pt-2 border-t border-slate-900/10">
+                        <button onclick="showReviewView()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2 px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5">
                             <i class="fas fa-eye text-amber-700"></i> Review Answers
                         </button>
-                        <button onclick="retakeQuiz()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <button onclick="retakeQuiz()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2 px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5">
                             <i class="fas fa-redo text-slate-700"></i> Play Again
                         </button>
                     </div>
@@ -533,20 +514,20 @@
     </div>
 
     <!-- ==================== REVIEW VIEW ==================== -->
-    <div id="review-view" class="hidden relative z-[70] w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10">
-        <div class="animate-fade-up real-glass rounded-[2.1rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-slate-900/10 pb-4 mb-5 gap-3">
-                <h2 class="text-lg sm:text-2xl font-black text-slate-950 flex items-center gap-2.5">
-                    <span class="w-9 h-9 rounded-xl bg-slate-950 text-yellow-300 flex items-center justify-center text-sm shadow"><i class="fas fa-bolt"></i></span>
+    <div id="review-view" class="hidden relative z-[70] w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
+        <div class="animate-fade-up real-glass rounded-[1.9rem] sm:rounded-[2.3rem] p-4 sm:p-7 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-900/10 pb-3.5 mb-4 gap-3">
+                <h2 class="text-base sm:text-xl font-black text-slate-950 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-slate-950 text-yellow-300 flex items-center justify-center text-xs shadow"><i class="fas fa-bolt"></i></span>
                     2026 Rewind Answers
                 </h2>
-                <button onclick="hideReviewView()" class="inner-glass hover:bg-white text-slate-900 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+                <button onclick="hideReviewView()" class="inner-glass hover:bg-white text-slate-900 px-3.5 py-1.5 rounded-xl font-bold text-xs">
                     <i class="fas fa-times mr-1"></i> Close
                 </button>
             </div>
-            <div id="review-container" class="space-y-3.5"></div>
-            <div class="mt-6 pt-4 border-t border-slate-900/10 text-center">
-                <button onclick="hideReviewView()" class="bg-slate-950 text-yellow-300 font-black py-3.5 px-8 rounded-xl shadow-lg text-xs sm:text-sm active:scale-95 transition">
+            <div id="review-container" class="space-y-3"></div>
+            <div class="mt-5 pt-4 border-t border-slate-900/10 text-center">
+                <button onclick="hideReviewView()" class="bg-slate-950 text-yellow-300 font-black py-3 px-7 rounded-xl shadow-lg text-xs sm:text-sm active:scale-95 transition">
                     Back to My Card
                 </button>
             </div>
@@ -576,7 +557,6 @@
         const db = getDatabase(app);
         const auth = getAuth(app);
 
-        // Load Nav safely
         function initNav() {
             if (typeof loadNavigation === 'function') {
                 loadNavigation('', '/', false);
@@ -588,7 +568,14 @@
         }
         initNav();
 
-        // ==================== PARALLAX & CARD TILT EFFECTS ====================
+        // Preload Kerala Timetable logo for canvas card (falls back gracefully to crisp vector K)
+        let brandLogoImg = null;
+        const logoProbe = new Image();
+        logoProbe.crossOrigin = "anonymous";
+        logoProbe.onload = () => { brandLogoImg = logoProbe; };
+        logoProbe.src = "/favicon.png";
+
+        // Parallax & Card Tilt
         let scrollTicking = false;
         window.addEventListener('scroll', () => {
             if (!scrollTicking) {
@@ -612,14 +599,14 @@
                 const rect = tiltBox.getBoundingClientRect();
                 const x = (e.clientX - rect.left) / rect.width - 0.5;
                 const y = (e.clientY - rect.top) / rect.height - 0.5;
-                tiltBox.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) scale(1.02)`;
+                tiltBox.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg) scale(1.02)`;
             });
             tiltBox.addEventListener('mouseleave', () => {
                 tiltBox.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
             });
         }
 
-        // ==================== SUBTLE WEB AUDIO SYNTH SFX ====================
+        // Web Audio Synth SFX
         let soundEnabled = true;
         let audioCtx = null;
 
@@ -664,7 +651,7 @@
             if (soundEnabled) playTone(580, 0.07);
         };
 
-        // ==================== CONFETTI ENGINE ====================
+        // Confetti Engine
         function fireConfetti() {
             const canvas = document.getElementById('confetti-canvas');
             const ctx = canvas.getContext('2d');
@@ -673,7 +660,7 @@
             canvas.classList.remove('hidden');
 
             const colors = ['#FACC15', '#0F172A', '#FB7185', '#F97316', '#FEF08A', '#10B981'];
-            const pieces = Array.from({ length: 130 }, () => ({
+            const pieces = Array.from({ length: 120 }, () => ({
                 x: Math.random() * canvas.width,
                 y: -20 - Math.random() * canvas.height * 0.4,
                 w: 8 + Math.random() * 8,
@@ -701,7 +688,7 @@
                     ctx.restore();
                 });
                 frames++;
-                if (frames < 155) {
+                if (frames < 145) {
                     requestAnimationFrame(step);
                 } else {
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -711,7 +698,7 @@
             requestAnimationFrame(step);
         }
 
-        // ==================== 15 FUN 2026 REWIND QUESTIONS ====================
+        // ==================== 15 KERALA + VIRAL 2026 REWIND QUESTIONS ====================
         const WRAPPED_QUESTIONS = [
             // Round 1: Viral Memes & Reels
             {
@@ -720,7 +707,7 @@
                 q: "Which random number—paired with the palms-up-and-down hand gesture—topped meme searches in India in 2026?",
                 o: ["67 (Six-Seven)", "42", "99", "24"],
                 a: "A",
-                note: "'67 / Six-Seven' took over Reels and college classrooms everywhere in 2026."
+                note: "'67 / Six-Seven' took over Reels and college corridors everywhere in 2026."
             },
             {
                 round: "Memes & Reels",
@@ -740,19 +727,19 @@
             },
             {
                 round: "Memes & Reels",
-                topic: "Podcast Philosophy",
-                q: "Who gave the internet the iconic 2026 catchphrase \"Money follows, my brother\" (plus the viral Gucci walk)?",
-                o: ["Pankaj Tripathi", "Ravi Kishan", "Manoj Bajpayee", "Anurag Kashyap"],
-                a: "B",
-                note: "Ravi Kishan's unapologetic podcast philosophy turned into instant meme gold."
+                topic: "Kerala Internet Lore",
+                q: "Alongside \"Pookie CM\", which classic Malayalam literary legend got turned into the viral \"Absolute ____\" meme in Kerala?",
+                o: ["Absolute Ezhuthachan", "Absolute Basheer", "Absolute Kumaranasan", "Absolute MT"],
+                a: "A",
+                note: "'Absolute Ezhuthachan' became Kerala's ultimate seal of approval."
             },
             {
                 round: "Memes & Reels",
-                topic: "The Smirk",
-                q: "Which Bollywood actor's one-sided grin during Border 2 promotions became one of India's top reaction memes?",
-                o: ["Varun Dhawan", "Kartik Aaryan", "Ranveer Singh", "Vicky Kaushal"],
-                a: "A",
-                note: "That single crooked smirk got edited onto literally every relatable situation."
+                topic: "Sweetest Viral Star",
+                q: "Which adorable animal won the entire internet's heart in 2026?",
+                o: ["Moo Deng, the hippo", "Punch, the monkey", "Kabosu, the dog", "Pesto, the penguin"],
+                a: "B",
+                note: "Punch the monkey melted timelines worldwide in 2026."
             },
 
             // Round 2: AI, Gaming & Internet Culture
@@ -786,52 +773,52 @@
                 q: "After 12 tonnes of which chocolate were stolen from a truck in March 2026, every brand posted a fake 'official statement'?",
                 o: ["Dairy Milk", "KitKat", "Snickers", "Munch"],
                 a: "B",
-                note: "The great 12-tonne KitKat heist turned brand Twitter/Instagram into a crime drama."
+                note: "The great 12-tonne KitKat heist turned brand Instagram into a crime drama."
             },
             {
                 round: "AI & Internet",
-                topic: "Unexpected Gen Z Slang",
-                q: "Which iconic Indian TV bahu shocked the internet in 2026 by dropping \"Don't be so salty\", \"rizz\", and \"aura farming\"?",
-                o: ["Gopi Bahu", "Anupamaa", "Kokilaben", "Tulsi"],
+                topic: "Tech & Campus Slang",
+                q: "Building an app or project mostly by describing what you want to an AI and letting it write the code is popularly called what?",
+                o: ["Prompt racing", "Vibe coding", "Ghost compiling", "Auto-hacking"],
                 a: "B",
-                note: "Anupamaa casually using Gen Z slang broke Indian meme pages."
+                note: "'Vibe coding' saved countless mini-projects and hackathon demos in 2026."
             },
 
-            // Round 3: Pop Culture & Kerala Vibes
+            // Round 3: Kerala & Mollywood Vibes
             {
-                round: "Pop & Kerala",
-                topic: "Two-Word Reaction",
-                q: "Which Bollywood superstar's casual \"It's done bro\" clip became everyone's favourite reaction meme in 2026?",
-                o: ["Shah Rukh Khan", "Salman Khan", "Akshay Kumar", "Ajay Devgn"],
-                a: "B",
-                note: "Salman Khan's deadpan 'It's done bro' worked for exams, breakups, and deadlines."
-            },
-            {
-                round: "Pop & Kerala",
-                topic: "Big Screen Dialogue",
-                q: "Alongside Ramayana, Ranveer Singh's Dhurandhar dominated 2026—which dialogue from Dhurandhar flooded Reels?",
-                o: ["\"Bachcha hai tu mera\"", "\"Picture abhi baaki hai\"", "\"Pushpa jhukega nahi\"", "\"Khela hobe\""],
+                round: "Kerala & Mollywood",
+                topic: "Mollywood Comeback",
+                q: "Aadu 3 brought back which iconic mundu-wearing character played by Jayasurya in 2026?",
+                o: ["Shaji Pappan", "Dude", "Arakkal Abu", "Satan Xavier"],
                 a: "A",
-                note: "'Bachcha hai tu mera' became the go-to audio for gym and gaming edits."
+                note: "Shaji Pappan and the gang's comeback lit up theatres across Kerala."
             },
             {
-                round: "Pop & Kerala",
-                topic: "Kerala Internet Lore",
-                q: "Alongside \"Pookie CM\", which classic Malayalam literary legend got turned into the viral \"Absolute ____\" meme in Kerala?",
-                o: ["Absolute Ezhuthachan", "Absolute Basheer", "Absolute Kumaranasan", "Absolute MT"],
-                a: "A",
-                note: "'Absolute Ezhuthachan' became Kerala's ultimate seal of approval."
-            },
-            {
-                round: "Pop & Kerala",
-                topic: "Sweetest Viral Star",
-                q: "Which adorable animal won the entire internet's heart in 2026?",
-                o: ["Moo Deng, the hippo", "Punch, the monkey", "Kabosu, the dog", "Pesto, the penguin"],
+                round: "Kerala & Mollywood",
+                topic: "The Legendary Date",
+                q: "Mohanlal's Georgekutty returned in Drishyam 3 — which iconic date does every Malayali automatically remember from the franchise?",
+                o: ["August 15", "October 2", "November 1", "December 25"],
                 a: "B",
-                note: "Punch the monkey melted timelines worldwide in 2026."
+                note: "October 2nd — dhyanam, bhakshanam, cinema — etched into Kerala pop culture forever."
             },
             {
-                round: "Pop & Kerala",
+                round: "Kerala & Mollywood",
+                topic: "Kerala's Pride on Water",
+                q: "Which electric boat public transit system in Kochi stayed a favourite reel & weekend hangout spot across Kerala?",
+                o: ["Kochi Water Metro", "Vembanad Express", "Malabar Ferry", "Backwater Rapid"],
+                a: "A",
+                note: "Sunset rides on the Kochi Water Metro never left Kerala's Instagram feeds."
+            },
+            {
+                round: "Kerala & Mollywood",
+                topic: "Kerala Exam Season Classic",
+                q: "The night before a KTU / university exam, what is the universally accepted Malayali reply when a friend asks \"Padicho?\"?",
+                o: ["\"Full syllabus ready!\"", "\"Onnum padichilla machane\" (after 4 modules)", "\"I already wrote the answer key\"", "\"Ask the topper\""],
+                a: "B",
+                note: "Even toppers with colour-coded notes swear 'onnum padichilla machane'."
+            },
+            {
+                round: "Kerala & Mollywood",
                 topic: "December Tradition (Free Point!)",
                 q: "Every December, people post a crossed-out pyramid promising \"____ will definitely be my year.\" What's next?",
                 o: ["2027", "2027 (fr this time)", "2027 (no cap)", "All of the above — it's 2027!"],
@@ -970,7 +957,7 @@
                 const btn = document.createElement('button');
                 btn.id = `pal-${i}`;
                 btn.onclick = () => jumpTo(i);
-                btn.className = `min-w-[36px] h-[36px] rounded-xl flex-shrink-0 flex items-center justify-center font-black text-xs ${status} ${ring} transition-all active:scale-90`;
+                btn.className = `min-w-[34px] h-[34px] rounded-xl flex-shrink-0 flex items-center justify-center font-black text-xs ${status} ${ring} transition-all active:scale-90`;
                 btn.textContent = i + 1;
                 palette.appendChild(btn);
             });
@@ -981,7 +968,6 @@
             const item = WRAPPED_QUESTIONS[state.index];
             const letters = ["A", "B", "C", "D"];
 
-            // Trigger smooth card re-entry animation
             const qCard = document.getElementById('question-card');
             qCard.classList.remove('q-enter');
             void qCard.offsetWidth;
@@ -999,9 +985,9 @@
                 const letter = letters[idx];
                 const isSelected = state.answers[state.index] === letter;
                 container.insertAdjacentHTML('beforeend', `
-                    <label class="option-label inner-glass ${isSelected ? 'selected' : ''}" id="opt-${letter}" onclick="selectOption('${letter}')">
-                        <span class="opt-letter w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs bg-white border border-slate-300 text-slate-900 mr-3.5 shrink-0 transition-all duration-200">${letter}</span>
-                        <span class="opt-text text-sm sm:text-base font-bold text-slate-900 leading-snug flex-1">${optText}</span>
+                    <label class="quiz-option ${isSelected ? 'selected' : ''}" id="opt-${letter}" onclick="selectOption('${letter}')">
+                        <span class="opt-letter w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs bg-white border border-slate-300 text-slate-900 mr-3 shrink-0 transition-all duration-200">${letter}</span>
+                        <span class="opt-text text-sm sm:text-base font-bold leading-snug flex-1">${optText}</span>
                         <span class="opt-check ml-2 w-6 h-6 rounded-full bg-yellow-300 text-slate-950 flex items-center justify-center text-[10px] opacity-0 scale-50 transition-all duration-200 shrink-0">
                             <i class="fas fa-check"></i>
                         </span>
@@ -1013,13 +999,13 @@
             const actionWrap = document.getElementById('action-btn-wrapper');
             if (state.index === WRAPPED_QUESTIONS.length - 1) {
                 actionWrap.innerHTML = `
-                    <button onclick="finishQuiz()" class="shimmer-card bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-xl transition active:scale-95 flex items-center gap-2">
+                    <button onclick="finishQuiz()" class="shimmer-card bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-xl transition active:scale-95 flex items-center gap-2">
                         <span>Reveal My Wrapped '26</span> <i class="fas fa-sparkles text-xs"></i>
                     </button>
                 `;
             } else {
                 actionWrap.innerHTML = `
-                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
+                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
                         <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
                     </button>
                 `;
@@ -1030,7 +1016,7 @@
         window.selectOption = function (letter) {
             playTone(480 + (letter.charCodeAt(0) - 65) * 65, 0.07, 'sine', 0.06);
             state.answers[state.index] = letter;
-            document.querySelectorAll('.option-label').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected'));
             document.getElementById(`opt-${letter}`)?.classList.add('selected');
             buildPalette();
         };
@@ -1054,7 +1040,7 @@
             if (score >= 13) return {
                 title: "Certified 2026 Main Character",
                 badge: "TOP 1% CHRONICLE",
-                sub: "Zero trends escaped your feed. Pure 2026 aura."
+                sub: "Zero trends escaped your feed. Pure 2026 Kerala aura."
             };
             if (score >= 9) return {
                 title: "Chronically Online (In a Good Way)",
@@ -1073,7 +1059,7 @@
             };
         }
 
-        function animateNumber(el, target, suffix = "", duration = 700) {
+        function animateNumber(el, target, suffix = "", duration = 650) {
             const start = performance.now();
             function tick(now) {
                 const p = Math.min(1, (now - start) / duration);
@@ -1094,7 +1080,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             let totalCorrect = 0;
-            const roundScores = { "Memes & Reels": 0, "AI & Internet": 0, "Pop & Kerala": 0 };
+            const roundScores = { "Memes & Reels": 0, "AI & Internet": 0, "Kerala & Mollywood": 0 };
 
             WRAPPED_QUESTIONS.forEach((item, i) => {
                 const ans = state.answers[i];
@@ -1151,10 +1137,10 @@
                     timeSeconds: state.seconds,
                     completedAt: new Date().toISOString()
                 });
-                statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Saved to your Wrapped '26 record`;
+                statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Saved`;
             } catch (err) {
                 console.error(err);
-                statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Your Wrapped '26 card is ready!`;
+                statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Card Ready`;
             }
         }
 
@@ -1184,6 +1170,62 @@
             }
             ctx.fillText(line.trim(), x, currY);
             return currY;
+        }
+
+        function drawKeralaTimetableBrandPill(ctx, W) {
+            // Pill Container
+            const pillW = 540, pillH = 92;
+            const pillX = (W - pillW) / 2, pillY = 104;
+
+            drawRoundRect(ctx, pillX, pillY, pillW, pillH, 46);
+            ctx.fillStyle = '#0F172A';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+            ctx.stroke();
+
+            // K Logo Badge inside pill (Left)
+            const iconSize = 62;
+            const iconX = pillX + 20;
+            const iconY = pillY + (pillH - iconSize) / 2;
+
+            drawRoundRect(ctx, iconX, iconY, iconSize, iconSize, 18);
+            const kGrad = ctx.createLinearGradient(iconX, iconY, iconX + iconSize, iconY + iconSize);
+            kGrad.addColorStop(0, '#4F46E5');
+            kGrad.addColorStop(1, '#0EA5E9');
+            ctx.fillStyle = kGrad;
+            ctx.fill();
+
+            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                ctx.save();
+                drawRoundRect(ctx, iconX + 4, iconY + 4, iconSize - 8, iconSize - 8, 14);
+                ctx.clip();
+                ctx.drawImage(brandLogoImg, iconX + 4, iconY + 4, iconSize - 8, iconSize - 8);
+                ctx.restore();
+            } else {
+                // Crisp Stylized Vector "K" Emblem
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.fillRect(iconX + 16, iconY + 13, 10, 36);
+                ctx.moveTo(iconX + 27, iconY + 31);
+                ctx.lineTo(iconX + 44, iconY + 13);
+                ctx.lineTo(iconX + 51, iconY + 13);
+                ctx.lineTo(iconX + 35, iconY + 31);
+                ctx.lineTo(iconX + 51, iconY + 49);
+                ctx.lineTo(iconX + 43, iconY + 49);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // "Kerala Timetable" Styled Wordmark
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 38px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Kerala', iconX + iconSize + 20, pillY + 60);
+
+            const keralaW = ctx.measureText('Kerala ').width;
+            ctx.fillStyle = '#FACC15';
+            ctx.fillText('Timetable', iconX + iconSize + 20 + keralaW, pillY + 60);
         }
 
         function drawWrappedCard({ name, score, total, accuracy, persona, roundScores }) {
@@ -1220,7 +1262,7 @@
             // Diagonal Dark Editorial Ribbon at Bottom
             ctx.fillStyle = '#0F172A';
             ctx.save();
-            ctx.translate(W / 2, 1660);
+            ctx.translate(W / 2, 1665);
             ctx.rotate(-0.12);
             ctx.fillRect(-760, -145, 1520, 360);
             ctx.restore();
@@ -1235,24 +1277,20 @@
                 }
             }
 
-            // 3. Header Pill & Title
-            drawRoundRect(ctx, 305, 112, 470, 76, 38);
-            ctx.fillStyle = '#0F172A';
-            ctx.fill();
-            ctx.fillStyle = '#FDE047';
-            ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('KERALA TIMETABLE', W / 2, 161);
+            // 3. K Logo + Kerala Timetable Brand Pill
+            drawKeralaTimetableBrandPill(ctx, W);
 
+            // Big Title
+            ctx.textAlign = 'center';
             ctx.fillStyle = '#0F172A';
-            ctx.font = '900 126px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText("WRAPPED '26", W / 2, 330);
+            ctx.font = '900 124px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText("WRAPPED '26", W / 2, 336);
 
             ctx.fillStyle = '#451A03';
-            ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('OFFICIAL 2026 REWIND SCORECARD', W / 2, 392);
+            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('OFFICIAL 2026 REWIND SCORECARD', W / 2, 396);
 
-            // 4. Frosted Main Glass Card with Hard Offset Editorial Shadow
+            // 4. Frosted Main Glass Card with Editorial Shadow
             drawRoundRect(ctx, 100, 476, W - 168, 1020, 64);
             ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
             ctx.fill();
@@ -1302,7 +1340,7 @@
             const rounds = [
                 { label: "Viral Memes & Reels", val: roundScores["Memes & Reels"], color: "#F59E0B" },
                 { label: "AI & Internet '26", val: roundScores["AI & Internet"], color: "#FB7185" },
-                { label: "Pop & Kerala Lore", val: roundScores["Pop & Kerala"], color: "#0F172A" }
+                { label: "Kerala & Mollywood", val: roundScores["Kerala & Mollywood"], color: "#0F172A" }
             ];
 
             let barY = 1222;
@@ -1328,7 +1366,7 @@
                 barY += 78;
             });
 
-            // 5. Footer CTA on Ribbon
+            // 5. Footer CTA on Dark Ribbon
             ctx.textAlign = 'center';
             ctx.fillStyle = '#FDE047';
             ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
@@ -1390,8 +1428,8 @@
                 const correctText = item.o[correctIdx];
 
                 container.insertAdjacentHTML('beforeend', `
-                    <div class="inner-glass p-4 rounded-2xl border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
-                        <div class="flex justify-between items-start gap-2 mb-1.5">
+                    <div class="inner-glass p-3.5 rounded-2xl border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
+                        <div class="flex justify-between items-start gap-2 mb-1">
                             <h3 class="font-extrabold text-slate-950 text-xs sm:text-sm">${idx + 1}. ${item.q}</h3>
                             ${badge}
                         </div>
