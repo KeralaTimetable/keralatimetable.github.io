@@ -2,10 +2,12 @@ import os
 import sqlite3
 import shutil
 import sys
+import time
 from huggingface_hub import HfApi
 
 # Ensure local import works properly in GitHub Actions
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(BASE_DIR)
 try:
     from ktu_repo import resolve_pdf_url, download_pdf
 except ImportError:
@@ -13,53 +15,83 @@ except ImportError:
     sys.exit(1)
 
 # --- CONFIGURATION ---
-HF_TOKEN = os.getenv("HF_TOKEN") 
+HF_TOKEN = os.getenv("HF_TOKEN")
 DATASET_REPO_ID = "KeralaTimetable/ktu-pyq-archive"
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ktu_index.db")
+DB_PATH = os.path.join(BASE_DIR, "ktu_index.db")
 
-# Batching variables
-BATCH_DIR = "temp_batch"
-BATCH_SIZE = 50  # Uploads 50 files at a time to prevent rate limits
+BATCH_DIR = os.path.join(BASE_DIR, "temp_batch")
+BATCH_SIZE = 50
+MAX_RUN_SECONDS = 5 * 60 * 60  # Stop cleanly at 5h (before GitHub's 5.5h/6h cutoff)
 
 api = HfApi()
 
+
+def upload_batch(batch_dir: str, count: int, label: str = "Batch") -> bool:
+    print(f"🚀 Uploading {label.lower()} of {count} files to Hugging Face...")
+    try:
+        api.upload_folder(
+            folder_path=batch_dir,
+            repo_id=DATASET_REPO_ID,
+            repo_type="dataset",
+            token=HF_TOKEN,
+            commit_message=f"{label} upload of {count} PYQs",
+        )
+        print(f"✅ {label} upload successful!")
+        return True
+    except Exception as e:
+        print(f"❌ {label} upload failed: {e}")
+        return False
+
+
 def sync_to_huggingface():
+    start_time = time.monotonic()
+
+    if not HF_TOKEN:
+        print("❌ Error: HF_TOKEN environment variable is missing.")
+        sys.exit(1)
+
     if not os.path.exists(DB_PATH):
         print(f"❌ Error: Database file not found at {DB_PATH}")
-        return
+        sys.exit(1)
 
-    # 1. Fetch all existing files ONCE to make skipping instant
+    # 1. Fetch existing files ONCE — abort if this fails so we never re-upload everything
     print("Scanning Hugging Face dataset for already uploaded files...")
     try:
-        existing_files = set(api.list_repo_files(
-            repo_id=DATASET_REPO_ID, 
-            repo_type="dataset", 
-            token=HF_TOKEN
-        ))
+        existing_files = set(
+            api.list_repo_files(
+                repo_id=DATASET_REPO_ID,
+                repo_type="dataset",
+                token=HF_TOKEN,
+            )
+        )
         print(f"Found {len(existing_files)} files already safely in the cloud.")
     except Exception as e:
-        print(f"⚠️ Could not fetch existing files list (Rate limit?): {e}")
-        existing_files = set()
+        print(f"❌ Fatal: Could not fetch existing files list: {e}")
+        sys.exit(1)
 
-    # 2. Setup the batch folder
-    if not os.path.exists(BATCH_DIR):
-        os.makedirs(BATCH_DIR)
+    # 2. Setup clean batch folder
+    if os.path.exists(BATCH_DIR):
+        shutil.rmtree(BATCH_DIR)
+    os.makedirs(BATCH_DIR)
 
     con = sqlite3.connect(DB_PATH)
-    cursor = con.cursor()
-    cursor.execute("SELECT handle FROM papers")
-    rows = cursor.fetchall()
-    
+    rows = con.execute(
+        "SELECT handle FROM papers ORDER BY exam_year DESC, handle DESC"
+    ).fetchall()
+    con.close()
+
     queued_count = 0
-    new_files_processed = 0
+    uploaded_total = 0
+    skipped_invalid = 0
 
-    print(f"Starting database processing for {len(rows)} papers...")
+    print(f"Checking {len(rows)} papers in database (newest first)...")
 
-    for row in rows:
-        handle = row[0]
+    for (handle,) in rows:
+        if time.monotonic() - start_time >= MAX_RUN_SECONDS:
+            print("⏱️ Reached safe 5-hour runtime limit. Flushing remaining batch...")
+            break
+
         safe_filename = f"{handle.replace('/', '_')}.pdf"
-        
-        # INSTANT SKIP: If it's in the list we grabbed earlier, move on!
         if safe_filename in existing_files:
             continue
 
@@ -71,64 +103,64 @@ def sync_to_huggingface():
             if not pdf_url:
                 print(f"❌ Could not resolve URL for {handle}")
                 continue
-                
+
             pdf_bytes = download_pdf(pdf_url)
-            
-            # Save the file into our temporary batch folder
+
+            # Verify it's actually a PDF and not an HTML error page from DSpace
+            if not pdf_bytes or not pdf_bytes[:1024].lstrip().startswith(b"%PDF"):
+                print(f"⚠️ Skipping {handle}: response is not a valid PDF ({len(pdf_bytes)} bytes)")
+                skipped_invalid += 1
+                continue
+
             with open(local_path, "wb") as f:
                 f.write(pdf_bytes)
-                
+
             queued_count += 1
-            new_files_processed += 1
-            
+            time.sleep(0.2)  # Be polite to JEC DSpace
+
         except Exception as e:
             print(f"⚠️ Failed to process {handle}: {e}")
             continue
 
-        # 3. If we hit 50 files in the folder, upload them all at once!
         if queued_count >= BATCH_SIZE:
-            print(f"🚀 Uploading batch of {queued_count} files to Hugging Face...")
-            try:
-                api.upload_folder(
-                    folder_path=BATCH_DIR,
-                    repo_id=DATASET_REPO_ID,
-                    repo_type="dataset",
-                    token=HF_TOKEN,
-                    commit_message=f"Batch upload of {queued_count} PYQs"
-                )
-                print("✅ Batch upload successful!")
-            except Exception as e:
-                print(f"❌ Batch upload failed: {e}")
-            
-            # Empty the temporary folder for the next batch of 50
+            if upload_batch(BATCH_DIR, queued_count, "Batch"):
+                uploaded_total += queued_count
+                for fname in os.listdir(BATCH_DIR):
+                    existing_files.add(fname)
             shutil.rmtree(BATCH_DIR)
             os.makedirs(BATCH_DIR)
             queued_count = 0
 
-    # 4. Final upload for any remaining files (e.g., the last 14 files)
+    # 3. Upload remaining files
     if queued_count > 0:
-        print(f"🚀 Uploading final batch of {queued_count} files...")
-        try:
-            api.upload_folder(
-                folder_path=BATCH_DIR,
-                repo_id=DATASET_REPO_ID,
-                repo_type="dataset",
-                token=HF_TOKEN,
-                commit_message=f"Final batch upload of {queued_count} PYQs"
-            )
-            print("✅ Final batch successful!")
-        except Exception as e:
-            print(f"❌ Final batch upload failed: {e}")
+        if upload_batch(BATCH_DIR, queued_count, "Final batch"):
+            uploaded_total += queued_count
 
-    # Clean up the temporary folder and close database
     if os.path.exists(BATCH_DIR):
         shutil.rmtree(BATCH_DIR)
-    con.close()
-    
-    print("\n" + "="*40)
+
+    # 4. Upload updated ktu_index.db back to Hugging Face so next run is incremental
+    try:
+        print("📦 Syncing updated ktu_index.db to Hugging Face...")
+        api.upload_file(
+            path_or_fileobj=DB_PATH,
+            path_in_repo="ktu_index.db",
+            repo_id=DATASET_REPO_ID,
+            repo_type="dataset",
+            token=HF_TOKEN,
+            commit_message=f"Update ktu_index.db ({uploaded_total} new PDFs synced)",
+        )
+        print("✅ ktu_index.db synced!")
+    except Exception as e:
+        print(f"⚠️ Failed to upload ktu_index.db: {e}")
+
+    print("\n" + "=" * 40)
     print("🎉 Sync Session Complete!")
-    print(f"✅ New Files Backed Up Today: {new_files_processed}")
-    print("="*40)
+    print(f"✅ New PDFs Backed Up: {uploaded_total}")
+    if skipped_invalid:
+        print(f"⚠️ Skipped Non-PDF Responses: {skipped_invalid}")
+    print("=" * 40)
+
 
 if __name__ == "__main__":
     sync_to_huggingface()
