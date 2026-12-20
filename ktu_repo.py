@@ -6,7 +6,7 @@ like "December 2025", PDF URL) directly from the source DSpace repository.
 
 Hardened for Cloudflare Worker + HTTPS proxy deployments:
 - SQLite WAL mode + busy_timeout for safe concurrent reads/writes
-- OAI-PMH harvesting + XMLUI web fallback (catches new uploads when OAI is stale)
+- OAI-PMH harvesting + sequential handle scanner (immune to stale OAI/browse)
 - True chronological sorting (Year DESC, Month DESC)
 - SSRF-safe handle-based PDF downloads + Worker proxy URL support
 """
@@ -17,6 +17,7 @@ import re
 import sqlite3
 import time
 import html
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, asdict
 from typing import Optional
 from urllib.parse import quote
@@ -40,13 +41,14 @@ def make_session() -> requests.Session:
     s = requests.Session()
     s.headers.update({"User-Agent": USER_AGENT})
     retry = Retry(
-        total=4,
-        backoff_factor=1.2,
+        total=3,
+        backoff_factor=1.0,
         status_forcelist=[429, 500, 502, 503, 504],
         allowed_methods=["GET"],
     )
-    s.mount("http://", HTTPAdapter(max_retries=retry))
-    s.mount("https://", HTTPAdapter(max_retries=retry))
+    adapter = HTTPAdapter(max_retries=retry, pool_connections=16, pool_maxsize=16)
+    s.mount("http://", adapter)
+    s.mount("https://", adapter)
     return s
 
 SESSION = make_session()
@@ -56,13 +58,12 @@ MONTHS = (
     "JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|"
     "SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER"
 )
-_SESSION_RE = re.compile(rf"\b({MONTHS})\b[\s,./-]*([0-9]{{4}})", re.I)
-_COURSE_RE  = re.compile(r"\b([A-Z]{2,6})\s*0?\s*([0-9]{3}[A-Z]?)\b")
-_HANDLE_RE  = re.compile(r"^\d+/\d+$")
-_XMLUI_LINK_RE = re.compile(
-    r'<a[^>]+href=["\'](?:https?://[^"\']+)?(?:/xmlui)?/?handle/(\d+/\d+)(?:[;?][^"\']*)?["\'][^>]*>(.*?)</a>',
-    re.I | re.S,
-)
+_SESSION_RE  = re.compile(rf"\b({MONTHS})\b[\s,./-]*([0-9]{{4}})", re.I)
+_COURSE_RE   = re.compile(r"\b([A-Z]{2,6})\s*0?\s*([0-9]{3}[A-Z]?)\b")
+_HANDLE_RE   = re.compile(r"^\d+/\d+$")
+_DC_TITLE_RE = re.compile(r'<meta[^>]+name=["\']DC\.title["\'][^>]+content=["\']([^"\']+)["\']', re.I)
+_H_TITLE_RE  = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+_BITSTREAM_RE = re.compile(r'(/xmlui/bitstream/handle/[^"\']+?\?sequence=\d+[^"\']*)', re.I)
 
 _MONTH_ORDER_SQL = """
 CASE LOWER(exam_month)
@@ -94,6 +95,15 @@ def validate_handle(handle: str) -> str:
     if not _HANDLE_RE.match(h):
         raise ValueError(f"Invalid handle: {handle!r}")
     return h
+
+def _extract_pdf_url(page_html: str) -> Optional[str]:
+    links = _BITSTREAM_RE.findall(page_html)
+    for link in links:
+        if link.lower().split("?")[0].endswith(".pdf"):
+            return REPO_HOST + html.unescape(link)
+    if links:
+        return REPO_HOST + html.unescape(links[0])
+    return None
 
 # ----------------------------------------------------------------------------- data model
 @dataclass
@@ -130,7 +140,12 @@ def _connect() -> sqlite3.Connection:
     con.commit()
     return con
 
-def _upsert_paper(con: sqlite3.Connection, handle: str, title: str) -> None:
+def _upsert_paper(
+    con: sqlite3.Connection,
+    handle: str,
+    title: str,
+    pdf_url: Optional[str] = None,
+) -> None:
     month, year, sess = parse_session(title)
     p = Paper(
         handle=handle,
@@ -140,7 +155,7 @@ def _upsert_paper(con: sqlite3.Connection, handle: str, title: str) -> None:
         exam_year=year,
         exam_session=sess,
         item_url=f"{XMLUI}/handle/{handle}",
-        pdf_url=None,
+        pdf_url=pdf_url,
     )
     con.execute(
         """INSERT INTO papers
@@ -149,10 +164,11 @@ def _upsert_paper(con: sqlite3.Connection, handle: str, title: str) -> None:
            ON CONFLICT(handle) DO UPDATE SET
            title=excluded.title, course_code=excluded.course_code,
            exam_month=excluded.exam_month, exam_year=excluded.exam_year,
-           exam_session=excluded.exam_session, item_url=excluded.item_url""",
+           exam_session=excluded.exam_session, item_url=excluded.item_url,
+           pdf_url=COALESCE(excluded.pdf_url, papers.pdf_url)""",
         (
             p.handle, p.title, p.course_code, p.exam_month,
-            p.exam_year, p.exam_session, p.item_url, None,
+            p.exam_year, p.exam_session, p.item_url, p.pdf_url,
         ),
     )
 
@@ -168,9 +184,7 @@ def harvest(
     sleep: float = 0.5,
     from_date: Optional[str] = None,
 ) -> int:
-    """Harvest records via OAI-PMH into the local SQLite index.
-    Pass `from_date='YYYY-MM-DD'` for fast incremental daily syncs.
-    Safe to re-run (upserts without wiping cached pdf_url)."""
+    """Harvest records via OAI-PMH into the local SQLite index."""
     con = _connect()
     url = f"{OAI_URL}?verb=ListRecords&metadataPrefix=oai_dc"
     if from_date:
@@ -216,97 +230,79 @@ def harvest(
 
     return stored
 
-# ----------------------------------------------------------------------------- harvest (XMLUI web fallback)
-def harvest_xmlui(
-    max_pages: int = 25,
-    sleep: float = 0.4,
-    stop_when_known: bool = True,
-) -> int:
-    """Scrape DSpace XMLUI discovery, recent-submissions & browse-by-date pages.
-    Catches newly uploaded papers even when DSpace's OAI-PMH index is stale."""
-    con = _connect()
-    existing = {row[0] for row in con.execute("SELECT handle FROM papers").fetchall()}
-    added = 0
-
-    # Prime session cookie once so Tomcat stops appending ;jsessionid
+# ----------------------------------------------------------------------------- harvest (sequential handle scan)
+def _fetch_handle_item(num: int) -> tuple[int, Optional[str], Optional[str]]:
+    """Fetch /xmlui/handle/1/<num> and return (num, title, pdf_url) if it's a paper."""
+    handle = f"1/{num}"
     try:
-        SESSION.get(XMLUI, timeout=(10, 20))
+        r = SESSION.get(f"{XMLUI}/handle/{handle}", timeout=(8, 25))
+        if r.status_code != 200:
+            return num, None, None
+        text = r.text
+        pdf_url = _extract_pdf_url(text)
+        if not pdf_url:
+            # Skip community/collection pages or empty items without files
+            return num, None, None
+
+        m = _DC_TITLE_RE.search(text)
+        if m:
+            title = html.unescape(m.group(1)).strip()
+        else:
+            tm = _H_TITLE_RE.search(text)
+            title = html.unescape(re.sub(r"<[^>]+>", " ", tm.group(1))).strip() if tm else ""
+            title = re.sub(r"\s+", " ", title)
+
+        return (num, title, pdf_url) if title else (num, None, None)
     except Exception:
-        pass
+        return num, None, None
 
-    feeds = [
-        ("discover", f"{XMLUI}/discover?rpp=100&etal=0&group_by=none&sort_by=dc.date.accessioned_dt&order=desc&page={{page}}", "page"),
-        ("browse",   f"{XMLUI}/browse?type=dateissued&order=DESC&rpp=100&offset={{offset}}", "offset"),
-        ("recent",   f"{XMLUI}/recent-submissions?offset={{offset}}", "offset"),
-    ]
-
+def harvest_new_handles(
+    max_consecutive_misses: int = 60,
+    workers: int = 8,
+    batch_size: int = 40,
+    max_scan: int = 5000,
+) -> int:
+    """Scan sequential handles above the DB's current max handle (e.g. 1/8892 -> 1/10189+).
+    Catches all new uploads directly from /xmlui/handle/ even when OAI-PMH is frozen."""
+    con = _connect()
     try:
-        for name, url_tpl, mode in feeds:
-            page_size = 20 if name == "recent" else 100
-            empty_new_streak = 0
-            feed_added = 0
+        row = con.execute(
+            "SELECT MAX(CAST(SUBSTR(handle, INSTR(handle, '/') + 1) AS INTEGER)) "
+            "FROM papers WHERE handle LIKE '1/%'"
+        ).fetchone()
+        start_num = (row[0] or 0) + 1
+        print(f"Scanning sequential handles starting from 1/{start_num}...")
 
-            for page in range(max_pages):
-                url = (
-                    url_tpl.format(page=page + 1)
-                    if mode == "page"
-                    else url_tpl.format(offset=page * page_size)
-                )
-                try:
-                    r = SESSION.get(url, timeout=(10, 35))
-                    if r.status_code != 200:
-                        print(f"⚠️ XMLUI [{name}] HTTP {r.status_code} on page {page + 1}")
-                        break
-                except Exception as e:
-                    print(f"⚠️ XMLUI [{name}] fetch failed: {e}")
-                    break
+        added = 0
+        misses = 0
+        scanned = 0
+        cur = start_num
 
-                raw_links = _XMLUI_LINK_RE.findall(r.text)
-                page_items = 0
-                page_new = 0
-                seen_on_page = set()
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            while misses < max_consecutive_misses and scanned < max_scan:
+                nums = list(range(cur, cur + batch_size))
+                results = list(pool.map(_fetch_handle_item, nums))
+                batch_added = 0
 
-                for handle, raw_title in raw_links:
-                    if handle in seen_on_page:
-                        continue
-                    title = html.unescape(re.sub(r"<[^>]+>", " ", raw_title))
-                    title = re.sub(r"\s+", " ", title).strip()
-                    if not title:
-                        continue
-                    if not (parse_course_code(title) or parse_session(title)[2]):
-                        continue
-
-                    seen_on_page.add(handle)
-                    page_items += 1
-                    _upsert_paper(con, handle, title)
-                    if handle not in existing:
-                        existing.add(handle)
-                        page_new += 1
-                        feed_added += 1
+                for num, title, pdf_url in results:
+                    scanned += 1
+                    if title:
+                        _upsert_paper(con, f"1/{num}", title, pdf_url)
                         added += 1
+                        batch_added += 1
+                        misses = 0
+                    else:
+                        misses += 1
 
                 con.commit()
-                if page == 0:
-                    print(f"XMLUI [{name}] page 1: {len(raw_links)} raw links -> {page_items} papers ({page_new} new)")
+                if batch_added:
+                    print(f"  1/{nums[0]}..1/{nums[-1]} -> +{batch_added} papers (total new: {added})")
+                cur += batch_size
 
-                if page_items == 0:
-                    break
-
-                if stop_when_known:
-                    if page_new == 0:
-                        empty_new_streak += 1
-                        if empty_new_streak >= 5:
-                            break
-                    else:
-                        empty_new_streak = 0
-
-                time.sleep(sleep)
-
-            print(f"XMLUI [{name}] total new: {feed_added}")
+        print(f"Sequential scan finished at 1/{cur - 1} (added {added} new papers).")
+        return added
     finally:
         con.close()
-
-    return added
 
 # ----------------------------------------------------------------------------- search
 def search(
@@ -374,15 +370,7 @@ def resolve_pdf_url(handle: str) -> Optional[str]:
         r = SESSION.get(f"{XMLUI}/handle/{handle}", timeout=(10, 35))
         r.raise_for_status()
 
-        links = re.findall(r'(/xmlui/bitstream/handle/[^"\']+?\?sequence=\d+[^"\']*)', r.text)
-        pdf_url = None
-        for link in links:
-            if link.lower().split("?")[0].endswith(".pdf"):
-                pdf_url = REPO_HOST + html.unescape(link)
-                break
-        if not pdf_url and links:
-            pdf_url = REPO_HOST + html.unescape(links[0])
-
+        pdf_url = _extract_pdf_url(r.text)
         if pdf_url:
             con.execute("UPDATE papers SET pdf_url=? WHERE handle=?", (pdf_url, handle))
             con.commit()
@@ -415,12 +403,11 @@ if __name__ == "__main__":
         print(f"Harvesting OAI-PMH (from={from_arg or 'all'})...")
         n_oai = harvest(from_date=from_arg)
         print(f"OAI-PMH stored/updated {n_oai} records.")
-        print("Harvesting XMLUI discovery, recent submissions & newest pages...")
-        n_xmlui = harvest_xmlui(max_pages=40 if not from_arg else 15)
-        print(f"XMLUI added {n_xmlui} new records into {DB_PATH}")
-    elif cmd == "xmlui":
-        n_xmlui = harvest_xmlui(max_pages=40, stop_when_known=True)
-        print(f"XMLUI added {n_xmlui} new records into {DB_PATH}")
+        n_new = harvest_new_handles()
+        print(f"Handle scan added {n_new} new records into {DB_PATH}")
+    elif cmd == "scan":
+        n_new = harvest_new_handles()
+        print(f"Handle scan added {n_new} new records into {DB_PATH}")
     else:
         q = cmd or "MAT101"
         results = search(q, limit=10)
