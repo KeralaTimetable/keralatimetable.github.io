@@ -70,6 +70,8 @@ HF_TOKEN = os.getenv("HF_TOKEN", "")
 
 # ---- Hugging Face URLs ----
 DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archive/resolve/main"
+INDEX_DB_URL = f"{DATASET_RAW_URL}/ktu_index.db"
+INDEX_REFRESH_SEC = int(os.getenv("INDEX_REFRESH_SEC", "900"))
 
 # ---- Vision Audit, Quota, XP & Queue Config ----
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -291,11 +293,44 @@ async def _vision_worker() -> None:
             _VISION_QUEUE.task_done()
 
 
+_index_etag = ""
+
+
+async def _refresh_index_db() -> None:
+    """Replace the local search index when the copy on the HF dataset has changed."""
+    global _index_etag
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        head = await client.head(INDEX_DB_URL)  # 302 carries the file's etag; not followed
+        etag = head.headers.get("x-linked-etag", "")
+        if not etag or etag == _index_etag:
+            return
+        res = await client.get(INDEX_DB_URL, follow_redirects=True)
+        res.raise_for_status()
+    if not res.content.startswith(b"SQLite format 3"):
+        raise ValueError("downloaded index is not a SQLite file")
+    tmp = f"{repo.DB_PATH}.tmp"
+    with open(tmp, "wb") as f:
+        f.write(res.content)
+    os.replace(tmp, repo.DB_PATH)
+    _index_etag = etag
+    print(f"[index] refreshed {repo.DB_PATH} ({len(res.content)} bytes)")
+
+
+async def _index_refresher() -> None:
+    while True:
+        try:
+            await _refresh_index_db()
+        except Exception as e:
+            print(f"[index] refresh failed: {e}")
+        await asyncio.sleep(INDEX_REFRESH_SEC)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     global _VISION_QUEUE
     _VISION_QUEUE = asyncio.Queue()
     workers = [asyncio.create_task(_vision_worker()) for _ in range(VISION_MAX_CONCURRENCY)]
+    workers.append(asyncio.create_task(_index_refresher()))
     try:
         yield
     finally:
