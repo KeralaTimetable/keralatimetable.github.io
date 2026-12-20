@@ -189,7 +189,10 @@ window.KTUFlow = (function() {
         setTheme(theme) {
             const nextTheme = theme === 'dark' ? 'dark' : 'light';
             const isDark = nextTheme === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
+            const root = document.documentElement;
+            root.classList.toggle('dark', isDark);
+            root.style.backgroundColor = isDark ? THEME_COLOR_DARK : '';
+            root.style.colorScheme = isDark ? 'dark' : 'light';
             syncBrowserThemeColor(isDark);
             try { localStorage.setItem('kt_theme', nextTheme); } catch (_) {}
             writeSharedCookie(THEME_COOKIE_NAME, nextTheme, 60 * 60 * 24 * 365);
@@ -200,10 +203,13 @@ window.KTUFlow = (function() {
         syncThemeFromShared() {
             const sharedTheme = this.getTheme();
             const isDark = sharedTheme === 'dark';
-            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            const root = document.documentElement;
+            const isCurrentlyDark = root.classList.contains('dark');
+            root.style.backgroundColor = isDark ? THEME_COLOR_DARK : '';
+            root.style.colorScheme = isDark ? 'dark' : 'light';
             syncBrowserThemeColor(isDark);
             if (isDark !== isCurrentlyDark) {
-                document.documentElement.classList.toggle('dark', isDark);
+                root.classList.toggle('dark', isDark);
                 try { localStorage.setItem('kt_theme', sharedTheme); } catch (_) {}
                 window.dispatchEvent(new CustomEvent('ktu:theme-changed', { detail: sharedTheme }));
             }
@@ -995,7 +1001,10 @@ window.KTULiquidGlass = (function() {
 
     const savedTheme = window.KTUFlow ? window.KTUFlow.getTheme() : (localStorage.getItem('kt_theme') || 'light');
     const isDark = savedTheme === 'dark';
-    document.documentElement.classList.toggle('dark', isDark);
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDark);
+    root.style.backgroundColor = isDark ? '#060913' : '';
+    root.style.colorScheme = isDark ? 'dark' : 'light';
     if (window.KTUFlow && typeof window.KTUFlow.syncBrowserThemeColor === 'function') {
         window.KTUFlow.syncBrowserThemeColor(isDark);
     }
@@ -2575,24 +2584,26 @@ function initAutoDailyCheckIn() {
 }
 
 // ==============================================================================
-// 6D. UNIVERSAL TAILWIND SELF-HEAL WATCHDOG (Fixes unstyled reloads site-wide)
+// 6D. UNIVERSAL TAILWIND SELF-HEAL WATCHDOG (Safe — Never Loads Duplicate Play CDN)
 // ==============================================================================
 function ensureTailwindActive() {
-    if (window._ktTailwindChecked || !document.body) return;
+    if (window._ktTailwindChecked || !document.head) return;
     window._ktTailwindChecked = true;
 
-    const isTailwindWorking = () => {
-        const probe = document.createElement('span');
-        probe.className = 'hidden';
-        probe.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(probe);
-        const hiddenWorks = getComputedStyle(probe).display === 'none';
-        probe.remove();
-        return hiddenWorks;
+    const hasTailwindStyles = () => {
+        const styles = document.head.querySelectorAll('style');
+        for (let i = 0; i < styles.length; i++) {
+            const css = styles[i].textContent || '';
+            if (css.includes('--tw-border-spacing-x') || css.includes('--tw-translate-x')) {
+                return true;
+            }
+        }
+        return false;
     };
 
-    const loadCdnFallback = () => {
-        if (document.getElementById('kt-tailwind-cdn-fallback')) return;
+    const loadCdnFallbackOnce = () => {
+        // Never inject a second Play CDN instance if window.tailwind already exists
+        if (window.tailwind || document.getElementById('kt-tailwind-cdn-fallback')) return;
         const s = document.createElement('script');
         s.id = 'kt-tailwind-cdn-fallback';
         s.src = 'https://cdn.tailwindcss.com';
@@ -2602,23 +2613,28 @@ function ensureTailwindActive() {
         document.head.appendChild(s);
     };
 
-    // Case 1: /tailwind-local.js completely failed to load
+    // Case 1: /tailwind-local.js genuinely failed to load
     if (!window.tailwind) {
-        loadCdnFallback();
+        loadCdnFallbackOnce();
         return;
     }
 
-    // Case 2: Loaded, but Play CDN stalled during dark-mode refresh
+    // Case 2: Loaded — wait patiently (1.2s) for mobile dark-mode compile before nudging ONCE
     setTimeout(() => {
-        if (isTailwindWorking()) return;
+        if (hasTailwindStyles()) return;
         try {
-            window.tailwind.config = { darkMode: 'class' };
+            window.tailwind.config = { ...(window.tailwind.config || {}), darkMode: 'class' };
         } catch (_) {}
+    }, 1200);
 
-        setTimeout(() => {
-            if (!isTailwindWorking()) loadCdnFallback();
-        }, 450);
-    }, 250);
+    // Case 3: Restore check when returning via mobile browser Back button (bfcache)
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted && window.tailwind && !hasTailwindStyles()) {
+            try {
+                window.tailwind.config = { ...(window.tailwind.config || {}), darkMode: 'class' };
+            } catch (_) {}
+        }
+    });
 }
 
 // ==============================================================================
