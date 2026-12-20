@@ -1,0 +1,102 @@
+name: Patch Tailwind Local
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Patch tailwind-local.js
+        run: |
+          python3 - << 'EOF'
+          with open("tailwind-local.js", "r", encoding="utf-8") as f:
+              code = f.read()
+
+          GUARD = (
+              '(function(){try{var m=document.cookie.match(/(?:^|; )kt_theme_v1=([^;]*)/);'
+              'var t=m?decodeURIComponent(m[1]):"";'
+              'if(t!=="dark"&&t!=="light")t=localStorage.getItem("kt_theme")||"light";'
+              'if(t==="dark"){var r=document.documentElement;r.classList.add("dark");'
+              'r.style.backgroundColor="#060913";r.style.colorScheme="dark";'
+              'var s=document.createElement("style");s.id="kt-prepaint-dark";'
+              's.textContent="html.dark,html.dark body{background-color:#060913!important;color:#f1f5f9;}";'
+              '(document.head||r).appendChild(s);'
+              'var mc=document.querySelector(\'meta[name="theme-color"]\');'
+              'if(mc)mc.setAttribute("content","#060913");}}catch(e){}})();'
+          )
+
+          OLD_TAIL = (
+              'var Ns="tailwind",uf="text/tailwindcss",_v="/template.html",Yt,Ev=!0,Ov=0,ff=new Set,cf,Tv="",'
+              'Rv=(r=!1)=>({get(e,t){return(!r||t==="config")&&typeof e[t]=="object"&&e[t]!==null?new Proxy(e[t],Rv()):e[t]},'
+              'set(e,t,i){return e[t]=i,(!r||t==="config")&&pf(!0),!0}});'
+              'window[Ns]=new Proxy({config:{},defaultTheme:J5.default,defaultConfig:eP.default,colors:tP.default,plugin:rP.default,resolveConfig:iP.default},Rv(!0));'
+              'function Pv(r){cf.observe(r,{attributes:!0,attributeFilter:["type"],characterData:!0,subtree:!0,childList:!0})}'
+              'new MutationObserver(async r=>{let e=!1;if(!cf){cf=new MutationObserver(async()=>await pf(!0));'
+              'for(let t of document.querySelectorAll(`style[type="${uf}"]`))Pv(t)}'
+              'for(let t of r)for(let i of t.addedNodes)i.nodeType===1&&i.tagName==="STYLE"&&i.getAttribute("type")===uf&&(Pv(i),e=!0);'
+              'await pf(e)}).observe(document.documentElement,{attributes:!0,attributeFilter:["class"],childList:!0,subtree:!0});'
+              'async function pf(r=!1){r&&(Ov++,ff.clear());let e="";'
+              'for(let i of document.querySelectorAll(`style[type="${uf}"]`))e+=i.textContent;'
+              'let t=new Set;for(let i of document.querySelectorAll("[class]"))for(let n of i.classList)ff.has(n)||t.add(n);'
+              'if(document.body&&(Ev||t.size>0||e!==Tv||!Yt||!Yt.isConnected)){for(let n of t)ff.add(n);'
+              'Ev=!1,Tv=e,self[_v]=Array.from(t).join(" ");'
+              'let{css:i}=await(0,K5.default)([(0,Y5.default)({...window[Ns].config,_hash:Ov,content:{files:[_v],extract:{html:n=>n.split(" ")}},'
+              'plugins:[...Z5.default,...Array.isArray(window[Ns].config.plugins)?window[Ns].config.plugins:[]]}),(0,X5.default)({remove:!1})])'
+              '.process(`@tailwind base;@tailwind components;@tailwind utilities;${e}`);'
+              '(!Yt||!Yt.isConnected)&&(Yt=document.createElement("style"),document.head.append(Yt)),Yt.textContent=i}}'
+          )
+
+          NEW_TAIL = (
+              'var Ns="tailwind",uf="text/tailwindcss",_v="/template.html",Yt,Ev=!0,Ov=0,ff=new Set,cf,Tv="",'
+              'ktBusy=!1,ktQueued=!1,ktQueuedFull=!1,'
+              'Rv=(r=!1)=>({get(e,t){return(!r||t==="config")&&typeof e[t]=="object"&&e[t]!==null?new Proxy(e[t],Rv()):e[t]},'
+              'set(e,t,i){if(r&&t==="config"){try{if(JSON.stringify(e[t])===JSON.stringify(i))return!0}catch(_){}}'
+              'return e[t]=i,(!r||t==="config")&&pf(!0),!0}});'
+              'window[Ns]=new Proxy({config:{darkMode:"class"},defaultTheme:J5.default,defaultConfig:eP.default,colors:tP.default,plugin:rP.default,resolveConfig:iP.default},Rv(!0));'
+              'function Pv(r){cf.observe(r,{attributes:!0,attributeFilter:["type"],characterData:!0,subtree:!0,childList:!0})}'
+              'new MutationObserver(async r=>{let e=!1;if(!cf){cf=new MutationObserver(async()=>await pf(!0));'
+              'for(let t of document.querySelectorAll(`style[type="${uf}"]`))Pv(t)}'
+              'for(let t of r)for(let i of t.addedNodes)i.nodeType===1&&i.tagName==="STYLE"&&i.getAttribute("type")===uf&&(Pv(i),e=!0);'
+              'await pf(e)}).observe(document.documentElement,{attributes:!0,attributeFilter:["class"],childList:!0,subtree:!0});'
+              'async function pf(r=!1){if(ktBusy){ktQueued=!0;if(r)ktQueuedFull=!0;return}ktBusy=!0;'
+              'try{if(r){Ov++;ff.clear();Ev=!0}let e="";'
+              'for(let i of document.querySelectorAll(`style[type="${uf}"]`))e+=i.textContent;'
+              'let t=new Set;for(let i of document.querySelectorAll("[class]"))for(let n of i.classList)ff.has(n)||t.add(n);'
+              'if(document.body&&(Ev||t.size>0||e!==Tv||!Yt||!Yt.isConnected)){for(let n of t)ff.add(n);'
+              'Ev=!1,Tv=e,self[_v]=Array.from(t).join(" ");'
+              'let{css:i}=await(0,K5.default)([(0,Y5.default)({...window[Ns].config,_hash:Ov,content:{files:[_v],extract:{html:n=>n.split(" ")}},'
+              'plugins:[...Z5.default,...Array.isArray(window[Ns].config.plugins)?window[Ns].config.plugins:[]]}),(0,X5.default)({remove:!1})])'
+              '.process(`@tailwind base;@tailwind components;@tailwind utilities;${e}`);'
+              '(!Yt||!Yt.isConnected)&&(Yt=document.createElement("style"),document.head.append(Yt)),Yt.textContent=i}}'
+              'finally{ktBusy=!1;if(ktQueued){let f=ktQueuedFull;ktQueued=!1;ktQueuedFull=!1;pf(f)}}}'
+          )
+
+          if "kt-prepaint-dark" not in code:
+              code = GUARD + "\n" + code
+              print("Prepended pre-paint dark mode guard")
+
+          if OLD_TAIL in code:
+              code = code.replace(OLD_TAIL, NEW_TAIL, 1)
+              print("Patched Tailwind queue & default darkMode:class")
+          elif "ktBusy=!1" in code:
+              print("Already patched")
+          else:
+              raise SystemExit("OLD_TAIL not found in tailwind-local.js")
+
+          with open("tailwind-local.js", "w", encoding="utf-8") as f:
+              f.write(code)
+          EOF
+
+      - name: Commit patched tailwind-local.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tailwind-local.js
+          git diff --cached --quiet || (git commit -m "Patch tailwind-local.js dark mode guard and build queue" && git push)
