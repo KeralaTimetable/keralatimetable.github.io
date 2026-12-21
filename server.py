@@ -4,9 +4,9 @@ server.py
 FastAPI REST API exposing KTU paper search + branded download + PDF notes
 watermarker (with automatic competitor watermark removal) + live status pinging
 + native .ics calendar export + protected FCM push broadcast + cross-subdomain
-daily XP check-in + live IST streak sync + secure Telegram, Gemini, Groq,
-OpenRouter & queued Vision Audit relay (NVIDIA NIM -> Groq waterfall with
-per-account daily IST quota).
+daily XP check-in + Wrapped '26 XP & card sync + live IST streak sync + secure
+Telegram, Gemini, Groq, OpenRouter & queued Vision Audit relay (NVIDIA NIM ->
+Groq waterfall with per-account daily IST quota).
 """
 
 from __future__ import annotations
@@ -77,6 +77,7 @@ INDEX_REFRESH_SEC = int(os.getenv("INDEX_REFRESH_SEC", "900"))
 IST = timezone(timedelta(hours=5, minutes=30))
 DAILY_CERT_LIMIT = int(os.getenv("DAILY_CERT_LIMIT", "10"))
 DAILY_CHECKIN_XP = int(os.getenv("DAILY_CHECKIN_XP", "5"))
+WRAPPED26_XP = int(os.getenv("WRAPPED26_XP", "50"))
 VISION_MAX_CONCURRENCY = int(os.getenv("VISION_MAX_CONCURRENCY", "3"))
 VISION_MAX_QUEUE = int(os.getenv("VISION_MAX_QUEUE", "80"))
 NVIDIA_VISION_MODEL = os.getenv("NVIDIA_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
@@ -346,7 +347,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="KTU Papers API",
-    version="2.3",
+    version="2.4",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -391,6 +392,17 @@ class SendPushReq(BaseModel):
 class DailyCheckInReq(BaseModel):
     uid: str
     username: str
+
+
+class Wrapped26Req(BaseModel):
+    uid: str
+    username: str
+    score: int = 0
+    total: int = 15
+    accuracy: int = 0
+    persona: str = ""
+    timeSeconds: int = 0
+    latestCard: dict | None = None
 
 
 def _fmt_ics_date(date_str: str, add_days: int = 0) -> str:
@@ -932,6 +944,119 @@ def xp_daily_checkin(request: Request, req: DailyCheckInReq):
         "streak": next_streak["count"],
         "best": next_streak["best"],
         "freezeTriggered": freeze_triggered,
+    }
+
+
+@app.get("/xp/wrapped26")
+def xp_wrapped26_status(request: Request, uid: str = Query(...), username: str = Query(...)):
+    """Returns a user's saved Wrapped '26 card across devices."""
+    _check_origin(request)
+    if not FIREBASE_READY:
+        raise HTTPException(500, "FIREBASE_CREDENTIALS not configured in Space Secrets")
+
+    clean_uid = str(uid or "").strip()
+    handle = str(username or "").strip().lstrip("@").lower()
+    if not clean_uid or not re.match(r"^[a-z0-9_]{3,20}$", handle):
+        raise HTTPException(400, "Invalid account session")
+
+    owner_uid = fb_db.reference(f"usernames/{handle}").get()
+    if owner_uid != clean_uid:
+        raise HTTPException(403, "Account verification failed")
+
+    saved_card = fb_db.reference(f"users/{clean_uid}/wrapped26/latestCard").get()
+    already_claimed = fb_db.reference(f"wrapped26_xp_claims/{handle}").get() is not None
+    return {
+        "completed": isinstance(saved_card, dict),
+        "already_claimed": already_claimed,
+        "latestCard": saved_card if isinstance(saved_card, dict) else None,
+    }
+
+
+@app.post("/xp/wrapped26")
+def xp_wrapped26_claim(request: Request, req: Wrapped26Req):
+    """Saves latest Wrapped '26 card & awards flat +50 XP strictly once per account."""
+    _check_origin(request)
+    if not FIREBASE_READY:
+        raise HTTPException(500, "FIREBASE_CREDENTIALS not configured in Space Secrets")
+
+    uid = str(req.uid or "").strip()
+    handle = str(req.username or "").strip().lstrip("@").lower()
+    if not uid or not re.match(r"^[a-z0-9_]{3,20}$", handle):
+        raise HTTPException(400, "Invalid account session")
+
+    owner_uid = fb_db.reference(f"usernames/{handle}").get()
+    if owner_uid != uid:
+        raise HTTPException(403, "Account verification failed")
+
+    now_ms = int(time.time() * 1000)
+
+    # Always save/update latest card so replays refresh the card
+    if isinstance(req.latestCard, dict):
+        fb_db.reference(f"users/{uid}/wrapped26").set({
+            "latestCard": req.latestCard,
+            "updatedAt": now_ms,
+        })
+
+    # Log attempt for analytics
+    fb_db.reference("wrapped26_quiz_results").push({
+        "uid": uid,
+        "username": handle,
+        "score": req.score,
+        "totalQuestions": req.total,
+        "accuracyPercent": req.accuracy,
+        "persona": req.persona[:60],
+        "timeSeconds": req.timeSeconds,
+        "completedAt": now_ms,
+    })
+
+    # Atomic once-per-account +50 XP claim
+    claim_ref = fb_db.reference(f"wrapped26_xp_claims/{handle}")
+    claim_token = uuid.uuid4().hex
+    stored_token = claim_ref.transaction(lambda cur: cur if cur is not None else claim_token)
+
+    if stored_token != claim_token:
+        return {
+            "ok": False,
+            "already_claimed": True,
+            "xp": 0,
+        }
+
+    _, week_key, month_key = _ist_period_keys()
+    profile = fb_db.reference(f"users/{uid}").get() or {}
+    streak_obj = profile.get("streak") if isinstance(profile.get("streak"), dict) else {}
+    streak_count = int(streak_obj.get("count") or 0)
+
+    meta = {
+        "name": profile.get("name") or handle,
+        "sem": profile.get("sem") or "",
+        "branch": profile.get("branch") or "",
+        "avatar": profile.get("avatar") or {
+            "style": "notionists",
+            "seed": handle,
+            "bg": "indigo",
+            "frame": "glass",
+        },
+    }
+    if streak_count > 0:
+        meta["streak"] = streak_count
+
+    _award_leaderboard_xp(f"leaderboards/weekly/{week_key}/{handle}", WRAPPED26_XP, meta)
+    _award_leaderboard_xp(f"leaderboards/monthly/{month_key}/{handle}", WRAPPED26_XP, meta)
+    lifetime_xp = _award_leaderboard_xp(f"leaderboards/lifetime/{handle}", WRAPPED26_XP, meta)
+
+    fb_db.reference(f"xpHistory/{handle}").push({
+        "type": "quiz",
+        "label": "Wrapped '26 Quiz",
+        "detail": f"Scored {req.score}/{req.total} · {req.persona}"[:90],
+        "xp": WRAPPED26_XP,
+        "createdAt": now_ms,
+    })
+
+    return {
+        "ok": True,
+        "already_claimed": False,
+        "xp": WRAPPED26_XP,
+        "lifetime_xp": lifetime_xp,
     }
 
 
