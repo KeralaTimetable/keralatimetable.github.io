@@ -1283,8 +1283,8 @@ window.KTULiquidGlass = (function() {
                 opacity: 1;
                 transform: translate3d(0, 0, 0) scale(1);
                 transition:
-                    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 26ms + 55ms),
-                    transform 0.48s cubic-bezier(0.22, 1.15, 0.36, 1) calc(var(--stagger, 0) * 26ms + 55ms),
+                    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 18ms + 45ms),
+                    transform 0.44s cubic-bezier(0.22, 1.15, 0.36, 1) calc(var(--stagger, 0) * 18ms + 45ms),
                     background-color 0.2s ease,
                     color 0.2s ease;
             }
@@ -1300,8 +1300,8 @@ window.KTULiquidGlass = (function() {
                 transform: scale(1) rotate(0deg);
                 opacity: 1;
                 transition:
-                    transform 0.50s cubic-bezier(0.22, 1.3, 0.36, 1) calc(var(--stagger, 0) * 26ms + 70ms),
-                    opacity 0.32s ease calc(var(--stagger, 0) * 26ms + 70ms);
+                    transform 0.46s cubic-bezier(0.22, 1.3, 0.36, 1) calc(var(--stagger, 0) * 18ms + 58ms),
+                    opacity 0.30s ease calc(var(--stagger, 0) * 18ms + 58ms);
             }
 
             #mobile-menu a.drawer-anim-item .drawer-item-text,
@@ -1316,8 +1316,8 @@ window.KTULiquidGlass = (function() {
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
                 transition:
-                    transform 0.50s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 26ms + 85ms),
-                    opacity 0.38s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 26ms + 85ms);
+                    transform 0.46s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 18ms + 70ms),
+                    opacity 0.34s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger, 0) * 18ms + 70ms);
             }
 
             #mobile-menu.drawer-is-open a.drawer-anim-item:hover .drawer-item-text,
@@ -1837,7 +1837,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
         <div id="mobile-menu" aria-hidden="true" style="visibility: hidden;"
              class="fixed inset-y-0 left-0 w-72 sm:w-80 transform -translate-x-full z-[80] flex flex-col">
 
-            <div class="drawer-header p-5 flex justify-between items-center shrink-0">
+            <div class="drawer-header px-5 py-4 flex justify-between items-center shrink-0">
                 <div class="drawer-brand-wrap flex items-center gap-2">
                     <img src="${initialLogoSrc}" alt="Kerala Timetable Logo" class="kt-brand-logo w-6 h-6 object-contain shrink-0" width="24" height="24" />
                     <span class="text-base font-extrabold text-slate-900 tracking-tight leading-none whitespace-nowrap">Kerala <span class="text-indigo-600">Timetable</span></span>
@@ -1847,85 +1847,95 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                 </button>
             </div>
 
-            <nav class="flex-grow py-4 px-3.5 flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden [scrollbar-width:thin]">
-                <p style="--stagger: 0;" class="drawer-anim-item nav-section-label px-3 pt-1 pb-1 text-[10px] font-extrabold uppercase">Academics</p>
+            <nav class="flex-grow py-3 px-3 flex flex-col gap-1 overflow-y-auto overflow-x-hidden [scrollbar-width:thin]">
+                <p style="--stagger: 0;" class="drawer-anim-item nav-section-label px-3 pt-0.5 pb-1 text-[10px] font-extrabold uppercase">Academics</p>
 
-                <a href="${MAIN_ORIGIN}/index.html" style="--stagger: 1;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('home')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-home text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/index.html" style="--stagger: 1;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('home')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-home text-[11px]"></i></span>
                     <span class="drawer-item-text">Home</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/timetable.html" style="--stagger: 2;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('timetable')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-day text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/timetable.html" style="--stagger: 2;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('timetable')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-calendar-day text-[11px]"></i></span>
                     <span class="drawer-item-text">Timetables</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/notes.html" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('notes')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-book-open text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/notes.html" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('notes')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-book-open text-[11px]"></i></span>
                     <span class="drawer-item-text">Study Notes</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/pyq.html" style="--stagger: 4;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('pyq')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-file-alt text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/pyq.html" style="--stagger: 4;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('pyq')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-file-alt text-[11px]"></i></span>
                     <span class="drawer-item-text">Previous Papers</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/activitypoints.html" style="--stagger: 5;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('activity')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-award text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/syllabus/" style="--stagger: 5;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('syllabus')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-list-alt text-[11px]"></i></span>
+                    <span class="drawer-item-text">Syllabus</span>
+                </a>
+
+                <a href="${MAIN_ORIGIN}/calendar.html" style="--stagger: 6;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('calendar')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-calendar-alt text-[11px]"></i></span>
+                    <span class="drawer-item-text">Academic Calendar</span>
+                </a>
+
+                <a href="${MAIN_ORIGIN}/activitypoints.html" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('activity')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-award text-[11px]"></i></span>
                     <span class="drawer-item-text">Activity Points</span>
                 </a>
 
-                <p style="--stagger: 6;" class="drawer-anim-item nav-section-label px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase">Community &amp; Updates</p>
+                <p style="--stagger: 8;" class="drawer-anim-item nav-section-label px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase">Community &amp; Updates</p>
 
-                <a href="${ACCOUNT_ORIGIN}" style="--stagger: 7;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('account')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-user-circle text-xs"></i></span>
+                <a href="${ACCOUNT_ORIGIN}" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('account')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-user-circle text-[11px]"></i></span>
                     <span class="drawer-item-text">My Account</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/leaderboard.html" style="--stagger: 8;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('leaderboard')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-trophy text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/leaderboard.html" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('leaderboard')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-trophy text-[11px]"></i></span>
                     <span class="drawer-item-text">Leaderboard</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/events/" style="--stagger: 9;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('events')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/events/" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('events')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-calendar-check text-[11px]"></i></span>
                     <span class="drawer-item-text">Events &amp; Quizzes</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/doubts/" style="--stagger: 10;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('qa')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-comments text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/doubts/" style="--stagger: 12;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('qa')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-comments text-[11px]"></i></span>
                     <span class="drawer-item-text">Q&amp;A Hub</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 11;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('updates')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-bullhorn text-xs"></i></span>
-                    <span class="drawer-item-text">Latest Updates</span>
+                <a href="${MAIN_ORIGIN}/updates.html" style="--stagger: 13;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('updates')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-bullhorn text-[11px]"></i></span>
+                    <span class="drawer-item-text">KTU Updates</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/blog/index.html" style="--stagger: 12;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('blog')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-feather-alt text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/blog/index.html" style="--stagger: 14;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('blog')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-feather-alt text-[11px]"></i></span>
                     <span class="drawer-item-text">Blog</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/status.html" style="--stagger: 13;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('status')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-server text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/status.html" style="--stagger: 15;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('status')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-server text-[11px]"></i></span>
                     <span class="drawer-item-text">Server Status</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/contact-us.html" style="--stagger: 14;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('contact')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-envelope text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/contact-us.html" style="--stagger: 16;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('contact')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-envelope text-[11px]"></i></span>
                     <span class="drawer-item-text">Contact Us</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/about.html" style="--stagger: 15;" class="drawer-anim-item flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] active:scale-[0.98] ${navItemClass('about')}">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-info-circle text-xs"></i></span>
+                <a href="${MAIN_ORIGIN}/about.html" style="--stagger: 17;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('about')}">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-info-circle text-[11px]"></i></span>
                     <span class="drawer-item-text">About</span>
                 </a>
 
                 <!-- Chrome Web App (PWA) Install Button (Drawer only, auto-shows when installable) -->
-                <button type="button" data-display-type="flex" style="--stagger: 16;"
-                        class="ktu-install-app-btn hidden drawer-anim-item mt-2 w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left cursor-pointer">
-                    <span class="drawer-icon-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0 !bg-indigo-600 !border-indigo-600 !text-white"><i class="fas fa-download text-xs"></i></span>
+                <button type="button" data-display-type="flex" style="--stagger: 18;"
+                        class="ktu-install-app-btn hidden drawer-anim-item mt-1.5 w-full items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 active:scale-[0.98] text-left cursor-pointer">
+                    <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0 !bg-indigo-600 !border-indigo-600 !text-white"><i class="fas fa-download text-[11px]"></i></span>
                     <span class="drawer-item-text">Install App</span>
                 </button>
             </nav>
@@ -1974,7 +1984,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <div class="w-px h-5 bg-slate-200 dark:bg-white/10 mx-1"></div>
 
                     <a href="${MAIN_ORIGIN}/updates.html" class="text-sm px-3.5 py-2 rounded-full flex items-center gap-2 transition-colors active:scale-95 ${activePage === 'updates' ? 'font-bold text-white bg-indigo-600 shadow-md' : 'font-bold text-slate-600 bg-white/70 dark:bg-white/10 hover:bg-indigo-600 hover:text-white'}">
-                        <i class="fas fa-bullhorn text-[10px]"></i> Notice Board
+                        <i class="fas fa-bullhorn text-[10px]"></i> KTU Updates
                     </a>
 
                     <a href="${ACCOUNT_ORIGIN}" aria-label="My Account" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 border ${activePage === 'account' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100/85 text-slate-600 hover:bg-indigo-600 hover:text-white border-slate-200'}">
