@@ -2,1716 +2,1398 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>WRAPPED '26 — The 2026 Rewind Quiz | Kerala Timetable</title>
-    <meta name="description" content="How chronically online were you in 2026? Take the 15-question Wrapped '26 rewind quiz, earn +50 XP, and share your custom 2026 story card.">
-    <meta property="og:title" content="WRAPPED '26 — The 2026 Rewind Quiz | Kerala Timetable">
-    <meta property="og:description" content="15 viral 2026 trends, memes, AI & Kerala moments. Take the quiz, earn +50 XP, and flex your Wrapped '26 card!">
-    <meta property="og:image" content="https://www.keralatimetable.in/social-preview.png">
-    <link rel="icon" href="/favicon.png" type="image/png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="google-site-verification" content="cPHgzg8741NBFQ5HszgVIPA3EMrKJLlj7IHcyLGM2Lo" />
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#eef2ff">
 
-    <!-- Tailwind Local with CDN Fallback -->
-    <script src="/tailwind-local.js" onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7313827303298932" crossorigin="anonymous"></script>
+
+    <title>Kerala Timetable | KTU Notes, Timetables, PYQs &amp; Events</title>
+    <link rel="canonical" href="https://keralatimetable.in/" />
+    <meta name="description" content="The fastest, ad-free platform for KTU B.Tech students. Access wait-free PDF notes, PYQs, live exam timetables, syllabus, events, and university updates for the 2024 &amp; 2019 Schemes.">
+
+    <!-- Tailwind Local with Class-Based Dark Mode Sync -->
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>
+        if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
-            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ot-ease-sheet: cubic-bezier(0.3, 0.1, 0.2, 1);
+            --ot-ease-emph: cubic-bezier(0.2, 0, 0, 1);
+            --ot-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
-            background-color: #FEF08A !important;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5fb;
             background-image:
-                radial-gradient(at 8% 6%, rgba(250, 204, 21, 0.96) 0px, transparent 52%),
-                radial-gradient(at 94% 12%, rgba(251, 146, 60, 0.48) 0px, transparent 48%),
-                radial-gradient(at 86% 88%, rgba(244, 63, 94, 0.26) 0px, transparent 50%),
-                radial-gradient(at 10% 92%, rgba(253, 224, 71, 0.92) 0px, transparent 55%),
-                linear-gradient(155deg, #FEF9C3 0%, #FDE047 45%, #FACC15 100%) !important;
+                radial-gradient(at 0% 0%, hsla(253, 100%, 93%, 0.88) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(189, 100%, 90%, 0.82) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(208, 100%, 94%, 0.88) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(283, 100%, 94%, 0.82) 0px, transparent 50%);
             min-height: 100vh;
-            min-height: 100dvh;
+            overflow-x: hidden;
         }
 
-        .bg-dots {
-            background-image:
-                radial-gradient(rgba(15, 23, 42, 0.085) 1.3px, transparent 1.3px),
-                linear-gradient(155deg, #FEF9C3 0%, #FDE047 45%, #FACC15 100%) !important;
-            background-size: 22px 22px, 100% 100% !important;
-        }
+        .font-mono-code { font-family: 'Fira Code', monospace; }
 
-        /* High-Blur Warm Liquid Glass */
-        .real-glass {
-            background: linear-gradient(145deg, rgba(255, 254, 247, 0.86) 0%, rgba(255, 251, 235, 0.75) 100%);
-            backdrop-filter: blur(30px) saturate(210%);
-            -webkit-backdrop-filter: blur(30px) saturate(210%);
-            border: 1.5px solid rgba(255, 255, 255, 0.92);
+        /* Ambient GPU-Accelerated Floating Orbs */
+        @keyframes orbDrift {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(20px, -14px, 0) scale(1.05); }
+        }
+        .ambient-orb-1 { animation: orbDrift 16s ease-in-out infinite; }
+        .ambient-orb-2 { animation: orbDrift 20s ease-in-out 2s infinite reverse; }
+
+        /* --- SPECULAR LIQUID GLASS PANELS (GPU-Friendly 14px) --- */
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.62);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 52%);
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            border: none;
             box-shadow:
-                0 28px 60px -16px rgba(120, 53, 15, 0.18),
-                0 2px 4px 0 rgba(255, 255, 255, 0.98) inset,
-                0 -1px 2px 0 rgba(120, 53, 15, 0.04) inset;
+                inset 1.5px 1.5px 0 -0.5px #fffffff2,
+                inset -1.5px -1.5px 0 -0.5px #fff9,
+                inset 0 0 0 0.5px #00000014,
+                inset 0 0 14px #fff3,
+                0 14px 40px -10px rgba(15, 23, 42, 0.08);
+            transition: transform 0.32s var(--ot-ease-settle), background-color 0.22s ease;
         }
 
-        .inner-glass {
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1.5px solid rgba(255, 255, 255, 0.88);
+        .glass-panel-hover:hover {
+            background-color: rgba(255, 255, 255, 0.88);
+            transform: translate3d(0, -4px, 0) scale(1.01);
+        }
+        .glass-panel-hover:active {
+            transform: scale(0.97);
+            transition-duration: 80ms;
+        }
+
+        /* Hero Artwork Folder */
+        .glass-folder {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.46) 100%);
+            border: none;
             box-shadow:
-                0 6px 18px -4px rgba(120, 53, 15, 0.07),
-                inset 0 1px 2px rgba(255, 255, 255, 0.96);
-            transition: transform 0.25s var(--ease-silk), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+                inset 1.5px 1.5px 0 -0.5px #ffffff,
+                inset -1.5px -1.5px 0 -0.5px #fff9,
+                inset 0 0 0 0.5px #00000014,
+                0 18px 38px -8px rgba(15, 23, 42, 0.12);
+            transform: rotate(6deg) translateZ(0);
+            transition: transform 0.6s var(--ot-ease-settle);
+        }
+        html.dark .glass-folder {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.86) 0%, rgba(15, 23, 42, 0.68) 100%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fff9,
+                inset -1.5px -1.5px 0 -0.5px #ffffff33,
+                0 18px 38px rgba(0, 0, 0, 0.55);
+        }
+        .glass-folder-inner {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.80) 100%);
+            border: none;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #ffffff,
+                inset 0 0 0 0.5px rgba(15, 23, 42, 0.10),
+                0 12px 24px -6px rgba(15, 23, 42, 0.12);
+        }
+        html.dark .glass-folder-inner {
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.88) 100%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.25),
+                0 12px 24px -6px rgba(0, 0, 0, 0.5);
         }
 
-        /* Dedicated Quiz Option Pill (Compact so explanation fits easily) */
-        .quiz-option {
-            display: flex;
-            align-items: center;
-            padding: 0.65rem 0.85rem;
-            border-radius: 0.95rem;
-            cursor: pointer;
-            background: rgba(255, 255, 255, 0.88) !important;
-            border: 1.5px solid rgba(15, 23, 42, 0.1) !important;
-            box-shadow: 0 4px 12px -4px rgba(120, 53, 15, 0.08);
-            transition: transform 0.18s var(--ease-bounce), background 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
-            margin-bottom: 0.45rem;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-        }
-        @media (hover: hover) {
-            .quiz-option:not(.locked):hover {
-                transform: translateY(-2px);
-                background: #ffffff !important;
-                border-color: #0f172a !important;
-            }
-        }
-        .quiz-option:not(.locked):active {
-            transform: scale(0.98);
-        }
-        .quiz-option .opt-text {
-            color: #0f172a !important;
-        }
-        .quiz-option.locked {
-            cursor: default;
-        }
-        .quiz-option.opt-dimmed {
+        /* ======================================================================
+           LIQUID SILK BLUR-DISSOLVE HERO SLIDESHOW + STAGGERED FOCUS CHOREOGRAPHY
+           ====================================================================== */
+        #hero-ambient-tint {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
             opacity: 0.55;
+            transition: background 0.85s var(--ot-ease-settle);
         }
 
-        #question-text {
-            font-size: clamp(0.95rem, 2.3vw, 1.22rem);
-            line-height: 1.3;
+        .hero-slide {
+            position: absolute;
+            inset: 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            filter: blur(11px);
+            transform: translate3d(34px, 0, 0) scale(1.025);
+            transition:
+                transform 0.68s var(--ot-ease-settle),
+                opacity 0.52s var(--ot-ease-emph),
+                filter 0.62s var(--ot-ease-settle),
+                visibility 0.68s;
+            will-change: transform, opacity, filter;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .hero-slide.slide-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            filter: blur(0px);
+            transform: translate3d(0, 0, 0) scale(1);
+            z-index: 20;
+        }
+        .hero-slide.slide-exit-left {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            filter: blur(10px);
+            transform: translate3d(-34px, 0, 0) scale(0.96);
+            z-index: 10;
+        }
+        .hero-slide.slide-exit-right {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            filter: blur(10px);
+            transform: translate3d(34px, 0, 0) scale(0.96);
+            z-index: 10;
+        }
+        @media (min-width: 768px) {
+            .hero-slide { inset: 2rem; }
+        }
+        @media (min-width: 1024px) {
+            .hero-slide { inset: 2rem 4.25rem; }
         }
 
-        /* Instant Reveal States */
-        .quiz-option.opt-correct,
-        .quiz-option.opt-correct:hover {
-            background: #065f46 !important;
-            border-color: #059669 !important;
-            box-shadow: 0 12px 26px -8px rgba(5, 150, 105, 0.45) !important;
-            animation: popBounce 0.28s var(--ease-bounce);
-            opacity: 1 !important;
+        /* Staggered Blur-to-Crisp Inner Elements */
+        .hero-slide .slide-stagger {
+            opacity: 0;
+            filter: blur(6px);
+            transform: translate3d(0, 10px, 0);
+            transition:
+                opacity 0.48s var(--ot-ease-settle),
+                filter 0.52s var(--ot-ease-settle),
+                transform 0.56s var(--ot-ease-settle);
+            transition-delay: 0ms;
         }
-        .quiz-option.opt-correct .opt-letter {
-            background: #34d399 !important;
-            color: #022c22 !important;
-            border-color: #34d399 !important;
-        }
-        .quiz-option.opt-correct .opt-text {
-            color: #ecfdf5 !important;
-            font-weight: 800 !important;
-        }
-        .quiz-option.opt-correct .opt-status {
-            opacity: 1 !important;
-            transform: scale(1) !important;
-            background: #34d399 !important;
-            color: #022c22 !important;
+        .hero-slide.slide-active .slide-stagger {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translate3d(0, 0, 0);
+            transition-delay: calc(var(--s-order, 0) * 65ms + 40ms);
         }
 
-        .quiz-option.opt-wrong,
-        .quiz-option.opt-wrong:hover {
-            background: #9f1239 !important;
-            border-color: #e11d48 !important;
-            box-shadow: 0 12px 26px -8px rgba(225, 29, 72, 0.4) !important;
-            opacity: 1 !important;
+        .hero-slide .slide-art {
+            opacity: 0;
+            filter: blur(12px);
+            transform: translate3d(18px, 0, 0) scale(0.92);
+            transition:
+                opacity 0.58s var(--ot-ease-settle),
+                filter 0.64s var(--ot-ease-settle),
+                transform 0.68s var(--ot-ease-settle);
         }
-        .quiz-option.opt-wrong .opt-letter {
-            background: #fda4af !important;
-            color: #4c0519 !important;
-            border-color: #fda4af !important;
-        }
-        .quiz-option.opt-wrong .opt-text {
-            color: #fff1f2 !important;
-            font-weight: 800 !important;
-        }
-        .quiz-option.opt-wrong .opt-status {
-            opacity: 1 !important;
-            transform: scale(1) !important;
-            background: #fda4af !important;
-            color: #4c0519 !important;
+        .hero-slide.slide-active .slide-art {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition-delay: 90ms;
         }
 
-        /* Kinetic Marquee */
-        @keyframes marqueeScroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        .marquee-track {
-            display: flex;
-            width: max-content;
-            animation: marqueeScroll 26s linear infinite;
-        }
-
-        /* Floating Abstract Shapes */
-        @keyframes floatSlow {
-            0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
-            50% { transform: translate(22px, -26px) rotate(7deg) scale(1.04); }
-        }
-        @keyframes floatReverse {
-            0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
-            50% { transform: translate(-24px, 20px) rotate(-9deg) scale(0.96); }
-        }
-        @keyframes spinVerySlow {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .abstract-float-1 { animation: floatSlow 13s ease-in-out infinite; }
-        .abstract-float-2 { animation: floatReverse 16s ease-in-out infinite; }
-        .spin-slow { animation: spinVerySlow 34s linear infinite; transform-origin: center; }
-
-        /* Shimmer Sweep */
-        @keyframes shimmer-sweep {
-            0% { transform: translateX(-160%) skewX(-22deg); }
-            100% { transform: translateX(260%) skewX(-22deg); }
-        }
-        .shimmer-card {
+        /* Active Dot Progress Fill */
+        .carousel-dot {
             position: relative;
             overflow: hidden;
         }
-        .shimmer-card::after {
-            content: '';
+        .carousel-dot-fill {
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
-            transform: translateX(-160%) skewX(-22deg);
-            animation: shimmer-sweep 4.2s infinite ease-in-out;
+            width: 0%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #4f46e5, #6366f1);
+        }
+        .carousel-dot.is-active .carousel-dot-fill {
+            animation: dotProgress var(--slide-ms, 5200ms) linear forwards;
+        }
+        #hero-carousel.is-paused .carousel-dot.is-active .carousel-dot-fill {
+            animation-play-state: paused;
+        }
+        @keyframes dotProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-slide, .hero-slide .slide-stagger, .hero-slide .slide-art {
+                filter: none !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* Expandable Search Filter Panel */
+        .expand-panel {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translate3d(0, -10px, 0) scale(0.97);
+            transform-origin: top center;
             pointer-events: none;
+            transition:
+                max-height 0.38s var(--ot-ease-emph),
+                opacity 0.24s ease,
+                transform 0.34s var(--ot-ease-settle);
+        }
+        .expand-panel.active {
+            max-height: 440px;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            pointer-events: auto;
+            overflow: visible;
         }
 
-        /* Entry & Question Animations */
-        @keyframes fadeUpEntry {
-            0% { opacity: 0; transform: translateY(18px) scale(0.98); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+        /* --- LIQUID GLASS HYBRID CARDS --- */
+        .hybrid-card {
+            background-color: rgba(255, 255, 255, 0.66);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0) 55%);
+            backdrop-filter: blur(12px) saturate(175%);
+            -webkit-backdrop-filter: blur(12px) saturate(175%);
+            border: none;
+            border-radius: 1.25rem;
+            padding: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            text-decoration: none;
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff2,
+                inset -1.5px -1.5px 0 -0.5px #fff9,
+                inset 0 0 0 0.5px #00000014,
+                inset 0 0 14px #fff3,
+                0 8px 22px -6px rgba(15, 23, 42, 0.06);
+            transition: transform 0.28s var(--ot-ease-settle), background-color 0.2s ease;
         }
-        @keyframes qSlideIn {
-            0% { opacity: 0; transform: translateX(22px) scale(0.985); }
-            100% { opacity: 1; transform: translateX(0) scale(1); }
+        @media (hover: hover) {
+            .hybrid-card:hover {
+                transform: translate3d(0, -4px, 0) scale(1.012);
+                background-color: rgba(255, 255, 255, 0.88);
+            }
         }
-        @keyframes popBounce {
-            0% { transform: scale(0.95); }
-            60% { transform: scale(1.02); }
-            100% { transform: scale(1); }
-        }
-        .animate-fade-up { opacity: 0; animation: fadeUpEntry 0.5s var(--ease-silk) forwards; }
-        .delay-100 { animation-delay: 80ms; }
-        .delay-200 { animation-delay: 150ms; }
-        .q-enter { animation: qSlideIn 0.32s var(--ease-silk) forwards; }
-
-        /* Palette Status */
-        .status-correct {
-            background: #059669;
-            color: #ffffff;
-            border-color: #047857;
-        }
-        .status-wrong {
-            background: #e11d48;
-            color: #ffffff;
-            border-color: #be123c;
-        }
-        .status-not-answered {
-            background: rgba(255, 255, 255, 0.9);
-            color: #9a3412;
-            border-color: #fdba74;
-        }
-        .status-unvisited {
-            background: rgba(255, 255, 255, 0.65);
-            color: #78716c;
-            border-color: rgba(15, 23, 42, 0.14);
+        .hybrid-card:active {
+            transform: scale(0.96);
+            transition-duration: 75ms;
         }
 
-        .card-tilt-wrap { perspective: 1000px; }
-        .card-tilt-inner { transition: transform 0.22s var(--ease-silk); transform-style: preserve-3d; }
-
-        .btn-instagram {
-            background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+        @media (min-width: 768px) {
+            .hybrid-card {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+                padding: 1rem 1.25rem;
+                border-radius: 1.5rem;
+            }
         }
 
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .pb-safe { padding-bottom: max(0.65rem, env(safe-area-inset-bottom)); }
+        .ot-press {
+            transition: transform 0.15s var(--ot-ease-settle), filter 0.15s ease;
+        }
+        .ot-press:not(:disabled):active {
+            transition-duration: 75ms;
+            transform: scale(0.93);
+        }
+
+        @keyframes otRiseIn {
+            0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        .spring-enter {
+            opacity: 0;
+            animation: otRiseIn 0.48s var(--ot-ease-emph) forwards;
+        }
+
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
     </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Kerala Timetable",
+      "url": "https://keralatimetable.in/",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://keralatimetable.in/pyq/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <meta property="og:site_name" content="Kerala Timetable">
+    <meta property="og:title" content="Kerala Timetable | KTU Dashboard">
+    <meta property="og:description" content="The ultimate live KTU Exam Timetable dashboard, PYQs, Events &amp; B.Tech Syllabus hub.">
+    <meta property="og:image" content="https://keralatimetable.in/social-preview.png">
+    <meta property="og:url" content="https://keralatimetable.in/">
+    <meta property="og:type" content="website">
 </head>
 
-<body data-no-velox-bg class="bg-dots text-slate-900 antialiased flex flex-col min-h-screen relative selection:bg-slate-900 selection:text-yellow-300">
+<body class="text-slate-800 dark:text-slate-100 antialiased flex flex-col relative overflow-x-hidden selection:bg-indigo-600 selection:text-white">
 
-    <!-- Confetti Overlay Canvas -->
-    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[100] hidden"></canvas>
-
-    <!-- Floating Toast for Share Feedback -->
-    <div id="share-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] hidden bg-slate-950 text-yellow-300 text-xs font-extrabold px-4 py-2.5 rounded-full shadow-2xl border border-yellow-300/30 whitespace-nowrap"></div>
-
-    <!-- Global Navigation Container -->
-    <div id="navigation-container" class="transition-opacity duration-300 relative z-50"></div>
-
-    <!-- Abstract Yellow Editorial Background Artwork -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div id="parallax-1" class="absolute -top-24 -left-24 w-[28rem] h-[28rem] sm:w-[40rem] sm:h-[40rem]">
-            <svg class="abstract-float-1 w-full h-full opacity-95" viewBox="0 0 400 400" fill="none">
-                <path d="M56 122C118 28 258 18 326 92C394 166 352 296 254 338C156 380 42 326 24 234C6 142 18 178 56 122Z" fill="#F59E0B" fill-opacity="0.34"/>
-                <path d="M22 210C96 142 224 128 310 198" stroke="#0F172A" stroke-width="16" stroke-linecap="round" stroke-opacity="0.12"/>
-                <circle cx="315" cy="95" r="28" fill="#FB7185" fill-opacity="0.6"/>
-            </svg>
-        </div>
-        <div id="parallax-2" class="absolute top-12 -right-24 w-[24rem] h-[24rem] sm:w-[34rem] sm:h-[34rem]">
-            <svg class="abstract-float-2 w-full h-full opacity-95" viewBox="0 0 400 400" fill="none">
-                <circle class="spin-slow" cx="220" cy="190" r="145" stroke="#0F172A" stroke-width="20" stroke-dasharray="34 26" stroke-opacity="0.09"/>
-                <circle cx="220" cy="190" r="92" fill="#EA580C" fill-opacity="0.22"/>
-                <rect x="65" y="248" width="88" height="88" rx="26" transform="rotate(-18 65 248)" fill="#FACC15" stroke="#0F172A" stroke-width="5" stroke-opacity="0.18"/>
-            </svg>
-        </div>
-        <div id="parallax-3" class="absolute -bottom-28 left-[4%] w-[26rem] h-[26rem] sm:w-[36rem] sm:h-[36rem]">
-            <svg class="abstract-float-1 w-full h-full opacity-90" viewBox="0 0 400 400" fill="none">
-                <path d="M84 96C150 38 288 64 336 148C384 232 324 344 218 358C112 372 34 294 38 202C42 110 46 128 84 96Z" fill="#F43F5E" fill-opacity="0.18"/>
-                <path d="M60 280Q180 205 340 272" stroke="#0F172A" stroke-width="11" stroke-linecap="round" stroke-opacity="0.12"/>
-            </svg>
-        </div>
+    <!-- AMBIENT REFRACTION LIGHTS BEHIND GLASS -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
+        <div id="mouse-orb-1" class="ambient-orb-1 absolute top-10 left-1/4 w-80 h-80 bg-blue-400/25 rounded-full blur-[85px]"></div>
+        <div id="mouse-orb-2" class="ambient-orb-2 absolute top-1/3 right-10 w-96 h-96 bg-emerald-400/20 rounded-full blur-[95px]"></div>
+        <div class="ambient-orb-1 absolute bottom-16 left-10 w-80 h-80 bg-purple-400/20 rounded-full blur-[85px]"></div>
     </div>
 
-    <!-- Kinetic 2026 Trend Marquee -->
-    <div id="top-marquee" class="relative z-20 w-full bg-slate-950 text-yellow-300 py-2 border-y-2 border-slate-900 overflow-hidden select-none">
-        <div class="marquee-track text-[11px] sm:text-xs font-black uppercase tracking-[0.2em]">
-            <span class="mx-4">⚡ WRAPPED '26</span>
-            <span class="mx-4 text-rose-400">★ 67 SIX-SEVEN</span>
-            <span class="mx-4">🎵 GANGAYYYY</span>
-            <span class="mx-4 text-amber-400">🎧 KALYANI REMIX</span>
-            <span class="mx-4">⚡ KSEB AI DANCE</span>
-            <span class="mx-4 text-rose-400">📜 ABSOLUTE EZHUTHACHAN</span>
-            <span class="mx-4">📱 IPHONE DUO</span>
-            <span class="mx-4 text-amber-400">🎮 GTA VI</span>
-            <span class="mx-4">⚡ WRAPPED '26</span>
-            <span class="mx-4 text-rose-400">★ 67 SIX-SEVEN</span>
-            <span class="mx-4">🎵 GANGAYYYY</span>
-            <span class="mx-4 text-amber-400">🎧 KALYANI REMIX</span>
-            <span class="mx-4">⚡ KSEB AI DANCE</span>
-            <span class="mx-4 text-rose-400">📜 ABSOLUTE EZHUTHACHAN</span>
-            <span class="mx-4">📱 IPHONE DUO</span>
-            <span class="mx-4 text-amber-400">🎮 GTA VI</span>
-        </div>
-    </div>
+    <!-- Global Sticky Frosted Header -->
+    <div id="navigation-container" class="w-full z-50 sticky top-0"></div>
 
-    <!-- ==================== LANDING VIEW ==================== -->
-    <main id="main-container" class="flex-grow w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 relative z-10 flex flex-col justify-center">
-        <div id="landing-view" class="max-w-2xl mx-auto w-full space-y-4">
+    <!-- Pre-mounted ColorOS Live Capsule -->
+    <div id="coloros-live-capsule"></div>
 
-            <div class="text-center mb-3 sm:mb-5">
-                <div class="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950 text-yellow-300 shadow-lg text-[10px] sm:text-xs font-black uppercase tracking-widest mb-3">
-                    <span class="w-2 h-2 rounded-full bg-yellow-300 animate-ping inline-block"></span>
-                    2026 Rewind • +50 XP Participation Bonus
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-4 md:py-6 flex flex-col items-center relative z-10 space-y-6">
+
+        <!-- WRAPPED '26 TOP BANNER (Replaces the old Welcome Back strip above the hero) -->
+        <div id="home-wrapped26-strip" class="w-full spring-enter" style="animation-delay: 20ms;">
+            <a href="/wrapped26/" class="ot-press block rounded-2xl md:rounded-full px-4 py-2.5 sm:px-5 sm:py-3 border-2 border-slate-950 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.35)] flex items-center justify-between gap-3 group" style="background: radial-gradient(rgba(15,23,42,0.085) 1.3px, transparent 1.3px), linear-gradient(115deg, #FEF9C3 0%, #FDE047 52%, #FACC15 100%); background-size: 20px 20px, 100% 100%;">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-950 text-yellow-300 font-black text-[11px] flex items-center justify-center shrink-0 -rotate-3 shadow">'26</span>
+                    <div class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span class="text-xs sm:text-sm font-black text-slate-950 tracking-tight">WRAPPED '26</span>
+                        <span id="wrapped26-strip-msg" class="text-[11px] sm:text-xs font-bold text-slate-900 truncate">15-Q rewind quiz &amp; 9:16 story card</span>
+                    </div>
                 </div>
-                <h1 class="animate-fade-up delay-100 text-4xl sm:text-6xl font-black tracking-tighter text-slate-950 leading-[0.98] mb-2.5">
-                    WRAPPED <span class="inline-block bg-slate-950 text-yellow-300 px-3 py-0.5 rounded-2xl -rotate-2 shadow-xl">'26</span>
-                </h1>
-                <p class="animate-fade-up delay-200 text-slate-800 text-xs sm:text-sm font-bold max-w-lg mx-auto leading-relaxed px-2">
-                    15 viral memes, AI drops & Kerala moments from 2026. Finish in 3 minutes, earn +50 XP, and flex your 9:16 story card.
-                </p>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-[#FFFDF4] border border-slate-950/30 text-slate-950 text-[10px] font-black">+50 XP</span>
+                    <span class="px-3 py-1 rounded-full bg-slate-950 text-yellow-300 text-[11px] font-black group-hover:bg-slate-800 transition-colors flex items-center gap-1">
+                        <span>Play</span>
+                        <i class="fas fa-arrow-right text-[9px]"></i>
+                    </span>
+                </div>
+            </a>
+        </div>
+
+        <!-- HERO CAROUSEL SECTION (Smooth Liquid Blur-Dissolve + Staggered Focus) -->
+        <div id="hero-carousel" class="glass-panel rounded-[2.25rem] md:rounded-[2.5rem] w-full relative overflow-hidden flex flex-col min-h-[390px] md:min-h-[345px] spring-enter select-none" style="animation-delay: 40ms;">
+
+            <!-- Subtle Dynamic Slide-Tinted Wash -->
+            <div id="hero-ambient-tint" aria-hidden="true" style="background: radial-gradient(circle at 80% 35%, rgba(99, 102, 241, 0.16), transparent 62%);"></div>
+
+            <!-- SLIDE 1: General Resources -->
+            <div class="hero-slide slide-active flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
+                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
+                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-300 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+                        <i class="fas fa-users text-indigo-500"></i> 2 Lakh+ Trusted KTU Students
+                    </div>
+
+                    <h1 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.08] mb-2 md:mb-3" style="--s-order: 1;">
+                        KTU Resources, <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-400">Simplified.</span>
+                    </h1>
+
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                        The ultimate hub for timetables, syllabus, PYQs, and study materials. 100% Free &amp; updated for your exams.
+                    </p>
+
+                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
+                        <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener noreferrer" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
+                            <i class="fab fa-whatsapp text-lg"></i> Join WhatsApp Community
+                        </a>
+
+                        <a href="#quick-access" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                            Explore <i class="fas fa-chevron-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
+                    <div class="absolute w-48 h-48 bg-blue-400/25 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-indigo-400">
+                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col p-3 gap-2">
+                            <div class="w-full h-1.5 bg-slate-900/20 dark:bg-white/20 rounded"></div>
+                            <div class="w-3/4 h-1.5 bg-slate-900/20 dark:bg-white/20 rounded"></div>
+                            <div class="w-5/6 h-1.5 bg-slate-900/20 dark:bg-white/20 rounded"></div>
+                        </div>
+                        <div class="absolute -top-12 -right-3 text-6xl text-indigo-500 drop-shadow-xl transform rotate-12">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <i class="fas fa-file-pdf text-6xl opacity-50"></i>
+                    </div>
+                </div>
             </div>
 
-            <div class="animate-fade-up delay-200 real-glass rounded-[2rem] sm:rounded-[2.4rem] p-4 sm:p-7 relative overflow-hidden">
+            <!-- SLIDE 2: Student Account + Events & Quizzes (Account-Aware) -->
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
+                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
+                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-50/90 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+                        <i class="fas fa-star text-purple-500"></i> <span id="slide-acc-badge">Student Accounts &amp; Events</span>
+                    </div>
 
-                <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
-                    <div class="inner-glass p-2.5 sm:p-3.5 rounded-2xl text-center">
-                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Questions</div>
-                        <div class="font-black text-slate-950 text-sm sm:text-base mt-0.5">15 Fun Qs</div>
-                    </div>
-                    <div class="inner-glass p-2.5 sm:p-3.5 rounded-2xl text-center">
-                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">XP Reward</div>
-                        <div class="font-black text-emerald-700 text-sm sm:text-base mt-0.5">+50 XP</div>
-                    </div>
-                    <div class="inner-glass p-2.5 sm:p-3.5 rounded-2xl text-center">
-                        <div class="text-[9px] sm:text-[10px] font-extrabold text-amber-800 uppercase tracking-widest">Unlock</div>
-                        <div class="font-black text-slate-950 text-sm sm:text-base mt-0.5">Story Card</div>
+                    <h2 id="slide-acc-title" class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                        CLAIM YOUR <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-500">@USERNAME &amp; QUIZZES.</span>
+                    </h2>
+
+                    <p id="slide-acc-desc" class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                        Sync saved events, unlock your PYQ practice checklist, join online quizzes, and submit verified doubts with one free account.
+                    </p>
+
+                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
+                        <a id="slide-acc-cta" href="https://account.keralatimetable.in/" class="ot-press w-full sm:w-auto px-7 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
+                            <i class="fas fa-user-circle text-base"></i> <span id="slide-acc-cta-label">Create Free Account</span>
+                        </a>
+                        <a href="/events/" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                            Events &amp; Quizzes <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-5">
-                    <span class="px-2.5 py-1 rounded-full bg-yellow-200/90 border border-amber-400/60 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">
-                        <i class="fas fa-fire text-orange-600 mr-1"></i> Viral Memes
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full bg-rose-100/90 border border-rose-300/60 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">
-                        <i class="fas fa-robot text-rose-600 mr-1"></i> AI & Internet '26
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full bg-amber-100/90 border border-amber-300/60 text-slate-950 text-[10px] sm:text-[11px] font-extrabold">
-                        <i class="fas fa-film text-amber-700 mr-1"></i> Kerala & Mollywood
-                    </span>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
+                    <div class="absolute w-48 h-48 bg-purple-400/25 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-purple-400">
+                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3 gap-2">
+                            <i class="fas fa-trophy text-4xl text-amber-500"></i>
+                            <div class="w-16 h-1.5 bg-indigo-500/30 rounded"></div>
+                        </div>
+                        <div class="absolute -top-12 -right-3 text-6xl text-purple-500 drop-shadow-xl transform rotate-12">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <i class="fas fa-calendar-check text-6xl opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: PYQ Hub (Red/Rose Theme) -->
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
+                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
+                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50/90 dark:bg-rose-950/60 border border-red-300 dark:border-rose-500/30 text-red-700 dark:text-rose-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+                        <i class="fas fa-rocket text-red-500"></i> Fastest PYQ Tool
+                    </div>
+
+                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                        THE ULTIMATE <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-rose-500">KTU PYQ SEARCH</span><br>
+                        TOOL!
+                    </h2>
+
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                        Find &amp; merge any KTU Previous Year Question Paper chronologically into 1 PDF—regular &amp; supply filters included.
+                    </p>
+
+                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
+                        <a href="/pyq/" class="ot-press w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold text-sm shadow-lg shadow-red-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
+                            <i class="fas fa-search text-base"></i> Find Question Papers
+                        </a>
+                    </div>
                 </div>
 
-                <!-- STATE A: Verifying Account -->
-                <div id="auth-loading-box" class="inner-glass rounded-2xl p-5 text-center space-y-2">
-                    <i class="fas fa-circle-notch fa-spin text-xl text-slate-950"></i>
-                    <p class="text-xs sm:text-sm font-bold text-slate-700">Checking your Kerala Timetable account...</p>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
+                    <div class="absolute w-48 h-48 bg-rose-400/20 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-rose-300">
+                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex items-center justify-center">
+                            <i class="fas fa-file-pdf text-6xl text-red-500/80"></i>
+                        </div>
+                        <div class="absolute -top-12 -right-3 text-6xl text-red-500 drop-shadow-xl transform rotate-12">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <i class="fas fa-history text-6xl opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: B.Tech Study Notes (Yellow/Amber Theme) -->
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
+                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
+                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+                        <i class="fas fa-book text-amber-600"></i> Latest Materials
+                    </div>
+
+                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                        LATEST 2024 SCHEME <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-500">B.TECH STUDY NOTES.</span>
+                    </h2>
+
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                        High-quality, syllabus and PYQ-oriented study materials to help you secure the best grades.
+                    </p>
+
+                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
+                        <a href="notes.html" class="ot-press w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold text-sm shadow-lg shadow-amber-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
+                            <i class="fas fa-book-open text-base"></i> Browse Notes
+                        </a>
+                    </div>
                 </div>
 
-                <!-- STATE B: Account Locked -->
-                <div id="auth-locked-box" class="hidden inner-glass rounded-2xl p-5 text-center border-2 border-slate-950/15 space-y-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-950 text-yellow-300 flex items-center justify-center mx-auto shadow-lg">
-                        <i class="fas fa-lock text-lg"></i>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
+                    <div class="absolute w-48 h-48 bg-amber-400/20 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-amber-300">
+                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3">
+                            <i class="fas fa-book-reader text-5xl text-amber-500/80 mb-2"></i>
+                        </div>
+                        <div class="absolute -top-12 -right-3 text-6xl text-amber-500 drop-shadow-xl transform rotate-12">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <i class="fas fa-bookmark text-6xl opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: KTU Updates (Emerald/Teal Theme) -->
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
+                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
+                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Official Announcements
+                    </div>
+
+                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                        LATEST KTU <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-500">UPDATES &amp; NEWS.</span>
+                    </h2>
+
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                        Stay on top of your academic schedule. Get official notifications, exam date changes, and university circulars instantly.
+                    </p>
+
+                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
+                        <a href="updates.html" class="ot-press w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
+                            <i class="fas fa-bullhorn text-base"></i> View Updates
+                        </a>
+                    </div>
+                </div>
+
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
+                    <div class="absolute w-48 h-48 bg-emerald-400/20 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-emerald-300">
+                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3">
+                            <i class="fas fa-bell text-5xl text-emerald-500/80 mb-2"></i>
+                        </div>
+                        <div class="absolute -top-12 -right-3 text-6xl text-emerald-500 drop-shadow-xl transform rotate-12">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <i class="fas fa-bullhorn text-6xl opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carousel Pill Indicators with Live Progress Fill -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 lg:left-[4.25rem] flex items-center gap-2 z-30 bg-white/50 dark:bg-slate-900/55 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+                <button aria-label="Slide 1" class="carousel-dot is-active w-8 h-1.5 rounded-full bg-slate-400/40 transition-all duration-300" data-index="0"><span class="carousel-dot-fill"></span></button>
+                <button aria-label="Slide 2" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="1"><span class="carousel-dot-fill"></span></button>
+                <button aria-label="Slide 3" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="2"><span class="carousel-dot-fill"></span></button>
+                <button aria-label="Slide 4" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="3"><span class="carousel-dot-fill"></span></button>
+                <button aria-label="Slide 5" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="4"><span class="carousel-dot-fill"></span></button>
+            </div>
+
+            <!-- Carousel Arrows (Wrapped so .glass-pill never overrides absolute positioning) -->
+            <div class="hidden lg:block absolute left-4 top-1/2 -translate-y-1/2 z-30">
+                <button id="btn-prev" aria-label="Previous slide" class="ot-press glass-pill w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-indigo-600">
+                    <i class="fas fa-chevron-left text-xs relative z-10"></i>
+                </button>
+            </div>
+            <div class="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 z-30">
+                <button id="btn-next" aria-label="Next slide" class="ot-press glass-pill w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-indigo-600">
+                    <i class="fas fa-chevron-right text-xs relative z-10"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SMART SEARCH BAR (Liquid Glass Pill) -->
+        <div id="search-wrapper" class="w-full relative z-40 mt-1 md:mt-2 spring-enter" style="animation-delay: 90ms;">
+            <div id="smart-search-pill" class="glass-pill rounded-2xl md:rounded-full relative transition-all">
+
+                <form id="quick-search-form" class="relative z-10 flex items-center w-full p-1 md:p-1.5">
+                    <button type="submit" aria-label="Search" class="ot-press w-11 h-11 md:w-12 md:h-12 flex-shrink-0 text-slate-500 hover:text-indigo-600 transition-colors rounded-full focus:outline-none flex items-center justify-center">
+                        <i class="fas fa-search text-base md:text-lg"></i>
+                    </button>
+
+                    <input type="search" id="quick-search-input" placeholder="Search course code or subject (e.g. GAMAT101, CST201)..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 dark:text-white font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-2 h-11 md:h-12" autocomplete="off">
+
+                    <button type="button" id="chevron-trigger" aria-label="Toggle branch filter" class="ot-press px-3.5 h-10 md:h-11 flex-shrink-0 flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 cursor-pointer bg-white/75 dark:bg-white/10 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl md:rounded-full transition-all mr-1 text-xs font-bold shadow-sm">
+                        <span class="hidden sm:inline">Filter</span>
+                        <i id="chevron-icon" class="fas fa-chevron-down text-[11px] transition-transform duration-300"></i>
+                    </button>
+                </form>
+
+                <!-- Expandable Quick Filter & Live Autocomplete Drawer -->
+                <div id="filter-panel" class="expand-panel absolute top-full left-0 right-0 mt-2.5 z-50">
+                    <div class="glass-panel bg-white/95 dark:bg-slate-900/95 rounded-[1.75rem] p-4 sm:p-5 shadow-2xl">
+
+                        <!-- Live Subject Matches -->
+                        <div id="home-autocomplete-list" class="hidden mb-4 pb-3 border-b border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 max-h-48 overflow-y-auto"></div>
+
+                        <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2.5 px-1">
+                            <i class="fas fa-compass text-indigo-500 mr-1"></i> Jump to Branch Study Notes
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <select id="select-branch" class="w-full bg-white/90 dark:bg-slate-900 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold rounded-xl p-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm cursor-pointer">
+                                    <option value="" disabled selected>Select Branch</option>
+                                    <option value="CSE">Computer Science (CSE)</option>
+                                    <option value="ECE">Electronics &amp; Comm (ECE)</option>
+                                    <option value="EEE">Electrical &amp; Electronics (EEE)</option>
+                                    <option value="ME">Mechanical Engg (ME)</option>
+                                    <option value="CE">Civil Engineering (CE)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select id="select-sem" class="w-full bg-white/90 dark:bg-slate-900 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold rounded-xl p-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm cursor-pointer">
+                                    <option value="" disabled selected>Select Semester</option>
+                                    <option value="S1">Semester 1 (S1)</option>
+                                    <option value="S2">Semester 2 (S2)</option>
+                                    <option value="S3">Semester 3 (S3)</option>
+                                    <option value="S4">Semester 4 (S4)</option>
+                                    <option value="S5">Semester 5 (S5)</option>
+                                    <option value="S6">Semester 6 (S6)</option>
+                                </select>
+                            </div>
+                            <button type="button" id="btn-find" class="ot-press w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 px-5 rounded-xl shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 text-xs sm:text-sm">
+                                <span>Open Notes Hub</span>
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACCESS HYBRID GRID (15-Card Balanced Grid with Upload Notes, Leaderboard & Activity Points) -->
+        <div id="quick-access" class="w-full mt-2 spring-enter" style="animation-delay: 140ms;">
+            <div class="flex items-center justify-between mb-3 px-2">
+                <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Quick Access</h3>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3.5">
+
+                <!-- 1. Timetables -->
+                <a href="timetable.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-calendar-day text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Timetables</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Check semester &amp; exam schedules</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 2. Study Notes -->
+                <a href="notes.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-book-open text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Study Notes</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Free notes by KTU students</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 3. Previous Year Question Papers -->
+                <a href="/pyq/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-fuchsia-500 to-pink-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-fuchsia-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-file-alt text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Previous Year Papers</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Search &amp; merge PYQs into 1 PDF</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 4. Upload Notes (+50 XP) -->
+                <a id="qa-upload-notes-card" href="/upload-notes/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform relative shrink-0">
+                            <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-400 border-2 border-emerald-600"></span>
+                            </span>
+                            <i class="fas fa-cloud-upload-alt text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug flex items-center justify-center md:justify-start gap-1.5">
+                                <span>Upload Notes</span>
+                                <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">+50 XP</span>
+                            </h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Share clean PDFs &amp; earn XP</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 5. Student Leaderboard -->
+                <a href="leaderboard.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-amber-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-trophy text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Leaderboard</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Live weekly, monthly &amp; all-time XP</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 6. My Account (Account-Aware Label) -->
+                <a id="qa-account-card" href="https://account.keralatimetable.in/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-blue-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-user-circle text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 id="qa-account-title" class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug truncate">My Account</h4>
+                            <p id="qa-account-sub" class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Claim @username &amp; sync saves</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 7. Activity Points -->
+                <a href="activitypoints.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-cyan-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-award text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Activity Points</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Track 2024 &amp; 2019 scheme points</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 8. Events & Quizzes -->
+                <a href="/events/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform relative shrink-0">
+                            <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-indigo-600"></span>
+                            </span>
+                            <i class="fas fa-calendar-check text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Events &amp; Quizzes</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Fests, tournaments &amp; quizzes</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 9. Syllabus -->
+                <a href="https://keralatimetable.in/syllabus/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-teal-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-list-alt text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Syllabus</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">2024 &amp; 2019 scheme syllabus</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 10. KTU Updates -->
+                <a href="updates.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-bullhorn text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">KTU Updates</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Latest announcements &amp; news</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 11. Q&A Hub -->
+                <a href="/doubts/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-sky-400 to-blue-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-sky-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-comments text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Q&amp;A Hub</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Ask &amp; clear KTU doubts</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 12. Exam Review Hub -->
+                <a href="https://keralatimetable.in/polls/" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-rose-500 to-red-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-rose-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-poll text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Exam Review Hub</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Student polls &amp; difficulty ratings</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 13. Academic Calendars -->
+                <a href="calendar.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-pink-500 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-pink-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-calendar-alt text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Academic Calendars</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Official KTU schedules</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 14. WhatsApp Groups -->
+                <a href="groups.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-[#25D366] to-[#128C7E] rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-[#25D366]/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fab fa-whatsapp text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">WhatsApp Groups</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Join 5K+ active students</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+
+                <!-- 15. KTU Blog (Full-width on mobile 2-col grid, 1-col on desktop 3-col grid) -->
+                <a href="blog/index.html" class="hybrid-card group col-span-2 lg:col-span-1">
+                    <div class="flex flex-row items-center justify-center md:justify-start gap-3 md:gap-3.5 w-full">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-purple-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-feather-alt text-lg md:text-xl"></i>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">KTU Blog</h4>
+                            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 font-medium">Tips, guides &amp; student stories</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- TRENDING NOW SECTION -->
+        <div class="w-full mt-6 md:mt-8 spring-enter" style="animation-delay: 200ms;">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                    <i class="fas fa-fire text-orange-500"></i> Trending Now
+                </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <a href="KTU/CSE/S1/notes/" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
+                    <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors border border-indigo-200 dark:border-indigo-500/30">
+                        <i class="fas fa-folder-open text-xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-black text-slate-950">Registered Accounts Only</h3>
-                        <p class="text-xs text-slate-700 font-medium mt-1 max-w-md mx-auto">
-                            Sign in with your free Kerala Timetable account to play <strong>Wrapped '26</strong>, earn +50 XP, and print your verified name & @username on your card.
-                        </p>
+                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">S1 CSE Notes Hub</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">Module-wise wait-free PDFs for 2024 Scheme.</p>
                     </div>
-                    <button onclick="openAccountSignIn()" class="shimmer-card w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3 px-6 rounded-xl shadow-xl transition active:scale-95 inline-flex items-center justify-center gap-2 text-xs sm:text-sm">
-                        <i class="fas fa-user-circle"></i> Sign In / Register to Play
-                    </button>
-                </div>
+                </a>
 
-                <!-- STATE C: Account Verified -->
-                <div id="auth-ready-box" class="hidden space-y-3.5">
-                    <div class="inner-glass rounded-2xl p-3.5 flex items-center justify-between gap-3 border-2 border-emerald-500/35 bg-emerald-50/55">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-slate-950 text-yellow-300 font-black flex items-center justify-center shrink-0 text-sm shadow-md" id="user-avatar-initial">U</div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-sm font-black text-slate-950 truncate" id="verified-user-name">Student</span>
-                                    <i class="fas fa-check-circle text-emerald-600 text-xs shrink-0"></i>
-                                </div>
-                                <p class="text-[11px] font-bold text-slate-600 truncate" id="verified-user-handle">@student</p>
-                            </div>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shrink-0">Ready</span>
+                <a href="notes-ucest206.html" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
+                    <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors border border-emerald-200 dark:border-emerald-500/30">
+                        <i class="fas fa-chart-line text-xl"></i>
                     </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">UCEST206 IPR Notes</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">The viral 9-page high-yield notes for S2 students.</p>
+                    </div>
+                </a>
 
-                    <button onclick="startQuiz()" class="shimmer-card w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-3.5 px-6 rounded-2xl shadow-2xl transform transition duration-150 hover:-translate-y-0.5 active:scale-[0.98] flex justify-center items-center gap-2 text-sm sm:text-base">
-                        <span>Start Wrapped '26</span>
-                        <i class="fas fa-arrow-right text-xs"></i>
-                    </button>
-                </div>
+                <a href="https://keralatimetable.in/calendar/ug-even-2026-27.html" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
+                    <div class="w-12 h-12 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors border border-rose-200 dark:border-rose-500/30">
+                        <i class="fas fa-calendar-alt text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5 flex items-center gap-1.5 flex-wrap">
+                            <span>KTU Academic Calendar 2026–27</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[9px] font-black uppercase">New</span>
+                        </h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">Latest schedule for B.Tech, B.Des, B.Arch, BHMCT, BCA &amp; BBA.</p>
+                    </div>
+                </a>
 
-                <div class="mt-4 flex items-center justify-center gap-3 text-[11px] font-bold text-slate-600">
-                    <span><i class="fas fa-bolt text-amber-600 mr-1"></i>Instant Answers</span>
-                    <span>•</span>
-                    <span><i class="fas fa-mobile-alt text-slate-800 mr-1"></i>9:16 Card</span>
-                    <span>•</span>
-                    <button onclick="toggleSound()" id="landing-sound-btn" class="hover:text-slate-950 transition">
-                        <i class="fas fa-volume-up text-amber-700 mr-1"></i>SFX On
-                    </button>
-                </div>
             </div>
         </div>
+
+        <!-- STATS PILL -->
+        <div class="w-full mt-4 mb-4 spring-enter" style="animation-delay: 250ms;">
+            <div id="home-stats-pill" class="glass-pill rounded-[2rem] md:rounded-full p-6 md:px-10 flex flex-wrap md:flex-nowrap items-center justify-between gap-6">
+
+                <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg shrink-0 border border-indigo-200 dark:border-indigo-500/30">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 dark:text-white text-lg leading-tight">2L+</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Happy Students</p>
+                    </div>
+                </div>
+
+                <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
+
+                <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-lg shrink-0 border border-emerald-200 dark:border-emerald-500/30">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 dark:text-white text-lg leading-tight">15K+</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Resources</p>
+                    </div>
+                </div>
+
+                <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
+
+                <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-300 flex items-center justify-center text-lg shrink-0 border border-blue-200 dark:border-blue-500/30">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 dark:text-white text-lg leading-tight">5L+</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Downloads</p>
+                    </div>
+                </div>
+
+                <div class="hidden md:block w-px h-10 bg-slate-900/15 dark:bg-white/10 shrink-0 relative z-10"></div>
+
+                <div class="relative z-10 flex items-center gap-3 w-[45%] md:w-auto">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-300 flex items-center justify-center text-lg shrink-0 border border-orange-200 dark:border-orange-500/30">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 dark:text-white text-lg leading-tight">4.8/5</h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Student Rating</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
     </main>
 
-    <!-- ==================== QUIZ VIEW ==================== -->
-    <div id="quiz-view" class="hidden fixed inset-0 bg-transparent z-50 flex flex-col h-[100dvh] overflow-hidden">
-
-        <header class="real-glass border-b border-t-0 border-l-0 border-r-0 rounded-none w-full px-4 sm:px-6 py-2 flex justify-between items-center z-20 flex-shrink-0">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 bg-slate-950 rounded-xl flex items-center justify-center text-yellow-300 font-black text-xs shadow-md shrink-0 -rotate-3">
-                    '26
-                </div>
-                <div>
-                    <h1 class="font-black text-slate-950 text-xs sm:text-sm leading-tight">WRAPPED '26</h1>
-                    <p id="round-subtitle" class="text-[10px] sm:text-xs font-extrabold text-amber-800">Round: Memes & Reels</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="toggleSound()" id="quiz-sound-btn" class="inner-glass w-8 h-8 rounded-xl flex items-center justify-center text-slate-900 bg-white/80 active:scale-90" title="Toggle Sound">
-                    <i class="fas fa-volume-up text-xs"></i>
-                </button>
-                <div class="inner-glass px-2.5 py-1 rounded-xl flex items-center gap-1.5 bg-white/85">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span id="timer" class="font-black text-slate-950 font-mono text-xs sm:text-sm">00:00</span>
-                </div>
-            </div>
-        </header>
-
-        <div class="w-full bg-slate-950/10 h-1.5 flex-shrink-0 overflow-hidden">
-            <div id="progress-bar" class="bg-gradient-to-r from-slate-950 via-amber-600 to-rose-500 h-1.5 transition-all duration-500 ease-out rounded-r-full" style="width: 6%"></div>
-        </div>
-
-        <div id="quiz-scroll-area" class="flex-grow overflow-y-auto px-3 pt-3 sm:pt-4 pb-[148px] sm:pb-[136px]">
-            <div id="question-card" class="max-w-2xl mx-auto real-glass p-3.5 sm:p-5 rounded-3xl shadow-lg">
-                <div class="mb-2.5 flex flex-wrap justify-between items-center gap-2 border-b border-slate-900/10 pb-2">
-                    <span id="question-indicator" class="text-[10px] font-black text-slate-950 uppercase tracking-widest bg-yellow-300 border border-slate-900/15 px-2.5 py-0.5 rounded-full shadow-sm">
-                        Question 1 of 15
-                    </span>
-                    <span id="topic-pill" class="text-[10px] font-extrabold text-amber-950 bg-amber-100/95 border border-amber-300/60 px-2.5 py-0.5 rounded-full">
-                        Viral Trend
-                    </span>
-                </div>
-
-                <div class="mb-3">
-                    <p id="question-text" class="font-black text-slate-950">
-                        Loading...
-                    </p>
-                </div>
-
-                <div id="options-container"></div>
-
-                <!-- Instant Explanation Reveal Box -->
-                <div id="explanation-box" class="hidden mt-2.5 rounded-2xl p-3 border-2 transition-all animate-fade-up">
-                    <div class="flex items-start gap-2.5">
-                        <div id="exp-icon" class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 mt-0.5"></div>
-                        <div class="min-w-0">
-                            <p id="exp-title" class="text-xs sm:text-sm font-black leading-tight"></p>
-                            <p id="exp-body" class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug"></p>
-                        </div>
-                    </div>
-                </div>
+    <!-- MINIMAL FOOTER -->
+    <footer class="w-full max-w-6xl mx-auto px-4 pb-8 relative z-10 spring-enter" style="animation-delay: 290ms;">
+        <div id="home-footer-pill" class="glass-pill rounded-[1.75rem] md:rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="relative z-10 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300">
+                Made with <i class="fas fa-heart text-rose-500 mx-1"></i> for KTU Students
+            </p>
+            <div class="relative z-10 flex flex-wrap items-center justify-center gap-4 text-xs md:text-sm font-bold">
+                <a href="status.html" class="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Status</a>
+                <a href="report.html" class="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Report Issue</a>
+                <a href="about.html" class="ot-press text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 transition-colors flex items-center gap-1">
+                    About Kerala Timetable <i class="fas fa-chevron-right text-[10px]"></i>
+                </a>
             </div>
         </div>
+    </footer>
 
-        <footer class="real-glass border-t border-b-0 border-l-0 border-r-0 rounded-none w-full fixed bottom-0 left-0 z-20 px-3 py-1.5 sm:px-5 sm:py-2 flex flex-col gap-1 pb-safe">
-            <div class="w-full max-w-3xl mx-auto">
-                <div id="palette-horizontal" class="flex overflow-x-auto gap-1.5 py-1 px-1 hide-scrollbar items-center"></div>
-            </div>
-            <div class="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
-                <button id="prev-btn" onclick="navigateQuestion(-1)" class="inner-glass text-slate-900 font-extrabold py-2 px-3.5 rounded-xl text-xs hover:bg-white transition flex items-center gap-1.5 disabled:opacity-35 active:scale-95">
-                    <i class="fas fa-arrow-left text-[10px]"></i> Back
-                </button>
-                <div id="action-btn-wrapper">
-                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2 px-5 rounded-xl text-xs hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
-                        <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
-                    </button>
-                </div>
-            </div>
-        </footer>
-    </div>
+    <!-- Global Site Components (120fps Liquid Glass + Desktop Drawer + Auto Daily XP v25) -->
+    <script src="/components.js?v=25" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script>
+        if (typeof loadNavigation === 'function') loadNavigation('home', '', false);
 
-    <!-- ==================== COMPACT RESULT & SHARE CARD VIEW ==================== -->
-    <div id="result-view" class="hidden relative z-[60] w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-8">
-        <div class="animate-fade-up real-glass rounded-[1.8rem] sm:rounded-[2.3rem] p-4 sm:p-7 shadow-2xl relative">
+        const haptic = (ms = 6) => { try { navigator.vibrate?.(ms); } catch (_) {} };
 
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div id="db-save-status" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold text-slate-700 bg-white/85 px-2.5 py-1 rounded-full border border-slate-900/10">
-                    <i class="fas fa-spinner fa-spin text-amber-600"></i> Saving...
-                </div>
-                <div id="xp-badge" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-emerald-950 bg-emerald-200/95 border border-emerald-500/40 px-3 py-1 rounded-full shadow-sm">
-                    <i class="fas fa-bolt text-emerald-700"></i> <span id="xp-badge-text">+50 XP</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
-
-                <!-- Compact 9:16 Story Card Preview -->
-                <div class="md:col-span-5 flex flex-col items-center card-tilt-wrap">
-                    <div id="card-tilt-box" class="card-tilt-inner w-full max-w-[188px] sm:max-w-[250px] rounded-[1.35rem] sm:rounded-[1.7rem] overflow-hidden shadow-[0_18px_40px_-10px_rgba(15,23,42,0.45)] border-[3px] border-slate-950 bg-yellow-400">
-                        <canvas id="wrapped-canvas" width="1080" height="1920" class="w-full h-auto block"></canvas>
-                    </div>
-                </div>
-
-                <!-- Compact Score Summary & Share Actions -->
-                <div class="md:col-span-7 space-y-2.5 sm:space-y-3">
-                    <div class="text-center md:text-left">
-                        <span id="persona-badge-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-slate-950 text-yellow-300 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">
-                            YOUR 2026 PERSONA
-                        </span>
-                        <h2 id="persona-title" class="text-lg sm:text-2xl font-black text-slate-950 leading-tight">
-                            Certified 2026 Main Character
-                        </h2>
-                        <p id="persona-sub" class="text-[11px] sm:text-xs font-semibold text-slate-700 mt-0.5 leading-snug">
-                            You lived through every reel, meme, and chaos drop of 2026.
-                        </p>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="inner-glass rounded-xl p-2 sm:p-2.5">
-                            <div class="text-base sm:text-2xl font-black text-slate-950" id="res-score">0/15</div>
-                            <div class="text-[9px] font-extrabold text-slate-500 uppercase">Score</div>
-                        </div>
-                        <div class="inner-glass rounded-xl p-2 sm:p-2.5">
-                            <div class="text-base sm:text-2xl font-black text-amber-700" id="res-accuracy">0%</div>
-                            <div class="text-[9px] font-extrabold text-slate-500 uppercase">2026 Vibe</div>
-                        </div>
-                        <div class="inner-glass rounded-xl p-2 sm:p-2.5">
-                            <div class="text-base sm:text-2xl font-black text-emerald-700" id="res-xp">+50</div>
-                            <div class="text-[9px] font-extrabold text-slate-500 uppercase">XP Bonus</div>
-                        </div>
-                    </div>
-
-                    <!-- Dedicated Instagram + WhatsApp Card Share Buttons -->
-                    <div class="space-y-2">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="shareCardToPlatform('instagram')" class="shimmer-card btn-instagram text-white font-black py-2.5 sm:py-3 px-3 rounded-xl shadow-lg transition active:scale-[0.97] flex items-center justify-center gap-1.5 text-xs sm:text-sm">
-                                <i class="fab fa-instagram text-base"></i> Instagram
-                            </button>
-                            <button onclick="shareCardToPlatform('whatsapp')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 sm:py-3 px-3 rounded-xl shadow-lg transition active:scale-[0.97] flex items-center justify-center gap-1.5 text-xs sm:text-sm">
-                                <i class="fab fa-whatsapp text-base"></i> WhatsApp
-                            </button>
-                        </div>
-
-                        <button onclick="downloadWrappedCard()" class="w-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black py-2.5 px-4 rounded-xl shadow-md transition active:scale-[0.98] flex items-center justify-center gap-2 text-xs sm:text-sm">
-                            <i class="fas fa-download"></i> Save 9:16 Card PNG
-                        </button>
-                    </div>
-
-                    <!-- Secondary Actions (Review + Replay) -->
-                    <div class="flex gap-2 pt-2 border-t border-slate-900/10">
-                        <button id="review-answers-btn" onclick="showReviewView()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2 px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5">
-                            <i class="fas fa-eye text-amber-700"></i> Review Answers
-                        </button>
-                        <button onclick="retakeQuiz()" class="flex-1 inner-glass hover:bg-white text-slate-900 font-extrabold py-2 px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5">
-                            <i class="fas fa-redo text-slate-700"></i> Play Again
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== REVIEW VIEW ==================== -->
-    <div id="review-view" class="hidden relative z-[70] w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
-        <div class="animate-fade-up real-glass rounded-[1.9rem] sm:rounded-[2.3rem] p-4 sm:p-7 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-slate-900/10 pb-3.5 mb-4 gap-3">
-                <h2 class="text-base sm:text-xl font-black text-slate-950 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-slate-950 text-yellow-300 flex items-center justify-center text-xs shadow"><i class="fas fa-bolt"></i></span>
-                    2026 Rewind Answers
-                </h2>
-                <button onclick="hideReviewView()" class="inner-glass hover:bg-white text-slate-900 px-3.5 py-1.5 rounded-xl font-bold text-xs">
-                    <i class="fas fa-times mr-1"></i> Close
-                </button>
-            </div>
-            <div id="review-container" class="space-y-3"></div>
-            <div class="mt-5 pt-4 border-t border-slate-900/10 text-center">
-                <button onclick="hideReviewView()" class="bg-slate-950 text-yellow-300 font-black py-3 px-7 rounded-xl shadow-lg text-xs sm:text-sm active:scale-95 transition">
-                    Back to My Card
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Global Navigation Component -->
-    <script src="/components.js?v=16" onerror="this.onerror=null;this.src='../components.js';"></script>
-
-    <!-- Main App Module (Powered by /api/xp/wrapped26 + /kt-xp.js Toast) -->
-    <script type="module">
-        import { showXPNotification } from "https://keralatimetable.in/kt-xp.js";
-
-        const PARTICIPATION_XP = 50;
-        const WRAPPED26_API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api/xp/wrapped26";
-
-        function initNav() {
-            if (typeof loadNavigation === 'function') {
-                loadNavigation('', '/', false);
-            } else {
-                setTimeout(() => {
-                    if (typeof loadNavigation === 'function') loadNavigation('', '/', false);
-                }, 400);
+        document.addEventListener('DOMContentLoaded', () => {
+            // Attach optimized 120fps OpenBlast Liquid Glass Lens from components.js
+            if (window.KTULiquidGlass?.attachLiquidPill) {
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('smart-search-pill'), 20, 20);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('btn-prev'), 14, 16);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('btn-next'), 14, 16);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('home-stats-pill'), 20, 20);
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('home-footer-pill'), 18, 18);
             }
-        }
-        initNav();
 
-        function showToast(msg) {
-            const el = document.getElementById('share-toast');
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(el._t);
-            el._t = setTimeout(() => el.classList.add('hidden'), 2800);
-        }
+            // ======================================================================
+            // ACCOUNT-AWARE UI SYNC (Always Lowercase @username + Return Flow)
+            // ======================================================================
+            const branchSel = document.getElementById('select-branch');
+            const semSel = document.getElementById('select-sem');
 
-        // Preload transparent /k.png from root for the shareable story card
-        let brandLogoImg = null;
-        let lastCardPayload = null;
-        const logoProbe = new Image();
-        logoProbe.crossOrigin = "anonymous";
-        logoProbe.onload = () => {
-            brandLogoImg = logoProbe;
-            if (lastCardPayload) drawWrappedCard(lastCardPayload);
-        };
-        logoProbe.src = "/k.png";
+            function syncAccountUI() {
+                const session = window.KTUFlow?.getAccountSession?.() || null;
+                const wrappedStripMsg = document.getElementById('wrapped26-strip-msg');
+                const slideBadge = document.getElementById('slide-acc-badge');
+                const slideTitle = document.getElementById('slide-acc-title');
+                const slideDesc = document.getElementById('slide-acc-desc');
+                const slideCta = document.getElementById('slide-acc-cta');
+                const slideCtaLabel = document.getElementById('slide-acc-cta-label');
+                const qaAccTitle = document.getElementById('qa-account-title');
+                const qaAccSub = document.getElementById('qa-account-sub');
+                const qaUploadCard = document.getElementById('qa-upload-notes-card');
 
-        // Parallax & Card Tilt
-        let scrollTicking = false;
-        window.addEventListener('scroll', () => {
-            if (!scrollTicking) {
-                requestAnimationFrame(() => {
-                    const y = window.scrollY;
-                    const p1 = document.getElementById('parallax-1');
-                    const p2 = document.getElementById('parallax-2');
-                    const p3 = document.getElementById('parallax-3');
-                    if (p1) p1.style.transform = `translateY(${y * 0.18}px)`;
-                    if (p2) p2.style.transform = `translateY(${y * -0.14}px)`;
-                    if (p3) p3.style.transform = `translateY(${y * 0.09}px)`;
-                    scrollTicking = false;
-                });
-                scrollTicking = true;
-            }
-        }, { passive: true });
+                if (session && (session.username || session.displayName)) {
+                    const cleanHandle = session.username
+                        ? `@${session.username.trim().replace(/^@/, '').toLowerCase()}`
+                        : session.displayName;
+                    const acad = [session.sem, session.branch].filter(Boolean).join(' · ');
 
-        const tiltBox = document.getElementById('card-tilt-box');
-        if (tiltBox) {
-            tiltBox.addEventListener('mousemove', (e) => {
-                const rect = tiltBox.getBoundingClientRect();
-                const x = (e.clientX - rect.left) / rect.width - 0.5;
-                const y = (e.clientY - rect.top) / rect.height - 0.5;
-                tiltBox.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg) scale(1.02)`;
-            });
-            tiltBox.addEventListener('mouseleave', () => {
-                tiltBox.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
-            });
-        }
+                    if (wrappedStripMsg) {
+                        wrappedStripMsg.textContent = `Ready for ${cleanHandle}? 15-Q rewind & 9:16 card`;
+                    }
 
-        // Web Audio Synth SFX
-        let soundEnabled = true;
-        let audioCtx = null;
+                    if (slideBadge) slideBadge.textContent = 'Signed In';
+                    if (slideTitle) {
+                        slideTitle.innerHTML = `WELCOME BACK, <br><span class="normal-case lowercase text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-500">${cleanHandle}</span>`;
+                    }
+                    if (slideDesc) {
+                        slideDesc.textContent = 'Your account is synced across PYQs, Doubts, and Events. Jump straight into upcoming quizzes or manage your profile.';
+                    }
+                    if (slideCta) slideCta.href = 'https://account.keralatimetable.in/';
+                    if (slideCtaLabel) slideCtaLabel.textContent = 'Open My Account';
 
-        function playTone(freq, duration = 0.08, type = 'sine', vol = 0.07) {
-            if (!soundEnabled) return;
-            try {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
+                    if (qaAccTitle) {
+                        qaAccTitle.textContent = cleanHandle;
+                        qaAccTitle.classList.add('normal-case', 'lowercase');
+                    }
+                    if (qaAccSub) qaAccSub.textContent = acad ? `${acad} · Manage profile` : 'Manage your student profile';
 
-        function playAnswerFeedback(isCorrect) {
-            if (isCorrect) {
-                playTone(587.33, 0.08, 'triangle', 0.07);
-                setTimeout(() => playTone(880, 0.14, 'triangle', 0.07), 75);
-            } else {
-                playTone(260, 0.12, 'sawtooth', 0.045);
-                setTimeout(() => playTone(210, 0.15, 'sawtooth', 0.04), 90);
-            }
-        }
+                    if (qaUploadCard && session.username) {
+                        qaUploadCard.href = `/upload-notes/?by=${encodeURIComponent(cleanHandle)}`;
+                    }
 
-        function playCelebrationChime() {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-                setTimeout(() => playTone(f, 0.22, 'triangle', 0.08), idx * 95);
-            });
-        }
-
-        window.toggleSound = function () {
-            soundEnabled = !soundEnabled;
-            const landingBtn = document.getElementById('landing-sound-btn');
-            const quizBtn = document.getElementById('quiz-sound-btn');
-            if (landingBtn) {
-                landingBtn.innerHTML = soundEnabled
-                    ? `<i class="fas fa-volume-up text-amber-700 mr-1"></i>SFX On`
-                    : `<i class="fas fa-volume-mute text-slate-400 mr-1"></i>SFX Off`;
-            }
-            if (quizBtn) {
-                quizBtn.innerHTML = soundEnabled
-                    ? `<i class="fas fa-volume-up text-xs"></i>`
-                    : `<i class="fas fa-volume-mute text-xs text-slate-400"></i>`;
-            }
-            if (soundEnabled) playTone(580, 0.07);
-        };
-
-        // Confetti Engine
-        function fireConfetti() {
-            const canvas = document.getElementById('confetti-canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            canvas.classList.remove('hidden');
-
-            const colors = ['#FACC15', '#0F172A', '#FB7185', '#F97316', '#FEF08A', '#10B981'];
-            const pieces = Array.from({ length: 120 }, () => ({
-                x: Math.random() * canvas.width,
-                y: -20 - Math.random() * canvas.height * 0.4,
-                w: 8 + Math.random() * 8,
-                h: 5 + Math.random() * 6,
-                vx: (Math.random() - 0.5) * 6,
-                vy: 3 + Math.random() * 5.5,
-                rot: Math.random() * Math.PI * 2,
-                vRot: (Math.random() - 0.5) * 0.24,
-                color: colors[Math.floor(Math.random() * colors.length)]
-            }));
-
-            let frames = 0;
-            function step() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                pieces.forEach(p => {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += 0.08;
-                    p.rot += p.vRot;
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
-                });
-                frames++;
-                if (frames < 145) {
-                    requestAnimationFrame(step);
+                    // Auto-prefill Branch & Semester from account if user hasn't picked another
+                    if (session.branch && !branchSel.value && branchSel.querySelector(`option[value="${session.branch}"]`)) {
+                        branchSel.value = session.branch;
+                    }
+                    if (session.sem && !semSel.value && semSel.querySelector(`option[value="${session.sem}"]`)) {
+                        semSel.value = session.sem;
+                    }
                 } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    canvas.classList.add('hidden');
+                    if (wrappedStripMsg) {
+                        wrappedStripMsg.textContent = '15-Q rewind quiz & 9:16 story card';
+                    }
+                    if (slideCta && window.KTUFlow?.getAccountLoginUrl) {
+                        slideCta.href = window.KTUFlow.getAccountLoginUrl({ returnTo: window.location.href, from: 'Home' });
+                    }
+                    if (qaAccTitle) {
+                        qaAccTitle.textContent = 'My Account';
+                        qaAccTitle.classList.remove('lowercase');
+                    }
+                    if (qaAccSub) qaAccSub.textContent = 'Claim @username & sync saves';
+                    if (qaUploadCard) qaUploadCard.href = '/upload-notes/';
                 }
             }
-            requestAnimationFrame(step);
-        }
 
-        // ==================== 15 KERALA + VIRAL 2026 REWIND QUESTIONS ====================
-        const WRAPPED_QUESTIONS = [
-            // Round 1: Viral Memes & Reels
-            {
-                round: "Memes & Reels",
-                topic: "The #1 Meme Number",
-                q: "Which random number—paired with the palms-up-and-down hand gesture—topped meme searches in India in 2026?",
-                o: ["67 (Six-Seven)", "42", "99", "24"],
-                a: "A",
-                note: "'67 / Six-Seven' took over Reels and college corridors everywhere in 2026."
-            },
-            {
-                round: "Memes & Reels",
-                topic: "Malayalam Audio Takeover",
-                q: "Which stretched-out Malayalam song audio went so viral on Instagram Reels in 2026 that even Delhi Police used it?",
-                o: ["\"Gangayyyy\"", "\"Entha Mwone\"", "\"Pookkalam\"", "\"Scene Contra\""],
-                a: "A",
-                note: "The dramatic 'Gangayyyy' edit became a pan-India Reel staple."
-            },
-            {
-                round: "Memes & Reels",
-                topic: "Mood of 2026",
-                q: "A clip of which animal walking away alone from its colony became everyone's go-to meme for Monday blues?",
-                o: ["A golden retriever", "The Antarctic / Nihilist Penguin", "A capybara", "A red panda"],
-                a: "B",
-                note: "The lone penguin marching toward the mountains summed up every Monday morning."
-            },
-            {
-                round: "Memes & Reels",
-                topic: "Kerala Internet Lore",
-                q: "Alongside \"Pookie CM\", which classic Malayalam literary legend got turned into the viral \"Absolute ____\" meme in Kerala?",
-                o: ["Absolute Ezhuthachan", "Absolute Basheer", "Absolute Kumaranasan", "Absolute MT"],
-                a: "A",
-                note: "'Absolute Ezhuthachan' became Kerala's ultimate seal of approval."
-            },
-            {
-                round: "Memes & Reels",
-                topic: "Sweetest Viral Star",
-                q: "Which adorable animal won the entire internet's heart in 2026?",
-                o: ["Moo Deng, the hippo", "Punch, the monkey", "Kabosu, the dog", "Pesto, the penguin"],
-                a: "B",
-                note: "Punch the monkey melted timelines worldwide in 2026."
-            },
+            syncAccountUI();
+            window.addEventListener('pageshow', syncAccountUI);
+            window.addEventListener('focus', syncAccountUI);
 
-            // Round 2: AI, Gaming & Internet Culture
-            {
-                round: "AI & Internet",
-                topic: "The AI Selfie Wave",
-                q: "In 2026, everyone flooded Instagram using AI to turn their selfies into vintage studio portraits from which decade?",
-                o: ["The 1950s", "The 1980s", "The 1920s", "The 2000s"],
-                a: "B",
-                note: "Retro 1980s studio backdrops and big hair took over almost every profile pic."
-            },
-            {
-                round: "AI & Internet",
-                topic: "End of an Era",
-                q: "Which massive game finally killed the \"We got ___ before ___\" meme forever in 2026?",
-                o: ["Minecraft 2", "GTA VI", "FIFA 30", "Half-Life 3"],
-                a: "B",
-                note: "After a decade of jokes, GTA VI actually arrived and retired the meme."
-            },
-            {
-                round: "AI & Internet",
-                topic: "The ₹3 Lakh Phone Meme",
-                q: "In September 2026, Apple's first foldable phone launched in India at nearly ₹3 lakh and revived every 'sell a kidney' meme—what was it called?",
-                o: ["iPhone Flip", "iPhone Duo", "iPhone Fold Air", "iPhone Ultra"],
-                a: "B",
-                note: "The iPhone Duo's nearly ₹3 lakh price tag sparked one of India's biggest tech memes of 2026."
-            },
-            {
-                round: "AI & Internet",
-                topic: "The Chocolate Heist",
-                q: "After 12 tonnes of which chocolate were stolen from a truck in March 2026, every brand posted a fake 'official statement'?",
-                o: ["Dairy Milk", "KitKat", "Snickers", "Munch"],
-                a: "B",
-                note: "The great 12-tonne KitKat heist turned brand Instagram into a crime drama."
-            },
-            {
-                round: "AI & Internet",
-                topic: "Viral Kerala AI Dance",
-                q: "In September 2026, a viral AI dance video of CM V. D. Satheesan hit 1.78 crore views during Kerala's power crisis — which department's staff were dancing with him?",
-                o: ["KSEB", "KSRTC", "Kerala Police", "MVD"],
-                a: "A",
-                note: "Created by AI Kavala, the KSEB dance reel went so viral that the CM joked AI made him dance better than Mohanlal and Vijay."
-            },
+            // ======================================================================
+            // LIQUID BLUR-DISSOLVE HERO CAROUSEL (Touch Swipe + Progress Dots)
+            // ======================================================================
+            const carouselEl = document.getElementById('hero-carousel');
+            const ambientTint = document.getElementById('hero-ambient-tint');
+            const slides = document.querySelectorAll('.hero-slide');
+            const dots = document.querySelectorAll('.carousel-dot');
+            const prevBtn = document.getElementById('btn-prev');
+            const nextBtn = document.getElementById('btn-next');
 
-            // Round 3: Kerala & Mollywood Vibes
-            {
-                round: "Kerala & Mollywood",
-                topic: "2026 Kerala Anthem",
-                q: "Which viral Malayalam track got a 2026 remix sung by Shreya Ghoshal (starring Saniya Iyappan) and crossed 135M+ streams?",
-                o: ["\"Kalyani\"", "\"Illuminati\"", "\"Jimikki Kammal\"", "\"Manikyachirakulla\""],
-                a: "A",
-                note: "The 'Kalyani Remix' took over Instagram Reels and Spotify playlists across Kerala in 2026."
-            },
-            {
-                round: "Kerala & Mollywood",
-                topic: "Historic 2026 Glow-Up",
-                q: "In February 2026, the Union Cabinet officially approved changing our state's name from Kerala to what?",
-                o: ["Malabar", "Keralam", "Kairali", "Cochin"],
-                a: "B",
-                note: "Official since Feb 2026 — it's Keralam now!"
-            },
-            {
-                round: "Kerala & Mollywood",
-                topic: "Kerala's Pride on Water",
-                q: "Which electric boat public transit system in Kochi stayed a favourite reel & weekend hangout spot across Kerala?",
-                o: ["Kochi Water Metro", "Vembanad Express", "Malabar Ferry", "Backwater Rapid"],
-                a: "A",
-                note: "Sunset rides on the Kochi Water Metro never left Kerala's Instagram feeds."
-            },
-            {
-                round: "Kerala & Mollywood",
-                topic: "T20 World Cup '26",
-                q: "When India won the 2026 ICC Men's T20 World Cup in March, which cricketer won Player of the Tournament after hitting 89 in both the semi-final and final?",
-                o: ["Sanju Samson", "Suryakumar Yadav", "Jasprit Bumrah", "Abhishek Sharma"],
-                a: "A",
-                note: "Sanju Samson smashed 97* vs West Indies, 89 vs England, and 89 vs New Zealand to clinch Player of the Tournament."
-            },
-            {
-                round: "Kerala & Mollywood",
-                topic: "2026's First 'Airil' Moment",
-                q: "Which actress was the first to go 'airil' on Kerala troll pages in 2026?",
-                o: ["Sreeleela", "Mamitha Baiju", "Gayathri Suresh", "Aishwarya Lekshmi"],
-                a: "B",
-                note: "Mamitha Baiju kicked off 2026's troll season in the first week of January after singing 'Naale Naale...' (Ella Pugazhum) on stage at Vijay's Jana Nayagan event—beating Sreeleela's Ernakulam college 'doctors' slip-up by just a day."
+            const SLIDE_TINTS = [
+                'radial-gradient(circle at 80% 35%, rgba(99, 102, 241, 0.16), transparent 62%)',
+                'radial-gradient(circle at 80% 35%, rgba(168, 85, 247, 0.17), transparent 62%)',
+                'radial-gradient(circle at 80% 35%, rgba(244, 63, 94, 0.15), transparent 62%)',
+                'radial-gradient(circle at 80% 35%, rgba(245, 158, 11, 0.15), transparent 62%)',
+                'radial-gradient(circle at 80% 35%, rgba(16, 185, 129, 0.16), transparent 62%)'
+            ];
+
+            let currentSlide = 0;
+            let slideTimer = null;
+            let isHovered = false;
+
+            function getSlideDuration(idx) {
+                return idx === 0 ? 5800 : 4800;
             }
-        ];
 
-        // ==================== ACCOUNT-ONLY AUTH GATE & SAVED CARD RESTORE ====================
-        let verifiedUser = null;
+            function updateDots(activeIdx, durationMs) {
+                dots.forEach((dot, i) => {
+                    const fill = dot.querySelector('.carousel-dot-fill');
+                    dot.classList.remove('is-active', 'w-8');
+                    dot.classList.add('w-2');
+                    if (fill) {
+                        fill.style.animation = 'none';
+                        void fill.offsetWidth;
+                        fill.style.animation = '';
+                    }
+                    if (i === activeIdx) {
+                        dot.style.setProperty('--slide-ms', `${durationMs}ms`);
+                        dot.classList.remove('w-2');
+                        dot.classList.add('is-active', 'w-8');
+                    }
+                });
+            }
 
-        function getLocalCardKey(uid) {
-            return `wrapped26_card_v1_${uid}`;
-        }
+            function updateCarousel(newIndex, direction = 'next') {
+                if (newIndex === currentSlide) return;
 
-        function cleanUsername(raw, fallbackEmail) {
-            let h = String(raw || "").trim();
-            if (!h && fallbackEmail) h = fallbackEmail.split('@')[0];
-            return h.replace(/^@+/, '').replace(/\s+/g, '').toLowerCase() || "student";
-        }
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('slide-active', 'slide-exit-left', 'slide-exit-right');
+                    if (i === newIndex) {
+                        slide.classList.add('slide-active');
+                    } else if (i === currentSlide) {
+                        slide.classList.add(direction === 'next' ? 'slide-exit-left' : 'slide-exit-right');
+                    } else {
+                        slide.classList.add(direction === 'next' ? 'slide-exit-right' : 'slide-exit-left');
+                    }
+                });
 
-        function resolveAccountSession() {
-            if (window.KTUFlow && typeof window.KTUFlow.getAccountSession === 'function') {
+                if (ambientTint) {
+                    ambientTint.style.background = SLIDE_TINTS[newIndex] || SLIDE_TINTS[0];
+                }
+
+                currentSlide = newIndex;
+                resetTimer();
+            }
+
+            function nextSlide() {
+                if (window.KTUFlow && window.KTUFlow.isPaused) {
+                    resetTimer();
+                    return;
+                }
+                updateCarousel((currentSlide + 1) % slides.length, 'next');
+            }
+
+            function prevSlide() {
+                updateCarousel((currentSlide - 1 + slides.length) % slides.length, 'prev');
+            }
+
+            function resetTimer() {
+                clearTimeout(slideTimer);
+                const duration = getSlideDuration(currentSlide);
+                updateDots(currentSlide, duration);
+                if (isHovered) return;
+                slideTimer = setTimeout(nextSlide, duration);
+            }
+
+            nextBtn?.addEventListener('click', () => { haptic(6); nextSlide(); });
+            prevBtn?.addEventListener('click', () => { haptic(6); prevSlide(); });
+
+            dots.forEach(dot => {
+                dot.addEventListener('click', (e) => {
+                    haptic(6);
+                    const targetIndex = parseInt(e.currentTarget.getAttribute('data-index'), 10);
+                    updateCarousel(targetIndex, targetIndex > currentSlide ? 'next' : 'prev');
+                });
+            });
+
+            carouselEl?.addEventListener('mouseenter', () => {
+                isHovered = true;
+                carouselEl.classList.add('is-paused');
+                clearTimeout(slideTimer);
+            });
+            carouselEl?.addEventListener('mouseleave', () => {
+                isHovered = false;
+                carouselEl.classList.remove('is-paused');
+                resetTimer();
+            });
+
+            // Touch Swipe Support
+            let touchStartX = 0, touchStartY = 0;
+            carouselEl?.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            carouselEl?.addEventListener('touchend', (e) => {
+                const diffX = touchStartX - e.changedTouches[0].screenX;
+                const diffY = Math.abs(touchStartY - e.changedTouches[0].screenY);
+                if (Math.abs(diffX) > 45 && diffY < 60) {
+                    haptic(6);
+                    if (diffX > 0) nextSlide();
+                    else prevSlide();
+                }
+            }, { passive: true });
+
+            resetTimer();
+
+            // ======================================================================
+            // SMART SEARCH BAR & KTUFLOW CATALOG AUTOCOMPLETE (Routes to /pyq/)
+            // ======================================================================
+            const searchWrapper = document.getElementById('search-wrapper');
+            const searchForm = document.getElementById('quick-search-form');
+            const searchInput = document.getElementById('quick-search-input');
+            const chevronTrigger = document.getElementById('chevron-trigger');
+            const panel = document.getElementById('filter-panel');
+            const chevronIcon = document.getElementById('chevron-icon');
+            const autocompleteList = document.getElementById('home-autocomplete-list');
+
+            if (window.KTUFlow) {
+                const prof = window.KTUFlow.getProfile();
+                if (prof.branch && !branchSel.value && branchSel.querySelector(`option[value="${prof.branch}"]`)) {
+                    branchSel.value = prof.branch;
+                }
+                if (prof.sem && !semSel.value && semSel.querySelector(`option[value="${prof.sem}"]`)) {
+                    semSel.value = prof.sem;
+                }
+            }
+
+            function setPanelOpen(open) {
+                panel.classList.toggle('active', open);
+                chevronIcon.classList.toggle('rotate-180', open);
+            }
+
+            searchInput.addEventListener('focus', () => setPanelOpen(true));
+            chevronTrigger.addEventListener('click', () => {
+                haptic(6);
+                setPanelOpen(!panel.classList.contains('active'));
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!searchWrapper.contains(e.target)) setPanelOpen(false);
+            });
+
+            let flatSubjects = null;
+            async function ensureFlatSubjects() {
+                if (flatSubjects) return flatSubjects;
                 try {
-                    const s = window.KTUFlow.getAccountSession();
-                    if (s && s.uid && s.username) {
-                        const rawHandle = cleanUsername(s.username, s.email);
-                        return {
-                            uid: String(s.uid).trim(),
-                            name: s.displayName || s.fullName || s.name || rawHandle,
-                            rawUsername: rawHandle,
-                            username: `@${rawHandle}`,
-                            branch: s.branch || "",
-                            sem: s.sem || "",
-                            email: s.email || `${rawHandle}@keralatimetable.in`
-                        };
-                    }
-                } catch (e) {}
+                    const data = window.KTUFlow ? await window.KTUFlow.getCatalog('/ktu_subjects_no_lab.json') : null;
+                    if (!data || !data.catalog) return [];
+                    const seen = new Set();
+                    flatSubjects = [];
+                    Object.keys(data.catalog).forEach(scheme => {
+                        const branches = data.catalog[scheme] || {};
+                        Object.keys(branches).forEach(b => {
+                            const sems = branches[b] || {};
+                            Object.keys(sems).forEach(s => {
+                                (sems[s] || []).forEach(subj => {
+                                    if (!subj.course_code) return;
+                                    const code = subj.course_code.toUpperCase();
+                                    if (!seen.has(code)) {
+                                        seen.add(code);
+                                        flatSubjects.push({ code, name: subj.subject_name || '', scheme });
+                                    }
+                                });
+                            });
+                        });
+                    });
+                    return flatSubjects;
+                } catch (_) { return []; }
             }
-            return null;
-        }
 
-        async function checkPreviousCompletion(user) {
-            try {
-                const cached = localStorage.getItem(getLocalCardKey(user.uid));
-                if (cached) {
-                    const parsed = JSON.parse(cached);
-                    if (parsed && typeof parsed.score === 'number') return parsed;
-                }
-            } catch (e) {}
+            searchInput.addEventListener('input', async (e) => {
+                const q = e.target.value.trim().toUpperCase();
+                if (!panel.classList.contains('active')) setPanelOpen(true);
 
-            try {
-                const url = `${WRAPPED26_API_URL}?uid=${encodeURIComponent(user.uid)}&username=${encodeURIComponent(user.rawUsername)}`;
-                const res = await fetch(url);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.completed && data.latestCard) {
-                        try {
-                            localStorage.setItem(getLocalCardKey(user.uid), JSON.stringify(data.latestCard));
-                        } catch (e) {}
-                        return data.latestCard;
-                    }
-                }
-            } catch (e) {}
-
-            return null;
-        }
-
-        async function applyAuthUI(user) {
-            const loadingBox = document.getElementById('auth-loading-box');
-            const lockedBox = document.getElementById('auth-locked-box');
-            const readyBox = document.getElementById('auth-ready-box');
-
-            if (user) {
-                verifiedUser = user;
-                document.getElementById('verified-user-name').textContent = user.name;
-                document.getElementById('verified-user-handle').textContent = user.username;
-                document.getElementById('user-avatar-initial').textContent = (user.name || "U").charAt(0).toUpperCase();
-
-                const savedCard = await checkPreviousCompletion(user);
-                if (savedCard) {
-                    loadingBox.classList.add('hidden');
-                    showSavedCardView(savedCard);
+                if (q.length < 2) {
+                    autocompleteList.classList.add('hidden');
+                    autocompleteList.innerHTML = '';
                     return;
                 }
 
-                loadingBox.classList.add('hidden');
-                lockedBox.classList.add('hidden');
-                readyBox.classList.remove('hidden');
-            } else {
-                verifiedUser = null;
-                loadingBox.classList.add('hidden');
-                readyBox.classList.add('hidden');
-                lockedBox.classList.remove('hidden');
-            }
-        }
+                const list = await ensureFlatSubjects();
+                const matches = list.filter(item => item.code.includes(q) || item.name.toUpperCase().includes(q)).slice(0, 5);
 
-        function bootAuth() {
-            applyAuthUI(resolveAccountSession());
-        }
-        if (window.KTUFlow) {
-            bootAuth();
-        } else {
-            setTimeout(bootAuth, 350);
-        }
-        window.addEventListener('ktu:account-session-changed', () => bootAuth());
-
-        window.openAccountSignIn = function () {
-            if (window.KTUFlow && typeof window.KTUFlow.getAccountLoginUrl === 'function') {
-                window.location.href = window.KTUFlow.getAccountLoginUrl({
-                    returnTo: window.location.href,
-                    from: 'wrapped26'
-                });
-                return;
-            }
-            window.location.href = `https://account.keralatimetable.in/?returnTo=${encodeURIComponent(window.location.href)}`;
-        };
-
-        // ==================== QUIZ ENGINE (WITH INSTANT REVEAL) ====================
-        let state = {
-            cardName: "",
-            cardUsername: "",
-            index: 0,
-            answers: {},
-            visited: { 0: true },
-            seconds: 0,
-            timerId: null,
-            lastScore: 0,
-            lastPersona: null
-        };
-
-        function isAnswerRight(item, userAns) {
-            if (!userAns) return false;
-            return item.a === "ANY" ? true : userAns === item.a;
-        }
-
-        window.startQuiz = function () {
-            if (!verifiedUser) return window.openAccountSignIn();
-            playTone(620, 0.1, 'triangle', 0.08);
-            state.cardName = verifiedUser.name;
-            state.cardUsername = verifiedUser.username;
-            state.index = 0;
-            state.answers = {};
-            state.visited = { 0: true };
-            state.seconds = 0;
-
-            document.getElementById('main-container').classList.add('hidden');
-            document.getElementById('result-view').classList.add('hidden');
-            document.getElementById('review-view').classList.add('hidden');
-            document.getElementById('top-marquee').classList.add('hidden');
-            const nav = document.getElementById('navigation-container');
-            if (nav) nav.classList.add('hidden');
-            document.getElementById('quiz-view').classList.remove('hidden');
-
-            startTimer();
-            renderQuestion();
-        };
-
-        function startTimer() {
-            if (state.timerId) clearInterval(state.timerId);
-            document.getElementById('timer').textContent = '00:00';
-            state.timerId = setInterval(() => {
-                state.seconds++;
-                const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
-                const s = String(state.seconds % 60).padStart(2, '0');
-                document.getElementById('timer').textContent = `${m}:${s}`;
-            }, 1000);
-        }
-
-        function buildPalette() {
-            const palette = document.getElementById('palette-horizontal');
-            palette.innerHTML = "";
-            WRAPPED_QUESTIONS.forEach((item, i) => {
-                const isActive = i === state.index;
-                const userAns = state.answers[i];
-                let status = 'status-unvisited';
-                if (userAns) {
-                    status = isAnswerRight(item, userAns) ? 'status-correct' : 'status-wrong';
-                } else if (state.visited[i]) {
-                    status = 'status-not-answered';
-                }
-                const ring = isActive ? 'ring-2 ring-slate-950 scale-105' : 'border';
-
-                const btn = document.createElement('button');
-                btn.id = `pal-${i}`;
-                btn.onclick = () => jumpTo(i);
-                btn.className = `min-w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center font-black text-xs ${status} ${ring} transition-all active:scale-90`;
-                btn.textContent = i + 1;
-                palette.appendChild(btn);
-            });
-            document.getElementById(`pal-${state.index}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
-
-        function showExplanationBox(item, userAns, shouldScroll = false) {
-            const box = document.getElementById('explanation-box');
-            const icon = document.getElementById('exp-icon');
-            const title = document.getElementById('exp-title');
-            const body = document.getElementById('exp-body');
-
-            const letters = ["A", "B", "C", "D"];
-            const right = isAnswerRight(item, userAns);
-            const correctIdx = item.a === "ANY" ? letters.indexOf(userAns) : letters.indexOf(item.a);
-            const correctText = item.o[correctIdx >= 0 ? correctIdx : 0];
-
-            box.classList.remove('hidden', 'bg-emerald-50/95', 'border-emerald-400', 'bg-rose-50/95', 'border-rose-400');
-
-            if (right) {
-                box.classList.add('bg-emerald-50/95', 'border-emerald-400');
-                icon.className = 'w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5';
-                icon.innerHTML = '<i class="fas fa-check"></i>';
-                title.className = 'text-xs sm:text-sm font-black text-emerald-950 leading-tight';
-                title.textContent = item.a === "ANY" ? "Bonus Point! 🎉" : "Spot On! 🎯";
-                body.className = 'text-[11px] sm:text-xs font-semibold text-emerald-900 mt-0.5 leading-snug';
-                body.textContent = item.note;
-            } else {
-                box.classList.add('bg-rose-50/95', 'border-rose-400');
-                icon.className = 'w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5';
-                icon.innerHTML = '<i class="fas fa-lightbulb"></i>';
-                title.className = 'text-xs sm:text-sm font-black text-rose-950 leading-tight';
-                title.textContent = `Correct Answer: ${correctText}`;
-                body.className = 'text-[11px] sm:text-xs font-semibold text-rose-900 mt-0.5 leading-snug';
-                body.textContent = item.note;
-            }
-
-            if (shouldScroll) {
-                requestAnimationFrame(() => {
-                    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                });
-            }
-        }
-
-        function renderQuestion() {
-            const item = WRAPPED_QUESTIONS[state.index];
-            const letters = ["A", "B", "C", "D"];
-            const userAns = state.answers[state.index];
-            const isLocked = Boolean(userAns);
-
-            const scrollArea = document.getElementById('quiz-scroll-area');
-            if (scrollArea) scrollArea.scrollTop = 0;
-
-            const qCard = document.getElementById('question-card');
-            qCard.classList.remove('q-enter');
-            void qCard.offsetWidth;
-            qCard.classList.add('q-enter');
-
-            document.getElementById('question-indicator').textContent = `Question ${state.index + 1} of ${WRAPPED_QUESTIONS.length}`;
-            document.getElementById('topic-pill').textContent = item.topic;
-            document.getElementById('round-subtitle').textContent = `Round: ${item.round}`;
-            document.getElementById('question-text').textContent = item.q;
-            document.getElementById('progress-bar').style.width = `${((state.index + 1) / WRAPPED_QUESTIONS.length) * 100}%`;
-
-            const container = document.getElementById('options-container');
-            container.innerHTML = "";
-            item.o.forEach((optText, idx) => {
-                const letter = letters[idx];
-                let stateClass = "";
-                let statusIcon = '<i class="fas fa-check"></i>';
-
-                if (isLocked) {
-                    const isThisCorrect = (item.a === "ANY" && letter === userAns) || (letter === item.a);
-                    const isThisWrongPick = (letter === userAns && !isThisCorrect);
-
-                    if (isThisCorrect) {
-                        stateClass = "locked opt-correct";
-                        statusIcon = '<i class="fas fa-check"></i>';
-                    } else if (isThisWrongPick) {
-                        stateClass = "locked opt-wrong";
-                        statusIcon = '<i class="fas fa-times"></i>';
-                    } else {
-                        stateClass = "locked opt-dimmed";
-                    }
+                if (matches.length === 0) {
+                    autocompleteList.classList.add('hidden');
+                    return;
                 }
 
-                container.insertAdjacentHTML('beforeend', `
-                    <label class="quiz-option ${stateClass}" id="opt-${letter}" onclick="selectOption('${letter}')">
-                        <span class="opt-letter w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs bg-white border border-slate-300 text-slate-900 mr-2.5 shrink-0 transition-all duration-200">${letter}</span>
-                        <span class="opt-text text-xs sm:text-sm font-bold leading-snug flex-1">${optText}</span>
-                        <span class="opt-status ml-2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] opacity-0 scale-50 transition-all duration-200 shrink-0">
-                            ${statusIcon}
-                        </span>
-                    </label>
-                `);
-            });
-
-            const expBox = document.getElementById('explanation-box');
-            if (isLocked) {
-                showExplanationBox(item, userAns, false);
-            } else {
-                expBox.classList.add('hidden');
-            }
-
-            document.getElementById('prev-btn').disabled = (state.index === 0);
-            const actionWrap = document.getElementById('action-btn-wrapper');
-            if (state.index === WRAPPED_QUESTIONS.length - 1) {
-                actionWrap.innerHTML = `
-                    <button onclick="finishQuiz()" class="shimmer-card bg-slate-950 text-yellow-300 font-black py-2 px-5 rounded-xl text-xs hover:bg-slate-800 shadow-xl transition active:scale-95 flex items-center gap-2">
-                        <span>Reveal My Wrapped '26</span> <i class="fas fa-sparkles text-xs"></i>
-                    </button>
-                `;
-            } else {
-                actionWrap.innerHTML = `
-                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2 px-5 rounded-xl text-xs hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
-                        <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
-                    </button>
-                `;
-            }
-            buildPalette();
-        }
-
-        window.selectOption = function (letter) {
-            if (state.answers[state.index]) return;
-
-            const item = WRAPPED_QUESTIONS[state.index];
-            state.answers[state.index] = letter;
-
-            const right = isAnswerRight(item, letter);
-            playAnswerFeedback(right);
-
-            const letters = ["A", "B", "C", "D"];
-            letters.forEach((L) => {
-                const el = document.getElementById(`opt-${L}`);
-                if (!el) return;
-                el.classList.add('locked');
-
-                const isThisCorrect = (item.a === "ANY" && L === letter) || (L === item.a);
-                const isThisWrongPick = (L === letter && !isThisCorrect);
-                const statusEl = el.querySelector('.opt-status');
-
-                if (isThisCorrect) {
-                    el.classList.add('opt-correct');
-                    if (statusEl) statusEl.innerHTML = '<i class="fas fa-check"></i>';
-                } else if (isThisWrongPick) {
-                    el.classList.add('opt-wrong');
-                    if (statusEl) statusEl.innerHTML = '<i class="fas fa-times"></i>';
-                } else {
-                    el.classList.add('opt-dimmed');
-                }
-            });
-
-            showExplanationBox(item, letter, true);
-            buildPalette();
-        };
-
-        window.navigateQuestion = function (delta) {
-            const next = state.index + delta;
-            if (next >= 0 && next < WRAPPED_QUESTIONS.length) {
-                playTone(delta > 0 ? 540 : 410, 0.05, 'triangle', 0.04);
-                jumpTo(next);
-            }
-        };
-
-        function jumpTo(i) {
-            state.index = i;
-            state.visited[i] = true;
-            renderQuestion();
-        }
-
-        // ==================== RESULTS, FLAT +50 XP VIA API & 9:16 CARD ====================
-        function getPersona(score) {
-            if (score >= 13) return {
-                title: "Certified 2026 Main Character",
-                badge: "TOP 1% CHRONICLE",
-                sub: "Zero trends escaped your feed. Pure 2026 Kerala aura."
-            };
-            if (score >= 9) return {
-                title: "Chronically Online (In a Good Way)",
-                badge: "CERTIFIED SCROLLER",
-                sub: "You caught almost every meme, drop, and Reel of 2026."
-            };
-            if (score >= 5) return {
-                title: "Casual 2026 Time Traveller",
-                badge: "TOUCHED SOME GRASS",
-                sub: "Balanced life—caught the big moments without frying your screen time."
-            };
-            return {
-                title: "Still Buffering in 2025",
-                badge: "OFFLINE LEGEND",
-                sub: "Honestly? Respect. You probably actually studied this year."
-            };
-        }
-
-        function animateNumber(el, target, prefix = "", suffix = "", duration = 650) {
-            const start = performance.now();
-            function tick(now) {
-                const p = Math.min(1, (now - start) / duration);
-                const eased = 1 - Math.pow(1 - p, 3);
-                el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
-                if (p < 1) requestAnimationFrame(tick);
-            }
-            requestAnimationFrame(tick);
-        }
-
-        function showSavedCardView(savedCard) {
-            document.getElementById('main-container').classList.add('hidden');
-            document.getElementById('quiz-view').classList.add('hidden');
-            document.getElementById('top-marquee').classList.remove('hidden');
-            const nav = document.getElementById('navigation-container');
-            if (nav) nav.classList.remove('hidden');
-            document.getElementById('result-view').classList.remove('hidden');
-
-            const persona = savedCard.persona || getPersona(savedCard.score);
-            const total = savedCard.total || WRAPPED_QUESTIONS.length;
-            const accuracy = savedCard.accuracy ?? Math.round((savedCard.score / total) * 100);
-
-            state.cardName = verifiedUser?.name || savedCard.name || "Student";
-            state.cardUsername = verifiedUser?.username || savedCard.username || "@student";
-            state.lastScore = savedCard.score;
-            state.lastPersona = persona;
-            state.answers = savedCard.answers || {};
-
-            document.getElementById('persona-badge-pill').textContent = persona.badge;
-            document.getElementById('persona-title').textContent = persona.title;
-            document.getElementById('persona-sub').textContent = persona.sub;
-            document.getElementById('res-score').textContent = `${savedCard.score}/${total}`;
-            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
-            document.getElementById('res-xp').textContent = `✓ ${PARTICIPATION_XP}`;
-            document.getElementById('xp-badge-text').textContent = `XP Claimed (+${PARTICIPATION_XP})`;
-            document.getElementById('db-save-status').innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Your Saved Card`;
-
-            const reviewBtn = document.getElementById('review-answers-btn');
-            if (reviewBtn) {
-                reviewBtn.classList.toggle('hidden', !savedCard.answers || Object.keys(savedCard.answers).length === 0);
-            }
-
-            lastCardPayload = {
-                name: state.cardName,
-                username: state.cardUsername,
-                score: savedCard.score,
-                total,
-                accuracy,
-                persona,
-                roundScores: savedCard.roundScores || { "Memes & Reels": 0, "AI & Internet": 0, "Kerala & Mollywood": 0 }
-            };
-            drawWrappedCard(lastCardPayload);
-        }
-
-        window.finishQuiz = function () {
-            clearInterval(state.timerId);
-            document.getElementById('quiz-view').classList.add('hidden');
-            document.getElementById('top-marquee').classList.remove('hidden');
-            const nav = document.getElementById('navigation-container');
-            if (nav) nav.classList.remove('hidden');
-            document.getElementById('result-view').classList.remove('hidden');
-            const reviewBtn = document.getElementById('review-answers-btn');
-            if (reviewBtn) reviewBtn.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            let totalCorrect = 0;
-            const roundScores = { "Memes & Reels": 0, "AI & Internet": 0, "Kerala & Mollywood": 0 };
-
-            WRAPPED_QUESTIONS.forEach((item, i) => {
-                if (isAnswerRight(item, state.answers[i])) {
-                    totalCorrect++;
-                    roundScores[item.round]++;
-                }
-            });
-
-            const accuracy = Math.round((totalCorrect / WRAPPED_QUESTIONS.length) * 100);
-            const persona = getPersona(totalCorrect);
-
-            state.lastScore = totalCorrect;
-            state.lastPersona = persona;
-
-            document.getElementById('persona-badge-pill').textContent = persona.badge;
-            document.getElementById('persona-title').textContent = persona.title;
-            document.getElementById('persona-sub').textContent = persona.sub;
-            animateNumber(document.getElementById('res-score'), totalCorrect, "", `/${WRAPPED_QUESTIONS.length}`);
-            animateNumber(document.getElementById('res-accuracy'), accuracy, "", `%`);
-            document.getElementById('res-xp').textContent = `+${PARTICIPATION_XP}`;
-            document.getElementById('xp-badge-text').textContent = `Checking XP...`;
-
-            lastCardPayload = {
-                name: state.cardName,
-                username: state.cardUsername,
-                score: totalCorrect,
-                total: WRAPPED_QUESTIONS.length,
-                accuracy,
-                persona,
-                roundScores
-            };
-
-            const persistedCard = {
-                ...lastCardPayload,
-                answers: state.answers,
-                completedAt: new Date().toISOString()
-            };
-
-            if (verifiedUser?.uid) {
-                try {
-                    localStorage.setItem(getLocalCardKey(verifiedUser.uid), JSON.stringify(persistedCard));
-                } catch (e) {}
-            }
-
-            drawWrappedCard(lastCardPayload);
-            playCelebrationChime();
-            fireConfetti();
-            saveResultAndAwardXP(totalCorrect, accuracy, persona.title, persistedCard);
-        };
-
-        async function saveResultAndAwardXP(score, accuracy, personaTitle, persistedCard) {
-            const statusEl = document.getElementById('db-save-status');
-            const xpTextEl = document.getElementById('xp-badge-text');
-            const resXpEl = document.getElementById('res-xp');
-
-            try {
-                const res = await fetch(WRAPPED26_API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        uid: verifiedUser?.uid || "",
-                        username: verifiedUser?.rawUsername || "",
-                        score,
-                        total: WRAPPED_QUESTIONS.length,
-                        accuracy,
-                        persona: personaTitle,
-                        timeSeconds: state.seconds,
-                        latestCard: persistedCard
-                    })
-                });
-                const data = await res.json().catch(() => ({}));
-
-                if (res.ok && data.ok) {
-                    xpTextEl.textContent = `+${PARTICIPATION_XP} XP Credited!`;
-                    resXpEl.textContent = `+${PARTICIPATION_XP}`;
-                    statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Saved to Profile`;
-                    showXPNotification(
-                        PARTICIPATION_XP,
-                        "Wrapped '26 Quiz",
-                        `@${verifiedUser.rawUsername} · Added to XP History`
-                    );
-                } else if (res.ok && data.already_claimed) {
-                    xpTextEl.textContent = `XP Already Claimed (+${PARTICIPATION_XP})`;
-                    resXpEl.textContent = `✓ ${PARTICIPATION_XP}`;
-                    statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Card Updated`;
-                } else {
-                    statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Card Ready`;
-                    xpTextEl.textContent = `+${PARTICIPATION_XP} XP Bonus`;
-                }
-            } catch (err) {
-                console.error(err);
-                statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Card Ready`;
-                xpTextEl.textContent = `+${PARTICIPATION_XP} XP Bonus`;
-            }
-        }
-
-        function drawRoundRect(ctx, x, y, w, h, r) {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.arcTo(x + w, y, x + w, y + h, r);
-            ctx.arcTo(x + w, y + h, x, y + h, r);
-            ctx.arcTo(x, y + h, x, y, r);
-            ctx.arcTo(x, y, x + w, y, r);
-            ctx.closePath();
-        }
-
-        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-            const words = text.split(' ');
-            let line = '';
-            let currY = y;
-            for (let n = 0; n < words.length; n++) {
-                const testLine = line + words[n] + ' ';
-                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-                    ctx.fillText(line.trim(), x, currY);
-                    line = words[n] + ' ';
-                    currY += lineHeight;
-                } else {
-                    line = testLine;
-                }
-            }
-            ctx.fillText(line.trim(), x, currY);
-            return currY;
-        }
-
-        function drawKeralaTimetableHeader(ctx, W) {
-            const brandText = 'Kerala Timetable';
-            ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
-            const textW = ctx.measureText(brandText).width;
-
-            const hasLogo = brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0;
-            const logoH = 66;
-            const logoW = hasLogo
-                ? Math.round((brandLogoImg.naturalWidth / brandLogoImg.naturalHeight) * logoH)
-                : 0;
-            const gap = hasLogo ? 18 : 0;
-
-            const totalW = logoW + gap + textW;
-            const startX = (W - totalW) / 2;
-            const topY = 114;
-
-            if (hasLogo) {
-                ctx.drawImage(brandLogoImg, startX, topY, logoW, logoH);
-            }
-
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#0F172A';
-            ctx.fillText(brandText, startX + logoW + gap, topY + 49);
-        }
-
-        function drawWrappedCard({ name, username, score, total, accuracy, persona, roundScores }) {
-            const canvas = document.getElementById('wrapped-canvas');
-            const ctx = canvas.getContext('2d');
-            const W = 1080, H = 1920;
-
-            const grad = ctx.createLinearGradient(0, 0, W, H);
-            grad.addColorStop(0, '#FEF08A');
-            grad.addColorStop(0.42, '#FACC15');
-            grad.addColorStop(1, '#F59E0B');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, W, H);
-
-            ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
-            ctx.beginPath();
-            ctx.arc(110, 175, 270, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = 'rgba(234, 88, 12, 0.22)';
-            ctx.beginPath();
-            ctx.arc(980, 520, 210, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
-            ctx.lineWidth = 46;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.arc(960, 230, 285, Math.PI * 0.4, Math.PI * 1.45);
-            ctx.stroke();
-
-            ctx.fillStyle = '#0F172A';
-            ctx.save();
-            ctx.translate(W / 2, 1665);
-            ctx.rotate(-0.12);
-            ctx.fillRect(-760, -145, 1520, 360);
-            ctx.restore();
-
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
-            for (let gx = 68; gx < W; gx += 56) {
-                for (let gy = 76; gy < 450; gy += 56) {
-                    ctx.beginPath();
-                    ctx.arc(gx, gy, 3.5, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            drawKeralaTimetableHeader(ctx, W);
-
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#0F172A';
-            ctx.font = '900 124px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText("WRAPPED '26", W / 2, 336);
-
-            ctx.fillStyle = '#451A03';
-            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('OFFICIAL 2026 REWIND SCORECARD', W / 2, 396);
-
-            drawRoundRect(ctx, 100, 466, W - 168, 1040, 64);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
-            ctx.fill();
-
-            drawRoundRect(ctx, 84, 450, W - 168, 1040, 64);
-            ctx.fillStyle = 'rgba(255, 253, 244, 0.94)';
-            ctx.fill();
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = '#0F172A';
-            ctx.stroke();
-
-            ctx.fillStyle = '#78350F';
-            ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('VERIFIED PLAYER', W / 2, 524);
-
-            ctx.fillStyle = '#0F172A';
-            ctx.font = '900 52px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText((name || 'Student').slice(0, 24), W / 2, 588);
-
-            ctx.fillStyle = '#B45309';
-            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText((username || '@student').slice(0, 28), W / 2, 636);
-
-            drawRoundRect(ctx, 164, 676, W - 328, 248, 44);
-            ctx.fillStyle = '#0F172A';
-            ctx.fill();
-
-            ctx.fillStyle = '#FACC15';
-            ctx.font = '900 132px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(`${score}/${total}`, W / 2, 822);
-
-            ctx.fillStyle = '#FEF9C3';
-            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(`${accuracy}% CHRONICLE ACCURACY`, W / 2, 886);
-
-            drawRoundRect(ctx, 290, 962, 500, 56, 28);
-            ctx.fillStyle = '#FDE047';
-            ctx.fill();
-            ctx.fillStyle = '#0F172A';
-            ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(persona.badge, W / 2, 1000);
-
-            ctx.fillStyle = '#0F172A';
-            ctx.font = '900 48px "Plus Jakarta Sans", sans-serif';
-            wrapText(ctx, persona.title, W / 2, 1082, 780, 58);
-
-            const rounds = [
-                { label: "Viral Memes & Reels", val: roundScores["Memes & Reels"] || 0, color: "#F59E0B" },
-                { label: "AI & Internet '26", val: roundScores["AI & Internet"] || 0, color: "#FB7185" },
-                { label: "Kerala & Mollywood", val: roundScores["Kerala & Mollywood"] || 0, color: "#0F172A" }
-            ];
-
-            let barY = 1226;
-            rounds.forEach((r) => {
-                ctx.textAlign = 'left';
-                ctx.fillStyle = '#334155';
-                ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText(r.label, 164, barY);
-
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#0F172A';
-                ctx.fillText(`${r.val}/5`, W - 164, barY);
-
-                drawRoundRect(ctx, 164, barY + 16, W - 328, 22, 11);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.1)';
-                ctx.fill();
-
-                const fillW = Math.max(24, ((W - 328) * r.val) / 5);
-                drawRoundRect(ctx, 164, barY + 16, fillW, 22, 11);
-                ctx.fillStyle = r.color;
-                ctx.fill();
-
-                barY += 78;
-            });
-
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#FDE047';
-            ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('keralatimetable.in/wrapped26', W / 2, 1656);
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('Can you beat my 2026 rewind score?', W / 2, 1720);
-        }
-
-        window.downloadWrappedCard = function () {
-            playTone(720, 0.08, 'triangle', 0.06);
-            const canvas = document.getElementById('wrapped-canvas');
-            const link = document.createElement('a');
-            link.download = `Wrapped26_${(state.cardUsername || 'Card').replace(/[^a-z0-9]/gi, '_')}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-            showToast("Card saved! Ready to post on Stories ✨");
-        };
-
-        window.shareCardToPlatform = function (platform) {
-            playTone(720, 0.08, 'triangle', 0.06);
-            const canvas = document.getElementById('wrapped-canvas');
-            const caption = `⚡ I scored ${state.lastScore}/15 (${state.lastPersona?.title || "Wrapped '26"}) on Kerala Timetable's WRAPPED '26! Can you beat me? 👉 https://keralatimetable.in/wrapped26/`;
-
-            canvas.toBlob(async (blob) => {
-                if (!blob) return window.downloadWrappedCard();
-                const file = new File([blob], 'Wrapped26_KeralaTimetable.png', { type: 'image/png' });
-
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    try {
-                        showToast(platform === 'instagram'
-                            ? "Select Instagram Stories from the share menu"
-                            : "Select WhatsApp from the share menu");
-                        await navigator.share({
-                            title: "My WRAPPED '26 Card",
-                            text: caption,
-                            files: [file]
-                        });
-                        return;
-                    } catch (e) {
-                        if (e.name === 'AbortError') return;
-                    }
-                }
-
-                window.downloadWrappedCard();
-                if (platform === 'whatsapp') {
-                    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`, '_blank', 'noopener');
-                } else {
-                    showToast("Card downloaded! Upload it to your Instagram Story 📸");
-                }
-            }, 'image/png');
-        };
-
-        window.showReviewView = function () {
-            document.getElementById('result-view').classList.add('hidden');
-            document.getElementById('review-view').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            const container = document.getElementById('review-container');
-            container.innerHTML = "";
-            const letters = ["A", "B", "C", "D"];
-
-            WRAPPED_QUESTIONS.forEach((item, idx) => {
-                const userAns = state.answers[idx];
-                const isRight = isAnswerRight(item, userAns);
-                const badge = isRight
-                    ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">Correct</span>`
-                    : `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">${userAns ? 'Missed' : 'Skipped'}</span>`;
-
-                const correctIdx = item.a === "ANY" ? 3 : letters.indexOf(item.a);
-                const correctText = item.o[correctIdx];
-
-                container.insertAdjacentHTML('beforeend', `
-                    <div class="inner-glass p-3.5 rounded-2xl border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
-                        <div class="flex justify-between items-start gap-2 mb-1">
-                            <h3 class="font-extrabold text-slate-950 text-xs sm:text-sm">${idx + 1}. ${item.q}</h3>
-                            ${badge}
+                autocompleteList.innerHTML = matches.map(m => `
+                    <a href="/pyq/?q=${encodeURIComponent(m.code)}" class="flex items-center justify-between py-2 px-2.5 rounded-xl hover:bg-indigo-50/80 dark:hover:bg-slate-800/80 transition-colors">
+                        <div class="truncate pr-2">
+                            <span class="font-mono-code font-extrabold text-xs text-indigo-600 dark:text-indigo-400 mr-2">${m.code}</span>
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${m.name}</span>
                         </div>
-                        <p class="text-xs font-bold text-emerald-700 mb-1">Answer: ${correctText}</p>
-                        <p class="text-[11px] font-medium text-slate-600">${item.note}</p>
-                    </div>
-                `);
+                        <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 shrink-0 flex items-center gap-1">
+                            PYQs <i class="fas fa-arrow-right text-[9px]"></i>
+                        </span>
+                    </a>
+                `).join('');
+                autocompleteList.classList.remove('hidden');
             });
-        };
 
-        window.hideReviewView = function () {
-            document.getElementById('review-view').classList.add('hidden');
-            document.getElementById('result-view').classList.remove('hidden');
-        };
+            searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                haptic(8);
+                const query = searchInput.value.trim();
+                if (query) {
+                    window.KTUFlow?.capsule('loading', `Searching ${query.toUpperCase()}...`);
+                    window.location.href = `/pyq/?q=${encodeURIComponent(query.toUpperCase())}`;
+                } else {
+                    setPanelOpen(!panel.classList.contains('active'));
+                }
+            });
 
-        // Replay directly starts a fresh quiz run (without awarding XP again)
-        window.retakeQuiz = function () {
-            window.startQuiz();
-        };
+            document.getElementById('btn-find').addEventListener('click', (e) => {
+                e.preventDefault();
+                haptic(8);
+                const branch = branchSel.value;
+                const sem = semSel.value;
+                if (branch && sem) {
+                    window.KTUFlow?.setProfile({ branch, sem });
+                    window.KTUFlow?.capsule('loading', `Opening ${branch} ${sem} Notes...`);
+                    window.location.href = `KTU/${branch}/${sem}/notes/`;
+                } else {
+                    window.KTUFlow?.toast('Please select both Branch and Semester', 'amber');
+                }
+            });
+
+            // Subtle haptics on Quick Access cards
+            document.querySelectorAll('.hybrid-card').forEach(card => {
+                card.addEventListener('click', () => haptic(6));
+            });
+        });
     </script>
 </body>
 </html>
