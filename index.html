@@ -125,7 +125,7 @@
 
         .hero-slide {
             position: absolute;
-            inset: 1.25rem;
+            inset: 0.95rem 1.05rem 2.2rem;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -165,10 +165,10 @@
             z-index: 10;
         }
         @media (min-width: 768px) {
-            .hero-slide { inset: 2rem; }
+            .hero-slide { inset: 1.5rem 2rem; }
         }
         @media (min-width: 1024px) {
-            .hero-slide { inset: 2rem 4.25rem; }
+            .hero-slide { inset: 1.5rem 4.25rem; }
         }
 
         /* Staggered Blur-to-Crisp Inner Elements */
@@ -256,18 +256,19 @@
             overflow: visible;
         }
 
-        /* --- LIQUID GLASS HYBRID CARDS --- */
+        /* --- LIQUID GLASS HYBRID CARDS (Compact 3-Col Mobile -> Row Desktop) --- */
         .hybrid-card {
             background-color: rgba(255, 255, 255, 0.66);
             background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0) 55%);
             backdrop-filter: blur(12px) saturate(175%);
             -webkit-backdrop-filter: blur(12px) saturate(175%);
             border: none;
-            border-radius: 1.25rem;
-            padding: 0.95rem;
+            border-radius: 1.15rem;
+            padding: 0.7rem 0.45rem;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             text-align: center;
             text-decoration: none;
             box-shadow:
@@ -365,12 +366,12 @@
     <!-- Pre-mounted ColorOS Live Capsule -->
     <div id="coloros-live-capsule"></div>
 
-    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-4 md:py-6 flex flex-col items-center relative z-10 space-y-6">
+    <main class="flex-grow w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-3 md:py-5 flex flex-col items-center relative z-10 space-y-3.5 md:space-y-5">
 
-        <!-- WRAPPED '26 TOP BANNER (Replaces the old Welcome Back strip above the hero) -->
+        <!-- WRAPPED '26 TOP BANNER -->
         <div id="home-wrapped26-strip" class="w-full spring-enter" style="animation-delay: 20ms;">
-            <a href="/wrapped26/" class="ot-press block rounded-2xl md:rounded-full px-4 py-2.5 sm:px-5 sm:py-3 border-2 border-slate-950 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.35)] flex items-center justify-between gap-3 group" style="background: radial-gradient(rgba(15,23,42,0.085) 1.3px, transparent 1.3px), linear-gradient(115deg, #FEF9C3 0%, #FDE047 52%, #FACC15 100%); background-size: 20px 20px, 100% 100%;">
-                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <a href="/wrapped26/" class="ot-press block rounded-2xl md:rounded-full px-3.5 py-2 sm:px-5 sm:py-2.5 border-2 border-slate-950 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.35)] flex items-center justify-between gap-2.5 group" style="background: radial-gradient(rgba(15,23,42,0.085) 1.3px, transparent 1.3px), linear-gradient(115deg, #FEF9C3 0%, #FDE047 52%, #FACC15 100%); background-size: 20px 20px, 100% 100%;">
+                <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-950 text-yellow-300 font-black text-[11px] flex items-center justify-center shrink-0 -rotate-3 shadow">'26</span>
                     <div class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span class="text-xs sm:text-sm font-black text-slate-950 tracking-tight">WRAPPED '26</span>
@@ -387,210 +388,209 @@
             </a>
         </div>
 
-        <!-- HERO CAROUSEL SECTION (Smooth Liquid Blur-Dissolve + Staggered Focus) -->
-        <div id="hero-carousel" class="glass-panel rounded-[2.25rem] md:rounded-[2.5rem] w-full relative overflow-hidden flex flex-col min-h-[390px] md:min-h-[345px] spring-enter select-none" style="animation-delay: 40ms;">
+        <!-- HERO CAROUSEL SECTION (Compact Mobile Height + Smooth Liquid Blur-Dissolve) -->
+        <div id="hero-carousel" class="glass-panel rounded-[2rem] md:rounded-[2.5rem] w-full relative overflow-hidden flex flex-col min-h-[255px] sm:min-h-[270px] md:min-h-[300px] spring-enter select-none" style="animation-delay: 40ms;">
 
             <!-- Subtle Dynamic Slide-Tinted Wash -->
             <div id="hero-ambient-tint" aria-hidden="true" style="background: radial-gradient(circle at 80% 35%, rgba(99, 102, 241, 0.16), transparent 62%);"></div>
 
             <!-- SLIDE 1: General Resources -->
-            <div class="hero-slide slide-active flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
-                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
-                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-300 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+            <div class="hero-slide slide-active flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 md:gap-8">
+                <div class="w-full md:w-[58%] relative z-10 text-center md:text-left">
+                    <div class="slide-stagger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-300 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-2 md:mb-3 shadow-sm" style="--s-order: 0;">
                         <i class="fas fa-users text-indigo-500"></i> 2 Lakh+ Trusted KTU Students
                     </div>
 
-                    <h1 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.08] mb-2 md:mb-3" style="--s-order: 1;">
-                        KTU Resources, <br>
+                    <h1 class="slide-stagger text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-1.5 md:mb-2.5" style="--s-order: 1;">
+                        KTU Resources, <br class="hidden sm:inline">
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-400">Simplified.</span>
                     </h1>
 
-                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-[11px] sm:text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-3.5 md:mb-4 leading-snug" style="--s-order: 2;">
                         The ultimate hub for timetables, syllabus, PYQs, and study materials. 100% Free &amp; updated for your exams.
                     </p>
 
-                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
-                        <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener noreferrer" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
-                            <i class="fab fa-whatsapp text-lg"></i> Join WhatsApp Community
+                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3" style="--s-order: 3;">
+                        <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener noreferrer" class="ot-press px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                            <i class="fab fa-whatsapp text-sm sm:text-base"></i> <span>WhatsApp</span><span class="hidden sm:inline">Community</span>
                         </a>
 
-                        <a href="#quick-access" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                            Explore <i class="fas fa-chevron-right text-xs"></i>
+                        <a href="#quick-access" class="ot-press px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-1.5">
+                            Explore <i class="fas fa-chevron-right text-[10px]"></i>
                         </a>
                     </div>
                 </div>
 
-                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
-                    <div class="absolute w-48 h-48 bg-blue-400/25 blur-[36px] rounded-full"></div>
-                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-indigo-400">
-                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col p-3 gap-2">
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[42%] h-auto md:h-56 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.4] md:scale-85 z-0 pointer-events-none">
+                    <div class="absolute w-44 h-44 bg-blue-400/25 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-56 h-40 rounded-2xl relative z-10 flex flex-col items-center justify-center text-indigo-400">
+                        <div class="glass-folder-inner absolute -top-7 -left-5 w-24 h-32 rounded-xl transform -rotate-12 flex flex-col p-3 gap-2">
                             <div class="w-full h-1.5 bg-slate-900/20 dark:bg-white/20 rounded"></div>
                             <div class="w-3/4 h-1.5 bg-slate-900/20 dark:bg-white/20 rounded"></div>
                             <div class="w-5/6 h-1.5 bg-slate-900/20 dark:bg-white/20 rounded"></div>
                         </div>
-                        <div class="absolute -top-12 -right-3 text-6xl text-indigo-500 drop-shadow-xl transform rotate-12">
+                        <div class="absolute -top-10 -right-3 text-5xl text-indigo-500 drop-shadow-xl transform rotate-12">
                             <i class="fas fa-graduation-cap"></i>
                         </div>
-                        <i class="fas fa-file-pdf text-6xl opacity-50"></i>
+                        <i class="fas fa-file-pdf text-5xl opacity-50"></i>
                     </div>
                 </div>
             </div>
 
             <!-- SLIDE 2: Student Account + Events & Quizzes (Account-Aware) -->
-            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
-                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
-                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-50/90 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 md:gap-8">
+                <div class="w-full md:w-[58%] relative z-10 text-center md:text-left">
+                    <div class="slide-stagger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50/90 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-2 md:mb-3 shadow-sm" style="--s-order: 0;">
                         <i class="fas fa-star text-purple-500"></i> <span id="slide-acc-badge">Student Accounts &amp; Events</span>
                     </div>
 
-                    <h2 id="slide-acc-title" class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                    <h2 id="slide-acc-title" class="slide-stagger text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-1.5 md:mb-2.5 uppercase" style="--s-order: 1;">
                         CLAIM YOUR <br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-500">@USERNAME &amp; QUIZZES.</span>
                     </h2>
 
-                    <p id="slide-acc-desc" class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                    <p id="slide-acc-desc" class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-[11px] sm:text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-3.5 md:mb-4 leading-snug" style="--s-order: 2;">
                         Sync saved events, unlock your PYQ practice checklist, join online quizzes, and submit verified doubts with one free account.
                     </p>
 
-                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
-                        <a id="slide-acc-cta" href="https://account.keralatimetable.in/" class="ot-press w-full sm:w-auto px-7 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
-                            <i class="fas fa-user-circle text-base"></i> <span id="slide-acc-cta-label">Create Free Account</span>
+                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3" style="--s-order: 3;">
+                        <a id="slide-acc-cta" href="https://account.keralatimetable.in/" class="ot-press px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                            <i class="fas fa-user-circle text-sm"></i> <span id="slide-acc-cta-label">Create Free Account</span>
                         </a>
-                        <a href="/events/" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                            Events &amp; Quizzes <i class="fas fa-arrow-right text-xs"></i>
+                        <a href="/events/" class="ot-press px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-1.5">
+                            Events <i class="fas fa-arrow-right text-[10px]"></i>
                         </a>
                     </div>
                 </div>
 
-                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
-                    <div class="absolute w-48 h-48 bg-purple-400/25 blur-[36px] rounded-full"></div>
-                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-purple-400">
-                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3 gap-2">
-                            <i class="fas fa-trophy text-4xl text-amber-500"></i>
-                            <div class="w-16 h-1.5 bg-indigo-500/30 rounded"></div>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[42%] h-auto md:h-56 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.4] md:scale-85 z-0 pointer-events-none">
+                    <div class="absolute w-44 h-44 bg-purple-400/25 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-56 h-40 rounded-2xl relative z-10 flex flex-col items-center justify-center text-purple-400">
+                        <div class="glass-folder-inner absolute -top-7 -left-5 w-24 h-32 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3 gap-2">
+                            <i class="fas fa-trophy text-3xl text-amber-500"></i>
+                            <div class="w-14 h-1.5 bg-indigo-500/30 rounded"></div>
                         </div>
-                        <div class="absolute -top-12 -right-3 text-6xl text-purple-500 drop-shadow-xl transform rotate-12">
+                        <div class="absolute -top-10 -right-3 text-5xl text-purple-500 drop-shadow-xl transform rotate-12">
                             <i class="fas fa-user-astronaut"></i>
                         </div>
-                        <i class="fas fa-calendar-check text-6xl opacity-50"></i>
+                        <i class="fas fa-calendar-check text-5xl opacity-50"></i>
                     </div>
                 </div>
             </div>
 
             <!-- SLIDE 3: PYQ Hub (Red/Rose Theme) -->
-            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
-                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
-                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50/90 dark:bg-rose-950/60 border border-red-300 dark:border-rose-500/30 text-red-700 dark:text-rose-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 md:gap-8">
+                <div class="w-full md:w-[58%] relative z-10 text-center md:text-left">
+                    <div class="slide-stagger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50/90 dark:bg-rose-950/60 border border-red-300 dark:border-rose-500/30 text-red-700 dark:text-rose-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-2 md:mb-3 shadow-sm" style="--s-order: 0;">
                         <i class="fas fa-rocket text-red-500"></i> Fastest PYQ Tool
                     </div>
 
-                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                    <h2 class="slide-stagger text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-1.5 md:mb-2.5 uppercase" style="--s-order: 1;">
                         THE ULTIMATE <br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-rose-500">KTU PYQ SEARCH</span><br>
-                        TOOL!
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-rose-500">KTU PYQ SEARCH</span> TOOL!
                     </h2>
 
-                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-[11px] sm:text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-3.5 md:mb-4 leading-snug" style="--s-order: 2;">
                         Find &amp; merge any KTU Previous Year Question Paper chronologically into 1 PDF—regular &amp; supply filters included.
                     </p>
 
-                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
-                        <a href="/pyq/" class="ot-press w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold text-sm shadow-lg shadow-red-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
-                            <i class="fas fa-search text-base"></i> Find Question Papers
+                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2" style="--s-order: 3;">
+                        <a href="/pyq/" class="ot-press px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                            <i class="fas fa-search text-xs sm:text-sm"></i> Find Question Papers
                         </a>
                     </div>
                 </div>
 
-                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
-                    <div class="absolute w-48 h-48 bg-rose-400/20 blur-[36px] rounded-full"></div>
-                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-rose-300">
-                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex items-center justify-center">
-                            <i class="fas fa-file-pdf text-6xl text-red-500/80"></i>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[42%] h-auto md:h-56 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.4] md:scale-85 z-0 pointer-events-none">
+                    <div class="absolute w-44 h-44 bg-rose-400/20 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-56 h-40 rounded-2xl relative z-10 flex flex-col items-center justify-center text-rose-300">
+                        <div class="glass-folder-inner absolute -top-7 -left-5 w-24 h-32 rounded-xl transform -rotate-12 flex items-center justify-center">
+                            <i class="fas fa-file-pdf text-5xl text-red-500/80"></i>
                         </div>
-                        <div class="absolute -top-12 -right-3 text-6xl text-red-500 drop-shadow-xl transform rotate-12">
+                        <div class="absolute -top-10 -right-3 text-5xl text-red-500 drop-shadow-xl transform rotate-12">
                             <i class="fas fa-bolt"></i>
                         </div>
-                        <i class="fas fa-history text-6xl opacity-50"></i>
+                        <i class="fas fa-history text-5xl opacity-50"></i>
                     </div>
                 </div>
             </div>
 
             <!-- SLIDE 4: B.Tech Study Notes (Yellow/Amber Theme) -->
-            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
-                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
-                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 md:gap-8">
+                <div class="w-full md:w-[58%] relative z-10 text-center md:text-left">
+                    <div class="slide-stagger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-2 md:mb-3 shadow-sm" style="--s-order: 0;">
                         <i class="fas fa-book text-amber-600"></i> Latest Materials
                     </div>
 
-                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                    <h2 class="slide-stagger text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-1.5 md:mb-2.5 uppercase" style="--s-order: 1;">
                         LATEST 2024 SCHEME <br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-500">B.TECH STUDY NOTES.</span>
                     </h2>
 
-                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-[11px] sm:text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-3.5 md:mb-4 leading-snug" style="--s-order: 2;">
                         High-quality, syllabus and PYQ-oriented study materials to help you secure the best grades.
                     </p>
 
-                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
-                        <a href="notes.html" class="ot-press w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold text-sm shadow-lg shadow-amber-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
-                            <i class="fas fa-book-open text-base"></i> Browse Notes
+                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2" style="--s-order: 3;">
+                        <a href="notes.html" class="ot-press px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                            <i class="fas fa-book-open text-xs sm:text-sm"></i> Browse Notes
                         </a>
                     </div>
                 </div>
 
-                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
-                    <div class="absolute w-48 h-48 bg-amber-400/20 blur-[36px] rounded-full"></div>
-                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-amber-300">
-                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3">
-                            <i class="fas fa-book-reader text-5xl text-amber-500/80 mb-2"></i>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[42%] h-auto md:h-56 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.4] md:scale-85 z-0 pointer-events-none">
+                    <div class="absolute w-44 h-44 bg-amber-400/20 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-56 h-40 rounded-2xl relative z-10 flex flex-col items-center justify-center text-amber-300">
+                        <div class="glass-folder-inner absolute -top-7 -left-5 w-24 h-32 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3">
+                            <i class="fas fa-book-reader text-4xl text-amber-500/80"></i>
                         </div>
-                        <div class="absolute -top-12 -right-3 text-6xl text-amber-500 drop-shadow-xl transform rotate-12">
+                        <div class="absolute -top-10 -right-3 text-5xl text-amber-500 drop-shadow-xl transform rotate-12">
                             <i class="fas fa-file-alt"></i>
                         </div>
-                        <i class="fas fa-bookmark text-6xl opacity-50"></i>
+                        <i class="fas fa-bookmark text-5xl opacity-50"></i>
                     </div>
                 </div>
             </div>
 
             <!-- SLIDE 5: KTU Updates (Emerald/Teal Theme) -->
-            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
-                <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
-                    <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
+            <div class="hero-slide flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 md:gap-8">
+                <div class="w-full md:w-[58%] relative z-10 text-center md:text-left">
+                    <div class="slide-stagger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-2 md:mb-3 shadow-sm" style="--s-order: 0;">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Official Announcements
                     </div>
 
-                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] mb-2 md:mb-3 uppercase" style="--s-order: 1;">
+                    <h2 class="slide-stagger text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.06] mb-1.5 md:mb-2.5 uppercase" style="--s-order: 1;">
                         LATEST KTU <br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-500">UPDATES &amp; NEWS.</span>
                     </h2>
 
-                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
+                    <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-[11px] sm:text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-3.5 md:mb-4 leading-snug" style="--s-order: 2;">
                         Stay on top of your academic schedule. Get official notifications, exam date changes, and university circulars instantly.
                     </p>
 
-                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 pb-6 md:pb-0" style="--s-order: 3;">
-                        <a href="updates.html" class="ot-press w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-2">
-                            <i class="fas fa-bullhorn text-base"></i> View Updates
+                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2" style="--s-order: 3;">
+                        <a href="updates.html" class="ot-press px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                            <i class="fas fa-bullhorn text-xs sm:text-sm"></i> View Updates
                         </a>
                     </div>
                 </div>
 
-                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[44%] h-auto md:h-64 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.45] md:scale-90 z-0 pointer-events-none">
-                    <div class="absolute w-48 h-48 bg-emerald-400/20 blur-[36px] rounded-full"></div>
-                    <div class="glass-folder w-60 h-44 rounded-2xl relative z-10 flex flex-col items-center justify-center text-emerald-300">
-                        <div class="glass-folder-inner absolute -top-8 -left-5 w-28 h-36 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3">
-                            <i class="fas fa-bell text-5xl text-emerald-500/80 mb-2"></i>
+                <div class="slide-art absolute top-1/2 -translate-y-1/2 -right-8 md:relative md:top-auto md:-translate-y-0 md:right-auto w-full md:w-[42%] h-auto md:h-56 flex items-center justify-center opacity-15 md:opacity-100 transform scale-[0.4] md:scale-85 z-0 pointer-events-none">
+                    <div class="absolute w-44 h-44 bg-emerald-400/20 blur-[36px] rounded-full"></div>
+                    <div class="glass-folder w-56 h-40 rounded-2xl relative z-10 flex flex-col items-center justify-center text-emerald-300">
+                        <div class="glass-folder-inner absolute -top-7 -left-5 w-24 h-32 rounded-xl transform -rotate-12 flex flex-col items-center justify-center p-3">
+                            <i class="fas fa-bell text-4xl text-emerald-500/80"></i>
                         </div>
-                        <div class="absolute -top-12 -right-3 text-6xl text-emerald-500 drop-shadow-xl transform rotate-12">
+                        <div class="absolute -top-10 -right-3 text-5xl text-emerald-500 drop-shadow-xl transform rotate-12">
                             <i class="fas fa-exclamation-circle"></i>
                         </div>
-                        <i class="fas fa-bullhorn text-6xl opacity-50"></i>
+                        <i class="fas fa-bullhorn text-5xl opacity-50"></i>
                     </div>
                 </div>
             </div>
 
             <!-- Carousel Pill Indicators with Live Progress Fill -->
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 lg:left-[4.25rem] flex items-center gap-2 z-30 bg-white/50 dark:bg-slate-900/55 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 lg:left-[4.25rem] flex items-center gap-2 z-30 bg-white/55 dark:bg-slate-900/55 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
                 <button aria-label="Slide 1" class="carousel-dot is-active w-8 h-1.5 rounded-full bg-slate-400/40 transition-all duration-300" data-index="0"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 2" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="1"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 3" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="2"><span class="carousel-dot-fill"></span></button>
@@ -612,17 +612,17 @@
         </div>
 
         <!-- SMART SEARCH BAR (Liquid Glass Pill) -->
-        <div id="search-wrapper" class="w-full relative z-40 mt-1 md:mt-2 spring-enter" style="animation-delay: 90ms;">
+        <div id="search-wrapper" class="w-full relative z-40 spring-enter" style="animation-delay: 90ms;">
             <div id="smart-search-pill" class="glass-pill rounded-2xl md:rounded-full relative transition-all">
 
                 <form id="quick-search-form" class="relative z-10 flex items-center w-full p-1 md:p-1.5">
-                    <button type="submit" aria-label="Search" class="ot-press w-11 h-11 md:w-12 md:h-12 flex-shrink-0 text-slate-500 hover:text-indigo-600 transition-colors rounded-full focus:outline-none flex items-center justify-center">
-                        <i class="fas fa-search text-base md:text-lg"></i>
+                    <button type="submit" aria-label="Search" class="ot-press w-10 h-10 md:w-12 md:h-12 flex-shrink-0 text-slate-500 hover:text-indigo-600 transition-colors rounded-full focus:outline-none flex items-center justify-center">
+                        <i class="fas fa-search text-sm md:text-lg"></i>
                     </button>
 
-                    <input type="search" id="quick-search-input" placeholder="Search course code or subject (e.g. GAMAT101, CST201)..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 dark:text-white font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-2 h-11 md:h-12" autocomplete="off">
+                    <input type="search" id="quick-search-input" placeholder="Search course code or subject (e.g. GAMAT101, CST201)..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 dark:text-white font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-1.5 h-10 md:h-12" autocomplete="off">
 
-                    <button type="button" id="chevron-trigger" aria-label="Toggle branch filter" class="ot-press px-3.5 h-10 md:h-11 flex-shrink-0 flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 cursor-pointer bg-white/75 dark:bg-white/10 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl md:rounded-full transition-all mr-1 text-xs font-bold shadow-sm">
+                    <button type="button" id="chevron-trigger" aria-label="Toggle branch filter" class="ot-press px-3 h-9 md:h-11 flex-shrink-0 flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 cursor-pointer bg-white/75 dark:bg-white/10 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl md:rounded-full transition-all mr-1 text-xs font-bold shadow-sm">
                         <span class="hidden sm:inline">Filter</span>
                         <i id="chevron-icon" class="fas fa-chevron-down text-[11px] transition-transform duration-300"></i>
                     </button>
@@ -670,22 +670,22 @@
             </div>
         </div>
 
-        <!-- QUICK ACCESS HYBRID GRID (15-Card Balanced Grid with Upload Notes, Leaderboard & Activity Points) -->
-        <div id="quick-access" class="w-full mt-2 spring-enter" style="animation-delay: 140ms;">
-            <div class="flex items-center justify-between mb-3 px-2">
-                <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Quick Access</h3>
+        <!-- QUICK ACCESS HYBRID GRID (3 Per Row on Mobile & Desktop — 5 Balanced Rows of 3) -->
+        <div id="quick-access" class="w-full spring-enter" style="animation-delay: 140ms;">
+            <div class="flex items-center justify-between mb-2.5 px-1.5">
+                <h3 class="text-[11px] sm:text-xs font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Quick Access</h3>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3.5">
+            <div class="grid grid-cols-3 gap-2 md:gap-3.5">
 
                 <!-- 1. Timetables -->
                 <a href="timetable.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-calendar-day text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-calendar-day text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Timetables</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Timetables</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Check semester &amp; exam schedules</p>
                         </div>
                     </div>
@@ -697,11 +697,11 @@
                 <!-- 2. Study Notes -->
                 <a href="notes.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-book-open text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-book-open text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Study Notes</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Study Notes</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Free notes by KTU students</p>
                         </div>
                     </div>
@@ -713,11 +713,11 @@
                 <!-- 3. Previous Year Question Papers -->
                 <a href="/pyq/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-fuchsia-500 to-pink-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-fuchsia-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-file-alt text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-fuchsia-500 to-pink-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-fuchsia-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-file-alt text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Previous Year Papers</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">PYQ Papers</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Search &amp; merge PYQs into 1 PDF</p>
                         </div>
                     </div>
@@ -729,17 +729,17 @@
                 <!-- 4. Upload Notes (+50 XP) -->
                 <a id="qa-upload-notes-card" href="/upload-notes/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform relative shrink-0">
-                            <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-emerald-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform relative shrink-0">
+                            <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5 md:h-3 md:w-3">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-400 border-2 border-emerald-600"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 md:h-3 md:w-3 bg-amber-400 border-2 border-emerald-600"></span>
                             </span>
-                            <i class="fas fa-cloud-upload-alt text-lg md:text-xl"></i>
+                            <i class="fas fa-cloud-upload-alt text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug flex items-center justify-center md:justify-start gap-1.5">
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight flex items-center justify-center md:justify-start gap-1">
                                 <span>Upload Notes</span>
-                                <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">+50 XP</span>
+                                <span class="hidden md:inline-block px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">+50 XP</span>
                             </h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Share clean PDFs &amp; earn XP</p>
                         </div>
@@ -752,11 +752,11 @@
                 <!-- 5. Student Leaderboard -->
                 <a href="leaderboard.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-amber-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-trophy text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-amber-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-trophy text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Leaderboard</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Leaderboard</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Live weekly, monthly &amp; all-time XP</p>
                         </div>
                     </div>
@@ -768,11 +768,11 @@
                 <!-- 6. My Account (Account-Aware Label) -->
                 <a id="qa-account-card" href="https://account.keralatimetable.in/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-blue-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-user-circle text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-blue-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-user-circle text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left min-w-0">
-                            <h4 id="qa-account-title" class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug truncate">My Account</h4>
+                        <div class="text-center md:text-left min-w-0 w-full md:w-auto">
+                            <h4 id="qa-account-title" class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight truncate">My Account</h4>
                             <p id="qa-account-sub" class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Claim @username &amp; sync saves</p>
                         </div>
                     </div>
@@ -784,11 +784,11 @@
                 <!-- 7. Activity Points -->
                 <a href="activitypoints.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-cyan-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-award text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-cyan-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-award text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Activity Points</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Activity Pts</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Track 2024 &amp; 2019 scheme points</p>
                         </div>
                     </div>
@@ -800,15 +800,15 @@
                 <!-- 8. Events & Quizzes -->
                 <a href="/events/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform relative shrink-0">
-                            <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform relative shrink-0">
+                            <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5 md:h-3 md:w-3">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-indigo-600"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 md:h-3 md:w-3 bg-emerald-400 border-2 border-indigo-600"></span>
                             </span>
-                            <i class="fas fa-calendar-check text-lg md:text-xl"></i>
+                            <i class="fas fa-calendar-check text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Events &amp; Quizzes</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Events</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Fests, tournaments &amp; quizzes</p>
                         </div>
                     </div>
@@ -820,11 +820,11 @@
                 <!-- 9. Syllabus -->
                 <a href="https://keralatimetable.in/syllabus/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-teal-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-list-alt text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-teal-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-list-alt text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">Syllabus</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Syllabus</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">2024 &amp; 2019 scheme syllabus</p>
                         </div>
                     </div>
@@ -836,11 +836,11 @@
                 <!-- 10. KTU Updates -->
                 <a href="updates.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-bullhorn text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-bullhorn text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">KTU Updates</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">KTU Updates</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Latest announcements &amp; news</p>
                         </div>
                     </div>
@@ -852,11 +852,11 @@
                 <!-- 11. Q&A Hub -->
                 <a href="/doubts/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-sky-400 to-blue-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-sky-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-comments text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-sky-400 to-blue-500 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-sky-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-comments text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Q&amp;A Hub</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Q&amp;A Hub</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Ask &amp; clear KTU doubts</p>
                         </div>
                     </div>
@@ -868,11 +868,11 @@
                 <!-- 12. Exam Review Hub -->
                 <a href="https://keralatimetable.in/polls/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-rose-500 to-red-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-rose-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-poll text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-rose-500 to-red-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-rose-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-poll text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Exam Review Hub</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Exam Polls</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Student polls &amp; difficulty ratings</p>
                         </div>
                     </div>
@@ -884,11 +884,11 @@
                 <!-- 13. Academic Calendars -->
                 <a href="calendar.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-pink-500 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-pink-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-calendar-alt text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-pink-500 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-pink-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-calendar-alt text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">Academic Calendars</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">Calendars</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Official KTU schedules</p>
                         </div>
                     </div>
@@ -900,11 +900,11 @@
                 <!-- 14. WhatsApp Groups -->
                 <a href="groups.html" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-[#25D366] to-[#128C7E] rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-[#25D366]/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fab fa-whatsapp text-lg md:text-xl"></i>
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-[#25D366] to-[#128C7E] rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-[#25D366]/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fab fa-whatsapp text-base md:text-xl"></i>
                         </div>
-                        <div class="text-center md:text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug">WhatsApp Groups</h4>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">WA Groups</h4>
                             <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Join 5K+ active students</p>
                         </div>
                     </div>
@@ -913,15 +913,15 @@
                     </div>
                 </a>
 
-                <!-- 15. KTU Blog (Full-width on mobile 2-col grid, 1-col on desktop 3-col grid) -->
-                <a href="blog/index.html" class="hybrid-card group col-span-2 lg:col-span-1">
-                    <div class="flex flex-row items-center justify-center md:justify-start gap-3 md:gap-3.5 w-full">
-                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-purple-500/30 group-hover:scale-105 transition-transform shrink-0">
-                            <i class="fas fa-feather-alt text-lg md:text-xl"></i>
+                <!-- 15. KTU Blog -->
+                <a href="blog/index.html" class="hybrid-card group">
+                    <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
+                        <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-purple-500/30 group-hover:scale-105 transition-transform shrink-0">
+                            <i class="fas fa-feather-alt text-base md:text-xl"></i>
                         </div>
-                        <div class="text-left">
-                            <h4 class="font-extrabold text-slate-800 dark:text-white text-xs md:text-sm lg:text-base leading-snug">KTU Blog</h4>
-                            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 font-medium">Tips, guides &amp; student stories</p>
+                        <div class="text-center md:text-left min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[11px] sm:text-xs md:text-sm lg:text-base leading-tight">KTU Blog</h4>
+                            <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">Tips, guides &amp; student stories</p>
                         </div>
                     </div>
                     <div class="hidden md:flex w-7 h-7 rounded-full bg-white text-slate-500 items-center justify-center group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors border border-slate-900/15 shrink-0">
@@ -932,8 +932,8 @@
         </div>
 
         <!-- TRENDING NOW SECTION -->
-        <div class="w-full mt-6 md:mt-8 spring-enter" style="animation-delay: 200ms;">
-            <div class="flex items-center justify-between mb-4 px-2">
+        <div class="w-full mt-5 md:mt-7 spring-enter" style="animation-delay: 200ms;">
+            <div class="flex items-center justify-between mb-3.5 px-2">
                 <h3 class="text-xs font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
                     <i class="fas fa-fire text-orange-500"></i> Trending Now
                 </h3>
@@ -1101,7 +1101,7 @@
                         slideDesc.textContent = 'Your account is synced across PYQs, Doubts, and Events. Jump straight into upcoming quizzes or manage your profile.';
                     }
                     if (slideCta) slideCta.href = 'https://account.keralatimetable.in/';
-                    if (slideCtaLabel) slideCtaLabel.textContent = 'Open My Account';
+                    if (slideCtaLabel) slideCtaLabel.textContent = 'My Account';
 
                     if (qaAccTitle) {
                         qaAccTitle.textContent = cleanHandle;
