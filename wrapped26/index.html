@@ -591,30 +591,12 @@
     <!-- Global Navigation Component -->
     <script src="/components.js?v=16" onerror="this.onerror=null;this.src='../components.js';"></script>
 
-    <!-- Main App Module (Firebase 10.12.0 to match /kt-xp.js) -->
+    <!-- Main App Module (Powered by /api/xp/wrapped26 + /kt-xp.js Toast) -->
     <script type="module">
-        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, push, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { awardXP } from "https://keralatimetable.in/kt-xp.js";
+        import { showXPNotification } from "https://keralatimetable.in/kt-xp.js";
 
-        // Flat participation XP (awarded strictly once per account)
         const PARTICIPATION_XP = 50;
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
-            authDomain: "auth.keralatimetable.in",
-            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "kerala-timetable-db",
-            storageBucket: "kerala-timetable-db.firebasestorage.app",
-            messagingSenderId: "527439836518",
-            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
-        };
-
-        const app = getApps().find(a => a.name === 'kt-xp-app')
-            || (getApps().length ? getApp() : initializeApp(firebaseConfig, 'kt-xp-app'));
-        const db = getDatabase(app);
-        const auth = getAuth(app);
+        const WRAPPED26_API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api/xp/wrapped26";
 
         function initNav() {
             if (typeof loadNavigation === 'function') {
@@ -926,10 +908,10 @@
             if (window.KTUFlow && typeof window.KTUFlow.getAccountSession === 'function') {
                 try {
                     const s = window.KTUFlow.getAccountSession();
-                    if (s && (s.email || s.uid || s.username)) {
-                        const rawHandle = cleanUsername(s.username || s.handle, s.email);
+                    if (s && s.uid && s.username) {
+                        const rawHandle = cleanUsername(s.username, s.email);
                         return {
-                            uid: String(s.uid || s.id || rawHandle).replace(/[.#$\[\]]/g, '_'),
+                            uid: String(s.uid).trim(),
                             name: s.displayName || s.fullName || s.name || rawHandle,
                             rawUsername: rawHandle,
                             username: `@${rawHandle}`,
@@ -939,20 +921,6 @@
                         };
                     }
                 } catch (e) {}
-            }
-            if (auth.currentUser) {
-                const u = auth.currentUser;
-                const email = u.email || "";
-                const rawHandle = cleanUsername(u.reloadUserInfo?.screenName, email);
-                return {
-                    uid: u.uid,
-                    name: u.displayName || rawHandle,
-                    rawUsername: rawHandle,
-                    username: `@${rawHandle}`,
-                    branch: "",
-                    sem: "",
-                    email
-                };
             }
             return null;
         }
@@ -967,11 +935,11 @@
             } catch (e) {}
 
             try {
-                const claimRef = ref(db, `wrapped26_xp_claims/${user.uid}`);
-                const snap = await get(claimRef);
-                if (snap.exists()) {
-                    const data = snap.val();
-                    if (data && data.latestCard) {
+                const url = `${WRAPPED26_API_URL}?uid=${encodeURIComponent(user.uid)}&username=${encodeURIComponent(user.rawUsername)}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.completed && data.latestCard) {
                         try {
                             localStorage.setItem(getLocalCardKey(user.uid), JSON.stringify(data.latestCard));
                         } catch (e) {}
@@ -1012,28 +980,15 @@
             }
         }
 
-        let authResolved = false;
-        onAuthStateChanged(auth, () => {
-            const session = resolveAccountSession();
-            if (session && !authResolved) {
-                authResolved = true;
-                applyAuthUI(session);
-            } else if (!authResolved) {
-                setTimeout(() => {
-                    if (!authResolved) {
-                        authResolved = true;
-                        applyAuthUI(resolveAccountSession());
-                    }
-                }, 450);
-            }
-        });
-
-        setTimeout(() => {
-            if (!authResolved) {
-                authResolved = true;
-                applyAuthUI(resolveAccountSession());
-            }
-        }, 1200);
+        function bootAuth() {
+            applyAuthUI(resolveAccountSession());
+        }
+        if (window.KTUFlow) {
+            bootAuth();
+        } else {
+            setTimeout(bootAuth, 350);
+        }
+        window.addEventListener('ktu:account-session-changed', () => bootAuth());
 
         window.openAccountSignIn = function () {
             if (window.KTUFlow && typeof window.KTUFlow.getAccountLoginUrl === 'function') {
@@ -1276,7 +1231,7 @@
             renderQuestion();
         }
 
-        // ==================== RESULTS, FLAT +50 XP VIA kt-xp.js & 9:16 CARD ====================
+        // ==================== RESULTS, FLAT +50 XP VIA API & 9:16 CARD ====================
         function getPersona(score) {
             if (score >= 13) return {
                 title: "Certified 2026 Main Character",
@@ -1424,70 +1379,39 @@
             const resXpEl = document.getElementById('res-xp');
 
             try {
-                // 1. Log quiz attempt
-                const dbRef = ref(db, 'wrapped26_quiz_results');
-                await set(push(dbRef), {
-                    uid: verifiedUser?.uid || "",
-                    name: state.cardName,
-                    username: state.cardUsername,
-                    email: verifiedUser?.email || "",
-                    score,
-                    totalQuestions: WRAPPED_QUESTIONS.length,
-                    accuracyPercent: accuracy,
-                    persona: personaTitle,
-                    timeSeconds: state.seconds,
-                    completedAt: new Date().toISOString()
+                const res = await fetch(WRAPPED26_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        uid: verifiedUser?.uid || "",
+                        username: verifiedUser?.rawUsername || "",
+                        score,
+                        total: WRAPPED_QUESTIONS.length,
+                        accuracy,
+                        persona: personaTitle,
+                        timeSeconds: state.seconds,
+                        latestCard: persistedCard
+                    })
                 });
+                const data = await res.json().catch(() => ({}));
 
-                // 2. Flat +50 XP via kt-xp.js (updates xpHistory/{username} + leaderboards + Liquid Glass Toast)
-                if (verifiedUser?.uid) {
-                    const claimRef = ref(db, `wrapped26_xp_claims/${verifiedUser.uid}`);
-                    const snap = await get(claimRef);
-
-                    if (!snap.exists()) {
-                        const xpAuth = auth.currentUser ? auth : { currentUser: { uid: verifiedUser.uid } };
-                        const xpProfile = {
-                            username: verifiedUser.rawUsername,
-                            name: verifiedUser.name,
-                            displayName: verifiedUser.name,
-                            branch: verifiedUser.branch || "",
-                            sem: verifiedUser.sem || ""
-                        };
-
-                        const xpRes = await awardXP(db, xpAuth, xpProfile, PARTICIPATION_XP, {
-                            actionKey: 'wrapped26_quiz_completed',
-                            label: "Wrapped '26 Quiz",
-                            detail: `Scored ${score}/${WRAPPED_QUESTIONS.length} · ${personaTitle}`,
-                            subtext: `@${verifiedUser.rawUsername} · Added to XP History`,
-                            type: 'quiz'
-                        });
-
-                        await set(claimRef, {
-                            xpAwarded: xpRes?.ok ? PARTICIPATION_XP : 0,
-                            username: verifiedUser.rawUsername,
-                            claimedAt: new Date().toISOString(),
-                            latestCard: persistedCard
-                        });
-
-                        if (xpRes?.ok && !xpRes?.skipped) {
-                            xpTextEl.textContent = `+${PARTICIPATION_XP} XP Credited!`;
-                            resXpEl.textContent = `+${PARTICIPATION_XP}`;
-                        } else if (xpRes?.skipped) {
-                            xpTextEl.textContent = `XP Already Claimed (+${PARTICIPATION_XP})`;
-                            resXpEl.textContent = `✓ ${PARTICIPATION_XP}`;
-                        } else {
-                            xpTextEl.textContent = `Card Saved`;
-                            resXpEl.textContent = `+${PARTICIPATION_XP}`;
-                        }
-                    } else {
-                        // Already claimed earlier — only refresh saved card, NEVER award XP again
-                        await update(claimRef, { latestCard: persistedCard }).catch(() => {});
-                        xpTextEl.textContent = `XP Already Claimed (+${PARTICIPATION_XP})`;
-                        resXpEl.textContent = `✓ ${PARTICIPATION_XP}`;
-                    }
+                if (res.ok && data.ok) {
+                    xpTextEl.textContent = `+${PARTICIPATION_XP} XP Credited!`;
+                    resXpEl.textContent = `+${PARTICIPATION_XP}`;
+                    statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Saved to Profile`;
+                    showXPNotification(
+                        PARTICIPATION_XP,
+                        "Wrapped '26 Quiz",
+                        `@${verifiedUser.rawUsername} · Added to XP History`
+                    );
+                } else if (res.ok && data.already_claimed) {
+                    xpTextEl.textContent = `XP Already Claimed (+${PARTICIPATION_XP})`;
+                    resXpEl.textContent = `✓ ${PARTICIPATION_XP}`;
+                    statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Card Updated`;
+                } else {
+                    statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Card Ready`;
+                    xpTextEl.textContent = `+${PARTICIPATION_XP} XP Bonus`;
                 }
-
-                statusEl.innerHTML = `<i class="fas fa-check-circle text-emerald-600"></i> Saved`;
             } catch (err) {
                 console.error(err);
                 statusEl.innerHTML = `<i class="fas fa-sparkles text-amber-600"></i> Card Ready`;
