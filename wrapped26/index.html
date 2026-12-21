@@ -65,18 +65,18 @@
             transition: transform 0.25s var(--ease-silk), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
-        /* Dedicated Quiz Option Pill (Isolated from components.js overrides) */
+        /* Dedicated Quiz Option Pill (Compact so explanation fits easily) */
         .quiz-option {
             display: flex;
             align-items: center;
-            padding: 0.9rem 1rem;
-            border-radius: 1.1rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.95rem;
             cursor: pointer;
             background: rgba(255, 255, 255, 0.88) !important;
             border: 1.5px solid rgba(15, 23, 42, 0.1) !important;
-            box-shadow: 0 4px 14px -4px rgba(120, 53, 15, 0.08);
+            box-shadow: 0 4px 12px -4px rgba(120, 53, 15, 0.08);
             transition: transform 0.18s var(--ease-bounce), background 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.45rem;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
@@ -98,6 +98,11 @@
         }
         .quiz-option.opt-dimmed {
             opacity: 0.55;
+        }
+
+        #question-text {
+            font-size: clamp(0.95rem, 2.3vw, 1.22rem);
+            line-height: 1.3;
         }
 
         /* Instant Reveal States */
@@ -245,7 +250,7 @@
 
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+        .pb-safe { padding-bottom: max(0.65rem, env(safe-area-inset-bottom)); }
     </style>
 </head>
 
@@ -412,9 +417,9 @@
     <!-- ==================== QUIZ VIEW ==================== -->
     <div id="quiz-view" class="hidden fixed inset-0 bg-transparent z-50 flex flex-col h-[100dvh] overflow-hidden">
 
-        <header class="real-glass border-b border-t-0 border-l-0 border-r-0 rounded-none w-full px-4 sm:px-6 py-2.5 flex justify-between items-center z-20 flex-shrink-0">
+        <header class="real-glass border-b border-t-0 border-l-0 border-r-0 rounded-none w-full px-4 sm:px-6 py-2 flex justify-between items-center z-20 flex-shrink-0">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 bg-slate-950 rounded-xl flex items-center justify-center text-yellow-300 font-black text-xs shadow-md shrink-0 -rotate-3">
+                <div class="w-8 h-8 bg-slate-950 rounded-xl flex items-center justify-center text-yellow-300 font-black text-xs shadow-md shrink-0 -rotate-3">
                     '26
                 </div>
                 <div>
@@ -423,10 +428,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="toggleSound()" id="quiz-sound-btn" class="inner-glass w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-slate-900 bg-white/80 active:scale-90" title="Toggle Sound">
+                <button onclick="toggleSound()" id="quiz-sound-btn" class="inner-glass w-8 h-8 rounded-xl flex items-center justify-center text-slate-900 bg-white/80 active:scale-90" title="Toggle Sound">
                     <i class="fas fa-volume-up text-xs"></i>
                 </button>
-                <div class="inner-glass px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 bg-white/85">
+                <div class="inner-glass px-2.5 py-1 rounded-xl flex items-center gap-1.5 bg-white/85">
                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                     <span id="timer" class="font-black text-slate-950 font-mono text-xs sm:text-sm">00:00</span>
                 </div>
@@ -437,19 +442,19 @@
             <div id="progress-bar" class="bg-gradient-to-r from-slate-950 via-amber-600 to-rose-500 h-1.5 transition-all duration-500 ease-out rounded-r-full" style="width: 6%"></div>
         </div>
 
-        <div class="flex-grow overflow-y-auto px-3.5 pt-11 sm:pt-7 pb-[205px] sm:pb-[175px]">
-            <div id="question-card" class="max-w-3xl mx-auto real-glass p-4 sm:p-7 rounded-[1.9rem] shadow-lg">
-                <div class="mb-3.5 flex flex-wrap justify-between items-center gap-2 border-b border-slate-900/10 pb-3">
-                    <span id="question-indicator" class="text-[10px] sm:text-[11px] font-black text-slate-950 uppercase tracking-widest bg-yellow-300 border border-slate-900/15 px-3 py-1 rounded-full shadow-sm">
+        <div id="quiz-scroll-area" class="flex-grow overflow-y-auto px-3 pt-3 sm:pt-4 pb-[148px] sm:pb-[136px]">
+            <div id="question-card" class="max-w-2xl mx-auto real-glass p-3.5 sm:p-5 rounded-3xl shadow-lg">
+                <div class="mb-2.5 flex flex-wrap justify-between items-center gap-2 border-b border-slate-900/10 pb-2">
+                    <span id="question-indicator" class="text-[10px] font-black text-slate-950 uppercase tracking-widest bg-yellow-300 border border-slate-900/15 px-2.5 py-0.5 rounded-full shadow-sm">
                         Question 1 of 15
                     </span>
-                    <span id="topic-pill" class="text-[10px] sm:text-[11px] font-extrabold text-amber-950 bg-amber-100/95 border border-amber-300/60 px-2.5 py-1 rounded-full">
+                    <span id="topic-pill" class="text-[10px] font-extrabold text-amber-950 bg-amber-100/95 border border-amber-300/60 px-2.5 py-0.5 rounded-full">
                         Viral Trend
                     </span>
                 </div>
 
-                <div class="mb-4">
-                    <p id="question-text" class="text-base sm:text-xl font-black text-slate-950 leading-snug">
+                <div class="mb-3">
+                    <p id="question-text" class="font-black text-slate-950">
                         Loading...
                     </p>
                 </div>
@@ -457,28 +462,28 @@
                 <div id="options-container"></div>
 
                 <!-- Instant Explanation Reveal Box -->
-                <div id="explanation-box" class="hidden mt-3.5 rounded-2xl p-3.5 border-2 transition-all animate-fade-up">
+                <div id="explanation-box" class="hidden mt-2.5 rounded-2xl p-3 border-2 transition-all animate-fade-up">
                     <div class="flex items-start gap-2.5">
-                        <div id="exp-icon" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 mt-0.5"></div>
+                        <div id="exp-icon" class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 mt-0.5"></div>
                         <div class="min-w-0">
                             <p id="exp-title" class="text-xs sm:text-sm font-black leading-tight"></p>
-                            <p id="exp-body" class="text-[11px] sm:text-xs font-semibold mt-1 leading-relaxed"></p>
+                            <p id="exp-body" class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug"></p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <footer class="real-glass border-t border-b-0 border-l-0 border-r-0 rounded-none w-full absolute bottom-0 left-0 z-20 px-3 py-2 sm:px-6 sm:py-3 flex flex-col gap-1.5 pb-safe">
-            <div class="w-full max-w-4xl mx-auto">
-                <div id="palette-horizontal" class="flex overflow-x-auto gap-2.5 py-2 px-2.5 hide-scrollbar items-center"></div>
+        <footer class="real-glass border-t border-b-0 border-l-0 border-r-0 rounded-none w-full fixed bottom-0 left-0 z-20 px-3 py-1.5 sm:px-5 sm:py-2 flex flex-col gap-1 pb-safe">
+            <div class="w-full max-w-3xl mx-auto">
+                <div id="palette-horizontal" class="flex overflow-x-auto gap-1.5 py-1 px-1 hide-scrollbar items-center"></div>
             </div>
-            <div class="w-full max-w-4xl mx-auto flex items-center justify-between gap-2">
-                <button id="prev-btn" onclick="navigateQuestion(-1)" class="inner-glass text-slate-900 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm hover:bg-white transition flex items-center gap-1.5 disabled:opacity-35 active:scale-95">
+            <div class="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
+                <button id="prev-btn" onclick="navigateQuestion(-1)" class="inner-glass text-slate-900 font-extrabold py-2 px-3.5 rounded-xl text-xs hover:bg-white transition flex items-center gap-1.5 disabled:opacity-35 active:scale-95">
                     <i class="fas fa-arrow-left text-[10px]"></i> Back
                 </button>
                 <div id="action-btn-wrapper">
-                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
+                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2 px-5 rounded-xl text-xs hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
                         <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
                     </button>
                 </div>
@@ -1064,19 +1069,19 @@
                 } else if (state.visited[i]) {
                     status = 'status-not-answered';
                 }
-                const ring = isActive ? 'ring-2 ring-slate-950 ring-offset-2 ring-offset-yellow-200 scale-105' : 'border';
+                const ring = isActive ? 'ring-2 ring-slate-950 scale-105' : 'border';
 
                 const btn = document.createElement('button');
                 btn.id = `pal-${i}`;
                 btn.onclick = () => jumpTo(i);
-                btn.className = `min-w-[34px] h-[34px] rounded-xl flex-shrink-0 flex items-center justify-center font-black text-xs ${status} ${ring} transition-all active:scale-90`;
+                btn.className = `min-w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center font-black text-xs ${status} ${ring} transition-all active:scale-90`;
                 btn.textContent = i + 1;
                 palette.appendChild(btn);
             });
             document.getElementById(`pal-${state.index}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
 
-        function showExplanationBox(item, userAns) {
+        function showExplanationBox(item, userAns, shouldScroll = false) {
             const box = document.getElementById('explanation-box');
             const icon = document.getElementById('exp-icon');
             const title = document.getElementById('exp-title');
@@ -1091,20 +1096,26 @@
 
             if (right) {
                 box.classList.add('bg-emerald-50/95', 'border-emerald-400');
-                icon.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5';
+                icon.className = 'w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5';
                 icon.innerHTML = '<i class="fas fa-check"></i>';
                 title.className = 'text-xs sm:text-sm font-black text-emerald-950 leading-tight';
                 title.textContent = item.a === "ANY" ? "Bonus Point! 🎉" : "Spot On! 🎯";
-                body.className = 'text-[11px] sm:text-xs font-semibold text-emerald-900 mt-1 leading-relaxed';
+                body.className = 'text-[11px] sm:text-xs font-semibold text-emerald-900 mt-0.5 leading-snug';
                 body.textContent = item.note;
             } else {
                 box.classList.add('bg-rose-50/95', 'border-rose-400');
-                icon.className = 'w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5';
+                icon.className = 'w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5';
                 icon.innerHTML = '<i class="fas fa-lightbulb"></i>';
                 title.className = 'text-xs sm:text-sm font-black text-rose-950 leading-tight';
                 title.textContent = `Correct Answer: ${correctText}`;
-                body.className = 'text-[11px] sm:text-xs font-semibold text-rose-900 mt-1 leading-relaxed';
+                body.className = 'text-[11px] sm:text-xs font-semibold text-rose-900 mt-0.5 leading-snug';
                 body.textContent = item.note;
+            }
+
+            if (shouldScroll) {
+                requestAnimationFrame(() => {
+                    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
             }
         }
 
@@ -1113,6 +1124,9 @@
             const letters = ["A", "B", "C", "D"];
             const userAns = state.answers[state.index];
             const isLocked = Boolean(userAns);
+
+            const scrollArea = document.getElementById('quiz-scroll-area');
+            if (scrollArea) scrollArea.scrollTop = 0;
 
             const qCard = document.getElementById('question-card');
             qCard.classList.remove('q-enter');
@@ -1149,8 +1163,8 @@
 
                 container.insertAdjacentHTML('beforeend', `
                     <label class="quiz-option ${stateClass}" id="opt-${letter}" onclick="selectOption('${letter}')">
-                        <span class="opt-letter w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs bg-white border border-slate-300 text-slate-900 mr-3 shrink-0 transition-all duration-200">${letter}</span>
-                        <span class="opt-text text-sm sm:text-base font-bold leading-snug flex-1">${optText}</span>
+                        <span class="opt-letter w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs bg-white border border-slate-300 text-slate-900 mr-2.5 shrink-0 transition-all duration-200">${letter}</span>
+                        <span class="opt-text text-xs sm:text-sm font-bold leading-snug flex-1">${optText}</span>
                         <span class="opt-status ml-2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] opacity-0 scale-50 transition-all duration-200 shrink-0">
                             ${statusIcon}
                         </span>
@@ -1160,7 +1174,7 @@
 
             const expBox = document.getElementById('explanation-box');
             if (isLocked) {
-                showExplanationBox(item, userAns);
+                showExplanationBox(item, userAns, false);
             } else {
                 expBox.classList.add('hidden');
             }
@@ -1169,13 +1183,13 @@
             const actionWrap = document.getElementById('action-btn-wrapper');
             if (state.index === WRAPPED_QUESTIONS.length - 1) {
                 actionWrap.innerHTML = `
-                    <button onclick="finishQuiz()" class="shimmer-card bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-xl transition active:scale-95 flex items-center gap-2">
+                    <button onclick="finishQuiz()" class="shimmer-card bg-slate-950 text-yellow-300 font-black py-2 px-5 rounded-xl text-xs hover:bg-slate-800 shadow-xl transition active:scale-95 flex items-center gap-2">
                         <span>Reveal My Wrapped '26</span> <i class="fas fa-sparkles text-xs"></i>
                     </button>
                 `;
             } else {
                 actionWrap.innerHTML = `
-                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2.5 px-5 sm:px-7 rounded-xl text-xs sm:text-sm hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
+                    <button onclick="navigateQuestion(1)" class="bg-slate-950 text-yellow-300 font-black py-2 px-5 rounded-xl text-xs hover:bg-slate-800 shadow-lg transition active:scale-95 flex items-center gap-1.5">
                         <span>Next</span> <i class="fas fa-arrow-right text-[10px]"></i>
                     </button>
                 `;
@@ -1213,7 +1227,7 @@
                 }
             });
 
-            showExplanationBox(item, letter);
+            showExplanationBox(item, letter, true);
             buildPalette();
         };
 
