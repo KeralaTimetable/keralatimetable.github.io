@@ -339,7 +339,7 @@
     <!-- Live Firebase RTDB Leaderboard + Profile Redirects + Sliding Pill + Haptics Controller -->
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, query, orderByChild, limitToLast, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
         import { getCurrentWeekKey, getCurrentMonthKey } from "https://keralatimetable.in/kt-xp.js";
 
         const firebaseConfig = {
@@ -536,9 +536,7 @@
             rowsList.innerHTML = "";
             totalShownEl.textContent = "Syncing...";
 
-            const q = query(ref(db, info.path), orderByChild("xp"), limitToLast(50));
-
-            activeUnsub = onValue(q, async (snapshot) => {
+            activeUnsub = onValue(ref(db, info.path), (snapshot) => {
                 loadingEl.classList.add("hidden");
 
                 const entries = [];
@@ -549,28 +547,36 @@
                     }
                 });
 
-                entries.sort((a, b) => b.xp - a.xp);
+                // Match profile ranking: XP descending, then username ascending for ties
+                entries.sort((a, b) => {
+                    if (b.xp !== a.xp) return b.xp - a.xp;
+                    return a.username.localeCompare(b.username);
+                });
 
                 if (entries.length === 0) {
                     emptyEl.classList.remove("hidden");
                     podiumSec.classList.add("hidden");
                     rowsList.innerHTML = "";
                     totalShownEl.textContent = "0 ranked";
-                    updatePinnedRank(null, info.path);
+                    updatePinnedRank(null);
                     return;
                 }
 
-                emptyEl.classList.add("hidden");
-                totalShownEl.textContent = `Showing Top ${entries.length}`;
+                const top50 = entries.slice(0, 50);
 
-                renderPodium(entries.slice(0, 3));
-                renderRows(entries);
+                emptyEl.classList.add("hidden");
+                totalShownEl.textContent = entries.length > 50
+                    ? `Showing Top 50 of ${entries.length}`
+                    : `Showing Top ${top50.length}`;
+
+                renderPodium(top50.slice(0, 3));
+                renderRows(top50);
 
                 const myIdx = myHandle ? entries.findIndex(e => e.username.toLowerCase() === myHandle) : -1;
                 if (myIdx >= 0) {
-                    updatePinnedRank({ rank: myIdx + 1, ...entries[myIdx] }, info.path);
+                    updatePinnedRank({ rank: myIdx + 1, ...entries[myIdx] });
                 } else {
-                    updatePinnedRank(null, info.path);
+                    updatePinnedRank(null);
                 }
             }, (err) => {
                 console.error("Leaderboard read error:", err);
@@ -680,7 +686,7 @@
             });
         }
 
-        async function updatePinnedRank(foundEntry, bucketPath) {
+        function updatePinnedRank(foundEntry) {
             if (!myHandle) return;
 
             const rankEl = document.getElementById("pinned-rank-num");
@@ -697,23 +703,8 @@
                 return;
             }
 
-            try {
-                const snap = await get(ref(db, `${bucketPath}/${myHandle}`));
-                if (snap.exists() && Number(snap.val().xp) > 0) {
-                    const data = snap.val();
-                    rankEl.textContent = "50+";
-                    xpEl.textContent = `${Number(data.xp).toLocaleString("en-IN")} XP`;
-                    nameEl.textContent = data.name || session?.displayName || myHandle;
-                    avatarEl.style.background = getBgCss(data.avatar?.bg);
-                    avatarEl.innerHTML = avatarInnerHTML(data.avatar, data.name, myHandle);
-                } else {
-                    rankEl.textContent = "—";
-                    xpEl.textContent = "0 XP";
-                }
-            } catch (_) {
-                rankEl.textContent = "—";
-                xpEl.textContent = "0 XP";
-            }
+            rankEl.textContent = "—";
+            xpEl.textContent = "0 XP";
         }
 
         // ======================================================================
