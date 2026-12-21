@@ -112,25 +112,6 @@
         }
 
         /* ======================================================================
-           WRAPPED '26 EDITORIAL SLIDE THEME (Matches wrapped26/index.html)
-           ====================================================================== */
-        .wrapped26-slide-bg {
-            background:
-                radial-gradient(rgba(15, 23, 42, 0.085) 1.3px, transparent 1.3px),
-                radial-gradient(at 8% 6%, rgba(250, 204, 21, 0.96) 0px, transparent 52%),
-                radial-gradient(at 94% 12%, rgba(251, 146, 60, 0.52) 0px, transparent 48%),
-                radial-gradient(at 86% 88%, rgba(244, 63, 94, 0.28) 0px, transparent 50%),
-                linear-gradient(155deg, #FEF9C3 0%, #FDE047 45%, #FACC15 100%);
-            background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-        }
-
-        .wrapped26-card-surface {
-            background: linear-gradient(145deg, rgba(255, 254, 247, 0.94) 0%, rgba(255, 251, 235, 0.86) 100%);
-            border: 2px solid #0F172A;
-            box-shadow: 0 18px 34px -10px rgba(15, 23, 42, 0.28);
-        }
-
-        /* ======================================================================
            LIQUID SILK BLUR-DISSOLVE HERO SLIDESHOW + STAGGERED FOCUS CHOREOGRAPHY
            ====================================================================== */
         #hero-ambient-tint {
@@ -159,10 +140,6 @@
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
         }
-        .hero-slide.hero-slide--fullbleed {
-            inset: 0;
-            padding: 1.25rem 1.25rem 3.5rem;
-        }
         .hero-slide.slide-active {
             opacity: 1;
             visibility: visible;
@@ -189,17 +166,9 @@
         }
         @media (min-width: 768px) {
             .hero-slide { inset: 2rem; }
-            .hero-slide.hero-slide--fullbleed {
-                inset: 0;
-                padding: 2rem 2.25rem 3.75rem;
-            }
         }
         @media (min-width: 1024px) {
             .hero-slide { inset: 2rem 4.25rem; }
-            .hero-slide.hero-slide--fullbleed {
-                inset: 0;
-                padding: 2rem 4.75rem 3.75rem;
-            }
         }
 
         /* Staggered Blur-to-Crisp Inner Elements */
@@ -398,70 +367,43 @@
 
     <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-4 md:py-6 flex flex-col items-center relative z-10 space-y-6">
 
+        <!-- WRAPPED '26 TOP BANNER (Replaces the old Welcome Back strip above the hero) -->
+        <div id="home-wrapped26-strip" class="w-full spring-enter" style="animation-delay: 20ms;">
+            <a href="/wrapped26/" class="ot-press block rounded-2xl md:rounded-full px-4 py-2.5 sm:px-5 sm:py-3 border-2 border-slate-950 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.35)] flex items-center justify-between gap-3 group" style="background: radial-gradient(rgba(15,23,42,0.085) 1.3px, transparent 1.3px), linear-gradient(115deg, #FEF9C3 0%, #FDE047 52%, #FACC15 100%); background-size: 20px 20px, 100% 100%;">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-950 text-yellow-300 font-black text-[11px] flex items-center justify-center shrink-0 -rotate-3 shadow">'26</span>
+                    <div class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span class="text-xs sm:text-sm font-black text-slate-950 tracking-tight">WRAPPED '26</span>
+                        <span id="wrapped26-strip-msg" class="text-[11px] sm:text-xs font-bold text-slate-900 truncate">15-Q rewind quiz &amp; 9:16 story card</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-[#FFFDF4] border border-slate-950/30 text-slate-950 text-[10px] font-black">+50 XP</span>
+                    <span class="px-3 py-1 rounded-full bg-slate-950 text-yellow-300 text-[11px] font-black group-hover:bg-slate-800 transition-colors flex items-center gap-1">
+                        <span>Play</span>
+                        <i class="fas fa-arrow-right text-[9px]"></i>
+                    </span>
+                </div>
+            </a>
+        </div>
+
         <!-- HERO CAROUSEL SECTION (Smooth Liquid Blur-Dissolve + Staggered Focus) -->
         <div id="hero-carousel" class="glass-panel rounded-[2.25rem] md:rounded-[2.5rem] w-full relative overflow-hidden flex flex-col min-h-[390px] md:min-h-[345px] spring-enter select-none" style="animation-delay: 40ms;">
 
             <!-- Subtle Dynamic Slide-Tinted Wash -->
-            <div id="hero-ambient-tint" aria-hidden="true" style="background: radial-gradient(circle at 80% 35%, rgba(250, 204, 21, 0.24), transparent 62%);"></div>
+            <div id="hero-ambient-tint" aria-hidden="true" style="background: radial-gradient(circle at 80% 35%, rgba(99, 102, 241, 0.16), transparent 62%);"></div>
 
-            <!-- SLIDE 1: WRAPPED '26 Welcome (Matches wrapped26/index.html) -->
-            <div class="hero-slide hero-slide--fullbleed wrapped26-slide-bg slide-active flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
-                <div class="w-full md:w-[58%] relative z-10 text-center md:text-left mt-1 md:mt-0">
-                    <div class="slide-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950 text-yellow-300 text-[10px] md:text-xs font-black uppercase tracking-widest mb-3 shadow-lg" style="--s-order: 0;">
-                        <span class="w-2 h-2 rounded-full bg-yellow-300 animate-ping inline-block"></span>
-                        <span id="slide-wrapped-badge">Welcome to Wrapped '26 • +50 XP</span>
-                    </div>
-
-                    <h1 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-950 tracking-tighter leading-[0.98] mb-2.5" style="--s-order: 1;">
-                        WRAPPED <span class="inline-block bg-slate-950 text-yellow-300 px-3 py-0.5 rounded-2xl -rotate-2 shadow-xl">'26</span>
-                    </h1>
-
-                    <p id="slide-wrapped-desc" class="slide-stagger text-slate-900 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
-                        Welcome to the 2026 Rewind Quiz. 15 viral memes, AI drops &amp; Kerala moments—claim +50 XP and unlock your 9:16 story card.
-                    </p>
-
-                    <div class="slide-stagger flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3" style="--s-order: 3;">
-                        <a id="slide-wrapped-cta" href="/wrapped26/" class="ot-press w-full sm:w-auto px-7 py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 text-yellow-300 font-black text-sm shadow-xl transition-transform flex items-center justify-center gap-2">
-                            <i class="fas fa-bolt"></i> <span id="slide-wrapped-cta-label">Play Wrapped '26</span>
-                        </a>
-                        <a href="#quick-access" class="ot-press w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#FFFDF4]/90 border-2 border-slate-950/20 hover:bg-white text-slate-950 font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                            KTU Hub <i class="fas fa-chevron-right text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="slide-art hidden md:flex w-[42%] items-center justify-center relative z-10 pointer-events-none">
-                    <div class="wrapped26-card-surface w-full max-w-[300px] rounded-[1.75rem] p-5 -rotate-2">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <img src="/k.png" alt="Kerala Timetable" class="w-7 h-7 object-contain shrink-0" onerror="this.style.display='none';">
-                                <span class="text-xs font-black text-slate-950 truncate">Kerala Timetable</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-200 border border-emerald-500/40 text-emerald-950 text-[10px] font-black shrink-0">+50 XP</span>
-                        </div>
-                        <div class="rounded-2xl bg-slate-950 text-yellow-300 px-4 py-3.5 text-center mb-3">
-                            <div class="text-[10px] font-extrabold uppercase tracking-widest text-yellow-200/80">2026 Rewind Scorecard</div>
-                            <div class="text-2xl font-black tracking-tight mt-0.5">15 FUN Qs</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-800">
-                            <span>9:16 Story Card</span>
-                            <span class="text-amber-800">Till Jan 3</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SLIDE 2: General Resources -->
-            <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
+            <!-- SLIDE 1: General Resources -->
+            <div class="hero-slide slide-active flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
                 <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
                     <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-300 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
                         <i class="fas fa-users text-indigo-500"></i> 2 Lakh+ Trusted KTU Students
                     </div>
 
-                    <h2 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.08] mb-2 md:mb-3" style="--s-order: 1;">
+                    <h1 class="slide-stagger text-[32px] md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.08] mb-2 md:mb-3" style="--s-order: 1;">
                         KTU Resources, <br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-400">Simplified.</span>
-                    </h2>
+                    </h1>
 
                     <p class="slide-stagger text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm max-w-md mx-auto md:mx-0 mb-5 leading-relaxed" style="--s-order: 2;">
                         The ultimate hub for timetables, syllabus, PYQs, and study materials. 100% Free &amp; updated for your exams.
@@ -494,7 +436,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 3: Student Account + Events & Quizzes (Account-Aware) -->
+            <!-- SLIDE 2: Student Account + Events & Quizzes (Account-Aware) -->
             <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
                 <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
                     <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-50/90 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
@@ -535,7 +477,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 4: PYQ Hub (Red/Rose Theme) -->
+            <!-- SLIDE 3: PYQ Hub (Red/Rose Theme) -->
             <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
                 <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
                     <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50/90 dark:bg-rose-950/60 border border-red-300 dark:border-rose-500/30 text-red-700 dark:text-rose-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
@@ -573,7 +515,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 5: B.Tech Study Notes (Yellow/Amber Theme) -->
+            <!-- SLIDE 4: B.Tech Study Notes (Yellow/Amber Theme) -->
             <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
                 <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
                     <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
@@ -610,7 +552,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 6: KTU Updates (Emerald/Teal Theme) -->
+            <!-- SLIDE 5: KTU Updates (Emerald/Teal Theme) -->
             <div class="hero-slide flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
                 <div class="w-full md:w-[56%] relative z-10 text-center md:text-left mt-2 md:mt-0">
                     <div class="slide-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] md:text-xs font-black uppercase tracking-wider mb-3 md:mb-4 shadow-sm" style="--s-order: 0;">
@@ -648,13 +590,12 @@
             </div>
 
             <!-- Carousel Pill Indicators with Live Progress Fill -->
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 lg:left-[4.25rem] flex items-center gap-2 z-30 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0 lg:left-[4.25rem] flex items-center gap-2 z-30 bg-white/50 dark:bg-slate-900/55 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
                 <button aria-label="Slide 1" class="carousel-dot is-active w-8 h-1.5 rounded-full bg-slate-400/40 transition-all duration-300" data-index="0"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 2" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="1"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 3" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="2"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 4" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="3"><span class="carousel-dot-fill"></span></button>
                 <button aria-label="Slide 5" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="4"><span class="carousel-dot-fill"></span></button>
-                <button aria-label="Slide 6" class="carousel-dot w-2 h-1.5 rounded-full bg-slate-400/55 hover:bg-slate-500 transition-all duration-300" data-index="5"><span class="carousel-dot-fill"></span></button>
             </div>
 
             <!-- Carousel Arrows (Wrapped so .glass-pill never overrides absolute positioning) -->
@@ -1132,9 +1073,7 @@
 
             function syncAccountUI() {
                 const session = window.KTUFlow?.getAccountSession?.() || null;
-                const wrappedBadge = document.getElementById('slide-wrapped-badge');
-                const wrappedDesc = document.getElementById('slide-wrapped-desc');
-                const wrappedCtaLabel = document.getElementById('slide-wrapped-cta-label');
+                const wrappedStripMsg = document.getElementById('wrapped26-strip-msg');
                 const slideBadge = document.getElementById('slide-acc-badge');
                 const slideTitle = document.getElementById('slide-acc-title');
                 const slideDesc = document.getElementById('slide-acc-desc');
@@ -1150,11 +1089,9 @@
                         : session.displayName;
                     const acad = [session.sem, session.branch].filter(Boolean).join(' · ');
 
-                    if (wrappedBadge) wrappedBadge.textContent = `Welcome ${cleanHandle} • Wrapped '26 (+50 XP)`;
-                    if (wrappedDesc) {
-                        wrappedDesc.textContent = `Ready to do Wrapped '26, ${cleanHandle}? 15 viral 2026 questions, instant answers, and your 9:16 card.`;
+                    if (wrappedStripMsg) {
+                        wrappedStripMsg.textContent = `Ready for ${cleanHandle}? 15-Q rewind & 9:16 card`;
                     }
-                    if (wrappedCtaLabel) wrappedCtaLabel.textContent = 'Start Wrapped \'26';
 
                     if (slideBadge) slideBadge.textContent = 'Signed In';
                     if (slideTitle) {
@@ -1184,11 +1121,9 @@
                         semSel.value = session.sem;
                     }
                 } else {
-                    if (wrappedBadge) wrappedBadge.textContent = "Welcome to Wrapped '26 • +50 XP";
-                    if (wrappedDesc) {
-                        wrappedDesc.textContent = "Welcome to the 2026 Rewind Quiz. 15 viral memes, AI drops & Kerala moments—claim +50 XP and unlock your 9:16 story card.";
+                    if (wrappedStripMsg) {
+                        wrappedStripMsg.textContent = '15-Q rewind quiz & 9:16 story card';
                     }
-                    if (wrappedCtaLabel) wrappedCtaLabel.textContent = "Play Wrapped '26";
                     if (slideCta && window.KTUFlow?.getAccountLoginUrl) {
                         slideCta.href = window.KTUFlow.getAccountLoginUrl({ returnTo: window.location.href, from: 'Home' });
                     }
@@ -1216,7 +1151,6 @@
             const nextBtn = document.getElementById('btn-next');
 
             const SLIDE_TINTS = [
-                'radial-gradient(circle at 80% 35%, rgba(250, 204, 21, 0.24), transparent 62%)',
                 'radial-gradient(circle at 80% 35%, rgba(99, 102, 241, 0.16), transparent 62%)',
                 'radial-gradient(circle at 80% 35%, rgba(168, 85, 247, 0.17), transparent 62%)',
                 'radial-gradient(circle at 80% 35%, rgba(244, 63, 94, 0.15), transparent 62%)',
