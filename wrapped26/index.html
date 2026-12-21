@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,7 @@
     <meta property="og:title" content="WRAPPED '26 — The 2026 Rewind Quiz | Kerala Timetable">
     <meta property="og:description" content="15 viral 2026 trends, memes, AI & Kerala moments. Take the quiz, earn +50 XP, and flex your Wrapped '26 card!">
     <meta property="og:image" content="https://www.keralatimetable.in/social-preview.png">
-   <meta name="theme-color" content="#FACC15">
+    <meta name="theme-color" content="#FACC15">
 
     <link rel="icon" href="/favicon.png" type="image/png">
 
@@ -597,6 +597,32 @@
 
     <!-- Global Navigation Component -->
     <script src="/components.js?v=16" onerror="this.onerror=null;this.src='../components.js';"></script>
+    <script>
+        function setWrappedThemeColor() {
+            let meta = document.querySelector('meta[name="theme-color"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.name = 'theme-color';
+                document.head.appendChild(meta);
+            }
+            if (meta.getAttribute('content') !== '#FACC15') {
+                meta.setAttribute('content', '#FACC15');
+            }
+        }
+
+        setWrappedThemeColor();
+        window.addEventListener('DOMContentLoaded', setWrappedThemeColor);
+        window.addEventListener('pageshow', setWrappedThemeColor);
+        window.addEventListener('ktu:account-session-changed', setWrappedThemeColor);
+
+        const themeColorObserver = new MutationObserver(setWrappedThemeColor);
+        themeColorObserver.observe(document.head, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['content']
+        });
+    </script>
 
     <!-- Main App Module (Powered by /api/xp/wrapped26 + /kt-xp.js Toast) -->
     <script type="module">
