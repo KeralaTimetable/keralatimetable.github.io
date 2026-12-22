@@ -85,50 +85,53 @@ function renderSubjectPage(s, branchesMap) {
             }
         ];
 
+    const activeCount = (s.modules || []).filter(m => m.url && m.url.trim()).length;
+    const totalCount = (s.modules || []).length;
+
     const modulesHTML = (s.modules || []).map(m => {
         const hasUrl = Boolean(m.url && m.url.trim());
-        const modTitle = (m.title && m.title.trim()) ? m.title.trim() : `Module ${m.number} Notes`;
-        const descHTML = (m.description && m.description.trim())
-            ? `<p class="text-slate-500 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">${esc(m.description.trim())}</p>`
+        const customTitle = (m.title && m.title.trim()) ? m.title.trim() : '';
+        const hasDesc = Boolean(m.description && m.description.trim());
+        const hasTopics = Boolean(m.topics && m.topics.length);
+
+        const detailsHTML = (hasDesc || hasTopics)
+            ? `<details class="mt-2 pt-2 border-t border-slate-200/50 dark:border-white/10 group">
+                    <summary class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 cursor-pointer select-none inline-flex items-center gap-1">
+                        <span>Topics covered</span>
+                        <i class="fas fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="mt-2 space-y-2">
+                        ${hasDesc ? `<p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-300 leading-relaxed">${esc(m.description.trim())}</p>` : ''}
+                        ${hasTopics ? `<div class="flex flex-wrap gap-1">${m.topics.map(t => `<span class="inner-glass text-[10px] font-semibold text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md">${esc(t)}</span>`).join('')}</div>` : ''}
+                    </div>
+               </details>`
             : '';
 
-        const topicsHTML = (m.topics || []).length
-            ? `<div class="flex flex-wrap gap-1.5 mb-5">
-                ${m.topics.map(t => `<span class="inner-glass text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg">${esc(t)}</span>`).join('')}
-               </div>`
-            : '';
-
-        const pagesHTML = m.pages
-            ? `<div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-300 inner-glass px-2.5 py-0.5 rounded-md">
-                    <i class="far fa-file-pdf text-rose-500"></i><span>${esc(m.pages)} Pages</span>
-               </div>`
-            : '';
-
-        const btnHTML = hasUrl
-            ? `<a href="${esc(m.url)}" target="_blank" rel="noopener" class="btn-download-primary font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 w-full mt-2">
-                    <i class="fas fa-file-download"></i> Download Module ${esc(m.number)} PDF
+        const actionBtn = hasUrl
+            ? `<a href="${esc(m.url)}" target="_blank" rel="noopener" class="btn-download-primary shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95">
+                    <i class="fas fa-download text-[11px]"></i>
+                    <span>Download</span>
                </a>`
-            : `<button type="button" disabled class="inner-glass text-slate-400 font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 w-full mt-2 cursor-not-allowed opacity-70">
-                    <i class="fas fa-clock"></i> Module ${esc(m.number)} Coming Soon
-               </button>`;
+            : `<span class="shrink-0 px-3.5 py-2 rounded-xl inner-glass text-[11px] font-bold text-slate-400 cursor-not-allowed">
+                    Coming Soon
+               </span>`;
 
         return `
                     <!-- MODULE ${esc(m.number)} -->
-                    <div class="module-card ${hasUrl ? 'active' : 'opacity-80'} hybrid-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/20 px-3 py-1 rounded-lg border border-indigo-100 dark:border-indigo-400/30">
-                                    Module ${esc(m.number)}
-                                </span>
-                                ${pagesHTML}
+                    <div class="module-card ${hasUrl ? 'active' : 'opacity-70'} py-3.5 first:pt-1 last:pb-1">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="min-w-0 text-left">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+                                        Module ${esc(m.number)}
+                                    </h3>
+                                    ${m.pages ? `<span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 inner-glass px-2 py-0.5 rounded-md">${esc(m.pages)} Pages</span>` : ''}
+                                </div>
+                                ${customTitle ? `<p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${esc(customTitle)}</p>` : ''}
                             </div>
-                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-2 leading-snug">
-                                ${esc(modTitle)}
-                            </h3>
-                            ${descHTML}
-                            ${topicsHTML}
+                            ${actionBtn}
                         </div>
-                        ${btnHTML}
+                        ${detailsHTML}
                     </div>`;
     }).join('\n');
 
@@ -137,45 +140,42 @@ function renderSubjectPage(s, branchesMap) {
     const contributorHTML = (s.contributor && s.contributor.name)
         ? `
                 <!-- Contributor Spotlight -->
-                <div class="mb-8 real-glass rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-                    <div class="flex flex-col sm:flex-row items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/20 text-rose-500 border border-rose-100 dark:border-rose-400/30 flex items-center justify-center shadow-sm flex-shrink-0">
-                            <i class="fas fa-heart text-lg"></i>
+                <div class="real-glass rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5 text-center sm:text-left">
+                    <div class="flex flex-col sm:flex-row items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/20 text-rose-500 border border-rose-100 dark:border-rose-400/30 flex items-center justify-center shrink-0">
+                            <i class="fas fa-heart text-sm"></i>
                         </div>
                         <div>
-                            <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/20 px-2.5 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-400/30 inline-block mb-1">
-                                Contributor Spotlight
-                            </span>
-                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                                Special Thanks to ${esc(s.contributor.name)}
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                                Notes by ${esc(s.contributor.name)}
                             </h3>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 font-medium">
-                                ${s.contributor.college ? `<i class="fas fa-university text-indigo-500 mr-1"></i> ${esc(s.contributor.college)} — ` : ''}${esc(s.contributor.note || 'for creating and sharing these exam-oriented notes.')}
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-300 font-medium">
+                                ${s.contributor.college ? `${esc(s.contributor.college)} — ` : ''}${esc(s.contributor.note || 'Thanks for sharing these exam-oriented notes.')}
                             </p>
                         </div>
                     </div>
-                    <a href="https://api.whatsapp.com/send?text=${shareText}" target="_blank" rel="noopener" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold py-3.5 px-5 rounded-xl transition-all active:scale-95 inline-flex items-center justify-center gap-2 shadow-md flex-shrink-0 w-full sm:w-auto">
-                        <i class="fas fa-share-alt"></i> Share with Classmates
+                    <a href="https://api.whatsapp.com/send?text=${shareText}" target="_blank" rel="noopener" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold py-2.5 px-4 rounded-xl transition-all active:scale-95 inline-flex items-center justify-center gap-1.5 shadow-md shrink-0 w-full sm:w-auto">
+                        <i class="fab fa-whatsapp text-sm"></i> Share Notes
                     </a>
                 </div>`
         : `
                 <!-- Quick Share Bar -->
-                <div class="mb-8 real-glass rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div class="real-glass rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                     <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
-                        <i class="fas fa-share-nodes text-indigo-500 mr-1.5"></i> Found these ${esc(code)} notes helpful? Share with your class group!
+                        <i class="fas fa-share-nodes text-indigo-500 mr-1.5"></i> Helpful? Share ${esc(code)} notes with your class group!
                     </p>
-                    <a href="https://api.whatsapp.com/send?text=${shareText}" target="_blank" rel="noopener" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold py-2.5 px-5 rounded-xl transition-all active:scale-95 inline-flex items-center justify-center gap-2 shadow-md shrink-0 w-full sm:w-auto">
+                    <a href="https://api.whatsapp.com/send?text=${shareText}" target="_blank" rel="noopener" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold py-2.5 px-4 rounded-xl transition-all active:scale-95 inline-flex items-center justify-center gap-1.5 shadow-md shrink-0 w-full sm:w-auto">
                         <i class="fab fa-whatsapp text-sm"></i> Share on WhatsApp
                     </a>
                 </div>`;
 
     const faqsHTML = faqs.map((f, idx) => `
-                        <details class="group inner-glass rounded-xl p-4 cursor-pointer"${idx === 0 ? ' open' : ''}>
+                        <details class="group inner-glass rounded-xl p-3.5 cursor-pointer"${idx === 0 ? ' open' : ''}>
                             <summary class="flex items-center justify-between font-bold text-slate-800 dark:text-white text-xs sm:text-sm">
                                 <span>${esc(f.q)}</span>
                                 <i class="fas fa-chevron-down text-xs text-slate-400 transition-transform group-open:rotate-180 ml-2"></i>
                             </summary>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-2.5 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-2 leading-relaxed">
                                 ${esc(f.a)}
                             </p>
                         </details>`).join('\n');
@@ -230,16 +230,15 @@ ${AUTO_MARKER}
             background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
             color: #ffffff !important;
             border: 1px solid rgba(255, 255, 255, 0.22) !important;
-            box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.3) !important;
         }
         .btn-download-primary:hover {
             background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%) !important;
-            box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.48) !important;
         }
         details > summary { list-style: none; }
         details > summary::-webkit-details-marker { display: none; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-up { animation: fadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     </style>
 
     <script type="application/ld+json">
@@ -259,143 +258,123 @@ ${escJson(schema)}
     <div id="navigation-container" class="w-full z-50 sticky top-0"></div>
     <div id="coloros-live-capsule"></div>
 
-    <main class="flex-grow max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 w-full relative z-10 animate-fade-up">
-        <div class="glass-panel rounded-3xl sm:rounded-[32px] p-5 sm:p-8 md:p-10 w-full relative overflow-hidden">
-            <div class="relative z-10">
+    <main class="flex-grow max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 w-full relative z-10 animate-fade-up space-y-4">
 
-                <!-- Top Navigation + Quick Syllabus & PYQ Pills -->
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-                    <a href="${esc(backHref)}" class="inner-glass inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-200 hover:text-indigo-600 px-3.5 py-2 rounded-full transition-all active:scale-95 group">
-                        <i class="fas fa-arrow-left transform group-hover:-translate-x-0.5 transition-transform text-xs text-indigo-500"></i>
-                        ${esc(backLabel)}
-                    </a>
-                    <div class="flex items-center gap-2">
-                        <a href="${esc(syllabusUrl)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-600 dark:text-teal-300 hover:text-teal-700 px-3.5 py-2 rounded-full transition-all active:scale-95">
-                            <i class="fas fa-list-alt text-[11px]"></i> Syllabus
-                        </a>
-                        <a href="${esc(pyqUrl)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 dark:text-rose-300 hover:text-rose-700 px-3.5 py-2 rounded-full transition-all active:scale-95">
-                            <i class="fas fa-file-pdf text-[11px]"></i> PYQs
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Hero Header -->
-                <div class="text-center mb-7 sm:mb-9">
-                    <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 rounded-2xl mb-4 shadow-sm border border-indigo-100 dark:border-indigo-400/30">
-                        <i class="fas ${esc(icon)} text-2xl"></i>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-2.5 tracking-tight leading-tight">
-                        KTU ${esc(sem)} ${esc(s.title)} (${esc(code)}) Notes
-                    </h1>
-                    <p class="text-slate-500 dark:text-slate-300 font-medium text-xs sm:text-sm md:text-base max-w-2xl mx-auto mb-4">
-                        ${esc(s.subtitle || `${sem} B.Tech (${branchInfo.short}) • Syllabus-Oriented Study Notes & Exam PDFs`)}
-                    </p>
-
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <span class="inner-glass text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-bold font-mono-code px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                            <i class="fas fa-hashtag text-indigo-500"></i> ${esc(code)}
-                        </span>
-                        <span class="inner-glass text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                            <i class="fas fa-award text-amber-500"></i> ${esc(credits)} Credits
-                        </span>
-                        <span class="inner-glass text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                            <i class="fas fa-check-circle text-indigo-500"></i> ${esc(scheme)} Scheme
-                        </span>
-                        <span class="inner-glass text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                            <i class="fas fa-bolt text-emerald-500"></i> Direct PDF
-                        </span>
-                    </div>
-                </div>
-
-                <!-- WhatsApp Channel Banner -->
-                <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener" class="w-full mx-auto mb-8 real-glass glass-panel-hover text-slate-800 dark:text-white p-4 sm:px-6 rounded-2xl transition-all flex items-center justify-between gap-3.5 active:scale-[0.99] group">
-                    <div class="flex items-center gap-3.5">
-                        <div class="bg-[#25D366] text-white w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
-                            <i class="fab fa-whatsapp text-2xl"></i>
-                        </div>
-                        <div class="flex flex-col text-left">
-                            <span class="text-sm sm:text-base font-black text-slate-900 dark:text-white">Join our KTU WhatsApp Channel</span>
-                            <span class="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">Get solved question papers, formula sheets &amp; instant alerts</span>
-                        </div>
-                    </div>
-                    <div class="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-400/30 flex items-center justify-center flex-shrink-0 group-hover:bg-[#25D366] group-hover:text-white transition-colors">
-                        <i class="fas fa-chevron-right text-xs"></i>
-                    </div>
+        <!-- Compact Header Card -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <a href="${esc(backHref)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-200 hover:text-indigo-600 px-3 py-1.5 rounded-full transition-all active:scale-95">
+                    <i class="fas fa-arrow-left text-[10px] text-indigo-500"></i> ${esc(backLabel)}
                 </a>
+                <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">
+                    ${esc(code)} · ${esc(sem)} · ${esc(scheme)}
+                </span>
+            </div>
 
-                <!-- Modules Grid (.module-card preserved for components.js ad injector) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-8">
-${modulesHTML}
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-400/30">
+                    <i class="fas ${esc(icon)} text-lg sm:text-xl"></i>
                 </div>
-
-                <!-- Subject Companion Resources: Syllabus & PYQs -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
-                    <a href="${esc(syllabusUrl)}" class="hybrid-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 group">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-lg shadow-md shadow-teal-500/25 shrink-0 group-hover:scale-105 transition-transform">
-                                <i class="fas fa-list-alt"></i>
-                            </div>
-                            <div class="min-w-0 text-left">
-                                <p class="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-300">Official Syllabus</p>
-                                <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${esc(code)} Syllabus</p>
-                            </div>
-                        </div>
-                        <span class="w-8 h-8 rounded-full inner-glass flex items-center justify-center text-slate-400 group-hover:text-teal-600 shrink-0">
-                            <i class="fas fa-arrow-right text-[10px]"></i>
-                        </span>
-                    </a>
-
-                    <a href="${esc(pyqUrl)}" class="hybrid-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 group">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-lg shadow-md shadow-rose-500/25 shrink-0 group-hover:scale-105 transition-transform">
-                                <i class="fas fa-file-pdf"></i>
-                            </div>
-                            <div class="min-w-0 text-left">
-                                <p class="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300">Past Question Papers</p>
-                                <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${esc(code)} PYQs (1-PDF)</p>
-                            </div>
-                        </div>
-                        <span class="w-8 h-8 rounded-full inner-glass flex items-center justify-center text-slate-400 group-hover:text-rose-600 shrink-0">
-                            <i class="fas fa-arrow-right text-[10px]"></i>
-                        </span>
-                    </a>
-                </div>
-
-${contributorHTML}
-
-                <!-- Interactive FAQ Accordion -->
-                <div class="text-left mb-8">
-                    <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-3.5 flex items-center gap-2">
-                        <i class="fas fa-question-circle text-indigo-600"></i> Frequently Asked Questions
-                    </h3>
-                    <div class="space-y-2.5">
-${faqsHTML}
-                    </div>
-                </div>
-
-                <!-- SEO Keywords -->
-                <div class="pt-6 border-t border-slate-200/60 dark:border-white/10 text-left">
-                    <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Related Topics &amp; Searches</h3>
-                    <div class="flex flex-wrap gap-1.5 sm:gap-2">
-                        ${keywords.map(k => `<span class="inner-glass text-slate-500 dark:text-slate-400 text-[10px] sm:text-[11px] font-semibold px-3 py-1.5 rounded-lg">${esc(k)}</span>`).join('\n                        ')}
-                    </div>
-                </div>
-
-                <!-- Study Disclaimer -->
-                <div id="note-study-disclaimer" class="mt-6 pt-5 border-t border-slate-200/60 dark:border-white/10 text-left">
-                    <div class="inner-glass rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
-                        <i class="fas fa-circle-info text-slate-400 text-xs mt-0.5 shrink-0"></i>
-                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            <strong class="text-slate-700 dark:text-slate-200">Study Disclaimer:</strong> These notes are compiled strictly for quick reference and supplementary revision. While we strive for accuracy, we do not guarantee completeness or exam outcomes. Please cross-check formulas, derivations, and syllabus coverage with official KTU-prescribed textbooks and faculty guidance. Found a mistake?
-                            <a href="/report.html?code=${encodeURIComponent(code)}" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Report an error</a> and we will update it promptly.
-                        </p>
-                    </div>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
+                        ${esc(s.title)} Notes
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                        ${esc(credits)} Credits • ${activeCount}/${totalCount} Modules Ready • Wait-Free PDFs
+                    </p>
                 </div>
             </div>
         </div>
+
+        <!-- Compact Modules List (All Modules Fit Above the Fold) -->
+        <section class="glass-panel rounded-3xl p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <i class="fas fa-book-open text-indigo-500"></i> Module-Wise Notes
+                </h2>
+                <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Direct Drive PDF</span>
+            </div>
+
+            <div class="divide-y divide-slate-200/70 dark:divide-white/10">
+${modulesHTML}
+            </div>
+        </section>
+
+        <!-- PYQs & Syllabus (Visible Right Away Without Heavy Scrolling) -->
+        <section class="grid grid-cols-2 gap-3">
+            <a href="${esc(pyqUrl)}" class="hybrid-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2.5 group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-sm sm:text-base shadow-md shadow-rose-500/25 shrink-0">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="min-w-0 text-left">
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">PYQ Papers</p>
+                        <p class="text-[10px] font-bold text-rose-600 dark:text-rose-300 truncate">${esc(code)} 1-PDF</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-[10px] text-slate-400 group-hover:text-rose-500 shrink-0"></i>
+            </a>
+
+            <a href="${esc(syllabusUrl)}" class="hybrid-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2.5 group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-sm sm:text-base shadow-md shadow-teal-500/25 shrink-0">
+                        <i class="fas fa-list-alt"></i>
+                    </div>
+                    <div class="min-w-0 text-left">
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">Syllabus</p>
+                        <p class="text-[10px] font-bold text-teal-600 dark:text-teal-300 truncate">${esc(code)} Official</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-[10px] text-slate-400 group-hover:text-teal-500 shrink-0"></i>
+            </a>
+        </section>
+
+        <!-- Contributor / Share Card -->
+${contributorHTML}
+
+        <!-- WhatsApp Channel Banner -->
+        <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener" class="real-glass glass-panel-hover text-slate-800 dark:text-white p-4 sm:px-5 rounded-2xl transition-all flex items-center justify-between gap-3 active:scale-[0.99] group">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#25D366] text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-md shrink-0">
+                    <i class="fab fa-whatsapp text-xl"></i>
+                </div>
+                <div class="text-left">
+                    <p class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">Join KTU WhatsApp Channel</p>
+                    <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Solved papers, formula sheets &amp; instant alerts</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right text-xs text-emerald-500 shrink-0"></i>
+        </a>
+
+        <!-- FAQs + SEO + Study Disclaimer -->
+        <section class="glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
+            <div class="text-left">
+                <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                    <i class="fas fa-question-circle text-indigo-600"></i> Frequently Asked Questions
+                </h2>
+                <div class="space-y-2">
+${faqsHTML}
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200/60 dark:border-white/10 text-left">
+                <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Related Searches</h3>
+                <div class="flex flex-wrap gap-1.5">
+                    ${keywords.map(k => `<span class="inner-glass text-slate-500 dark:text-slate-400 text-[10px] font-semibold px-2.5 py-1 rounded-lg">${esc(k)}</span>`).join('\n                    ')}
+                </div>
+            </div>
+
+            <div id="note-study-disclaimer" class="pt-4 border-t border-slate-200/60 dark:border-white/10 text-left">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <strong class="text-slate-700 dark:text-slate-200">Study Disclaimer:</strong> These notes are compiled strictly for quick reference and supplementary revision. While we strive for accuracy, we do not guarantee completeness or exam outcomes. Please cross-check formulas, derivations, and syllabus coverage with official KTU-prescribed textbooks and faculty guidance. Found a mistake?
+                    <a href="/report.html?code=${encodeURIComponent(code)}" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Report an error</a> and we will update it promptly.
+                </p>
+            </div>
+        </section>
+
     </main>
 
-    <footer class="w-full max-w-4xl mx-auto px-4 pb-8 relative z-10">
+    <footer class="w-full max-w-3xl mx-auto px-4 pb-8 relative z-10">
         <div id="note-footer-pill" class="glass-pill rounded-[1.75rem] sm:rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p class="text-xs font-medium text-slate-600 dark:text-slate-300">Kerala Timetable • Independent KTU Student Hub</p>
             <div class="flex items-center gap-4 text-xs font-bold">
