@@ -380,6 +380,17 @@ ${faqsHTML}
                         ${keywords.map(k => `<span class="inner-glass text-slate-500 dark:text-slate-400 text-[10px] sm:text-[11px] font-semibold px-3 py-1.5 rounded-lg">${esc(k)}</span>`).join('\n                        ')}
                     </div>
                 </div>
+
+                <!-- Study Disclaimer -->
+                <div id="note-study-disclaimer" class="mt-6 pt-5 border-t border-slate-200/60 dark:border-white/10 text-left">
+                    <div class="inner-glass rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                        <i class="fas fa-circle-info text-slate-400 text-xs mt-0.5 shrink-0"></i>
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            <strong class="text-slate-700 dark:text-slate-200">Study Disclaimer:</strong> These notes are compiled strictly for quick reference and supplementary revision. While we strive for accuracy, we do not guarantee completeness or exam outcomes. Please cross-check formulas, derivations, and syllabus coverage with official KTU-prescribed textbooks and faculty guidance. Found a mistake?
+                            <a href="/report.html?code=${encodeURIComponent(code)}" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Report an error</a> and we will update it promptly.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
@@ -395,7 +406,7 @@ ${faqsHTML}
         </div>
     </footer>
 
-    <script src="/components.js?v=26"></script>
+    <script src="/components.js?v=27"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
         document.addEventListener('DOMContentLoaded', () => {
@@ -504,7 +515,7 @@ ${cardsHTML}
         </div>
     </main>
 
-    <script src="/components.js?v=26"></script>
+    <script src="/components.js?v=27"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
         document.getElementById('sem-search')?.addEventListener('input', (e) => {
@@ -619,7 +630,7 @@ ${semCardsHTML}
         </div>
     </main>
 
-    <script src="/components.js?v=26"></script>
+    <script src="/components.js?v=27"></script>
     <script>if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);</script>
 </body>
 </html>`;
