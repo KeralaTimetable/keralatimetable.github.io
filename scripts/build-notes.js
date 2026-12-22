@@ -29,7 +29,7 @@ function isSafeToWriteAutoFile(filePath) {
 }
 
 function getExistingSubjectCodes(branchKey, sem) {
-    const dir = path.join(ROOT, 'KTU', branchKey, sem, 'notes');
+    const dir = path.join(ROOT, 'notes', branchKey, sem);
     if (!fs.existsSync(dir)) return [];
     try {
         return fs.readdirSync(dir)
@@ -41,11 +41,33 @@ function getExistingSubjectCodes(branchKey, sem) {
 }
 
 function getSubjectUrl(s) {
-    return `/KTU/${s.branch}/${s.sem}/notes/${s.code}.html`;
+    return `/notes/${s.branch}/${s.sem.toUpperCase()}/${s.code.toUpperCase()}.html`;
+}
+
+// Replaces an existing legacy /KTU/ file with a clean instant redirect to /notes/
+function writeLegacyRedirectIfExists(oldFilePath, newRelUrl) {
+    if (!fs.existsSync(oldFilePath)) return false;
+    const fullTarget = `${SITE_URL}${newRelUrl}`;
+    const html = `<!DOCTYPE html>
+${AUTO_MARKER}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Redirecting to ${esc(newRelUrl)}...</title>
+    <link rel="canonical" href="${esc(fullTarget)}" />
+    <meta http-equiv="refresh" content="0; url=${esc(newRelUrl)}">
+    <script>window.location.replace(${JSON.stringify(newRelUrl)});</script>
+</head>
+<body>
+    <p>Moved to <a href="${esc(newRelUrl)}">${esc(fullTarget)}</a></p>
+</body>
+</html>`;
+    fs.writeFileSync(oldFilePath, html, 'utf8');
+    return true;
 }
 
 // ============================================================================
-// 1. SUBJECT PAGE GENERATOR (KTU/{branch}/{sem}/notes/{code}.html)
+// 1. SUBJECT PAGE GENERATOR (notes/{branch}/{sem}/{code}.html)
 // ============================================================================
 function renderSubjectPage(s, branchesMap, settings = {}) {
     const code = s.code.toUpperCase();
@@ -193,7 +215,7 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
         publisher: { '@type': 'Organization', name: 'Kerala Timetable' }
     };
 
-    const backHref = s.branch === 'CC' ? '/notes.html' : `/KTU/${s.branch}/${sem}/notes/index.html`;
+    const backHref = s.branch === 'CC' ? '/notes/' : `/notes/${s.branch}/${sem}/`;
     const backLabel = s.branch === 'CC' ? 'All Subjects' : `${branchInfo.short} ${sem}`;
 
     return `<!DOCTYPE html>
@@ -417,10 +439,10 @@ ${faqsHTML}
 }
 
 // ============================================================================
-// 2. SEMESTER INDEX GENERATOR (KTU/{branch}/{sem}/notes/index.html)
+// 2. SEMESTER INDEX GENERATOR (notes/{branch}/{sem}/index.html)
 // ============================================================================
 function renderSemesterIndex(branchKey, branchInfo, sem, subjects) {
-    const canonical = `${SITE_URL}/KTU/${branchKey}/${sem}/notes/index.html`;
+    const canonical = `${SITE_URL}/notes/${branchKey}/${sem}/`;
     const title = `KTU ${branchInfo.short} ${sem} Notes 2024 Scheme | PDF Download`;
     const desc = `Download all KTU ${branchInfo.name} (${branchInfo.short}) ${sem} B.Tech study notes PDFs under the 2024 Scheme.`;
 
@@ -485,9 +507,9 @@ ${AUTO_MARKER}
 
     <main class="flex-grow w-full max-w-5xl mx-auto px-4 pt-7 sm:pt-10 pb-20 relative z-10 animate-fade-up space-y-6">
         <div class="flex items-center flex-wrap text-xs font-bold text-slate-400 uppercase tracking-wider gap-2">
-            <a href="/notes.html" class="hover:text-indigo-600 transition-colors">Notes Hub</a>
+            <a href="/notes/" class="hover:text-indigo-600 transition-colors">Notes Hub</a>
             <i class="fas fa-chevron-right text-[8px]"></i>
-            <a href="/KTU/${esc(branchKey)}/notes.html" class="hover:text-indigo-600 transition-colors">${esc(branchInfo.short)}</a>
+            <a href="/notes/${esc(branchKey)}/" class="hover:text-indigo-600 transition-colors">${esc(branchInfo.short)}</a>
             <i class="fas fa-chevron-right text-[8px]"></i>
             <span class="text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/20 px-2.5 py-0.5 rounded-full">${esc(sem)}</span>
         </div>
@@ -529,10 +551,10 @@ ${cardsHTML}
 }
 
 // ============================================================================
-// 3. BRANCH HUB GENERATOR (KTU/{branch}/notes.html)
+// 3. BRANCH HUB GENERATOR (notes/{branch}/index.html)
 // ============================================================================
 function renderBranchHub(branchKey, branchInfo, semCounts) {
-    const canonical = `${SITE_URL}/KTU/${branchKey}/notes.html`;
+    const canonical = `${SITE_URL}/notes/${branchKey}/`;
     const title = `KTU B.Tech ${branchInfo.short} Notes 2024 Scheme | ${branchInfo.name} PDFs`;
     const desc = `Download complete KTU B.Tech ${branchInfo.short} (${branchInfo.name}) Notes and study materials for the 2024 Scheme.`;
 
@@ -541,7 +563,7 @@ function renderBranchHub(branchKey, branchInfo, semCounts) {
         const semNum = sem.slice(1);
         if (count > 0) {
             return `
-                <a href="/KTU/${esc(branchKey)}/${sem}/notes/index.html"
+                <a href="/notes/${esc(branchKey)}/${sem}/"
                    class="hybrid-card relative rounded-3xl p-5 sm:p-6 overflow-hidden group text-left flex flex-col justify-between min-h-[132px]">
                     <div class="absolute top-1 right-3 text-6xl font-black text-indigo-600/10 dark:text-white/10 group-hover:scale-110 transition-transform select-none pointer-events-none">${sem}</div>
                     <div class="relative z-10">
@@ -609,7 +631,7 @@ ${AUTO_MARKER}
 
     <main class="flex-grow w-full max-w-5xl mx-auto px-4 pt-7 sm:pt-10 pb-20 relative z-10 animate-fade-up space-y-6">
         <div class="flex items-center flex-wrap text-xs font-bold text-slate-400 uppercase tracking-wider gap-2">
-            <a href="/notes.html" class="hover:text-indigo-600 transition-colors">Notes Hub</a>
+            <a href="/notes/" class="hover:text-indigo-600 transition-colors">Notes Hub</a>
             <i class="fas fa-chevron-right text-[8px]"></i>
             <span class="text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/20 px-2.5 py-0.5 rounded-full">${esc(branchInfo.short)}</span>
         </div>
@@ -636,7 +658,7 @@ ${semCardsHTML}
 }
 
 // ============================================================================
-// SAFE MODE BUILD RUNNER
+// SAFE MODE BUILD RUNNER (/notes/ + Auto-Redirects for Existing /KTU/ Paths)
 // ============================================================================
 function build() {
     const raw = fs.readFileSync(DATA_PATH, 'utf8');
@@ -655,15 +677,24 @@ function build() {
     };
 
     let subjectCount = 0;
+    let redirectCount = 0;
+
     for (const s of subjects) {
         if (!s.code || !s.branch || !s.sem) continue;
         const code = s.code.toUpperCase();
         const sem = s.sem.toUpperCase();
 
-        const outDir = path.join(ROOT, 'KTU', s.branch, sem, 'notes');
+        // Build new clean subject page: notes/{branch}/{sem}/{CODE}.html
+        const outDir = path.join(ROOT, 'notes', s.branch, sem);
         ensureDir(outDir);
         fs.writeFileSync(path.join(outDir, `${code}.html`), renderSubjectPage(s, branches, settings), 'utf8');
         subjectCount++;
+
+        // If an old copy exists at KTU/{branch}/{sem}/notes/{CODE}.html, turn it into a redirect
+        const legacySubjectPath = path.join(ROOT, 'KTU', s.branch, sem, 'notes', `${code}.html`);
+        if (writeLegacyRedirectIfExists(legacySubjectPath, getSubjectUrl(s))) {
+            redirectCount++;
+        }
 
         addToIndex(s.branch, sem, s);
         if (Array.isArray(s.alsoListIn)) {
@@ -686,12 +717,12 @@ function build() {
                 ...existingCodes,
                 ...jsonList.map(x => x.code.toUpperCase())
             ]);
-            const hasManualIndex = fs.existsSync(path.join(ROOT, 'KTU', branchKey, sem, 'notes', 'index.html'));
+            const hasManualIndex = fs.existsSync(path.join(ROOT, 'notes', branchKey, sem, 'index.html'));
             semCounts[sem] = uniqueCodes.size || (hasManualIndex ? 1 : 0);
         }
 
         for (const [sem, list] of Object.entries(semMap)) {
-            const semDir = path.join(ROOT, 'KTU', branchKey, sem, 'notes');
+            const semDir = path.join(ROOT, 'notes', branchKey, sem);
             const semIndexPath = path.join(semDir, 'index.html');
 
             if (isSafeToWriteAutoFile(semIndexPath)) {
@@ -699,28 +730,38 @@ function build() {
                 ensureDir(semDir);
                 fs.writeFileSync(semIndexPath, renderSemesterIndex(branchKey, branchInfo, sem, list), 'utf8');
                 semIndexCount++;
+
+                const legacySemIndex = path.join(ROOT, 'KTU', branchKey, sem, 'notes', 'index.html');
+                if (writeLegacyRedirectIfExists(legacySemIndex, `/notes/${branchKey}/${sem}/`)) {
+                    redirectCount++;
+                }
             } else {
-                console.log(`[Safe Mode] Skipped existing manual file: KTU/${branchKey}/${sem}/notes/index.html`);
+                console.log(`[Safe Mode] Skipped existing manual file: notes/${branchKey}/${sem}/index.html`);
                 skippedManual++;
             }
         }
 
         if (branchKey !== 'CC') {
-            const branchDir = path.join(ROOT, 'KTU', branchKey);
-            const branchHubPath = path.join(branchDir, 'notes.html');
+            const branchDir = path.join(ROOT, 'notes', branchKey);
+            const branchHubPath = path.join(branchDir, 'index.html');
 
             if (isSafeToWriteAutoFile(branchHubPath)) {
                 ensureDir(branchDir);
                 fs.writeFileSync(branchHubPath, renderBranchHub(branchKey, branchInfo, semCounts), 'utf8');
                 branchHubCount++;
+
+                const legacyBranchHub = path.join(ROOT, 'KTU', branchKey, 'notes.html');
+                if (writeLegacyRedirectIfExists(legacyBranchHub, `/notes/${branchKey}/`)) {
+                    redirectCount++;
+                }
             } else {
-                console.log(`[Safe Mode] Skipped existing manual file: KTU/${branchKey}/notes.html`);
+                console.log(`[Safe Mode] Skipped existing manual file: notes/${branchKey}/index.html`);
                 skippedManual++;
             }
         }
     }
 
-    console.log(`Built ${subjectCount} subject pages, ${semIndexCount} auto semester indexes, ${branchHubCount} auto branch hubs (protected ${skippedManual} manual files).`);
+    console.log(`Built ${subjectCount} subject pages, ${semIndexCount} semester indexes, ${branchHubCount} branch hubs, ${redirectCount} legacy redirects (protected ${skippedManual} manual files).`);
 }
 
 build();
