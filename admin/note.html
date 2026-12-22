@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Notes Admin | Kerala Timetable</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#eef2ff">
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <script src="/tailwind-local.js"
+            onload="if(window.tailwind) tailwind.config = { darkMode: 'class' };"
+            onerror="this.onerror=null;this.src='https://cdn.tailwindcss.com';"></script>
+    <script>if (window.tailwind) tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono-code { font-family: 'Fira Code', monospace; }
+        .ot-press:active { transform: scale(0.96); }
+    </style>
+</head>
+<body class="bg-mesh text-slate-800 dark:text-slate-100 antialiased flex flex-col min-h-screen relative overflow-x-hidden">
+    <div id="navigation-container" class="w-full z-50 sticky top-0"></div>
+    <div id="coloros-live-capsule"></div>
+
+    <main class="flex-grow w-full max-w-5xl mx-auto px-4 pt-6 pb-24 relative z-10 space-y-6">
+
+        <!-- Header -->
+        <div class="glass-panel rounded-[2rem] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-lg shadow-md shrink-0">
+                    <i class="fas fa-book-medical"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Notes Studio Admin</h1>
+                    <p id="conn-status" class="text-xs font-bold text-slate-500 mt-0.5">Connect your GitHub token to manage static note pages</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-toggle-settings" class="ot-press px-3.5 py-2 rounded-xl inner-glass text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-key text-indigo-500"></i> <span>GitHub Config</span>
+                </button>
+                <button type="button" id="btn-new-subject" class="hidden ot-press px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-plus"></i> <span>Add Subject</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- GitHub Token Setup Panel -->
+        <section id="config-panel" class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
+            <h2 class="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">GitHub Repository Connection</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">GitHub Owner / Username</label>
+                    <input id="cfg-owner" type="text" placeholder="KeralaTimetable" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Repository Name</label>
+                    <input id="cfg-repo" type="text" placeholder="keralatimetable.in" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Branch</label>
+                    <input id="cfg-branch" type="text" value="main" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Fine-Grained Personal Access Token (Stored only in this browser)</label>
+                <input id="cfg-token" type="password" placeholder="github_pat_..." class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="btn-connect" class="ot-press px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-extrabold shadow-md cursor-pointer">
+                    Connect &amp; Load Notes
+                </button>
+                <button type="button" id="btn-clear-token" class="ot-press px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold cursor-pointer">
+                    Forget Token
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Workspace (Hidden until connected) -->
+        <div id="admin-workspace" class="hidden space-y-6">
+
+            <!-- Search & Subject List -->
+            <section class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="text-base font-black text-slate-900 dark:text-white">Published Subjects (<span id="subject-count">0</span>)</h2>
+                    <input id="filter-subjects" type="search" placeholder="Search code, title, branch..."
+                           class="glass-input inner-glass w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs font-bold">
+                </div>
+                <div id="subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
+            <!-- Add / Edit Subject Form -->
+            <section id="editor-section" class="hidden glass-panel rounded-[2rem] p-5 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 id="editor-title" class="text-lg font-black text-slate-900 dark:text-white">Add New Subject</h2>
+                    <button type="button" id="btn-close-editor" class="w-8 h-8 rounded-full inner-glass text-slate-500 hover:text-rose-500 flex items-center justify-center cursor-pointer">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+
+                <form id="subject-form" class="space-y-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Course Code *</label>
+                            <input id="f-code" type="text" required placeholder="UCHUT346" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Primary Branch *</label>
+                            <select id="f-branch" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                                <option value="CSE">CSE</option>
+                                <option value="AI-DS">AI-DS</option>
+                                <option value="CC">CC (Common)</option>
+                                <option value="ECE">ECE</option>
+                                <option value="EEE">EEE</option>
+                                <option value="ME">ME</option>
+                                <option value="CE">CE</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Semester *</label>
+                            <select id="f-sem" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                                <option value="S1">S1</option><option value="S2">S2</option>
+                                <option value="S3">S3</option><option value="S4">S4</option>
+                                <option value="S5">S5</option><option value="S6">S6</option>
+                                <option value="S7">S7</option><option value="S8">S8</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Credits</label>
+                            <input id="f-credits" type="number" value="4" min="1" max="10" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject Name *</label>
+                            <input id="f-title" type="text" required placeholder="Computer Networks" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Also List in Branches (comma-separated, optional)</label>
+                            <input id="f-also" type="text" placeholder="CSE, AI-DS" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">FontAwesome Icon</label>
+                            <input id="f-icon" type="text" value="fa-book-open" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Contributor Name (Optional)</label>
+                            <input id="f-contrib-name" type="text" placeholder="Amal Dev" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Contributor College (Optional)</label>
+                            <input id="f-contrib-college" type="text" placeholder="CEAL" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <!-- Modules Builder -->
+                    <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black text-slate-900 dark:text-white">Modules &amp; PDF Links</h3>
+                            <button type="button" id="btn-add-module" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold cursor-pointer">
+                                + Add Module
+                            </button>
+                        </div>
+                        <div id="modules-container" class="space-y-3"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70 dark:border-white/10">
+                        <button type="button" id="btn-delete-subject" class="hidden ot-press px-4 py-3 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs font-extrabold cursor-pointer">
+                            <i class="fas fa-trash-alt mr-1"></i> Delete Subject
+                        </button>
+                        <button type="submit" id="btn-publish" class="ot-press ml-auto px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer">
+                            <i class="fas fa-cloud-upload-alt"></i> <span>Save &amp; Publish to GitHub</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="/components.js?v=26"></script>
+    <script>
+        if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
+
+        const CFG_KEY = 'kt_notes_admin_cfg_v1';
+        let notesData = null;
+        let fileSha = null;
+        let editingIndex = -1;
+
+        const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
+
+        function encodeBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin);
+        }
+
+        function decodeBase64Utf8(b64) {
+            const bin = atob(b64.replace(/\n/g, ''));
+            const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+        }
+
+        function getConfig() {
+            return {
+                owner: document.getElementById('cfg-owner').value.trim(),
+                repo: document.getElementById('cfg-repo').value.trim(),
+                branch: document.getElementById('cfg-branch').value.trim() || 'main',
+                token: document.getElementById('cfg-token').value.trim()
+            };
+        }
+
+        function saveConfig(cfg) {
+            localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        }
+
+        async function loadNotesFromGitHub() {
+            const cfg = getConfig();
+            if (!cfg.owner || !cfg.repo || !cfg.token) {
+                notify('amber', 'Fill owner, repo, and token');
+                return;
+            }
+            saveConfig(cfg);
+            notify('loading', 'Loading data/notes.json...');
+
+            try {
+                const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data/notes.json?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`;
+                const res = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) throw new Error(`GitHub ${res.status}`);
+                const json = await res.json();
+                fileSha = json.sha;
+                notesData = JSON.parse(decodeBase64Utf8(json.content));
+
+                document.getElementById('conn-status').textContent = `Connected to ${cfg.owner}/${cfg.repo} (${cfg.branch})`;
+                document.getElementById('config-panel').classList.add('hidden');
+                document.getElementById('admin-workspace').classList.remove('hidden');
+                document.getElementById('btn-new-subject').classList.remove('hidden');
+                renderSubjectsList();
+                notify('success', 'Loaded notes.json');
+            } catch (err) {
+                console.error(err);
+                notify('error', 'Failed to load data/notes.json — check token & repo');
+            }
+        }
+
+        async function commitNotesToGitHub(commitMsg) {
+            const cfg = getConfig();
+            const btn = document.getElementById('btn-publish');
+            btn.disabled = true;
+            notify('loading', 'Publishing to GitHub...');
+
+            try {
+                const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data/notes.json`;
+                const res = await fetch(url, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: commitMsg,
+                        content: encodeBase64Utf8(JSON.stringify(notesData, null, 2) + '\n'),
+                        sha: fileSha,
+                        branch: cfg.branch
+                    })
+                });
+                if (!res.ok) throw new Error(`GitHub ${res.status}`);
+                const data = await res.json();
+                fileSha = data.content.sha;
+                notify('success', 'Published! Static HTML building (~15s)');
+                renderSubjectsList();
+                document.getElementById('editor-section').classList.add('hidden');
+            } catch (err) {
+                console.error(err);
+                notify('error', 'Publish failed — reload and try again');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderSubjectsList() {
+            const q = (document.getElementById('filter-subjects').value || '').trim().toLowerCase();
+            const list = notesData?.subjects || [];
+            document.getElementById('subject-count').textContent = list.length;
+
+            const container = document.getElementById('subjects-list');
+            container.innerHTML = list.map((s, idx) => {
+                const hay = `${s.code} ${s.title} ${s.branch} ${s.sem}`.toLowerCase();
+                if (q && !hay.includes(q)) return '';
+                return `
+                    <div class="inner-glass rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">${s.code}</span>
+                                <span class="text-[10px] font-bold text-slate-400">${s.branch} · ${s.sem} · ${(s.modules || []).length} mods</span>
+                            </div>
+                            <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${s.title}</p>
+                        </div>
+                        <button type="button" onclick="openEditor(${idx})" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                            Edit
+                        </button>
+                    </div>`;
+            }).join('') || '<p class="text-xs text-slate-400 col-span-2 text-center py-4">No subjects found.</p>';
+        }
+
+        function addModuleRow(mod = {}) {
+            const container = document.getElementById('modules-container');
+            const num = mod.number || (container.children.length + 1);
+            const row = document.createElement('div');
+            row.className = 'mod-row inner-glass rounded-2xl p-4 space-y-2.5';
+            row.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-black text-indigo-600 dark:text-indigo-300">Module ${num}</span>
+                    <button type="button" onclick="this.closest('.mod-row').remove()" class="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer">Remove</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input type="number" class="m-num glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${num}" placeholder="Mod #">
+                    <input type="text" class="m-title sm:col-span-2 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.title || '').replace(/"/g, '&quot;')}" placeholder="Module Title *" required>
+                    <input type="number" class="m-pages glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${mod.pages || ''}" placeholder="Pages">
+                </div>
+                <input type="url" class="m-url glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-mono-code" value="${(mod.url || '').replace(/"/g, '&quot;')}" placeholder="Google Drive PDF URL">
+                <input type="text" class="m-topics glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.topics || []).join(', ').replace(/"/g, '&quot;')}" placeholder="Key Topics (comma-separated)">
+                <textarea class="m-desc glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-medium" rows="2" placeholder="Short module description">${mod.description || ''}</textarea>
+            `;
+            container.appendChild(row);
+        }
+
+        window.openEditor = function(idx = -1) {
+            editingIndex = idx;
+            const s = idx >= 0 ? notesData.subjects[idx] : null;
+            document.getElementById('editor-title').textContent = s ? `Edit ${s.code}` : 'Add New Subject';
+            document.getElementById('btn-delete-subject').classList.toggle('hidden', !s);
+
+            document.getElementById('f-code').value = s?.code || '';
+            document.getElementById('f-branch').value = s?.branch || 'CSE';
+            document.getElementById('f-sem').value = s?.sem || 'S3';
+            document.getElementById('f-credits').value = s?.credits || 4;
+            document.getElementById('f-title').value = s?.title || '';
+            document.getElementById('f-also').value = (s?.alsoListIn || []).join(', ');
+            document.getElementById('f-icon').value = s?.icon || 'fa-book-open';
+            document.getElementById('f-contrib-name').value = s?.contributor?.name || '';
+            document.getElementById('f-contrib-college').value = s?.contributor?.college || '';
+
+            const modContainer = document.getElementById('modules-container');
+            modContainer.innerHTML = '';
+            const mods = s?.modules?.length ? s.modules : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }];
+            mods.forEach(addModuleRow);
+
+            const sec = document.getElementById('editor-section');
+            sec.classList.remove('hidden');
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        document.getElementById('btn-connect').addEventListener('click', loadNotesFromGitHub);
+        document.getElementById('btn-toggle-settings').addEventListener('click', () => {
+            document.getElementById('config-panel').classList.toggle('hidden');
+        });
+        document.getElementById('btn-clear-token').addEventListener('click', () => {
+            localStorage.removeItem(CFG_KEY);
+            document.getElementById('cfg-token').value = '';
+            notify('amber', 'Token removed from this browser');
+        });
+        document.getElementById('btn-new-subject').addEventListener('click', () => openEditor(-1));
+        document.getElementById('btn-close-editor').addEventListener('click', () => {
+            document.getElementById('editor-section').classList.add('hidden');
+        });
+        document.getElementById('btn-add-module').addEventListener('click', () => addModuleRow());
+        document.getElementById('filter-subjects').addEventListener('input', renderSubjectsList);
+
+        document.getElementById('btn-delete-subject').addEventListener('click', async () => {
+            if (editingIndex < 0) return;
+            const code = notesData.subjects[editingIndex].code;
+            if (!confirm(`Delete ${code} from notes.json?`)) return;
+            notesData.subjects.splice(editingIndex, 1);
+            await commitNotesToGitHub(`chore(notes): remove ${code}`);
+        });
+
+        document.getElementById('subject-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('f-code').value.trim().toUpperCase();
+            const modules = Array.from(document.querySelectorAll('.mod-row')).map((row, i) => ({
+                number: Number(row.querySelector('.m-num').value) || (i + 1),
+                title: row.querySelector('.m-title').value.trim(),
+                pages: Number(row.querySelector('.m-pages').value) || undefined,
+                url: row.querySelector('.m-url').value.trim(),
+                topics: row.querySelector('.m-topics').value.split(',').map(t => t.trim()).filter(Boolean),
+                description: row.querySelector('.m-desc').value.trim()
+            }));
+
+            const contribName = document.getElementById('f-contrib-name').value.trim();
+            const contribCollege = document.getElementById('f-contrib-college').value.trim();
+            const alsoListIn = document.getElementById('f-also').value.split(',').map(x => x.trim()).filter(Boolean);
+
+            const entry = {
+                code,
+                title: document.getElementById('f-title').value.trim(),
+                branch: document.getElementById('f-branch').value,
+                alsoListIn,
+                sem: document.getElementById('f-sem').value,
+                scheme: '2024',
+                credits: Number(document.getElementById('f-credits').value) || 4,
+                icon: document.getElementById('f-icon').value.trim() || 'fa-book-open',
+                ...(contribName ? { contributor: { name: contribName, college: contribCollege } } : {}),
+                modules
+            };
+
+            if (editingIndex >= 0) {
+                notesData.subjects[editingIndex] = { ...notesData.subjects[editingIndex], ...entry };
+            } else {
+                notesData.subjects.push(entry);
+            }
+
+            await commitNotesToGitHub(`feat(notes): ${editingIndex >= 0 ? 'update' : 'add'} ${code}`);
+        });
+
+        // Auto-fill saved GitHub config on load
+        try {
+            const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+            if (saved) {
+                document.getElementById('cfg-owner').value = saved.owner || '';
+                document.getElementById('cfg-repo').value = saved.repo || '';
+                document.getElementById('cfg-branch').value = saved.branch || 'main';
+                document.getElementById('cfg-token').value = saved.token || '';
+                if (saved.owner && saved.repo && saved.token) loadNotesFromGitHub();
+            }
+        } catch (_) {}
+    </script>
+</body>
+</html>
