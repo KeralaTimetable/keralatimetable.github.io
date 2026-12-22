@@ -110,7 +110,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Repository Name</label>
-                        <input id="cfg-repo" type="text" placeholder="keralatimetable.in" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                        <input id="cfg-repo" type="text" placeholder="keralatimetable.github.io" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Branch</label>
@@ -175,7 +175,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Course Code *</label>
-                                <input id="f-code" type="text" required placeholder="GAMAT401" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold uppercase">
+                                <input id="f-code" type="text" required placeholder="PCCST403" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold uppercase">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Primary Branch *</label>
@@ -207,11 +207,41 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject Name *</label>
-                                <input id="f-title" type="text" required placeholder="Computer Networks" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                                <input id="f-title" type="text" required placeholder="Database Management Systems" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Also List in Branches (comma-separated, optional)</label>
-                                <input id="f-also" type="text" placeholder="CSE, AI-DS" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-[11px] font-bold text-slate-500">Also Show in Branches (for CC / Shared)</label>
+                                    <button type="button" id="btn-toggle-all-branches" class="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                                        Select All
+                                    </button>
+                                </div>
+                                <div id="f-also-picker" class="flex flex-wrap gap-1.5">
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="CSE" class="also-branch-cb peer hidden">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">CSE</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="AI-DS" class="also-branch-cb peer hidden">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-emerald-600 peer-checked:text-white transition-all">AI-DS</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="ECE" class="also-branch-cb peer hidden">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-purple-600 peer-checked:text-white transition-all">ECE</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="EEE" class="also-branch-cb peer hidden">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-amber-600 peer-checked:text-white transition-all">EEE</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="ME" class="also-branch-cb peer hidden">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-rose-600 peer-checked:text-white transition-all">ME</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="CE" class="also-branch-cb peer hidden">
+                                        <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-cyan-600 peer-checked:text-white transition-all">CE</span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
 
@@ -479,14 +509,17 @@
 
             const container = document.getElementById('subjects-list');
             container.innerHTML = list.map((s, idx) => {
-                const hay = `${s.code} ${s.title} ${s.branch} ${s.sem}`.toLowerCase();
+                const hay = `${s.code} ${s.title} ${s.branch} ${s.sem} ${(s.alsoListIn || []).join(' ')}`.toLowerCase();
                 if (q && !hay.includes(q)) return '';
+                const sharedBadge = (s.alsoListIn && s.alsoListIn.length)
+                    ? ` · +${s.alsoListIn.join(', ')}`
+                    : '';
                 return `
                     <div class="inner-glass rounded-2xl p-4 flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 mb-1">
+                            <div class="flex items-center gap-1.5 mb-1 flex-wrap">
                                 <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">${s.code}</span>
-                                <span class="text-[10px] font-bold text-slate-400">${s.branch} · ${s.sem} · ${(s.modules || []).length} mods</span>
+                                <span class="text-[10px] font-bold text-slate-400">${s.branch} · ${s.sem}${sharedBadge} · ${(s.modules || []).length} mods</span>
                             </div>
                             <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${s.title}</p>
                         </div>
@@ -534,6 +567,12 @@
             container.appendChild(row);
         }
 
+        function syncToggleAllBranchesLabel() {
+            const boxes = Array.from(document.querySelectorAll('.also-branch-cb'));
+            const allChecked = boxes.length > 0 && boxes.every(cb => cb.checked);
+            document.getElementById('btn-toggle-all-branches').textContent = allChecked ? 'Clear All' : 'Select All';
+        }
+
         function openEditor(idx = -1) {
             editingIndex = idx;
             const s = idx >= 0 ? notesData.subjects[idx] : null;
@@ -542,13 +581,18 @@
 
             document.getElementById('f-code').value = s?.code || '';
             document.getElementById('f-branch').value = s?.branch || 'CSE';
-            document.getElementById('f-sem').value = s?.sem || 'S3';
+            document.getElementById('f-sem').value = s?.sem || 'S4';
             document.getElementById('f-credits').value = s?.credits || 4;
             document.getElementById('f-title').value = s?.title || '';
-            document.getElementById('f-also').value = (s?.alsoListIn || []).join(', ');
             document.getElementById('f-icon').value = s?.icon || 'fa-book-open';
             document.getElementById('f-contrib-name').value = s?.contributor?.name || '';
             document.getElementById('f-contrib-college').value = s?.contributor?.college || '';
+
+            const selectedAlso = new Set((s?.alsoListIn || []).map(b => b.toUpperCase()));
+            document.querySelectorAll('.also-branch-cb').forEach(cb => {
+                cb.checked = selectedAlso.has(cb.value.toUpperCase());
+            });
+            syncToggleAllBranchesLabel();
 
             const modContainer = document.getElementById('modules-container');
             modContainer.innerHTML = '';
@@ -591,6 +635,15 @@
             notesData.settings = { ...(notesData.settings || {}), communityUrl: newUrl };
             await commitNotesToGitHub('chore(notes): update KTU Student Community link across all note pages');
         });
+        document.getElementById('btn-toggle-all-branches').addEventListener('click', () => {
+            const boxes = Array.from(document.querySelectorAll('.also-branch-cb'));
+            const allChecked = boxes.every(cb => cb.checked);
+            boxes.forEach(cb => { cb.checked = !allChecked; });
+            syncToggleAllBranchesLabel();
+        });
+        document.querySelectorAll('.also-branch-cb').forEach(cb => {
+            cb.addEventListener('change', syncToggleAllBranchesLabel);
+        });
         document.getElementById('btn-new-subject').addEventListener('click', () => openEditor(-1));
         document.getElementById('btn-close-editor').addEventListener('click', () => {
             document.getElementById('editor-section').classList.add('hidden');
@@ -609,6 +662,11 @@
         document.getElementById('subject-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const code = document.getElementById('f-code').value.trim().toUpperCase();
+            const primaryBranch = document.getElementById('f-branch').value;
+            const alsoListIn = Array.from(document.querySelectorAll('.also-branch-cb:checked'))
+                .map(cb => cb.value)
+                .filter(b => b !== primaryBranch);
+
             const modules = Array.from(document.querySelectorAll('.mod-row')).map((row, i) => ({
                 number: Number(row.querySelector('.m-num').value) || (i + 1),
                 title: row.querySelector('.m-title').value.trim(),
@@ -620,12 +678,11 @@
 
             const contribName = document.getElementById('f-contrib-name').value.trim();
             const contribCollege = document.getElementById('f-contrib-college').value.trim();
-            const alsoListIn = document.getElementById('f-also').value.split(',').map(x => x.trim()).filter(Boolean);
 
             const entry = {
                 code,
                 title: document.getElementById('f-title').value.trim(),
-                branch: document.getElementById('f-branch').value,
+                branch: primaryBranch,
                 alsoListIn,
                 sem: document.getElementById('f-sem').value,
                 scheme: '2024',
