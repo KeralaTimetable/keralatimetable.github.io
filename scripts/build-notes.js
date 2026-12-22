@@ -55,9 +55,12 @@ function renderSubjectPage(s, branchesMap) {
     const branchInfo = branchesMap[s.branch] || { name: s.branch, short: s.branch };
     const relUrl = getSubjectUrl(s);
     const canonical = `${SITE_URL}${relUrl}`;
-    const pageTitle = `KTU ${code} ${sem} ${s.title} Notes PDF Download`;
+    const pyqUrl = `${SITE_URL}/pyq/?q=${encodeURIComponent(code)}`;
+    const syllabusUrl = `${SITE_URL}/syllabus/?code=${encodeURIComponent(code)}`;
+
+    const pageTitle = s.seoTitle || `KTU ${code} ${sem} ${s.title} Notes PDF Download`;
     const modNumbers = (s.modules || []).map(m => m.number).join(', ');
-    const metaDesc = `Download comprehensive KTU ${sem} ${s.title} (${code}) notes PDF. Direct, wait-free downloads for Modules ${modNumbers || '1–5'} under the ${scheme} Scheme.`;
+    const metaDesc = `Download comprehensive KTU ${sem} ${s.title} (${code}) notes PDF. Direct, wait-free downloads for Modules ${modNumbers || '1–5'} under the ${scheme} Scheme, plus Syllabus and PYQs.`;
 
     const keywords = (s.keywords && s.keywords.length)
         ? s.keywords
@@ -65,6 +68,7 @@ function renderSubjectPage(s, branchesMap) {
             `${sem.toLowerCase()} ${s.title.toLowerCase()} ${code.toLowerCase()} notes ktu`,
             `ktu ${s.title.toLowerCase()} ${sem.toLowerCase()} notes pdf`,
             `${code.toLowerCase()} notes ktu ${scheme} scheme`,
+            `${code.toLowerCase()} syllabus and pyq ktu`,
             `ktu ${s.branch.toLowerCase()} ${sem.toLowerCase()} notes`
         ];
 
@@ -83,6 +87,11 @@ function renderSubjectPage(s, branchesMap) {
 
     const modulesHTML = (s.modules || []).map(m => {
         const hasUrl = Boolean(m.url && m.url.trim());
+        const modTitle = (m.title && m.title.trim()) ? m.title.trim() : `Module ${m.number} Notes`;
+        const descHTML = (m.description && m.description.trim())
+            ? `<p class="text-slate-500 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">${esc(m.description.trim())}</p>`
+            : '';
+
         const topicsHTML = (m.topics || []).length
             ? `<div class="flex flex-wrap gap-1.5 mb-5">
                 ${m.topics.map(t => `<span class="inner-glass text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg">${esc(t)}</span>`).join('')}
@@ -96,10 +105,10 @@ function renderSubjectPage(s, branchesMap) {
             : '';
 
         const btnHTML = hasUrl
-            ? `<a href="${esc(m.url)}" target="_blank" rel="noopener" class="btn-download-primary font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 w-full">
+            ? `<a href="${esc(m.url)}" target="_blank" rel="noopener" class="btn-download-primary font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 w-full mt-2">
                     <i class="fas fa-file-download"></i> Download Module ${esc(m.number)} PDF
                </a>`
-            : `<button type="button" disabled class="inner-glass text-slate-400 font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 w-full cursor-not-allowed opacity-70">
+            : `<button type="button" disabled class="inner-glass text-slate-400 font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 w-full mt-2 cursor-not-allowed opacity-70">
                     <i class="fas fa-clock"></i> Module ${esc(m.number)} Coming Soon
                </button>`;
 
@@ -114,11 +123,9 @@ function renderSubjectPage(s, branchesMap) {
                                 ${pagesHTML}
                             </div>
                             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-2 leading-snug">
-                                ${esc(m.title)}
+                                ${esc(modTitle)}
                             </h3>
-                            <p class="text-slate-500 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
-                                ${esc(m.description || '')}
-                            </p>
+                            ${descHTML}
                             ${topicsHTML}
                         </div>
                         ${btnHTML}
@@ -183,7 +190,7 @@ function renderSubjectPage(s, branchesMap) {
     };
 
     const backHref = s.branch === 'CC' ? '/notes.html' : `/KTU/${s.branch}/${sem}/notes/index.html`;
-    const backLabel = s.branch === 'CC' ? 'Browse All Subjects' : `Back to ${branchInfo.short} ${sem}`;
+    const backLabel = s.branch === 'CC' ? 'All Subjects' : `${branchInfo.short} ${sem}`;
 
     return `<!DOCTYPE html>
 ${AUTO_MARKER}
@@ -256,15 +263,20 @@ ${escJson(schema)}
         <div class="glass-panel rounded-3xl sm:rounded-[32px] p-5 sm:p-8 md:p-10 w-full relative overflow-hidden">
             <div class="relative z-10">
 
-                <!-- Top Navigation -->
+                <!-- Top Navigation + Quick Syllabus & PYQ Pills -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <a href="${esc(backHref)}" class="inner-glass inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-200 hover:text-indigo-600 px-3.5 py-2 rounded-full transition-all active:scale-95 group">
                         <i class="fas fa-arrow-left transform group-hover:-translate-x-0.5 transition-transform text-xs text-indigo-500"></i>
                         ${esc(backLabel)}
                     </a>
-                    <a href="/pyq/?q=${encodeURIComponent(code)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 dark:text-indigo-300 px-3.5 py-2 rounded-full transition-all active:scale-95">
-                        <i class="fas fa-file-pdf text-[11px]"></i> ${esc(code)} PYQs
-                    </a>
+                    <div class="flex items-center gap-2">
+                        <a href="${esc(syllabusUrl)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-600 dark:text-teal-300 hover:text-teal-700 px-3.5 py-2 rounded-full transition-all active:scale-95">
+                            <i class="fas fa-list-alt text-[11px]"></i> Syllabus
+                        </a>
+                        <a href="${esc(pyqUrl)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 dark:text-rose-300 hover:text-rose-700 px-3.5 py-2 rounded-full transition-all active:scale-95">
+                            <i class="fas fa-file-pdf text-[11px]"></i> PYQs
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Hero Header -->
@@ -273,7 +285,7 @@ ${escJson(schema)}
                         <i class="fas ${esc(icon)} text-2xl"></i>
                     </div>
                     <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-2.5 tracking-tight leading-tight">
-                        KTU ${esc(sem)} ${esc(s.title)} Notes
+                        KTU ${esc(sem)} ${esc(s.title)} (${esc(code)}) Notes
                     </h1>
                     <p class="text-slate-500 dark:text-slate-300 font-medium text-xs sm:text-sm md:text-base max-w-2xl mx-auto mb-4">
                         ${esc(s.subtitle || `${sem} B.Tech (${branchInfo.short}) • Syllabus-Oriented Study Notes & Exam PDFs`)}
@@ -314,6 +326,39 @@ ${escJson(schema)}
                 <!-- Modules Grid (.module-card preserved for components.js ad injector) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-8">
 ${modulesHTML}
+                </div>
+
+                <!-- Subject Companion Resources: Syllabus & PYQs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
+                    <a href="${esc(syllabusUrl)}" class="hybrid-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 group">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-lg shadow-md shadow-teal-500/25 shrink-0 group-hover:scale-105 transition-transform">
+                                <i class="fas fa-list-alt"></i>
+                            </div>
+                            <div class="min-w-0 text-left">
+                                <p class="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-300">Official Syllabus</p>
+                                <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${esc(code)} Syllabus</p>
+                            </div>
+                        </div>
+                        <span class="w-8 h-8 rounded-full inner-glass flex items-center justify-center text-slate-400 group-hover:text-teal-600 shrink-0">
+                            <i class="fas fa-arrow-right text-[10px]"></i>
+                        </span>
+                    </a>
+
+                    <a href="${esc(pyqUrl)}" class="hybrid-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 group">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-lg shadow-md shadow-rose-500/25 shrink-0 group-hover:scale-105 transition-transform">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="min-w-0 text-left">
+                                <p class="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300">Past Question Papers</p>
+                                <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${esc(code)} PYQs (1-PDF)</p>
+                            </div>
+                        </div>
+                        <span class="w-8 h-8 rounded-full inner-glass flex items-center justify-center text-slate-400 group-hover:text-rose-600 shrink-0">
+                            <i class="fas fa-arrow-right text-[10px]"></i>
+                        </span>
+                    </a>
                 </div>
 
 ${contributorHTML}
@@ -623,7 +668,6 @@ function build() {
         const branchInfo = branches[branchKey] || { name: branchKey, short: branchKey, icon: 'fa-folder-open' };
         const semCounts = {};
 
-        // Merge JSON subjects with any existing manual subject files on disk
         for (const sem of ALL_SEMS) {
             const existingCodes = getExistingSubjectCodes(branchKey, sem);
             const jsonList = semMap[sem] || [];
@@ -635,7 +679,6 @@ function build() {
             semCounts[sem] = uniqueCodes.size || (hasManualIndex ? 1 : 0);
         }
 
-        // Only write semester index.html if new OR already auto-generated
         for (const [sem, list] of Object.entries(semMap)) {
             const semDir = path.join(ROOT, 'KTU', branchKey, sem, 'notes');
             const semIndexPath = path.join(semDir, 'index.html');
@@ -651,7 +694,6 @@ function build() {
             }
         }
 
-        // Only write branch notes.html if new OR already auto-generated
         if (branchKey !== 'CC') {
             const branchDir = path.join(ROOT, 'KTU', branchKey);
             const branchHubPath = path.join(branchDir, 'notes.html');
