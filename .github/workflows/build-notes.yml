@@ -30,7 +30,8 @@ jobs:
         run: |
           git config user.name "Kerala Timetable Bot"
           git config user.email "bot@keralatimetable.in"
-          git add KTU/
+          git add notes/
+          if [ -d "KTU" ]; then git add KTU/; fi
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
