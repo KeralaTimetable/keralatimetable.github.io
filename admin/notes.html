@@ -18,6 +18,7 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-mono-code { font-family: 'Fira Code', monospace; }
+        .ot-press { transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
         .ot-press:active { transform: scale(0.96); }
     </style>
 </head>
@@ -25,176 +26,331 @@
     <div id="navigation-container" class="w-full z-50 sticky top-0"></div>
     <div id="coloros-live-capsule"></div>
 
-    <main class="flex-grow w-full max-w-5xl mx-auto px-4 pt-6 pb-24 relative z-10 space-y-6">
+    <main class="flex-grow w-full max-w-5xl mx-auto px-4 pt-6 pb-24 relative z-10 flex flex-col justify-center">
 
-        <!-- Header -->
-        <div class="glass-panel rounded-[2rem] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-lg shadow-md shrink-0">
-                    <i class="fas fa-book-medical"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Notes Studio Admin</h1>
-                    <p id="conn-status" class="text-xs font-bold text-slate-500 mt-0.5">Connect your GitHub token to manage static note pages</p>
-                </div>
+        <!-- =============================================================== -->
+        <!-- 1. GOOGLE ADMIN AUTH GATE (keralatimetable@gmail.com ONLY)       -->
+        <!-- =============================================================== -->
+        <section id="auth-gate" class="glass-panel rounded-[2rem] p-7 sm:p-10 max-w-md w-full mx-auto text-center space-y-5 my-auto">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-indigo-500/25">
+                <i class="fas fa-shield-alt"></i>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="button" id="btn-toggle-settings" class="ot-press px-3.5 py-2 rounded-xl inner-glass text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer">
-                    <i class="fas fa-key text-indigo-500"></i> <span>GitHub Config</span>
-                </button>
-                <button type="button" id="btn-new-subject" class="hidden ot-press px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 cursor-pointer">
-                    <i class="fas fa-plus"></i> <span>Add Subject</span>
-                </button>
-            </div>
-        </div>
 
-        <!-- GitHub Token Setup Panel -->
-        <section id="config-panel" class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
-            <h2 class="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">GitHub Repository Connection</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">GitHub Owner / Username</label>
-                    <input id="cfg-owner" type="text" placeholder="KeralaTimetable" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Repository Name</label>
-                    <input id="cfg-repo" type="text" placeholder="keralatimetable.in" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Branch</label>
-                    <input id="cfg-branch" type="text" value="main" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
-                </div>
+            <div class="space-y-1.5">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black uppercase tracking-wider">
+                    Restricted Access
+                </span>
+                <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Notes Studio Admin</h1>
+                <p id="auth-status-text" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                    Checking admin session...
+                </p>
             </div>
-            <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Fine-Grained Personal Access Token (Stored only in this browser)</label>
-                <input id="cfg-token" type="password" placeholder="github_pat_..." class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+
+            <div id="auth-error-box" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-3.5 text-xs font-bold text-rose-600 dark:text-rose-300 text-left flex items-start gap-2.5">
+                <i class="fas fa-ban mt-0.5 shrink-0"></i>
+                <span id="auth-error-msg">Access denied.</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" id="btn-connect" class="ot-press px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-extrabold shadow-md cursor-pointer">
-                    Connect &amp; Load Notes
-                </button>
-                <button type="button" id="btn-clear-token" class="ot-press px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold cursor-pointer">
-                    Forget Token
-                </button>
-            </div>
+
+            <button type="button" id="btn-google-login" class="hidden ot-press w-full py-3.5 px-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 hover:border-indigo-400 text-slate-800 dark:text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-3 cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+
+            <p class="text-[11px] font-semibold text-slate-400">
+                Authorized admin account only.
+            </p>
         </section>
 
-        <!-- Main Workspace (Hidden until connected) -->
-        <div id="admin-workspace" class="hidden space-y-6">
+        <!-- =============================================================== -->
+        <!-- 2. PROTECTED ADMIN APP (ONLY RENDERED FOR AUTHORIZED EMAIL)     -->
+        <!-- =============================================================== -->
+        <div id="admin-app" class="hidden w-full space-y-6">
 
-            <!-- Search & Subject List -->
-            <section class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 class="text-base font-black text-slate-900 dark:text-white">Published Subjects (<span id="subject-count">0</span>)</h2>
-                    <input id="filter-subjects" type="search" placeholder="Search code, title, branch..."
-                           class="glass-input inner-glass w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs font-bold">
+            <!-- Header -->
+            <div class="glass-panel rounded-[2rem] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-lg shadow-md shrink-0">
+                        <i class="fas fa-book-medical"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Notes Studio Admin</h1>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">
+                                <i class="fas fa-check-circle mr-0.5"></i> Verified
+                            </span>
+                        </div>
+                        <p id="conn-status" class="text-xs font-bold text-slate-500 mt-0.5 truncate">Connect your GitHub token to manage static note pages</p>
+                    </div>
                 </div>
-                <div id="subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            </section>
-
-            <!-- Add / Edit Subject Form -->
-            <section id="editor-section" class="hidden glass-panel rounded-[2rem] p-5 sm:p-7 space-y-5">
-                <div class="flex items-center justify-between">
-                    <h2 id="editor-title" class="text-lg font-black text-slate-900 dark:text-white">Add New Subject</h2>
-                    <button type="button" id="btn-close-editor" class="w-8 h-8 rounded-full inner-glass text-slate-500 hover:text-rose-500 flex items-center justify-center cursor-pointer">
-                        <i class="fas fa-times text-xs"></i>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-toggle-settings" class="ot-press px-3.5 py-2 rounded-xl inner-glass text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-key text-indigo-500"></i> <span>GitHub Config</span>
+                    </button>
+                    <button type="button" id="btn-new-subject" class="hidden ot-press px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-plus"></i> <span>Add Subject</span>
+                    </button>
+                    <button type="button" id="btn-signout" class="ot-press px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-sign-out-alt"></i> <span>Sign Out</span>
                     </button>
                 </div>
+            </div>
 
-                <form id="subject-form" class="space-y-4">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Course Code *</label>
-                            <input id="f-code" type="text" required placeholder="UCHUT346" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold uppercase">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Primary Branch *</label>
-                            <select id="f-branch" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
-                                <option value="CSE">CSE</option>
-                                <option value="AI-DS">AI-DS</option>
-                                <option value="CC">CC (Common)</option>
-                                <option value="ECE">ECE</option>
-                                <option value="EEE">EEE</option>
-                                <option value="ME">ME</option>
-                                <option value="CE">CE</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Semester *</label>
-                            <select id="f-sem" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
-                                <option value="S1">S1</option><option value="S2">S2</option>
-                                <option value="S3">S3</option><option value="S4">S4</option>
-                                <option value="S5">S5</option><option value="S6">S6</option>
-                                <option value="S7">S7</option><option value="S8">S8</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Credits</label>
-                            <input id="f-credits" type="number" value="4" min="1" max="10" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
-                        </div>
+            <!-- GitHub Token Setup Panel -->
+            <section id="config-panel" class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
+                <h2 class="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">GitHub Repository Connection</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">GitHub Owner / Username</label>
+                        <input id="cfg-owner" type="text" placeholder="KeralaTimetable" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Repository Name</label>
+                        <input id="cfg-repo" type="text" placeholder="keralatimetable.in" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Branch</label>
+                        <input id="cfg-branch" type="text" value="main" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1 ml-1">Fine-Grained Personal Access Token (Stored only in this browser)</label>
+                    <input id="cfg-token" type="password" placeholder="github_pat_..." class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="btn-connect" class="ot-press px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-extrabold shadow-md cursor-pointer">
+                        Connect &amp; Load Notes
+                    </button>
+                    <button type="button" id="btn-clear-token" class="ot-press px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold cursor-pointer">
+                        Forget Token
+                    </button>
+                </div>
+            </section>
+
+            <!-- Main Workspace (Hidden until GitHub connected) -->
+            <div id="admin-workspace" class="hidden space-y-6">
+
+                <!-- Search & Subject List -->
+                <section class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 class="text-base font-black text-slate-900 dark:text-white">Published Subjects (<span id="subject-count">0</span>)</h2>
+                        <input id="filter-subjects" type="search" placeholder="Search code, title, branch..."
+                               class="glass-input inner-glass w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs font-bold">
+                    </div>
+                    <div id="subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </section>
+
+                <!-- Add / Edit Subject Form -->
+                <section id="editor-section" class="hidden glass-panel rounded-[2rem] p-5 sm:p-7 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h2 id="editor-title" class="text-lg font-black text-slate-900 dark:text-white">Add New Subject</h2>
+                        <button type="button" id="btn-close-editor" class="w-8 h-8 rounded-full inner-glass text-slate-500 hover:text-rose-500 flex items-center justify-center cursor-pointer">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject Name *</label>
-                            <input id="f-title" type="text" required placeholder="Computer Networks" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                    <form id="subject-form" class="space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Course Code *</label>
+                                <input id="f-code" type="text" required placeholder="GAMAT401" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Primary Branch *</label>
+                                <select id="f-branch" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                                    <option value="CSE">CSE</option>
+                                    <option value="AI-DS">AI-DS</option>
+                                    <option value="CC">CC (Common)</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="EEE">EEE</option>
+                                    <option value="ME">ME</option>
+                                    <option value="CE">CE</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Semester *</label>
+                                <select id="f-sem" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                                    <option value="S1">S1</option><option value="S2">S2</option>
+                                    <option value="S3">S3</option><option value="S4">S4</option>
+                                    <option value="S5">S5</option><option value="S6">S6</option>
+                                    <option value="S7">S7</option><option value="S8">S8</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Credits</label>
+                                <input id="f-credits" type="number" value="4" min="1" max="10" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Also List in Branches (comma-separated, optional)</label>
-                            <input id="f-also" type="text" placeholder="CSE, AI-DS" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
-                        </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">FontAwesome Icon</label>
-                            <input id="f-icon" type="text" value="fa-book-open" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject Name *</label>
+                                <input id="f-title" type="text" required placeholder="Computer Networks" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Also List in Branches (comma-separated, optional)</label>
+                                <input id="f-also" type="text" placeholder="CSE, AI-DS" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Contributor Name (Optional)</label>
-                            <input id="f-contrib-name" type="text" placeholder="Amal Dev" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Contributor College (Optional)</label>
-                            <input id="f-contrib-college" type="text" placeholder="CEAL" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
-                        </div>
-                    </div>
 
-                    <!-- Modules Builder -->
-                    <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black text-slate-900 dark:text-white">Modules &amp; PDF Links</h3>
-                            <button type="button" id="btn-add-module" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold cursor-pointer">
-                                + Add Module
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">FontAwesome Icon</label>
+                                <input id="f-icon" type="text" value="fa-book-open" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Contributor Name (Optional)</label>
+                                <input id="f-contrib-name" type="text" placeholder="Amal Dev" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Contributor College (Optional)</label>
+                                <input id="f-contrib-college" type="text" placeholder="CEAL" class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <!-- Modules Builder -->
+                        <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-black text-slate-900 dark:text-white">Modules &amp; PDF Links</h3>
+                                <button type="button" id="btn-add-module" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold cursor-pointer">
+                                    + Add Module
+                                </button>
+                            </div>
+                            <div id="modules-container" class="space-y-3"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70 dark:border-white/10">
+                            <button type="button" id="btn-delete-subject" class="hidden ot-press px-4 py-3 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs font-extrabold cursor-pointer">
+                                <i class="fas fa-trash-alt mr-1"></i> Delete Subject
+                            </button>
+                            <button type="submit" id="btn-publish" class="ot-press ml-auto px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer">
+                                <i class="fas fa-cloud-upload-alt"></i> <span>Save &amp; Publish to GitHub</span>
                             </button>
                         </div>
-                        <div id="modules-container" class="space-y-3"></div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70 dark:border-white/10">
-                        <button type="button" id="btn-delete-subject" class="hidden ot-press px-4 py-3 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs font-extrabold cursor-pointer">
-                            <i class="fas fa-trash-alt mr-1"></i> Delete Subject
-                        </button>
-                        <button type="submit" id="btn-publish" class="ot-press ml-auto px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center gap-2 cursor-pointer">
-                            <i class="fas fa-cloud-upload-alt"></i> <span>Save &amp; Publish to GitHub</span>
-                        </button>
-                    </div>
-                </form>
-            </section>
+                    </form>
+                </section>
+            </div>
         </div>
     </main>
 
     <script src="/components.js?v=26"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
+    </script>
 
+    <!-- Firebase Google Auth Gate + GitHub Notes Admin -->
+    <script type="module">
+        import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            onAuthStateChanged,
+            signOut
+        } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+        const ALLOWED_ADMIN_EMAIL = 'keralatimetable@gmail.com';
         const CFG_KEY = 'kt_notes_admin_cfg_v1';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQdEQPqHebt9QCDzWIvZdRUk0g-2dCLs",
+            authDomain: "auth.keralatimetable.in",
+            databaseURL: "https://kerala-timetable-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kerala-timetable-db",
+            storageBucket: "kerala-timetable-db.firebasestorage.app",
+            messagingSenderId: "527439836518",
+            appId: "1:527439836518:web:af7725a5bf07d6a4f584a7"
+        };
+
+        const app = getApps().find(a => a.name === 'kt-notes-admin')
+            || initializeApp(firebaseConfig, 'kt-notes-admin');
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        const authGate = document.getElementById('auth-gate');
+        const adminApp = document.getElementById('admin-app');
+        const authStatusText = document.getElementById('auth-status-text');
+        const authErrorBox = document.getElementById('auth-error-box');
+        const authErrorMsg = document.getElementById('auth-error-msg');
+        const loginBtn = document.getElementById('btn-google-login');
+
         let notesData = null;
         let fileSha = null;
         let editingIndex = -1;
+        let bootedWorkspace = false;
 
         const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
 
+        function showAuthError(msg) {
+            authErrorMsg.textContent = msg;
+            authErrorBox.classList.remove('hidden');
+        }
+
+        function hideAuthError() {
+            authErrorBox.classList.add('hidden');
+        }
+
+        // Strict Admin Email Check
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                adminApp.classList.add('hidden');
+                authGate.classList.remove('hidden');
+                authStatusText.textContent = 'Sign in with your authorized Google account to continue.';
+                loginBtn.classList.remove('hidden');
+                return;
+            }
+
+            const email = (user.email || '').trim().toLowerCase();
+            if (email !== ALLOWED_ADMIN_EMAIL || !user.emailVerified) {
+                await signOut(auth);
+                adminApp.classList.add('hidden');
+                authGate.classList.remove('hidden');
+                loginBtn.classList.remove('hidden');
+                authStatusText.textContent = 'Sign in with your authorized Google account to continue.';
+                showAuthError(`Access denied for ${email || 'this account'}. Only ${ALLOWED_ADMIN_EMAIL} is allowed.`);
+                notify('error', 'Unauthorized Google account');
+                return;
+            }
+
+            // Authorized!
+            hideAuthError();
+            authGate.classList.add('hidden');
+            adminApp.classList.remove('hidden');
+
+            if (!bootedWorkspace) {
+                bootedWorkspace = true;
+                hydrateSavedGitHubConfig();
+            }
+        });
+
+        loginBtn.addEventListener('click', async () => {
+            hideAuthError();
+            loginBtn.disabled = true;
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (err) {
+                if (err?.code !== 'auth/popup-closed-by-user') {
+                    showAuthError('Google sign-in failed. Please allow popups and try again.');
+                }
+            } finally {
+                loginBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-signout').addEventListener('click', async () => {
+            await signOut(auth);
+            bootedWorkspace = false;
+            notify('amber', 'Signed out');
+        });
+
+        // ====================================================================
+        // GITHUB NOTES MANAGER
+        // ====================================================================
         function encodeBase64Utf8(str) {
             const bytes = new TextEncoder().encode(str);
             let bin = '';
@@ -309,36 +465,51 @@
                             </div>
                             <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${s.title}</p>
                         </div>
-                        <button type="button" onclick="openEditor(${idx})" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                        <button type="button" data-edit-idx="${idx}" class="js-edit-btn ot-press px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0 cursor-pointer">
                             Edit
                         </button>
                     </div>`;
             }).join('') || '<p class="text-xs text-slate-400 col-span-2 text-center py-4">No subjects found.</p>';
+
+            container.querySelectorAll('.js-edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openEditor(Number(btn.dataset.editIdx)));
+            });
         }
 
         function addModuleRow(mod = {}) {
             const container = document.getElementById('modules-container');
             const num = mod.number || (container.children.length + 1);
+            const hasExtras = Boolean(mod.title || mod.pages || mod.description || (mod.topics && mod.topics.length));
             const row = document.createElement('div');
             row.className = 'mod-row inner-glass rounded-2xl p-4 space-y-2.5';
             row.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-black text-indigo-600 dark:text-indigo-300">Module ${num}</span>
-                    <button type="button" onclick="this.closest('.mod-row').remove()" class="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer">Remove</button>
+                    <button type="button" class="js-remove-mod text-[11px] font-bold text-rose-500 hover:underline cursor-pointer">Remove</button>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <div class="grid grid-cols-4 gap-2">
                     <input type="number" class="m-num glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${num}" placeholder="Mod #">
-                    <input type="text" class="m-title sm:col-span-2 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.title || '').replace(/"/g, '&quot;')}" placeholder="Module Title *" required>
-                    <input type="number" class="m-pages glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${mod.pages || ''}" placeholder="Pages">
+                    <input type="url" class="m-url col-span-3 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-mono-code" value="${(mod.url || '').replace(/"/g, '&quot;')}" placeholder="Google Drive PDF URL">
                 </div>
-                <input type="url" class="m-url glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-mono-code" value="${(mod.url || '').replace(/"/g, '&quot;')}" placeholder="Google Drive PDF URL">
-                <input type="text" class="m-topics glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.topics || []).join(', ').replace(/"/g, '&quot;')}" placeholder="Key Topics (comma-separated)">
-                <textarea class="m-desc glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-medium" rows="2" placeholder="Short module description">${mod.description || ''}</textarea>
+                <details class="pt-1"${hasExtras ? ' open' : ''}>
+                    <summary class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300 cursor-pointer select-none">
+                        + Optional details (Title, Pages, Topics, Description)
+                    </summary>
+                    <div class="mt-2.5 space-y-2">
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" class="m-title col-span-2 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.title || '').replace(/"/g, '&quot;')}" placeholder="Module Title (defaults to Module ${num} Notes)">
+                            <input type="number" class="m-pages glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${mod.pages || ''}" placeholder="Pages">
+                        </div>
+                        <input type="text" class="m-topics glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.topics || []).join(', ').replace(/"/g, '&quot;')}" placeholder="Key Topics (comma-separated)">
+                        <textarea class="m-desc glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-medium" rows="2" placeholder="Short module description">${mod.description || ''}</textarea>
+                    </div>
+                </details>
             `;
+            row.querySelector('.js-remove-mod').addEventListener('click', () => row.remove());
             container.appendChild(row);
         }
 
-        window.openEditor = function(idx = -1) {
+        function openEditor(idx = -1) {
             editingIndex = idx;
             const s = idx >= 0 ? notesData.subjects[idx] : null;
             document.getElementById('editor-title').textContent = s ? `Edit ${s.code}` : 'Add New Subject';
@@ -362,7 +533,20 @@
             const sec = document.getElementById('editor-section');
             sec.classList.remove('hidden');
             sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
+        }
+
+        function hydrateSavedGitHubConfig() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+                if (saved) {
+                    document.getElementById('cfg-owner').value = saved.owner || '';
+                    document.getElementById('cfg-repo').value = saved.repo || '';
+                    document.getElementById('cfg-branch').value = saved.branch || 'main';
+                    document.getElementById('cfg-token').value = saved.token || '';
+                    if (saved.owner && saved.repo && saved.token) loadNotesFromGitHub();
+                }
+            } catch (_) {}
+        }
 
         document.getElementById('btn-connect').addEventListener('click', loadNotesFromGitHub);
         document.getElementById('btn-toggle-settings').addEventListener('click', () => {
@@ -425,18 +609,6 @@
 
             await commitNotesToGitHub(`feat(notes): ${editingIndex >= 0 ? 'update' : 'add'} ${code}`);
         });
-
-        // Auto-fill saved GitHub config on load
-        try {
-            const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
-            if (saved) {
-                document.getElementById('cfg-owner').value = saved.owner || '';
-                document.getElementById('cfg-repo').value = saved.repo || '';
-                document.getElementById('cfg-branch').value = saved.branch || 'main';
-                document.getElementById('cfg-token').value = saved.token || '';
-                if (saved.owner && saved.repo && saved.token) loadNotesFromGitHub();
-            }
-        } catch (_) {}
     </script>
 </body>
 </html>
