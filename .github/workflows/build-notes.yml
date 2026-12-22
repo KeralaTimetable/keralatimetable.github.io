@@ -1,0 +1,39 @@
+name: Build Static Notes
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'data/notes.json'
+      - 'scripts/build-notes.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate static note pages
+        run: node scripts/build-notes.js
+
+      - name: Commit generated HTML files
+        run: |
+          git config user.name "Kerala Timetable Bot"
+          git config user.email "bot@keralatimetable.in"
+          git add KTU/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(notes): auto-build static note pages [skip ci]"
+            git push
+          fi
