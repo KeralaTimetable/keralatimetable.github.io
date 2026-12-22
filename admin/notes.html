@@ -134,6 +134,24 @@
             <!-- Main Workspace (Hidden until GitHub connected) -->
             <div id="admin-workspace" class="hidden space-y-6">
 
+                <!-- Global WhatsApp Community Link Updater -->
+                <section class="glass-panel rounded-[2rem] p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fab fa-whatsapp text-[#25D366] text-base"></i>
+                            <span>KTU Student Community Group Link</span>
+                        </h2>
+                        <span class="text-[10px] font-bold text-slate-400">Syncs to all note pages</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="f-community-url" type="url" placeholder="https://chat.whatsapp.com/..."
+                               class="glass-input inner-glass flex-1 px-3.5 py-2.5 rounded-xl text-xs font-mono-code font-bold">
+                        <button type="button" id="btn-save-community" class="ot-press shrink-0 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold shadow-md cursor-pointer">
+                            Update All Pages
+                        </button>
+                    </div>
+                </section>
+
                 <!-- Search & Subject List -->
                 <section class="glass-panel rounded-[2rem] p-5 sm:p-7 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -237,7 +255,7 @@
         </div>
     </main>
 
-    <script src="/components.js?v=26"></script>
+    <script src="/components.js?v=27"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
     </script>
@@ -254,6 +272,7 @@
         } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
         const ALLOWED_ADMIN_EMAIL = 'keralatimetable@gmail.com';
+        const DEFAULT_COMMUNITY_URL = 'https://chat.whatsapp.com/IvJgXlVU4BECVtCkqyoVRg?s=cl&p=a&iam=2';
         const CFG_KEY = 'kt_notes_admin_cfg_v1';
 
         const firebaseConfig = {
@@ -399,6 +418,9 @@
                 fileSha = json.sha;
                 notesData = JSON.parse(decodeBase64Utf8(json.content));
 
+                document.getElementById('f-community-url').value =
+                    notesData?.settings?.communityUrl || DEFAULT_COMMUNITY_URL;
+
                 document.getElementById('conn-status').textContent = `Connected to ${cfg.owner}/${cfg.repo} (${cfg.branch})`;
                 document.getElementById('config-panel').classList.add('hidden');
                 document.getElementById('admin-workspace').classList.remove('hidden');
@@ -413,8 +435,10 @@
 
         async function commitNotesToGitHub(commitMsg) {
             const cfg = getConfig();
-            const btn = document.getElementById('btn-publish');
-            btn.disabled = true;
+            const publishBtn = document.getElementById('btn-publish');
+            const commBtn = document.getElementById('btn-save-community');
+            publishBtn.disabled = true;
+            commBtn.disabled = true;
             notify('loading', 'Publishing to GitHub...');
 
             try {
@@ -443,7 +467,8 @@
                 console.error(err);
                 notify('error', 'Publish failed — reload and try again');
             } finally {
-                btn.disabled = false;
+                publishBtn.disabled = false;
+                commBtn.disabled = false;
             }
         }
 
@@ -556,6 +581,15 @@
             localStorage.removeItem(CFG_KEY);
             document.getElementById('cfg-token').value = '';
             notify('amber', 'Token removed from this browser');
+        });
+        document.getElementById('btn-save-community').addEventListener('click', async () => {
+            const newUrl = document.getElementById('f-community-url').value.trim();
+            if (!newUrl) {
+                notify('amber', 'Paste a valid WhatsApp invite link');
+                return;
+            }
+            notesData.settings = { ...(notesData.settings || {}), communityUrl: newUrl };
+            await commitNotesToGitHub('chore(notes): update KTU Student Community link across all note pages');
         });
         document.getElementById('btn-new-subject').addEventListener('click', () => openEditor(-1));
         document.getElementById('btn-close-editor').addEventListener('click', () => {
