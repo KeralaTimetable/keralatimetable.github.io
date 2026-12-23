@@ -88,7 +88,7 @@
                 PDF Notes &amp; PPT <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">Watermarker</span>
             </h1>
             <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-base font-medium leading-relaxed">
-                Automatically removes old watermarks (<strong>Ktunotes.live</strong>, <strong>Ktuspecial.in</strong>, etc.), stamps <strong>`keralattlogo.png`</strong>, and adds <strong>"Downloaded from Keralatimetable.in"</strong>.
+                Automatically removes old watermarks (<strong>Ktunotes.live</strong>, <strong>Ktuspecial.in</strong>, etc.) and stamps <strong>`keralattlogo.png`</strong> cleanly on every page.
             </p>
         </div>
 
@@ -239,11 +239,6 @@
                             <div class="h-1.5 w-full bg-slate-200 rounded"></div>
                             <div class="h-1.5 w-4/5 bg-slate-200 rounded"></div>
                         </div>
-
-                        <!-- Bottom-Center Text -->
-                        <div class="text-[6px] font-bold text-slate-700 text-center tracking-tight z-10">
-                            Downloaded from Keralatimetable.in
-                        </div>
                     </div>
                     <span id="preview-pos-caption" class="text-[10px] font-mono-code font-bold text-slate-500 mt-2">
                         Centered (0, 0)
@@ -317,7 +312,7 @@
                     <i class="fas fa-file-pdf text-rose-500 text-lg"></i>
                     <div class="truncate">
                         <h3 id="preview-modal-title" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white truncate">Watermarked PDF Preview</h3>
-                        <p id="preview-modal-subtitle" class="text-[10px] font-mono-code text-slate-500">Cleaned &amp; Stamped with keralattlogo.png &amp; Downloaded from Keralatimetable.in</p>
+                        <p id="preview-modal-subtitle" class="text-[10px] font-mono-code text-slate-500">Cleaned &amp; Stamped with keralattlogo.png</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -391,7 +386,6 @@
             if (liveLogo) {
                 liveLogo.style.opacity = (opVal / 100).toFixed(2);
                 liveLogo.style.width = `${scVal}%`;
-                // Scale PDF points down proportionally to the 144x192px mini preview card
                 const previewX = (offX * 0.24).toFixed(1);
                 const previewY = (offY * 0.24).toFixed(1);
                 liveLogo.style.transform = `translate(${previewX}px, ${previewY}px)`;
@@ -565,9 +559,9 @@
             };
         }
 
-        // Local fallback engine matching watermark.py + custom logoOpacity, logoScale, offsetX & offsetY
+        // Local fallback engine matching watermark.py (logo only, centered + X/Y offset)
         async function watermarkLocallyExactMatch(filesList) {
-            const { PDFDocument, rgb, StandardFonts } = PDFLib;
+            const { PDFDocument, rgb } = PDFLib;
             const { logoOpacity, logoScale, offsetX, offsetY, cleanExisting } = getCurrentSettings();
             const mergedPdf = await PDFDocument.create();
 
@@ -578,7 +572,6 @@
                 pages.forEach(p => mergedPdf.addPage(p));
             }
 
-            const fontHelv = await mergedPdf.embedFont(StandardFonts.Helvetica);
             let embeddedLogo = null;
             if (!cachedLogoBytes) await preloadBrandLogo();
             if (cachedLogoBytes) {
@@ -586,11 +579,21 @@
                 catch (e) { try { embeddedLogo = await mergedPdf.embedJpg(cachedLogoBytes); } catch (e2) {} }
             }
 
-            const text = "Downloaded from Keralatimetable.in";
-
             for (const page of mergedPdf.getPages()) {
                 const { width, height } = page.getSize();
                 const shortSide = Math.min(width, height);
+
+                if (cleanExisting) {
+                    const yMask = Math.max(12, Math.min(24, height * 0.03));
+                    const boxW = width * 0.52;
+                    page.drawRectangle({
+                        x: (width - boxW) / 2,
+                        y: yMask,
+                        width: boxW,
+                        height: 20,
+                        color: rgb(1, 1, 1)
+                    });
+                }
 
                 if (embeddedLogo) {
                     const logoRatio = embeddedLogo.height / embeddedLogo.width;
@@ -600,7 +603,7 @@
                         h = height * 0.78;
                         w = h / logoRatio;
                     }
-                    // Centered by default; +X moves right, +Y moves down (PDF y-axis grows upward)
+                    // Centered by default; +X moves right, +Y moves down
                     const x0 = (width - w) / 2 + offsetX;
                     const y0 = (height - h) / 2 - offsetY;
                     page.drawImage(embeddedLogo, {
@@ -611,31 +614,6 @@
                         opacity: logoOpacity
                     });
                 }
-
-                const fontSize = Math.max(10, Math.min(13, shortSide * 0.02));
-                const textWidth = fontHelv.widthOfTextAtSize(text, fontSize);
-                const xText = (width - textWidth) / 2;
-                const yText = Math.max(18, Math.min(30, height * 0.036));
-
-                if (cleanExisting) {
-                    const padX = 24;
-                    const boxW = Math.max(textWidth + padX * 2, width * 0.48);
-                    page.drawRectangle({
-                        x: (width - boxW) / 2,
-                        y: Math.max(2, yText - 5),
-                        width: boxW,
-                        height: fontSize + 10,
-                        color: rgb(1, 1, 1)
-                    });
-                }
-
-                page.drawText(text, {
-                    x: xText,
-                    y: yText,
-                    size: fontSize,
-                    font: fontHelv,
-                    color: rgb(0.2, 0.2, 0.2)
-                });
             }
 
             const pdfBytes = await mergedPdf.save();
@@ -652,6 +630,7 @@
                     body: JSON.stringify({
                         pdfs_b64: b64List,
                         filename: outFileName,
+                        text: null,
                         logo_opacity: logoOpacity,
                         logo_scale: logoScale,
                         offset_x: offsetX,
