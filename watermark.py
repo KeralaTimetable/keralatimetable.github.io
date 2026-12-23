@@ -85,9 +85,6 @@ def _is_competitor_text(line_text: str, extra_keywords: list[str] | None = None)
 def _get_image_sha1(doc: fitz.Document, xref: int) -> str:
     """
     Computes a fast SHA1 hash of an image XObject's dimensions + pixel samples.
-    Identical watermark logos re-embedded with different xref IDs on each page
-    will produce the exact same SHA1 hash, whereas handwritten pages and DSA diagrams
-    are unique and produce different hashes.
     """
     try:
         pix = fitz.Pixmap(doc, xref)
@@ -134,18 +131,6 @@ def remove_existing_watermarks(
     """
     Removes third-party watermarks (text, links, and repeated watermark logo images)
     with 100% safety for both typed notes (DSA diagrams/figures) and handwritten scans.
-
-    STRICT IMAGE SAFETY RULES:
-    1) A diagram or handwritten scan is UNIQUE to its page — it NEVER repeats identically
-       across >= 50% of the document's pages.
-    2) An image XObject is ONLY deleted if:
-       - The document has >= 2 pages,
-       - That exact image (by `xref` or `SHA1` pixel hash) repeats on >= 50% of pages
-         (or >= 3 pages), AND
-       - Every page where it is deleted STILL has either another image (the notebook scan)
-         OR real digital text (>= 50 characters of typed notes).
-       This makes it mathematically IMPOSSIBLE to ever produce a blank page or delete a unique
-       DSA diagram!
     """
     removed_text_count = 0
     removed_image_count = 0
@@ -156,9 +141,7 @@ def remove_existing_watermarks(
     sha1_page_occurrences: Counter[str] = Counter()
     page_xrefs_map: dict[int, list[int]] = {}
 
-    # ------------------------------------------------------------------
     # PASS 1: Count how many pages each exact image (by SHA1 hash) appears on
-    # ------------------------------------------------------------------
     for p_idx, page in enumerate(doc):
         xrefs_on_page: list[int] = []
         for im in page.get_images(full=True):
@@ -180,13 +163,10 @@ def remove_existing_watermarks(
 
         page_xrefs_map[p_idx] = xrefs_on_page
 
-        # Record unique image hashes present on this page
         seen_hashes_this_page = {xref_to_sha1[x] for x in xrefs_on_page if xref_to_sha1.get(x)}
         for h in seen_hashes_this_page:
             sha1_page_occurrences[h] += 1
 
-    # Determine which SHA1 hashes are REPEATED WATERMARK LOGOS:
-    # Must appear on at least 50% of all pages (for 2..5 page PDFs) or >= 3 pages (for larger PDFs)
     min_repeat_pages = max(2, min(3, int(num_pages * 0.5 + 0.5)))
     repeated_watermark_hashes: set[str] = set()
     if num_pages >= 2:
@@ -194,16 +174,11 @@ def remove_existing_watermarks(
             if count >= min_repeat_pages:
                 repeated_watermark_hashes.add(h)
 
-    # ------------------------------------------------------------------
     # PASS 2: Delete ONLY confirmed repeated watermark logos + redact competitor text
-    # ------------------------------------------------------------------
     for p_idx, page in enumerate(doc):
         xrefs_on_page = page_xrefs_map.get(p_idx, [])
         page_text_len = len((page.get_text("text") or "").strip())
 
-        # Separate images on this page into:
-        # - unique content images (handwritten scan or DSA diagrams)
-        # - repeated watermark images (appear on >= min_repeat_pages across the PDF)
         unique_content_xrefs = [
             x for x in xrefs_on_page if xref_to_sha1.get(x) not in repeated_watermark_hashes
         ]
@@ -211,10 +186,6 @@ def remove_existing_watermarks(
             x for x in xrefs_on_page if xref_to_sha1.get(x) in repeated_watermark_hashes
         ]
 
-        # SAFETY LOCK:
-        # Only delete `candidate_watermark_xrefs` if the page will NOT be left empty!
-        # i.e., the page must either have at least 1 unique content image (e.g. notebook scan)
-        # OR have real typed note text (>= 40 chars, e.g. typed DSA notes).
         can_safely_delete_watermarks = (len(unique_content_xrefs) >= 1) or (page_text_len >= 40)
 
         if can_safely_delete_watermarks and candidate_watermark_xrefs:
@@ -222,9 +193,6 @@ def remove_existing_watermarks(
                 _delete_watermark_xref_from_page(doc, page, wm_xref)
                 removed_image_count += 1
 
-        # ------------------------------------------------------------------
-        # Redact competitor watermark text lines/spans (never touching images or diagrams)
-        # ------------------------------------------------------------------
         page_has_redactions = False
         try:
             text_dict = page.get_text("dict")
@@ -254,8 +222,6 @@ def remove_existing_watermarks(
 
         if page_has_redactions:
             try:
-                # CRITICAL: PDF_REDACT_IMAGE_NONE & PDF_REDACT_LINE_ART_NONE guarantee
-                # that neither scanned pages nor vector DSA diagrams are ever erased!
                 page.apply_redactions(
                     images=fitz.PDF_REDACT_IMAGE_NONE,
                     graphics=fitz.PDF_REDACT_LINE_ART_NONE,
@@ -266,9 +232,6 @@ def remove_existing_watermarks(
                 except Exception:
                     pass
 
-        # ------------------------------------------------------------------
-        # Strip clickable competitor links (URI annotations)
-        # ------------------------------------------------------------------
         try:
             for link in list(page.get_links()):
                 uri = (link.get("uri") or "").lower()
@@ -291,8 +254,8 @@ def remove_existing_watermarks(
 
 def _apply_png_opacity(logo_bytes: bytes, logo_opacity: float | None) -> tuple[bytes, float]:
     """
-    Reads logo dimensions and optionally adjusts the PNG alpha channel to match
-    the requested logo_opacity (0.01 to 1.0) using pure PyMuPDF Pixmap.
+    Reads logo dimensions and adjusts ONLY the PNG alpha channel to match
+    logo_opacity (0.01 to 1.0) while strictly preserving full RGB colour.
     """
     pix = fitz.Pixmap(logo_bytes)
     logo_ratio = pix.height / pix.width
@@ -301,8 +264,12 @@ def _apply_png_opacity(logo_bytes: bytes, logo_opacity: float | None) -> tuple[b
         return logo_bytes, logo_ratio
 
     opacity = max(0.01, min(1.0, float(logo_opacity)))
+
+    # Always normalize to full RGB + Alpha (n == 4) so colours are never dropped
+    if pix.colorspace is None or pix.colorspace.n != 3:
+        pix = fitz.Pixmap(fitz.csRGB, pix)
     if not pix.alpha:
-        pix = fitz.Pixmap(fitz.csRGB, pix, 1)
+        pix = fitz.Pixmap(pix, 1)
 
     samples = bytearray(pix.samples)
     alpha_slice = samples[3::4]
@@ -311,7 +278,7 @@ def _apply_png_opacity(logo_bytes: bytes, logo_opacity: float | None) -> tuple[b
         scale = (opacity * 255.0) / max_a
         samples[3::4] = bytes(min(255, max(0, int(a * scale))) for a in alpha_slice)
 
-    faded_pix = fitz.Pixmap(pix.colorspace, pix.width, pix.height, bytes(samples), 1)
+    faded_pix = fitz.Pixmap(fitz.csRGB, pix.width, pix.height, bytes(samples), 1)
     return faded_pix.tobytes("png"), logo_ratio
 
 
@@ -321,13 +288,15 @@ def add_watermark(
     text: str | None = "Downloaded from Keralatimetable.in",
     logo_scale: float = 0.65,
     logo_opacity: float | None = None,
+    offset_x: float = 0.0,
+    offset_y: float = 0.0,
     text_color=(0.2, 0.2, 0.2),
     clean_existing: bool = True,
     extra_remove_keywords: list[str] | None = None,
 ) -> bytes:
     """
     Safely strips existing third-party watermarks without ever deleting diagrams or handwritten pages,
-    and returns new PDF bytes with a centered logo and bottom-center text.
+    and returns new PDF bytes with a centered logo (plus optional X/Y pixel offset) and bottom-center text.
     """
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
 
@@ -341,12 +310,12 @@ def add_watermark(
     if logo_bytes:
         processed_logo, logo_ratio = _apply_png_opacity(logo_bytes, logo_opacity)
 
-    # Step 3: Stamp our centered logo + bottom text on every page
+    # Step 3: Stamp our centered logo (+ optional X/Y offset) + bottom text on every page
     for page in doc:
         r = page.rect
         short_side = min(r.width, r.height)
 
-        # 1) Centered Logo image — uses short_side so 16:9 PPT slides & A4 Portrait both fit properly
+        # 1) Centered Logo image — +offset_x moves right, +offset_y moves down
         if processed_logo and logo_ratio:
             w = short_side * logo_scale
             h = w * logo_ratio
@@ -356,8 +325,8 @@ def add_watermark(
                 h = max_h
                 w = h / logo_ratio
 
-            x0 = r.x0 + (r.width - w) / 2
-            y0 = r.y0 + (r.height - h) / 2
+            x0 = r.x0 + (r.width - w) / 2 + float(offset_x or 0.0)
+            y0 = r.y0 + (r.height - h) / 2 + float(offset_y or 0.0)
 
             box = fitz.Rect(x0, y0, x0 + w, y0 + h)
             page.insert_image(box, stream=processed_logo, overlay=True)
@@ -402,6 +371,8 @@ def brand_papers(
     text: str | None = "Downloaded from Keralatimetable.in",
     logo_scale: float = 0.65,
     logo_opacity: float | None = None,
+    offset_x: float = 0.0,
+    offset_y: float = 0.0,
     clean_existing: bool = True,
     extra_remove_keywords: list[str] | None = None,
 ) -> bytes:
@@ -422,6 +393,8 @@ def brand_papers(
             text=text,
             logo_scale=logo_scale,
             logo_opacity=logo_opacity,
+            offset_x=offset_x,
+            offset_y=offset_y,
             clean_existing=False,
         )
 
@@ -432,6 +405,8 @@ def brand_papers(
         text=text,
         logo_scale=logo_scale,
         logo_opacity=logo_opacity,
+        offset_x=offset_x,
+        offset_y=offset_y,
         clean_existing=clean_existing,
         extra_remove_keywords=extra_remove_keywords,
     )
