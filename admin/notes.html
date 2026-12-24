@@ -190,7 +190,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Semester *</label>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Primary Semester *</label>
                                 <select id="f-sem" required class="glass-input inner-glass w-full px-3 py-2.5 rounded-xl text-xs font-bold">
                                     <option value="S1">S1</option><option value="S2">S2</option>
                                     <option value="S3">S3</option><option value="S4">S4</option>
@@ -204,11 +204,13 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject Name *</label>
-                                <input id="f-title" type="text" required placeholder="Database Management Systems" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
-                            </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject Name *</label>
+                            <input id="f-title" type="text" required placeholder="Database Management Systems" class="glass-input inner-glass w-full px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                        </div>
+
+                        <!-- Multi-Branch & Multi-Semester Pickers -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
                                     <label class="block text-[11px] font-bold text-slate-500">Also Show in Branches (for CC / Shared)</label>
@@ -240,6 +242,44 @@
                                     <label class="cursor-pointer select-none">
                                         <input type="checkbox" value="CE" class="also-branch-cb peer hidden">
                                         <span class="inline-block px-3 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-cyan-600 peer-checked:text-white transition-all">CE</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1.5">Also Show in Semesters (e.g. S3/S4 Electives)</label>
+                                <div id="f-also-sems-picker" class="flex flex-wrap gap-1.5">
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S1" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S1</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S2" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S2</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S3" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S3</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S4" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S4</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S5" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S5</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S6" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S6</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S7" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S7</span>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="checkbox" value="S8" class="also-sem-cb peer hidden">
+                                        <span class="inline-block px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inner-glass text-slate-600 dark:text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white transition-all">S8</span>
                                     </label>
                                 </div>
                             </div>
@@ -509,8 +549,9 @@
 
             const container = document.getElementById('subjects-list');
             container.innerHTML = list.map((s, idx) => {
-                const hay = `${s.code} ${s.title} ${s.branch} ${s.sem} ${(s.alsoListIn || []).join(' ')}`.toLowerCase();
+                const hay = `${s.code} ${s.title} ${s.branch} ${s.sem} ${(s.alsoListIn || []).join(' ')} ${(s.alsoSems || []).join(' ')}`.toLowerCase();
                 if (q && !hay.includes(q)) return '';
+                const semLabel = [s.sem, ...(s.alsoSems || [])].join('/');
                 const sharedBadge = (s.alsoListIn && s.alsoListIn.length)
                     ? ` · +${s.alsoListIn.join(', ')}`
                     : '';
@@ -519,7 +560,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 mb-1 flex-wrap">
                                 <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">${s.code}</span>
-                                <span class="text-[10px] font-bold text-slate-400">${s.branch} · ${s.sem}${sharedBadge} · ${(s.modules || []).length} mods</span>
+                                <span class="text-[10px] font-bold text-slate-400">${s.branch} · ${semLabel}${sharedBadge} · ${(s.modules || []).length} mods</span>
                             </div>
                             <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${s.title}</p>
                         </div>
@@ -594,6 +635,11 @@
             });
             syncToggleAllBranchesLabel();
 
+            const selectedSems = new Set((s?.alsoSems || []).map(x => x.toUpperCase()));
+            document.querySelectorAll('.also-sem-cb').forEach(cb => {
+                cb.checked = selectedSems.has(cb.value.toUpperCase());
+            });
+
             const modContainer = document.getElementById('modules-container');
             modContainer.innerHTML = '';
             const mods = s?.modules?.length ? s.modules : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }];
@@ -663,9 +709,15 @@
             e.preventDefault();
             const code = document.getElementById('f-code').value.trim().toUpperCase();
             const primaryBranch = document.getElementById('f-branch').value;
+            const primarySem = document.getElementById('f-sem').value;
+
             const alsoListIn = Array.from(document.querySelectorAll('.also-branch-cb:checked'))
                 .map(cb => cb.value)
                 .filter(b => b !== primaryBranch);
+
+            const alsoSems = Array.from(document.querySelectorAll('.also-sem-cb:checked'))
+                .map(cb => cb.value)
+                .filter(sm => sm !== primarySem);
 
             const modules = Array.from(document.querySelectorAll('.mod-row')).map((row, i) => ({
                 number: Number(row.querySelector('.m-num').value) || (i + 1),
@@ -684,7 +736,8 @@
                 title: document.getElementById('f-title').value.trim(),
                 branch: primaryBranch,
                 alsoListIn,
-                sem: document.getElementById('f-sem').value,
+                sem: primarySem,
+                alsoSems,
                 scheme: '2024',
                 credits: Number(document.getElementById('f-credits').value) || 4,
                 icon: document.getElementById('f-icon').value.trim() || 'fa-book-open',
