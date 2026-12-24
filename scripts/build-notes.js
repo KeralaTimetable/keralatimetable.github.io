@@ -66,7 +66,7 @@ ${AUTO_MARKER}
     return true;
 }
 
-// ===========================================================================
+// ============================================================================
 // 1. SUBJECT PAGE GENERATOR (notes/{branch}/{sem}/{code}.html)
 // ============================================================================
 function renderSubjectPage(s, branchesMap, settings = {}) {
@@ -76,6 +76,28 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
     const credits = s.credits || 4;
     const icon = s.icon || 'fa-book-open';
     const branchInfo = branchesMap[s.branch] || { name: s.branch, short: s.branch };
+
+    // Multi-semester display (e.g. "S3 / S4")
+    const semDisplay = Array.from(new Set([
+        sem,
+        ...(Array.isArray(s.alsoSems) ? s.alsoSems.map(x => String(x).trim().toUpperCase()).filter(Boolean) : [])
+    ])).join(' / ');
+
+    // Highlighted branch display (e.g. "CSE" or "CSE, AI-DS" — hides "CC")
+    const branchList = [];
+    if (s.branch && s.branch.toUpperCase() !== 'CC') {
+        branchList.push(s.branch.toUpperCase());
+    }
+    if (Array.isArray(s.alsoListIn)) {
+        s.alsoListIn.forEach(b => {
+            const up = String(b).trim().toUpperCase();
+            if (up && up !== 'CC' && !branchList.includes(up)) {
+                branchList.push(up);
+            }
+        });
+    }
+    const branchDisplay = branchList.length ? branchList.join(', ') : 'COMMON';
+
     const relUrl = getSubjectUrl(s);
     const canonical = `${SITE_URL}${relUrl}`;
     const pyqUrl = `${SITE_URL}/pyq/?q=${encodeURIComponent(code)}`;
@@ -84,9 +106,9 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
         ? settings.communityUrl.trim()
         : DEFAULT_COMMUNITY_URL;
 
-    const pageTitle = s.seoTitle || `KTU ${code} ${sem} ${s.title} Notes PDF Download`;
+    const pageTitle = s.seoTitle || `KTU ${code} ${semDisplay} ${s.title} Notes PDF Download`;
     const modNumbers = (s.modules || []).map(m => m.number).join(', ');
-    const metaDesc = `Download comprehensive KTU ${sem} ${s.title} (${code}) notes PDF. Direct, wait-free downloads for Modules ${modNumbers || '1–5'} under the ${scheme} Scheme, plus Syllabus and PYQs.`;
+    const metaDesc = `Download comprehensive KTU ${semDisplay} ${s.title} (${code}) notes PDF for ${branchDisplay}. Direct, wait-free downloads for Modules ${modNumbers || '1–5'} under the ${scheme} Scheme, plus Syllabus and PYQs.`;
 
     const keywords = (s.keywords && s.keywords.length)
         ? s.keywords
@@ -95,7 +117,7 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
             `ktu ${s.title.toLowerCase()} ${sem.toLowerCase()} notes pdf`,
             `${code.toLowerCase()} notes ktu ${scheme} scheme`,
             `${code.toLowerCase()} syllabus and pyq ktu`,
-            `ktu ${s.branch.toLowerCase()} ${sem.toLowerCase()} notes`
+            `ktu ${branchDisplay.toLowerCase()} ${sem.toLowerCase()} notes`
         ];
 
     const faqs = (s.faqs && s.faqs.length)
@@ -103,7 +125,7 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
         : [
             {
                 q: `What is included in these ${code} ${s.title} PDFs?`,
-                a: `Each module PDF is structured according to the official KTU ${sem} ${code} (${scheme} Scheme) syllabus with clear explanations, diagrams, and exam-focused highlights.`
+                a: `Each module PDF is structured according to the official KTU ${semDisplay} ${code} (${scheme} Scheme) syllabus with clear explanations, diagrams, and exam-focused highlights.`
             },
             {
                 q: 'Are these direct PDF links without ads or waiting timers?',
@@ -161,7 +183,7 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
                     </div>`;
     }).join('\n');
 
-    const shareText = encodeURIComponent(`🚨 *KTU ${sem} ${s.title} (${code}) Notes* \nDownload wait-free module PDFs here: ${canonical}`);
+    const shareText = encodeURIComponent(`🚨 *KTU ${semDisplay} ${s.title} (${code}) Notes* \nDownload wait-free module PDFs here: ${canonical}`);
 
     const contributorHTML = (s.contributor && s.contributor.name)
         ? `
@@ -209,7 +231,7 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
     const schema = {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        name: `KTU ${code} ${sem} ${s.title} Notes`,
+        name: `KTU ${code} ${semDisplay} ${s.title} Notes`,
         url: canonical,
         description: metaDesc,
         publisher: { '@type': 'Organization', name: 'Kerala Timetable' }
@@ -286,15 +308,18 @@ ${escJson(schema)}
 
     <main class="flex-grow max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 w-full relative z-10 animate-fade-up space-y-3.5 sm:space-y-4">
 
-        <!-- Highlighted Subject Info Card (Course Code, Sem, 2024 Scheme) -->
+        <!-- Highlighted Subject Info Card (Branch, Sem, 2024 Scheme) -->
         <div class="glass-panel rounded-3xl p-4 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-3.5">
-                <a href="${esc(backHref)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-200 hover:text-indigo-600 px-3 py-1.5 rounded-full transition-all active:scale-95">
+                <a href="${esc(backHref)}" class="inner-glass inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-200 hover:text-indigo-600 px-3 py-1.5 rounded-full transition-all active:scale-95 shrink-0">
                     <i class="fas fa-arrow-left text-[10px] text-indigo-500"></i> ${esc(backLabel)}
                 </a>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center flex-wrap justify-end gap-1.5">
+                    <span class="px-3 py-1 rounded-full bg-purple-600 text-white text-[11px] font-black uppercase tracking-wide shadow-sm">
+                        ${esc(branchDisplay)}
+                    </span>
                     <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-black tracking-wide shadow-sm">
-                        ${esc(sem)}
+                        ${esc(semDisplay)}
                     </span>
                     <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-black uppercase tracking-wide shadow-sm">
                         ${esc(scheme)} SCHEME
@@ -696,9 +721,19 @@ function build() {
             redirectCount++;
         }
 
-        addToIndex(s.branch, sem, s);
-        if (Array.isArray(s.alsoListIn)) {
-            s.alsoListIn.forEach(b => addToIndex(b, sem, s));
+        const targetBranches = Array.from(new Set([
+            s.branch,
+            ...(Array.isArray(s.alsoListIn) ? s.alsoListIn : [])
+        ]));
+        const targetSems = Array.from(new Set([
+            sem,
+            ...(Array.isArray(s.alsoSems) ? s.alsoSems.map(x => String(x).trim().toUpperCase()).filter(Boolean) : [])
+        ]));
+
+        for (const b of targetBranches) {
+            for (const sm of targetSems) {
+                addToIndex(b, sm, s);
+            }
         }
     }
 
