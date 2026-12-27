@@ -13,11 +13,14 @@ window.KTUFlow = (function() {
     const PROFILE_KEY = 'ktu_flow_profile_v2';
     const RECENT_KEY = 'ktu_flow_recent_v2';
     const CATALOG_CACHE_KEY = 'ktu_flow_catalog_cache_v2';
+    const DISMISSED_ALERTS_KEY = 'kt_dismissed_alerts_v1';
     const SESSION_COOKIE_NAME = 'keralatimetable_session_v1';
     const THEME_COOKIE_NAME = 'kt_theme_v1';
     const RETURN_STORAGE_KEY = 'keralatimetable_pending_return_v1';
     const FIREBASE_NOTICES_URL = 'https://keralatimetable-5e155-default-rtdb.asia-southeast1.firebasedatabase.app/ktu_notices.json';
 
+    const FALLBACK_ALERT_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour fallback
+    const LOADING_FAILSAFE_MS = 12000;                 // 12s safety auto-hide for stuck loading
     const THEME_COLOR_LIGHT = '#eef2ff';
     const THEME_COLOR_DARK = '#060913';
 
@@ -34,7 +37,59 @@ window.KTUFlow = (function() {
     let capsuleHideTimeout = null;
     let capsuleExpandTimeout = null;
     let capsuleCollapseTimeout = null;
+    let loadingFailsafeTimeout = null;
+    let alertCycleTimeout = null;
+    let currentCapsuleState = 'idle';
+    let activeAlerts = [];
+    let activeAlertIdx = 0;
     let bottomDockActive = false;
+
+    function escHtml(str = '') {
+        return String(str).replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    function getNoticeTimestamp(n) {
+        if (!n) return 0;
+        const raw = n.updatedAt || n.createdAt || n.date;
+        if (!raw) return 0;
+        if (typeof raw === 'number') return raw;
+        const parsed = new Date(raw).getTime();
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function getDismissedAlertsMap() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(DISMISSED_ALERTS_KEY) || '{}');
+            const now = Date.now();
+            const cleaned = {};
+            let dirty = false;
+            for (const [id, exp] of Object.entries(raw)) {
+                if (typeof exp === 'number' && exp > now) {
+                    cleaned[id] = exp;
+                } else {
+                    dirty = true;
+                }
+            }
+            if (dirty) localStorage.setItem(DISMISSED_ALERTS_KEY, JSON.stringify(cleaned));
+            return cleaned;
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function markAlertsDismissed(alertsList = []) {
+        try {
+            const map = getDismissedAlertsMap();
+            const defaultExp = Date.now() + 30 * 24 * 60 * 60 * 1000;
+            alertsList.forEach(a => {
+                if (!a || !a.id) return;
+                map[a.id] = Math.max(Number(a.expiresAt) || 0, defaultExp);
+            });
+            localStorage.setItem(DISMISSED_ALERTS_KEY, JSON.stringify(map));
+        } catch (_) {}
+    }
 
     // Validate return URLs strictly to keralatimetable.in or *.keralatimetable.in
     function isSafeReturnUrl(rawUrl) {
@@ -93,6 +148,61 @@ window.KTUFlow = (function() {
         meta.setAttribute('content', isDark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
     }
 
+    function bindCapsuleGestures(capsule) {
+        if (!capsule || capsule.dataset.gesturesBound === '1') return;
+        capsule.dataset.gesturesBound = '1';
+
+        let startX = 0;
+        let startY = 0;
+
+        capsule.addEventListener('touchstart', (e) => {
+            if (!e.changedTouches?.[0]) return;
+            startX = e.changedTouches[0].clientX;
+            startY = e.changedTouches[0].clientY;
+        }, { passive: true });
+
+        capsule.addEventListener('touchend', (e) => {
+            if (!e.changedTouches?.[0]) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            const dy = e.changedTouches[0].clientY - startY;
+
+            // Swipe UP -> dismiss capsule immediately
+            if (dy < -24 && Math.abs(dy) > Math.abs(dx)) {
+                engine.haptic('soft');
+                if (currentCapsuleState === 'alert' && activeAlerts.length) {
+                    if (capsule.classList.contains('capsule-card-open')) {
+                        markAlertsDismissed(activeAlerts);
+                        activeAlerts = [];
+                    } else {
+                        const curr = activeAlerts[activeAlertIdx];
+                        if (curr) markAlertsDismissed([curr]);
+                        activeAlerts.splice(activeAlertIdx, 1);
+                        if (activeAlerts.length > 0) {
+                            activeAlertIdx = activeAlertIdx % activeAlerts.length;
+                            engine.showAlertQueue(activeAlerts, activeAlertIdx);
+                            return;
+                        }
+                    }
+                }
+                engine.capsule('hide');
+                return;
+            }
+
+            // Swipe LEFT/RIGHT -> cycle between multiple alerts in pill mode
+            if (!capsule.classList.contains('capsule-card-open')
+                && currentCapsuleState === 'alert'
+                && activeAlerts.length > 1
+                && Math.abs(dx) > 36
+                && Math.abs(dx) > Math.abs(dy)) {
+                engine.haptic('tap');
+                activeAlertIdx = dx < 0
+                    ? (activeAlertIdx + 1) % activeAlerts.length
+                    : (activeAlertIdx - 1 + activeAlerts.length) % activeAlerts.length;
+                engine.showAlertQueue(activeAlerts, activeAlertIdx);
+            }
+        }, { passive: true });
+    }
+
     function ensureCapsuleMounted() {
         let capsule = document.getElementById('coloros-live-capsule');
         if (!capsule && document.body) {
@@ -100,9 +210,13 @@ window.KTUFlow = (function() {
             capsule.id = 'coloros-live-capsule';
             document.body.appendChild(capsule);
         }
-        if (capsule && !capsule.querySelector('#capsule-actions')) {
+        if (capsule) {
+            capsule.setAttribute('role', 'status');
+            capsule.setAttribute('aria-live', 'polite');
+        }
+        if (capsule && !capsule.querySelector('#capsule-card-body')) {
             capsule.innerHTML = `
-                <div id="capsule-inner" class="h-full px-3 flex items-center justify-center gap-2 whitespace-nowrap text-xs font-extrabold text-white overflow-hidden">
+                <div id="capsule-inner" class="h-[40px] px-3.5 flex items-center justify-center gap-2 whitespace-nowrap text-xs sm:text-[13px] font-extrabold text-white overflow-hidden">
                     <span id="capsule-icon" class="flex items-center justify-center shrink-0 z-10"></span>
                     <div id="capsule-text-viewport" class="hidden overflow-hidden flex-1 flex items-center min-w-0">
                         <span id="capsule-text" class="tracking-tight text-white inline-flex items-center whitespace-nowrap"></span>
@@ -112,13 +226,15 @@ window.KTUFlow = (function() {
                             <span>Open</span>
                             <i class="fas fa-arrow-up-right-from-square text-[8px]"></i>
                         </a>
-                        <button type="button" id="capsule-close-btn" aria-label="Dismiss alert" class="w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 text-white/80 hover:text-white flex items-center justify-center text-[10px] transition-colors">
+                        <button type="button" id="capsule-close-btn" aria-label="Dismiss alert" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white/85 hover:text-white flex items-center justify-center text-[11px] transition-colors cursor-pointer">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                 </div>
+                <div id="capsule-card-body" class="hidden px-3.5 pb-3.5 pt-2.5 text-left"></div>
             `;
         }
+        bindCapsuleGestures(capsule);
         return capsule;
     }
 
@@ -135,7 +251,7 @@ window.KTUFlow = (function() {
         return '<span class="w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] animate-pulse"></span>';
     }
 
-    function getExpandedStageIcon(state) {
+    function getExpandedStageIcon(state, alertMeta = null) {
         if (state === 'loading') {
             return '<i class="fas fa-circle-notch fa-spin text-sky-400 text-xs"></i>';
         }
@@ -149,9 +265,135 @@ window.KTUFlow = (function() {
             return '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>';
         }
         if (state === 'alert') {
-            return '<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-[9px] font-black uppercase tracking-wider text-white flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>ALERT:</span>';
+            const countBadge = (alertMeta && alertMeta.total > 1)
+                ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-black/30 text-[9px] font-black text-white/95">${alertMeta.index + 1}/${alertMeta.total}</span>`
+                : '';
+            const label = alertMeta?.priority === 'urgent' ? 'URGENT' : 'ALERT';
+            return `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-[9px] font-black uppercase tracking-wider text-white inline-flex items-center gap-1 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>${label}${countBadge}</span>`;
         }
         return '<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>';
+    }
+
+    function computeResponsiveCapsuleMaxWidth(isAlert) {
+        const vw = window.innerWidth || 390;
+        if (vw < 640) {
+            return Math.max(260, Math.min(vw - 16, 440));
+        }
+        if (vw < 1024) {
+            return Math.min(vw - 32, 540);
+        }
+        return isAlert ? Math.min(vw - 48, 640) : Math.min(vw - 48, 560);
+    }
+
+    function expandAlertStackCard(capsule, alerts) {
+        const inner = capsule.querySelector('#capsule-inner');
+        const cardBody = capsule.querySelector('#capsule-card-body');
+        if (!inner || !cardBody) return;
+
+        clearTimeout(capsuleHideTimeout);
+        clearTimeout(alertCycleTimeout);
+
+        const list = (alerts && alerts.length)
+            ? alerts.slice(0, 4)
+            : [];
+        if (!list.length) return;
+
+        const isMulti = list.length > 1;
+        const rowsHTML = list.map((a) => {
+            const isUrgent = a.priority === 'urgent';
+            const dotCls = isUrgent ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-indigo-400';
+            const url = `${MAIN_ORIGIN}/updates.html?id=${encodeURIComponent(a.id)}`;
+            return `
+                <div class="flex items-start justify-between gap-2.5 p-2.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors">
+                    <a href="${escHtml(url)}" class="flex items-start gap-2.5 min-w-0 flex-1 group">
+                        <span class="w-2 h-2 rounded-full ${dotCls} mt-1.5 shrink-0"></span>
+                        <div class="min-w-0">
+                            <p class="text-xs sm:text-[13px] font-bold text-white leading-snug break-words">${escHtml(a.title)}</p>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-indigo-300 group-hover:text-indigo-200 mt-1">
+                                <span>Open Update</span>
+                                <i class="fas fa-arrow-up-right-from-square text-[8px]"></i>
+                            </span>
+                        </div>
+                    </a>
+                    <button type="button" data-dismiss-alert-id="${escHtml(a.id)}" aria-label="Dismiss this alert"
+                            class="js-capsule-dismiss-one w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/80 text-white/75 hover:text-white flex items-center justify-center text-[11px] shrink-0 transition-colors cursor-pointer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>`;
+        }).join('');
+
+        cardBody.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-rose-500 text-[9px] font-black uppercase tracking-wider text-white inline-flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                        ${isMulti ? `${list.length} Active KTU Alerts` : 'KTU Update Alert'}
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    ${isMulti ? `<button type="button" id="capsule-dismiss-all" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-extrabold text-white/90 transition-colors cursor-pointer">Dismiss All</button>` : ''}
+                    <button type="button" id="capsule-card-close" aria-label="Close alerts" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white/85 hover:text-white flex items-center justify-center text-[11px] transition-colors cursor-pointer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-0.5">
+                ${rowsHTML}
+            </div>
+        `;
+
+        inner.classList.add('hidden');
+        cardBody.classList.remove('hidden');
+        capsule.classList.add('capsule-paused', 'capsule-card-open');
+
+        const vw = window.innerWidth || 390;
+        const cardWidth = vw < 640 ? Math.min(vw - 20, 440) : Math.min(vw - 48, 540);
+        capsule.style.willChange = 'width, height, transform';
+        capsule.style.width = `${cardWidth}px`;
+        capsule.style.height = 'auto';
+        const measuredH = cardBody.scrollHeight + 4;
+        capsule.style.height = '40px';
+        void capsule.offsetWidth;
+        capsule.style.height = `${measuredH}px`;
+
+        cardBody.querySelector('#capsule-card-close')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            engine.haptic('soft');
+            if (!isMulti && list[0]) {
+                markAlertsDismissed([list[0]]);
+                activeAlerts = [];
+            }
+            engine.capsule('hide');
+        });
+
+        cardBody.querySelector('#capsule-dismiss-all')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            engine.haptic('soft');
+            markAlertsDismissed(activeAlerts);
+            activeAlerts = [];
+            engine.capsule('hide');
+        });
+
+        cardBody.querySelectorAll('.js-capsule-dismiss-one').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                engine.haptic('soft');
+                const id = btn.getAttribute('data-dismiss-alert-id');
+                const target = activeAlerts.find(a => a.id === id);
+                if (target) markAlertsDismissed([target]);
+                activeAlerts = activeAlerts.filter(a => a.id !== id);
+                if (!activeAlerts.length) {
+                    engine.capsule('hide');
+                } else {
+                    activeAlertIdx = activeAlertIdx % activeAlerts.length;
+                    expandAlertStackCard(capsule, activeAlerts);
+                }
+            });
+        });
+
+        capsuleHideTimeout = setTimeout(() => {
+            engine.capsule('hide');
+        }, 20000);
     }
 
     const engine = {
@@ -421,7 +663,31 @@ window.KTUFlow = (function() {
             }
         },
 
-        capsule(state = 'idle', message = '', actionUrl = null) {
+        showAlertQueue(alerts, startIdx = 0) {
+            if (!Array.isArray(alerts) || !alerts.length) return;
+            activeAlerts = alerts;
+            activeAlertIdx = Math.max(0, Math.min(startIdx, alerts.length - 1));
+            const curr = activeAlerts[activeAlertIdx];
+            const redirectUrl = `${MAIN_ORIGIN}/updates.html?id=${encodeURIComponent(curr.id)}`;
+
+            this.capsule('alert', curr.title, redirectUrl, {
+                index: activeAlertIdx,
+                total: activeAlerts.length,
+                priority: curr.priority || 'normal'
+            });
+
+            clearTimeout(alertCycleTimeout);
+            if (activeAlerts.length > 1) {
+                alertCycleTimeout = setTimeout(() => {
+                    const capsule = document.getElementById('coloros-live-capsule');
+                    if (currentCapsuleState !== 'alert' || !activeAlerts.length) return;
+                    if (capsule?.classList.contains('capsule-paused') || capsule?.classList.contains('capsule-card-open')) return;
+                    this.showAlertQueue(activeAlerts, (activeAlertIdx + 1) % activeAlerts.length);
+                }, 7000);
+            }
+        },
+
+        capsule(state = 'idle', message = '', actionUrl = null, alertMeta = null) {
             const capsule = ensureCapsuleMounted();
             if (!capsule) return;
 
@@ -432,16 +698,26 @@ window.KTUFlow = (function() {
             const actionsEl = capsule.querySelector('#capsule-actions');
             const openBtn = capsule.querySelector('#capsule-open-btn');
             const closeBtn = capsule.querySelector('#capsule-close-btn');
+            const cardBody = capsule.querySelector('#capsule-card-body');
             if (!inner || !iconEl || !textEl || !viewportEl) return;
 
             clearTimeout(capsuleHideTimeout);
             clearTimeout(capsuleExpandTimeout);
             clearTimeout(capsuleCollapseTimeout);
+            clearTimeout(loadingFailsafeTimeout);
+            if (state !== 'alert') {
+                clearTimeout(alertCycleTimeout);
+            }
 
             if (state === 'hide' || state === 'idle') {
                 const lastState = capsule.getAttribute('data-last-state') || 'alert';
-                capsule.classList.remove('capsule-expanded', 'capsule-paused');
-                inner.classList.remove('capsule-shimmer-bg');
+                currentCapsuleState = 'idle';
+                capsule.classList.remove('capsule-expanded', 'capsule-paused', 'capsule-card-open');
+                inner.classList.remove('capsule-shimmer-bg', 'hidden');
+                if (cardBody) {
+                    cardBody.classList.add('hidden');
+                    cardBody.innerHTML = '';
+                }
                 textEl.classList.remove('capsule-marquee-active');
                 viewportEl.classList.remove('capsule-viewport-mask');
                 viewportEl.classList.add('hidden');
@@ -451,25 +727,38 @@ window.KTUFlow = (function() {
                 }
                 iconEl.innerHTML = getDotStageIcon(lastState);
                 capsule.style.pointerEvents = 'none';
-                capsule.style.width = '38px';
+                capsule.style.height = '40px';
+                capsule.style.width = '40px';
 
                 capsuleCollapseTimeout = setTimeout(() => {
                     capsule.classList.remove('capsule-dot');
-                }, 620);
+                    capsule.style.willChange = 'auto';
+                }, 560);
                 return;
             }
 
+            currentCapsuleState = state;
             capsule.setAttribute('data-last-state', state);
-            capsule.classList.remove('capsule-paused');
+            capsule.classList.remove('capsule-paused', 'capsule-card-open');
+            inner.classList.remove('hidden');
+            if (cardBody) {
+                cardBody.classList.add('hidden');
+                cardBody.innerHTML = '';
+            }
             if (actionsEl) {
                 actionsEl.classList.add('hidden');
                 actionsEl.classList.remove('flex');
             }
+            capsule.style.willChange = 'transform, width, height';
+            capsule.style.height = '40px';
             capsule.onpointerdown = null;
             capsule.onclick = null;
 
             if (state === 'loading') {
                 inner.classList.add('capsule-shimmer-bg');
+                loadingFailsafeTimeout = setTimeout(() => {
+                    if (currentCapsuleState === 'loading') this.capsule('hide');
+                }, LOADING_FAILSAFE_MS);
             } else {
                 inner.classList.remove('capsule-shimmer-bg');
             }
@@ -481,22 +770,24 @@ window.KTUFlow = (function() {
             viewportEl.classList.remove('capsule-viewport-mask');
 
             const prevWidth = capsule.style.width;
-            iconEl.innerHTML = getExpandedStageIcon(state);
+            iconEl.innerHTML = getExpandedStageIcon(state, alertMeta);
             textEl.textContent = message;
             viewportEl.classList.remove('hidden');
             capsule.style.width = 'auto';
 
-            const maxCapsuleWidth = Math.min(window.innerWidth - 24, 340);
+            const maxCapsuleWidth = computeResponsiveCapsuleMaxWidth(state === 'alert');
             const singleCopyWidth = textEl.scrollWidth;
-            const naturalWidth = Math.max(capsule.scrollWidth + 10, 145);
-            const targetWidth = state === 'alert' ? Math.min(naturalWidth, 305) : Math.min(naturalWidth, maxCapsuleWidth);
+            const naturalWidth = Math.max(capsule.scrollWidth + 18, 165);
+            const targetWidth = Math.min(naturalWidth, maxCapsuleWidth);
 
-            const iconWidth = iconEl.offsetWidth || 56;
-            const availableTextViewport = targetWidth - iconWidth - 28;
+            const iconWidth = iconEl.offsetWidth || 64;
+            const availableTextViewport = targetWidth - iconWidth - 36;
             const overflowPx = singleCopyWidth - availableTextViewport;
-            const shouldMarquee = state === 'alert' || overflowPx > 4;
+            const shouldMarquee = overflowPx > 6;
 
-            let holdDuration = state === 'alert' ? 22000 : 2800;
+            let holdDuration = state === 'alert'
+                ? (activeAlerts.length > 1 ? 26000 : 20000)
+                : 2800;
 
             if (shouldMarquee) {
                 textEl.innerHTML = '';
@@ -510,8 +801,8 @@ window.KTUFlow = (function() {
                 textEl.appendChild(copy1);
                 textEl.appendChild(copy2);
 
-                const oneLoopPx = Math.max(singleCopyWidth + 48, 180);
-                const loopSeconds = Math.max(5.5, Math.min(oneLoopPx / 52, 14.0));
+                const oneLoopPx = Math.max(singleCopyWidth + 48, 200);
+                const loopSeconds = Math.max(5.5, Math.min(oneLoopPx / 54, 14.0));
                 textEl.style.setProperty('--marquee-duration', `${loopSeconds.toFixed(2)}s`);
             }
 
@@ -525,13 +816,26 @@ window.KTUFlow = (function() {
                     closeBtn.onclick = (e) => {
                         e.stopPropagation();
                         this.haptic('soft');
+                        if (state === 'alert' && activeAlerts[activeAlertIdx]) {
+                            markAlertsDismissed([activeAlerts[activeAlertIdx]]);
+                        }
                         this.capsule('hide');
                     };
                 }
 
                 capsule.onclick = (e) => {
-                    if (e.target.closest('#capsule-open-btn') || e.target.closest('#capsule-close-btn')) return;
+                    if (e.target.closest('#capsule-open-btn')
+                        || e.target.closest('#capsule-close-btn')
+                        || e.target.closest('#capsule-card-body')) return;
                     this.haptic('tap');
+
+                    if (state === 'alert') {
+                        const stack = activeAlerts.length
+                            ? activeAlerts
+                            : [{ id: 'single', title: message, priority: alertMeta?.priority || 'normal' }];
+                        expandAlertStackCard(capsule, stack);
+                        return;
+                    }
 
                     if (!capsule.classList.contains('capsule-paused')) {
                         clearTimeout(capsuleHideTimeout);
@@ -542,8 +846,8 @@ window.KTUFlow = (function() {
                             actionsEl.classList.add('flex');
                         }
 
-                        const pausedMaxWidth = Math.min(window.innerWidth - 20, 415);
-                        const newWidth = Math.min(targetWidth + 84, pausedMaxWidth);
+                        const pausedMaxWidth = computeResponsiveCapsuleMaxWidth(true);
+                        const newWidth = Math.min(targetWidth + 96, pausedMaxWidth);
                         capsule.style.width = `${newWidth}px`;
 
                         capsuleHideTimeout = setTimeout(() => {
@@ -559,14 +863,14 @@ window.KTUFlow = (function() {
             }
 
             if (!isAlreadyOpen) {
-                capsule.style.width = '38px';
+                capsule.style.width = '40px';
                 viewportEl.classList.add('hidden');
                 iconEl.innerHTML = getDotStageIcon(state);
                 void capsule.offsetWidth;
                 capsule.classList.add('capsule-dot');
 
                 capsuleExpandTimeout = setTimeout(() => {
-                    iconEl.innerHTML = getExpandedStageIcon(state);
+                    iconEl.innerHTML = getExpandedStageIcon(state, alertMeta);
                     viewportEl.classList.remove('hidden');
                     if (shouldMarquee) {
                         viewportEl.classList.add('capsule-viewport-mask');
@@ -577,9 +881,9 @@ window.KTUFlow = (function() {
                     if (shouldMarquee) {
                         textEl.classList.add('capsule-marquee-active');
                     }
-                }, 480);
+                }, 420);
             } else {
-                iconEl.innerHTML = getExpandedStageIcon(state);
+                iconEl.innerHTML = getExpandedStageIcon(state, alertMeta);
                 viewportEl.classList.remove('hidden');
                 if (shouldMarquee) {
                     viewportEl.classList.add('capsule-viewport-mask');
@@ -614,8 +918,12 @@ window.KTUFlow = (function() {
             if (this._noticeWatcherStarted) return;
             this._noticeWatcherStarted = true;
 
+            // Skip notice capsule when already viewing updates.html
+            if (window.location.pathname.toLowerCase().includes('updates.html')) return;
+
             const showLatestNoticeAlert = async () => {
-                if (this.isInputFocused) {
+                // Priority guard: never interrupt typing or active loading/success/error capsules
+                if (this.isInputFocused || ['loading', 'success', 'error'].includes(currentCapsuleState)) {
                     setTimeout(showLatestNoticeAlert, 4000);
                     return;
                 }
@@ -637,21 +945,43 @@ window.KTUFlow = (function() {
 
                     if (notices.length === 0) return;
 
-                    notices.sort((a, b) => {
-                        const tA = new Date(a.updatedAt || a.createdAt || a.date).getTime() || 0;
-                        const tB = new Date(b.updatedAt || b.createdAt || b.date).getTime() || 0;
-                        return tB - tA;
-                    });
+                    const now = Date.now();
+                    const dismissed = getDismissedAlertsMap();
 
-                    const latest = notices[0];
-                    if (latest && latest.title) {
-                        const redirectUrl = `${MAIN_ORIGIN}/updates.html?id=${encodeURIComponent(latest.id)}`;
-                        this.capsule('alert', latest.title, redirectUrl);
-                    }
+                    const liveAlerts = notices
+                        .filter(n => {
+                            if (!n || !n.title || n.showInCapsule === false) return false;
+                            if (dismissed[n.id]) return false;
+
+                            const ts = getNoticeTimestamp(n);
+                            let expiresAt = 0;
+
+                            if (Number(n.capsuleExpiresAt) > 0) {
+                                expiresAt = Number(n.capsuleExpiresAt);
+                            } else if (Number(n.capsuleDays) > 0 && ts > 0) {
+                                expiresAt = ts + Number(n.capsuleDays) * 24 * 60 * 60 * 1000;
+                            } else if (ts > 0) {
+                                // 24-hour fallback when no explicit duration is set
+                                expiresAt = ts + FALLBACK_ALERT_TTL_MS;
+                            }
+
+                            if (!expiresAt || now >= expiresAt) return false;
+                            n.expiresAt = expiresAt;
+                            return true;
+                        })
+                        .sort((a, b) => {
+                            const pDiff = (b.priority === 'urgent' ? 1 : 0) - (a.priority === 'urgent' ? 1 : 0);
+                            if (pDiff !== 0) return pDiff;
+                            return getNoticeTimestamp(b) - getNoticeTimestamp(a);
+                        })
+                        .slice(0, 4);
+
+                    if (!liveAlerts.length) return;
+                    this.showAlertQueue(liveAlerts, 0);
                 } catch (e) {}
             };
 
-            setTimeout(showLatestNoticeAlert, 12000);
+            setTimeout(showLatestNoticeAlert, 9000);
         }
     };
 
@@ -994,7 +1324,6 @@ window.KTULiquidGlass = (function() {
 // 2. OPENBLAST LIQUID GLASS CSS + 120FPS SMOOTH RENDERING & DARK MODE ENGINE
 // ==============================================================================
 (function initTheme() {
-    // Only configure Tailwind if not already set to class-based dark mode (avoids forced CSS teardown)
     if (window.tailwind && window.tailwind.config?.darkMode !== 'class') {
         window.tailwind.config = { darkMode: 'class' };
     }
@@ -1346,46 +1675,52 @@ window.KTULiquidGlass = (function() {
                 }
             }
 
-            /* ==================== COLOROS DOT-TO-CAPSULE + NEWS TICKER ==================== */
+            /* ==================== COLOROS LIVE CAPSULE + TAP-TO-EXPAND STACK CARD ==================== */
             #coloros-live-capsule,
             #ktu-live-capsule {
                 position: fixed;
-                top: 5.4rem;
+                top: calc(env(safe-area-inset-top, 0px) + 4.75rem);
                 left: 50%;
                 z-index: 65;
-                height: 38px;
-                width: 38px;
-                border-radius: 9999px;
+                height: 40px;
+                width: 40px;
+                max-width: calc(100vw - 1rem);
+                border-radius: 20px;
                 transform: translate3d(-50%, -6px, 0) scale(0);
                 opacity: 0;
                 pointer-events: none;
                 overflow: hidden;
-                background: rgba(18, 18, 22, 0.88) !important;
-                backdrop-filter: blur(14px) saturate(180%) !important;
-                -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+                background: rgba(16, 18, 26, 0.90) !important;
+                backdrop-filter: blur(18px) saturate(185%) !important;
+                -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
                 border: 1px solid rgba(255, 255, 255, 0.18) !important;
                 color: #ffffff !important;
                 box-shadow:
                     inset 1.5px 1.5px 0 -0.5px #fff9,
                     inset -1.5px -1.5px 0 -0.5px #ffffff4d,
-                    0 16px 36px -8px rgba(0, 0, 0, 0.5) !important;
+                    0 18px 40px -8px rgba(0, 0, 0, 0.55) !important;
                 transition:
-                    width 0.64s cubic-bezier(0.16, 1.12, 0.3, 1),
+                    width 0.56s cubic-bezier(0.16, 1.12, 0.3, 1),
+                    height 0.42s cubic-bezier(0.22, 1.12, 0.36, 1),
+                    border-radius 0.38s ease,
                     transform 0.44s cubic-bezier(0.22, 1.35, 0.36, 1),
-                    opacity 0.30s ease;
+                    opacity 0.28s ease;
             }
             #coloros-live-capsule.capsule-dot,
             #ktu-live-capsule.capsule-dot {
                 transform: translate3d(-50%, 0, 0) scale(1);
                 opacity: 1;
             }
-            #capsule-text { opacity: 0; transition: opacity 0.28s ease 0.14s; }
+            #coloros-live-capsule.capsule-card-open {
+                border-radius: 22px;
+            }
+            #capsule-text { opacity: 0; transition: opacity 0.26s ease 0.12s; }
             #coloros-live-capsule.capsule-expanded #capsule-text,
             #ktu-live-capsule.capsule-expanded #capsule-text { opacity: 1; }
 
             .capsule-viewport-mask {
-                -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 93%, transparent 100%);
-                mask-image: linear-gradient(to right, transparent 0%, black 5%, black 93%, transparent 100%);
+                -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 95%, transparent 100%);
+                mask-image: linear-gradient(to right, transparent 0%, black 4%, black 95%, transparent 100%);
             }
 
             @keyframes capsuleNewsTickerLeft {
@@ -2526,13 +2861,11 @@ function initAutoDailyCheckIn() {
 
             let playedDailyToast = false;
 
-            // 1. Cross-Subdomain Daily Visit Bonus (+5 XP, atomically locked once/IST day across all pages)
             if (!alreadyClaimedDaily) {
                 const res = await runAutoDailyCheckIn(null, null, { uid, username });
                 if (res?.ok && !res?.skipped) playedDailyToast = true;
             }
 
-            // 2. Check for admin-approved XP notifications (e.g. +50 XP Notes Approved) when Firebase Auth is active
             try {
                 const [
                     { initializeApp, getApps, getApp },
@@ -2612,7 +2945,6 @@ function ensureTailwindActive() {
     };
 
     const loadCdnFallbackOnce = () => {
-        // Never inject a second Play CDN instance if window.tailwind already exists
         if (window.tailwind || document.getElementById('kt-tailwind-cdn-fallback')) return;
         const s = document.createElement('script');
         s.id = 'kt-tailwind-cdn-fallback';
@@ -2623,13 +2955,11 @@ function ensureTailwindActive() {
         document.head.appendChild(s);
     };
 
-    // Case 1: /tailwind-local.js genuinely failed to load
     if (!window.tailwind) {
         loadCdnFallbackOnce();
         return;
     }
 
-    // Case 2: Loaded — wait patiently (1.2s) for mobile dark-mode compile before nudging ONCE
     setTimeout(() => {
         if (hasTailwindStyles()) return;
         try {
@@ -2637,7 +2967,6 @@ function ensureTailwindActive() {
         } catch (_) {}
     }, 1200);
 
-    // Case 3: Restore check when returning via mobile browser Back button (bfcache)
     window.addEventListener('pageshow', (e) => {
         if (e.persisted && window.tailwind && !hasTailwindStyles()) {
             try {
@@ -2668,7 +2997,7 @@ function initVeloxFluidBackground() {
         preserveDrawingBuffer: false,
         powerPreference: 'high-performance'
     });
-    if (!gl) return; // Silently keep CSS mesh fallback
+    if (!gl) return;
 
     if (!document.getElementById('kt-velox-fluid-styles')) {
         const st = document.createElement('style');
@@ -2703,7 +3032,6 @@ function initVeloxFluidBackground() {
                 background-image: none !important;
             }
 
-            /* Disable legacy CSS blur orbs so GPU focuses only on the fluid canvas */
             html.kt-velox-bg-active #mouse-orb-1,
             html.kt-velox-bg-active #mouse-orb-2,
             html.kt-velox-bg-active .ambient-orb,
@@ -2713,7 +3041,6 @@ function initVeloxFluidBackground() {
                 display: none !important;
             }
 
-            /* Slightly translucent dark glass so dark sapphire plumes shine through */
             html.dark.kt-velox-bg-active .real-glass,
             html.dark.kt-velox-bg-active .glass-panel {
                 background: linear-gradient(145deg, rgba(16, 23, 42, 0.72) 0%, rgba(9, 13, 26, 0.82) 100%) !important;
@@ -2798,7 +3125,6 @@ function initVeloxFluidBackground() {
             float body = smoothstep(0.32, 0.86, f * (0.60 + 0.48 * diagSweep));
             float wisp = smoothstep(0.20, 0.78, length(q - 0.5) * 1.45 + f * 0.40);
 
-            // Light Mode: Crisp snow-white majority (#f5f8ff) with silky royal-blue, indigo & sky currents
             vec3 lBase = vec3(0.961, 0.973, 1.000);
             vec3 lSky  = vec3(0.76,  0.89,  1.00);
             vec3 lBlue = vec3(0.26,  0.48,  0.98);
@@ -2809,7 +3135,6 @@ function initVeloxFluidBackground() {
             vec3 lCol = mix(lBase, lSky, clamp(wisp * 0.42, 0.0, 0.44));
             lCol = mix(lCol, lSilk, clamp(body * 0.52, 0.0, 0.62));
 
-            // Dark Mode: Deep obsidian (#060913) with luminous sapphire & cyan plumes
             vec3 dBase = vec3(0.024, 0.035, 0.075);
             vec3 dNavy = vec3(0.06,  0.14,  0.40);
             vec3 dSaph = vec3(0.14,  0.34,  0.90);
@@ -2823,7 +3148,6 @@ function initVeloxFluidBackground() {
 
             vec3 col = mix(lCol, dCol, uDarkMix);
 
-            // Interleaved gradient noise dither (eliminates 8-bit banding)
             float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
             col += (ign - 0.5) / 255.0;
 
