@@ -1,19 +1,17 @@
 """
 server.py
 ---------
-FastAPI REST API exposing KTU paper search + branded download + PDF notes
-watermarker (with automatic competitor watermark removal) + live status pinging
-+ native .ics calendar export + protected FCM push broadcast + cross-subdomain
-daily XP check-in + Wrapped '26 XP & card sync + live IST streak sync + secure
-Telegram, Gemini, Groq, OpenRouter & queued Vision Audit relay (NVIDIA NIM ->
-Groq waterfall with per-account daily IST quota).
+FastAPI REST API exposing KTU paper search + 15-day trending PYQ tracker + branded download +
+PDF notes watermarker (with automatic competitor watermark removal) + live status pinging +
+native .ics calendar export + protected FCM push broadcast + cross-subdomain daily XP check-in +
+Wrapped '26 XP & card sync + live IST streak sync + secure Telegram, Gemini, Groq, OpenRouter &
+queued Vision Audit relay (NVIDIA NIM -> Groq waterfall with per-account daily IST quota).
 """
-
 from __future__ import annotations
 
 import asyncio
 import base64
-from collections import deque
+from collections import Counter, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import io
@@ -25,7 +23,7 @@ import time
 from urllib.parse import quote
 import uuid
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 import firebase_admin
@@ -42,7 +40,7 @@ LOGO_PATH = os.getenv("BRAND_LOGO_PATH", "keralattlogo.png")
 LOGO_BYTES = open(LOGO_PATH, "rb").read() if LOGO_PATH and os.path.exists(LOGO_PATH) else None
 ADMIN_KEY = os.getenv("ADMIN_KEY", "change-me")
 
-# ---- Firebase Admin Setup (Push Broadcasts + Daily Quota + XP) ----
+# ---- Firebase Admin Setup (Push Broadcasts + Daily Quota + XP + PYQ Trending) ----
 FIREBASE_CREDENTIALS = os.getenv("FIREBASE_CREDENTIALS", "")
 FIREBASE_READY = False
 if FIREBASE_CREDENTIALS:
@@ -73,7 +71,7 @@ DATASET_RAW_URL = "https://huggingface.co/datasets/KeralaTimetable/ktu-pyq-archi
 INDEX_DB_URL = f"{DATASET_RAW_URL}/ktu_index.db"
 INDEX_REFRESH_SEC = int(os.getenv("INDEX_REFRESH_SEC", "900"))
 
-# ---- Vision Audit, Quota, XP & Queue Config ----
+# ---- Vision Audit, Quota, XP, Trending & Queue Config ----
 IST = timezone(timedelta(hours=5, minutes=30))
 DAILY_CERT_LIMIT = int(os.getenv("DAILY_CERT_LIMIT", "10"))
 DAILY_CHECKIN_XP = int(os.getenv("DAILY_CHECKIN_XP", "5"))
@@ -82,6 +80,11 @@ VISION_MAX_CONCURRENCY = int(os.getenv("VISION_MAX_CONCURRENCY", "3"))
 VISION_MAX_QUEUE = int(os.getenv("VISION_MAX_QUEUE", "80"))
 NVIDIA_VISION_MODEL = os.getenv("NVIDIA_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+
+PYQ_CODE_RE = re.compile(r"^[A-Z]{2,7}\d{2,4}[A-Z0-9]?$")
+TRENDING_CACHE_TTL_SEC = int(os.getenv("TRENDING_CACHE_TTL_SEC", "1800"))  # 30 mins
+_TRENDING_CACHE: dict[tuple[int, int], tuple[float, dict]] = {}
+_MEM_PYQ_TRENDING: dict[str, dict[str, int]] = {}
 
 _MEM_DAILY_USAGE: dict[str, dict[str, int]] = {}
 _VISION_QUEUE: asyncio.Queue[str] | None = None
@@ -203,7 +206,6 @@ async def _execute_vision_batch(
     ]
 
     last_error = "Vision audit failed"
-
     async with httpx.AsyncClient(timeout=60.0) as client:
         for provider_name, api_url, model_id, api_key in providers:
             payload = {
@@ -230,7 +232,6 @@ async def _execute_vision_batch(
                 data = _extract_json_payload(raw)
                 raw_results = data.get("results", data) if isinstance(data, dict) else data
                 results = _normalize_batch_results(raw_results, expected_count)
-
                 new_used = _increment_daily_used(user_id, expected_count)
                 return {
                     "status": "done",
@@ -260,7 +261,6 @@ async def _vision_worker() -> None:
                 _QUEUED_ORDER.remove(job_id)
             except ValueError:
                 pass
-
             job = _VISION_JOBS.get(job_id)
             if not job:
                 continue
@@ -308,15 +308,15 @@ async def _refresh_index_db() -> None:
             return
         res = await client.get(INDEX_DB_URL, follow_redirects=True)
         res.raise_for_status()
-    if not res.content.startswith(b"SQLite format 3"):
-        raise ValueError("downloaded index is not a SQLite file")
-    tmp = f"{repo.DB_PATH}.tmp"
-    with open(tmp, "wb") as f:
-        f.write(res.content)
-    os.replace(tmp, repo.DB_PATH)
-    _index_etag = etag
-    _index_status["refreshed_at"] = datetime.now(IST).isoformat()
-    print(f"[index] refreshed {repo.DB_PATH} ({len(res.content)} bytes)", flush=True)
+        if not res.content.startswith(b"SQLite format 3"):
+            raise ValueError("downloaded index is not a SQLite file")
+        tmp = f"{repo.DB_PATH}.tmp"
+        with open(tmp, "wb") as f:
+            f.write(res.content)
+        os.replace(tmp, repo.DB_PATH)
+        _index_etag = etag
+        _index_status["refreshed_at"] = datetime.now(IST).isoformat()
+        print(f"[index] refreshed {repo.DB_PATH} ({len(res.content)} bytes)", flush=True)
 
 
 async def _index_refresher() -> None:
@@ -347,7 +347,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="KTU Papers API",
-    version="2.4",
+    version="2.5",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -427,6 +427,10 @@ def _ist_today_key() -> str:
     return datetime.now(IST).strftime("%Y-%m-%d")
 
 
+def _ist_date_key(offset_days: int = 0) -> str:
+    return (datetime.now(IST) - timedelta(days=offset_days)).strftime("%Y-%m-%d")
+
+
 def _ist_period_keys() -> tuple[str, str, str]:
     now_ist = datetime.now(IST)
     today_key = now_ist.strftime("%Y-%m-%d")
@@ -434,6 +438,70 @@ def _ist_period_keys() -> tuple[str, str, str]:
     iso_year, iso_week, _ = now_ist.isocalendar()
     week_key = f"{iso_year}-W{iso_week:02d}"
     return today_key, week_key, month_key
+
+
+def _resolve_canonical_code(raw_query: str, results: list[dict]) -> str | None:
+    """Resolve lowercase, spaced, or subject-name queries to one valid KTU course code."""
+    if not results:
+        return None
+
+    clean_q = re.sub(r"[\s-]+", "", str(raw_query or "").strip().upper())
+
+    freq: Counter[str] = Counter()
+    for r in results:
+        code = re.sub(r"[\s-]+", "", str(r.get("course_code") or "").strip().upper())
+        if PYQ_CODE_RE.match(code):
+            freq[code] += 1
+
+    if not freq:
+        return None
+
+    # 1. Exact course code match inside actual returned papers
+    if PYQ_CODE_RE.match(clean_q) and clean_q in freq:
+        return clean_q
+
+    # 2. Subject-name search: log only if >= 60% of results belong to one course code
+    top_code, top_count = freq.most_common(1)[0]
+    if top_count / len(results) >= 0.6:
+        return top_code
+
+    # 3. Too vague (e.g. "maths" returning mixed course codes) -> ignore
+    return None
+
+
+def _log_pyq_trending(raw_query: str, results: list[dict]) -> None:
+    """Background task: atomically increments today's IST counter for a valid PYQ search."""
+    code = _resolve_canonical_code(raw_query, results)
+    if not code:
+        return
+
+    today_key = _ist_today_key()
+    if FIREBASE_READY:
+        try:
+            fb_db.reference(f"pyq_trending/{today_key}/{code}").transaction(
+                lambda cur: int(cur or 0) + 1
+            )
+            return
+        except Exception as e:
+            print(f"[pyq-trending] write fallback: {e}")
+
+    day_bucket = _MEM_PYQ_TRENDING.setdefault(today_key, {})
+    day_bucket[code] = day_bucket.get(code, 0) + 1
+
+
+def _prune_expired_trending(expired_keys: list[str]) -> None:
+    """Background task: deletes pyq_trending date buckets older than the rolling window."""
+    if not expired_keys:
+        return
+    if FIREBASE_READY:
+        ref = fb_db.reference("pyq_trending")
+        for key in expired_keys:
+            try:
+                ref.child(key).delete()
+            except Exception:
+                pass
+    for key in expired_keys:
+        _MEM_PYQ_TRENDING.pop(key, None)
 
 
 def _award_leaderboard_xp(path: str, delta: int, meta: dict) -> int:
@@ -473,7 +541,6 @@ def _extract_history_streak(handle: str, up_to_date: str | None = None) -> tuple
                 continue
         else:
             continue
-
         if up_to_date is None or d_key <= up_to_date:
             dates.add(d_key)
 
@@ -484,13 +551,11 @@ def _extract_history_streak(handle: str, up_to_date: str | None = None) -> tuple
     run = 1
     best = 1
     freeze_used_month = ""
-
     for i in range(1, len(sorted_dates)):
         prev_d = datetime.strptime(sorted_dates[i - 1], "%Y-%m-%d").date()
         curr_d = datetime.strptime(sorted_dates[i], "%Y-%m-%d").date()
         diff = (curr_d - prev_d).days
         curr_month = sorted_dates[i][:7]
-
         if diff == 1:
             run += 1
         elif diff == 2 and freeze_used_month != curr_month:
@@ -498,7 +563,6 @@ def _extract_history_streak(handle: str, up_to_date: str | None = None) -> tuple
             freeze_used_month = curr_month
         else:
             run = 1
-
         if run > best:
             best = run
 
@@ -514,7 +578,6 @@ def _compute_next_streak(uid: str, handle: str, profile: dict, today_key: str) -
 
     prev = profile.get("streak") if isinstance(profile.get("streak"), dict) else {}
     last_date = str(prev.get("lastDate") or "")
-
     if last_date:
         count = int(prev.get("count") or 0)
         best = int(prev.get("best") or count)
@@ -600,7 +663,6 @@ def _normalize_batch_results(raw_results: list, expected_count: int) -> list[dic
     """Ensures the response always has exactly expected_count items in order without shifting indexes."""
     if not isinstance(raw_results, list):
         raw_results = []
-
     normalized: list[dict] = []
     for idx in range(expected_count):
         if idx < len(raw_results) and isinstance(raw_results[idx], dict):
@@ -692,8 +754,13 @@ def get_brand_logo():
 
 
 @app.get("/search")
-def search(q: str = Query(..., min_length=2), year: int | None = None, limit: int = 50):
-    """Search papers by course code or keyword with exact-match priority & deduplication."""
+def search(
+    background_tasks: BackgroundTasks,
+    q: str = Query(..., min_length=2),
+    year: int | None = None,
+    limit: int = 50,
+):
+    """Search papers by course code or keyword with exact-match priority, deduplication & background trending log."""
     raw_results = repo.search(q, year=year, limit=limit + 100)
     q_clean = q.upper().replace(" ", "")
     exact_matches = []
@@ -712,7 +779,66 @@ def search(q: str = Query(..., min_length=2), year: int | None = None, limit: in
             unique_results.append(r)
 
     final_results = unique_results[:limit]
+
+    # Log only valid searches that actually returned PYQs (0ms impact on response)
+    if final_results:
+        background_tasks.add_task(_log_pyq_trending, q, final_results)
+
     return {"query": q, "year": year, "count": len(final_results), "results": final_results}
+
+
+@app.get("/trending")
+def trending_pyqs(
+    response: Response,
+    background_tasks: BackgroundTasks,
+    days: int = Query(15, ge=1, le=30),
+    limit: int = Query(7, ge=1, le=15),
+):
+    """Returns the top searched valid KTU course codes over the last 15 days (IST), cached for 30 mins."""
+    response.headers["Cache-Control"] = f"public, max-age={TRENDING_CACHE_TTL_SEC}"
+    cache_key = (days, limit)
+    now = time.time()
+
+    cached = _TRENDING_CACHE.get(cache_key)
+    if cached and (now - cached[0] < TRENDING_CACHE_TTL_SEC):
+        return cached[1]
+
+    valid_dates = {_ist_date_key(i) for i in range(days)}
+    keep_dates = {_ist_date_key(i) for i in range(max(days, 15))}
+    all_days: dict = {}
+
+    if FIREBASE_READY:
+        try:
+            raw = fb_db.reference("pyq_trending").get()
+            if isinstance(raw, dict):
+                all_days = raw
+        except Exception as e:
+            print(f"[pyq-trending] read fallback: {e}")
+            all_days = _MEM_PYQ_TRENDING
+    else:
+        all_days = _MEM_PYQ_TRENDING
+
+    totals: Counter[str] = Counter()
+    expired_keys: list[str] = []
+
+    for date_key, counts in all_days.items():
+        if date_key not in keep_dates:
+            expired_keys.append(date_key)
+        if date_key not in valid_dates or not isinstance(counts, dict):
+            continue
+        for code, count in counts.items():
+            try:
+                totals[code] += int(count)
+            except (ValueError, TypeError):
+                pass
+
+    if expired_keys:
+        background_tasks.add_task(_prune_expired_trending, expired_keys)
+
+    top = [{"code": code, "count": cnt} for code, cnt in totals.most_common(limit)]
+    payload = {"days": days, "top": top}
+    _TRENDING_CACHE[cache_key] = (now, payload)
+    return payload
 
 
 @app.get("/index-status")
@@ -720,7 +846,9 @@ def index_status():
     """Shows whether the search index is being refreshed from the HF dataset."""
     con = repo._connect()
     try:
-        row = con.execute("SELECT COUNT(*), MAX(CAST(SUBSTR(handle, INSTR(handle, '/') + 1) AS INTEGER)) FROM papers").fetchone()
+        row = con.execute(
+            "SELECT COUNT(*), MAX(CAST(SUBSTR(handle, INSTR(handle, '/') + 1) AS INTEGER)) FROM papers"
+        ).fetchone()
     finally:
         con.close()
     return {**_index_status, "etag": _index_etag, "db_path": repo.DB_PATH, "papers": row[0], "max_handle": row[1]}
@@ -747,10 +875,10 @@ async def live_ping(url: str):
     try:
         async with httpx.AsyncClient(timeout=6.0, verify=False) as client:
             response = await client.get(url, headers=headers)
-        ping_ms = int((time.time() - start_time) * 1000)
-        if response.status_code < 400:
-            return {"status": "Online", "ping": ping_ms, "detail": "Operational"}
-        return {"status": "Offline", "ping": "Error", "detail": f"HTTP {response.status_code}"}
+            ping_ms = int((time.time() - start_time) * 1000)
+            if response.status_code < 400:
+                return {"status": "Online", "ping": ping_ms, "detail": "Operational"}
+            return {"status": "Offline", "ping": "Error", "detail": f"HTTP {response.status_code}"}
     except httpx.ConnectTimeout:
         return {"status": "Offline", "ping": "Timeout", "detail": "Connection Timeout"}
     except httpx.ConnectError as e:
@@ -794,9 +922,9 @@ async def download(req: DownloadReq):
 @app.post("/watermark-notes")
 async def watermark_notes(req: WatermarkNotesReq):
     """
-    Accepts uploaded PDF study notes or PPT slides (as base64), strips existing
-    third-party watermarks (like Ktunotes.live / Ktuspecial.in), and stamps them
-    using keralattlogo.png (LOGO_BYTES) with adjustable logo_opacity & logo_scale.
+    Accepts uploaded PDF study notes or PPT slides (as base64),
+    strips existing third-party watermarks (like Ktunotes.live / Ktuspecial.in),
+    and stamps them using keralattlogo.png (LOGO_BYTES) with adjustable logo_opacity & logo_scale.
     """
     if not req.pdfs_b64:
         raise HTTPException(400, "No PDF files provided")
@@ -840,7 +968,6 @@ async def telegram_auth(request: Request):
 async def gemini_auth(request: Request):
     """Returns XOR-masked Gemini, Groq, OpenRouter & HF API keys from Hugging Face Secrets ONLY to keralatimetable.in."""
     _check_origin(request)
-
     g_keys = [k.strip() for k in GEMINI_API_KEY.split(",") if k.strip()]
     gr_keys = [k.strip() for k in GROQ_API_KEY.split(",") if k.strip()]
     or_keys = [k.strip() for k in OPENROUTER_API_KEY.split(",") if k.strip()]
@@ -853,7 +980,6 @@ async def gemini_auth(request: Request):
     c_grq = random.choice(gr_keys) if gr_keys else ""
     c_ort = random.choice(or_keys) if or_keys else ""
     c_hft = random.choice(hf_keys) if hf_keys else ""
-
     return {
         "k": [ord(c) ^ 42 for c in c_gem],
         "g": [ord(c) ^ 42 for c in c_grq],
@@ -1013,7 +1139,6 @@ def xp_wrapped26_claim(request: Request, req: Wrapped26Req):
     claim_ref = fb_db.reference(f"wrapped26_xp_claims/{handle}")
     claim_token = uuid.uuid4().hex
     stored_token = claim_ref.transaction(lambda cur: cur if cur is not None else claim_token)
-
     if stored_token != claim_token:
         return {
             "ok": False,
@@ -1078,10 +1203,8 @@ async def vision_audit(request: Request):
     """Enqueues a certificate batch and returns a job_id with live queue position & ETA."""
     _check_origin(request)
     _prune_old_jobs()
-
     if _VISION_QUEUE is None:
         raise HTTPException(503, "Queue is initializing. Please retry.")
-
     if len(_QUEUED_ORDER) >= VISION_MAX_QUEUE:
         raise HTTPException(429, "High student traffic right now—please retry in 30 seconds.")
 
@@ -1094,7 +1217,6 @@ async def vision_audit(request: Request):
     pdf_summary = str(body.get("pdfSummary", ""))[:3500]
     expected_count = len(sheets)
     scheme = str(body.get("scheme", "2024")).strip()
-
     if not sheets:
         raise HTTPException(400, "No certificate images provided")
 
@@ -1122,7 +1244,6 @@ async def vision_audit(request: Request):
     }
     _QUEUED_ORDER.append(job_id)
     await _VISION_QUEUE.put(job_id)
-
     pos = _get_queue_position(job_id)
     return {
         "status": "queued",
@@ -1137,11 +1258,9 @@ def vision_job_status(request: Request, job_id: str):
     """Polls live queue position, processing state, or completed results for a queued audit job."""
     _check_origin(request)
     _prune_old_jobs()
-
     job = _VISION_JOBS.get(job_id)
     if not job:
         raise HTTPException(404, "Job expired or not found. Please retry.")
-
     status = job["status"]
     if status == "queued":
         pos = _get_queue_position(job_id)
@@ -1158,7 +1277,6 @@ def vision_job_status(request: Request, job_id: str):
         }
     if status == "done":
         return job["result"]
-
     return {
         "status": "error",
         "detail": job.get("error") or "Verification failed. Please retry.",
@@ -1203,7 +1321,6 @@ def admin_send_push(req: SendPushReq):
         res = fb_messaging.send_each(messages)
         success_total += res.success_count
         failure_total += res.failure_count
-
         for tok, send_res in zip(batch, res.responses):
             if not send_res.success and send_res.exception:
                 err_str = str(send_res.exception).upper()
