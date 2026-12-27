@@ -43,52 +43,6 @@
 
         .font-mono-code { font-family: 'Fira Code', monospace; }
 
-        /* Branch & Semester Quick-Jump Chips */
-        .picker-chip {
-            background: rgba(255, 255, 255, 0.74);
-            box-shadow: inset 1.5px 1.5px 0 -0.5px #ffffff, inset 0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
-            transition: transform 0.16s var(--ot-ease-settle), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-            touch-action: manipulation;
-        }
-        .picker-chip:hover {
-            background: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.18), inset 0 0 0 1px rgba(79, 70, 229, 0.35);
-        }
-        .picker-chip.chip-active {
-            background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
-            color: #ffffff !important;
-            box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
-        }
-        html.dark .picker-chip {
-            background: rgba(24, 34, 54, 0.85);
-            color: #e2e8f0;
-            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.4);
-        }
-        html.dark .picker-chip:hover {
-            background: rgba(36, 48, 76, 0.95);
-        }
-
-        /* Floating Bottom Quick-Access Dock */
-        #floating-notes-dock {
-            position: fixed !important;
-            bottom: max(1rem, env(safe-area-inset-bottom));
-            left: 50%;
-            z-index: 55;
-            width: calc(100% - 1.5rem);
-            max-width: 28rem;
-            border-radius: 22px;
-            transform: translate3d(-50%, 140%, 0) scale(0.94);
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.44s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.28s ease;
-        }
-        #floating-notes-dock.dock-active {
-            transform: translate3d(-50%, 0, 0) scale(1);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
         /* Tactile Press & Stagger Entrance */
         .ot-press { transition: transform 0.15s var(--ot-ease-settle); touch-action: manipulation; }
         .ot-press:not(:disabled):active { transition-duration: 75ms; transform: scale(0.95); }
@@ -142,17 +96,10 @@
     <div id="coloros-live-capsule"></div>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-grow w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-8 md:pt-10 pb-28 relative z-10 space-y-6 sm:space-y-8">
+    <main class="flex-grow w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-6 sm:pt-9 md:pt-11 pb-12 relative z-10 space-y-6 sm:space-y-8">
 
         <!-- HERO + INSTANT SUBJECT SEARCH -->
         <section class="text-center max-w-3xl mx-auto spring-enter" style="animation-delay: 20ms;">
-            <div id="notes-hero-badge" class="glass-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-3 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold tracking-wide">
-                <span class="relative z-10 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>All 6 Branches Live • 2024 Scheme</span>
-                </span>
-            </div>
-
             <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-2.5 tracking-tight leading-[1.08]">
                 KTU Notes <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600">2024 Scheme</span>
             </h1>
@@ -181,139 +128,89 @@
         </section>
 
         <!-- ACCOUNT-AWARE PERSONALIZED BAR + PRELOADED SEMESTER NOTES -->
-        <section id="account-smart-bar" class="max-w-4xl mx-auto space-y-3 spring-enter" style="animation-delay: 55ms;">
+        <section id="account-smart-bar" class="space-y-3 spring-enter" style="animation-delay: 55ms;">
             <!-- Populated dynamically for Signed-in Student or Guest -->
         </section>
 
-        <!-- MAIN 12-COL STAGE: QUICK FINDER + ALL 6 BRANCHES DIRECTORY -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 lg:gap-8">
-
-            <!-- LEFT: LIQUID GLASS QUICK FINDER CARD -->
-            <div class="lg:col-span-5 spring-enter" style="animation-delay: 90ms;">
-                <div class="real-glass rounded-[2rem] p-5 sm:p-6 w-full lg:sticky lg:top-24 z-20">
-                    <div class="flex items-center justify-between gap-3 mb-5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
-                                <i class="fas fa-compass text-base"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight leading-none">Quick Finder</h2>
-                                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">1-tap jump to module PDFs</p>
-                            </div>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">2024</span>
-                    </div>
-
-                    <!-- Step 1: Equal 6-Branch Selector Grid -->
-                    <div class="mb-5">
-                        <div class="flex items-center justify-between mb-2 px-1">
-                            <label class="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">1. Choose Branch</label>
-                            <span id="branch-sync-hint" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">6 Branches Live</span>
-                        </div>
-                        <div id="branch-chip-grid" class="grid grid-cols-3 gap-2"></div>
-                    </div>
-
-                    <!-- Step 2: 1-Tap Semester Grid (S1 to S8) -->
-                    <div class="mb-5">
-                        <div class="flex items-center justify-between mb-2 px-1">
-                            <label class="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">2. Tap Semester</label>
-                            <span id="sem-availability-hint" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">S1–S8 Directory</span>
-                        </div>
-                        <div id="semester-chip-grid" class="grid grid-cols-4 gap-2"></div>
-                    </div>
-
-                    <!-- Primary Action CTA -->
-                    <button type="button" id="btn-access-notes" onclick="handleQuickSearch()" class="ot-press w-full bg-gradient-to-r from-indigo-600 via-blue-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-[0_10px_24px_-6px_rgba(79,70,229,0.45)] flex items-center justify-center gap-2 text-sm cursor-pointer">
-                        <span id="btn-access-label">Open CSE Notes</span>
-                        <i class="fas fa-arrow-right text-xs"></i>
-                    </button>
-                </div>
+        <!-- CHOOSE THE BRANCH (DIRECT FULL-WIDTH 6-BRANCH DIRECTORY) -->
+        <section class="z-10 spring-enter" style="animation-delay: 90ms;">
+            <div class="flex items-center justify-between gap-2.5 mb-3.5 px-1">
+                <h2 class="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-widest flex items-center gap-2">
+                    <i class="fas fa-layer-group text-indigo-500"></i> Choose the Branch
+                </h2>
+                <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Select to View Semesters</span>
             </div>
 
-            <!-- RIGHT: CHOOSE THE BRANCH (CSE -> ECE -> EEE -> CE -> AI & DS -> ME) + FEATURED SHELF -->
-            <div class="lg:col-span-7 z-10 space-y-6 spring-enter" style="animation-delay: 130ms;">
-
-                <!-- All 6 Live Branches -->
-                <div>
-                    <div class="flex items-center justify-between gap-2.5 mb-3 px-1">
-                        <h2 class="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-widest flex items-center gap-2">
-                            <i class="fas fa-layer-group text-indigo-500"></i> Choose the Branch
-                        </h2>
-                        <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">All 6 Branches Live</span>
-                    </div>
-
-                    <div id="branches-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <!-- Rendered in exact order: CSE, ECE, EEE, CE, AI-DS, ME -->
-                    </div>
-                </div>
-
-                <!-- Latest & Most Downloaded Study Hubs -->
-                <div>
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                            <i class="fas fa-bolt text-amber-500"></i> Popular &amp; Newly Added
-                        </h2>
-                        <a href="/upload-notes/" onclick="ktHaptic('tap')" class="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
-                            <i class="fas fa-cloud-upload-alt"></i> Share Notes (+50 XP)
-                        </a>
-                    </div>
-
-                    <div id="popular-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <a href="/notes/CSE/S1/" onclick="ktHaptic('tap')" class="branch-card rounded-2xl p-4 flex items-center gap-3.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                                <i class="fas fa-folder-open text-base"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">S1 Common &amp; CSE Hub</h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">GAMAT101, UCEST105 &amp; more</p>
-                            </div>
-                        </a>
-
-                        <a href="/notes-ucest206.html" onclick="ktHaptic('tap')" class="branch-card rounded-2xl p-4 flex items-center gap-3.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                                <i class="fas fa-star text-base"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">UCEST206 IPR Notes</h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Viral 9-page S2 exam guide</p>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Companion Tools Strip (PYQs + Official Syllabus) -->
-                <div class="grid grid-cols-2 gap-3">
-                    <a href="/pyq/" onclick="ktHaptic('tap')" class="hybrid-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2.5 group">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-sm shadow-md shadow-rose-500/25 shrink-0">
-                                <i class="fas fa-file-pdf"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">PYQ Archive</p>
-                                <p class="text-[10px] font-bold text-rose-600 dark:text-rose-300 truncate">1-PDF Merge</p>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right text-[10px] text-slate-400 group-hover:text-rose-500 shrink-0"></i>
-                    </a>
-
-                    <a href="/syllabus/" onclick="ktHaptic('tap')" class="hybrid-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2.5 group">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-sm shadow-md shadow-teal-500/25 shrink-0">
-                                <i class="fas fa-list-alt"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">KTU Syllabus</p>
-                                <p class="text-[10px] font-bold text-teal-600 dark:text-teal-300 truncate">2024 Scheme</p>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right text-[10px] text-slate-400 group-hover:text-teal-500 shrink-0"></i>
-                    </a>
-                </div>
+            <div id="branches-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <!-- Rendered in exact order: CSE, ECE, EEE, CE, AI-DS, ME -->
             </div>
-        </div>
+        </section>
+
+        <!-- LATEST & MOST DOWNLOADED STUDY HUBS -->
+        <section class="z-10 spring-enter" style="animation-delay: 130ms;">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                    <i class="fas fa-bolt text-amber-500"></i> Popular &amp; Newly Added
+                </h2>
+                <a href="/upload-notes/" onclick="ktHaptic('tap')" class="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                    <i class="fas fa-cloud-upload-alt"></i> Share Notes (+50 XP)
+                </a>
+            </div>
+
+            <div id="popular-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a href="/notes/CSE/S1/" onclick="ktHaptic('tap')" class="branch-card rounded-2xl p-4 flex items-center gap-3.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <i class="fas fa-folder-open text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">S1 Common &amp; CSE Hub</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">GAMAT101, UCEST105 &amp; more</p>
+                    </div>
+                </a>
+
+                <a href="/notes-ucest206.html" onclick="ktHaptic('tap')" class="branch-card rounded-2xl p-4 flex items-center gap-3.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                        <i class="fas fa-star text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">UCEST206 IPR Notes</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Viral 9-page S2 exam guide</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- COMPANION TOOLS STRIP (PYQs + OFFICIAL SYLLABUS) -->
+        <section class="grid grid-cols-2 gap-3 spring-enter" style="animation-delay: 160ms;">
+            <a href="/pyq/" onclick="ktHaptic('tap')" class="hybrid-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2.5 group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-sm shadow-md shadow-rose-500/25 shrink-0">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">PYQ Archive</p>
+                        <p class="text-[10px] font-bold text-rose-600 dark:text-rose-300 truncate">1-PDF Merge</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-[10px] text-slate-400 group-hover:text-rose-500 shrink-0"></i>
+            </a>
+
+            <a href="/syllabus/" onclick="ktHaptic('tap')" class="hybrid-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2.5 group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-sm shadow-md shadow-teal-500/25 shrink-0">
+                        <i class="fas fa-list-alt"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">KTU Syllabus</p>
+                        <p class="text-[10px] font-bold text-teal-600 dark:text-teal-300 truncate">2024 Scheme</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-[10px] text-slate-400 group-hover:text-teal-500 shrink-0"></i>
+            </a>
+        </section>
 
         <!-- CLICKABLE TRENDING SEARCHES -->
-        <section class="pt-5 border-t border-slate-200/60 dark:border-white/10 z-10 relative spring-enter" style="animation-delay: 180ms;">
+        <section class="pt-5 border-t border-slate-200/60 dark:border-white/10 z-10 relative spring-enter" style="animation-delay: 190ms;">
             <h3 class="text-[10px] sm:text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2 px-1">
                 <i class="fas fa-fire text-orange-500"></i> Trending Notes &amp; PYQ Searches
             </h3>
@@ -327,28 +224,18 @@
             </div>
         </section>
 
+        <!-- STUDY DISCLAIMER -->
+        <section id="note-study-disclaimer" class="glass-panel rounded-2xl p-4 sm:p-5 text-left spring-enter" style="animation-delay: 210ms;">
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <strong class="text-slate-700 dark:text-slate-200">Study Disclaimer:</strong> These notes are compiled strictly for quick reference and supplementary revision. While we strive for accuracy, we do not guarantee completeness or exam outcomes. Please cross-check formulas, derivations, and syllabus coverage with official KTU-prescribed textbooks and faculty guidance. Found a mistake?
+                <a href="/report.html" onclick="ktHaptic('tap')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Report an error</a> and we will update it promptly.
+            </p>
+        </section>
+
     </main>
 
-    <!-- FLOATING BOTTOM QUICK-OPEN DOCK -->
-    <div id="floating-notes-dock" class="glass-pill p-2.5 sm:p-3 flex items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 pl-1 min-w-0">
-            <span id="dock-branch-badge" class="px-2.5 h-8 rounded-full bg-indigo-600 text-white text-xs font-black font-mono-code flex items-center justify-center shadow-sm shrink-0">
-                CSE
-            </span>
-            <div class="flex flex-col text-left min-w-0">
-                <span id="dock-notes-title" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight truncate">CSE Semester 1 Notes</span>
-                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">2024 Scheme • Wait-Free PDFs</span>
-            </div>
-        </div>
-
-        <button type="button" onclick="handleQuickSearch()" class="ot-press px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-500/30 shrink-0 cursor-pointer">
-            <span>Open</span>
-            <i class="fas fa-arrow-right text-[10px]"></i>
-        </button>
-    </div>
-
     <!-- MINIMAL LIQUID GLASS FOOTER -->
-    <footer class="w-full max-w-6xl mx-auto px-4 pb-6 relative z-10 spring-enter" style="animation-delay: 220ms;">
+    <footer class="w-full max-w-5xl mx-auto px-4 pb-6 relative z-10 spring-enter" style="animation-delay: 230ms;">
         <div id="notes-footer-pill" class="glass-pill rounded-3xl sm:rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div class="relative z-10">
                 <h3 class="text-slate-900 dark:text-white font-extrabold text-sm">Kerala Timetable</h3>
@@ -366,7 +253,7 @@
         </div>
     </footer>
 
-    <!-- Global Site Components (v=27: Velox WebGL + Liquid Glass + Account Sync + Haptics + Global Disclaimer) -->
+    <!-- Global Site Components (v=27: Velox WebGL + Liquid Glass + Account Sync + Haptics) -->
     <script src="/components.js?v=27"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
@@ -445,9 +332,6 @@
 
         const BRANCH_MAP = Object.fromEntries(BRANCHES.map(b => [b.key, b]));
         const prefetchedUrls = new Set();
-
-        let selectedBranch = 'CSE';
-        let selectedSem = '';
         let catalogSubjects = [];
 
         function ktHaptic(type = 'tap') {
@@ -668,7 +552,6 @@
                 catalogSubjects = Array.isArray(data.subjects) ? data.subjects : [];
                 renderBranchesDirectory();
                 renderAccountSmartBar();
-                renderSemesterChips();
                 appendLatestSubjectsToShelf();
             } catch (_) {}
         }
@@ -768,147 +651,18 @@
         }
 
         // =====================================================================
-        // 4. INTERACTIVE QUICK FINDER (ALL 6 BRANCHES + S1–S8 CHIPS)
+        // 4. BOOT
         // =====================================================================
-        function renderBranchChips() {
-            const grid = document.getElementById('branch-chip-grid');
-            if (!grid) return;
-
-            grid.innerHTML = BRANCHES.map(b => {
-                const isActive = selectedBranch === b.key;
-                return `
-                    <button type="button"
-                            onclick="selectBranchChip('${b.key}', true)"
-                            class="ot-press picker-chip ${isActive ? 'chip-active' : 'text-slate-700'} rounded-xl py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fas ${b.icon} text-[11px]"></i>
-                        <span>${escHtml(b.short)}</span>
-                    </button>`;
-            }).join('');
-        }
-
-        function selectBranchChip(branchKey, withHaptic = false) {
-            if (!BRANCH_MAP[branchKey]) return;
-            if (withHaptic) ktHaptic('select');
-            selectedBranch = branchKey;
-            renderBranchChips();
-            renderSemesterChips();
-            updateActionUI();
-        }
-
-        function selectSemesterChip(sem) {
-            ktHaptic('tap');
-            selectedSem = (selectedSem === sem) ? '' : sem;
-            renderSemesterChips();
-            updateActionUI();
-        }
-
-        function renderSemesterChips() {
-            const grid = document.getElementById('semester-chip-grid');
-            const hint = document.getElementById('sem-availability-hint');
-            if (!grid) return;
-
-            const semCounts = {};
-            catalogSubjects.forEach(s => {
-                if (!subjectMatchesBranch(s, selectedBranch)) return;
-                const sems = new Set([String(s.sem || '').toUpperCase(), ...(s.alsoSems || []).map(x => String(x).toUpperCase())]);
-                sems.forEach(sm => {
-                    if (ALL_SEMS.includes(sm)) semCounts[sm] = (semCounts[sm] || 0) + 1;
-                });
-            });
-
-            const liveSemCount = Object.keys(semCounts).length;
-            if (hint) {
-                const bShort = BRANCH_MAP[selectedBranch]?.short || selectedBranch;
-                hint.innerText = liveSemCount > 0
-                    ? `${bShort} • ${liveSemCount} ${liveSemCount === 1 ? 'Sem' : 'Sems'} Indexed`
-                    : `${bShort} S1–S8 Directory`;
-            }
-
-            grid.innerHTML = ALL_SEMS.map(sem => {
-                const isActive = selectedSem === sem;
-                const hasNotes = (semCounts[sem] || 0) > 0;
-                return `
-                    <button type="button"
-                            onclick="selectSemesterChip('${sem}')"
-                            class="ot-press picker-chip ${isActive ? 'chip-active' : 'text-slate-700'} relative rounded-xl py-2.5 text-xs sm:text-sm font-extrabold font-mono-code flex items-center justify-center cursor-pointer">
-                        <span>${sem}</span>
-                        ${hasNotes && !isActive ? '<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function updateActionUI() {
-            const btnLabel = document.getElementById('btn-access-label');
-            const dock = document.getElementById('floating-notes-dock');
-            const dockBadge = document.getElementById('dock-branch-badge');
-            const dockTitle = document.getElementById('dock-notes-title');
-
-            const branchInfo = BRANCH_MAP[selectedBranch] || BRANCHES[0];
-
-            if (selectedSem) {
-                btnLabel.innerText = `Open ${branchInfo.short} ${selectedSem} Notes`;
-                if (dockBadge) dockBadge.innerText = `${branchInfo.key} ${selectedSem}`;
-                if (dockTitle) dockTitle.innerText = `${branchInfo.short} Semester ${selectedSem.slice(1)} Notes`;
-                if (dock) dock.classList.add('dock-active');
-                window.KTUFlow?.setBottomDockActive?.(true);
-            } else {
-                btnLabel.innerText = `Open ${branchInfo.title}`;
-                if (dock) dock.classList.remove('dock-active');
-                window.KTUFlow?.setBottomDockActive?.(false);
-            }
-        }
-
-        function handleQuickSearch() {
-            ktHaptic('select');
-            window.KTUFlow?.setProfile?.({ branch: selectedBranch, sem: selectedSem || '' });
-
-            const targetUrl = getBranchNotesUrl(selectedBranch, selectedSem);
-            const branchInfo = BRANCH_MAP[selectedBranch] || BRANCHES[0];
-            window.KTUFlow?.capsule?.('loading', `Opening ${branchInfo.short} ${selectedSem || 'Notes'}...`);
-            window.location.href = targetUrl;
-        }
-
-        // =====================================================================
-        // 5. HYDRATE & PRELOAD FROM ACCOUNT SESSION / LOCAL PROFILE
-        // =====================================================================
-        function syncFromAccountAndProfile() {
-            const session = window.KTUFlow?.getAccountSession?.() || null;
-            const profile = window.KTUFlow?.getProfile?.() || {};
-
-            const initBranch = normalizeBranch(session?.branch) || normalizeBranch(profile.branch);
-            const rawSem = (session?.sem || profile.sem || '').toUpperCase();
-
-            if (initBranch && BRANCH_MAP[initBranch]) {
-                selectedBranch = initBranch;
-            }
-            if (ALL_SEMS.includes(rawSem)) {
-                selectedSem = rawSem;
-            }
-
-            const syncHint = document.getElementById('branch-sync-hint');
-            if (syncHint && session?.branch && BRANCH_MAP[selectedBranch]) {
-                syncHint.innerText = `Synced: ${BRANCH_MAP[selectedBranch].short}`;
-            }
-
-            renderAccountSmartBar();
-            renderBranchChips();
-            renderSemesterChips();
-            updateActionUI();
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
-            window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('notes-hero-badge'), 16, 18);
             window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('notes-search-pill'), 16, 18);
             window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('notes-footer-pill'), 18, 20);
-            window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('floating-notes-dock'), 18, 20);
 
             renderBranchesDirectory();
-            syncFromAccountAndProfile();
+            renderAccountSmartBar();
             initInstantSearch();
             loadNotesCatalog();
 
-            window.addEventListener('ktu:account-session-changed', syncFromAccountAndProfile);
+            window.addEventListener('ktu:account-session-changed', renderAccountSmartBar);
         });
     </script>
 </body>
