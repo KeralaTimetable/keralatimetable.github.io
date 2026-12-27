@@ -491,6 +491,44 @@
                     <textarea id="formDetails" rows="3" placeholder="Briefly explain the notice changes, registration deadlines, or subject codes affected..." class="glass-input w-full rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></textarea>
                 </div>
 
+                <!-- Live Capsule Alert Controls -->
+                <div class="inner-glass rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Live Capsule Alert
+                        </span>
+                        <span id="capsuleDurationHint" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300">Active for 1 day</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Show Duration</label>
+                            <select id="formCapsuleDays" onchange="syncCapsuleDurationUI()" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold">
+                                <option value="0">Off (Don't show)</option>
+                                <option value="1" selected>1 Day (24 hrs)</option>
+                                <option value="2">2 Days</option>
+                                <option value="3">3 Days</option>
+                                <option value="5">5 Days</option>
+                                <option value="7">7 Days</option>
+                                <option value="custom">Custom Days...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Priority</label>
+                            <select id="formCapsulePriority" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold">
+                                <option value="normal">Normal Alert</option>
+                                <option value="urgent">Urgent (Top Priority)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="customDaysWrap" class="hidden">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Custom Duration (Days)</label>
+                        <input type="number" id="formCapsuleCustomDays" min="1" max="30" value="4" oninput="syncCapsuleDurationUI()"
+                               placeholder="Enter days (1–30)" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold">
+                    </div>
+                </div>
+
                 <!-- Mobile Push Broadcast Control -->
                 <div class="inner-glass rounded-xl p-3 space-y-2.5">
                     <label class="flex items-center gap-2.5 cursor-pointer select-none">
@@ -511,7 +549,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/components.js?v=20" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script src="/components.js?v=29" onerror="this.onerror=null;this.src='components.js';"></script>
     <script src="notices-data.js"></script>
 
     <script type="module">
@@ -547,6 +585,7 @@
         const ADMIN_EMAIL = "keralatimetable@gmail.com";
         const SAVE_STORAGE_PREFIX = "kerala_timetable_saved_notices_v1_";
         const PUSH_API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api/admin/send-push";
+        const DAY_MS = 24 * 60 * 60 * 1000;
 
         const app = initializeApp(noticesFirebaseConfig);
         const db = getDatabase(app);
@@ -574,6 +613,73 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
         }
+
+        function getNoticeTimestamp(n) {
+            const raw = n?.updatedAt || n?.createdAt || n?.date;
+            if (!raw) return 0;
+            if (typeof raw === 'number') return raw;
+            const parsed = new Date(raw).getTime();
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function getAdminCapsuleBadgeHTML(notice) {
+            if (!isAdminLoggedIn) return '';
+            if (notice.showInCapsule === false) {
+                return `<span class="inline-flex items-center gap-1 bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-slate-400 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">Capsule Off</span>`;
+            }
+
+            const now = Date.now();
+            const ts = getNoticeTimestamp(notice);
+            let expiresAt = 0;
+            if (Number(notice.capsuleExpiresAt) > 0) {
+                expiresAt = Number(notice.capsuleExpiresAt);
+            } else if (Number(notice.capsuleDays) > 0 && ts > 0) {
+                expiresAt = ts + Number(notice.capsuleDays) * DAY_MS;
+            } else if (ts > 0) {
+                expiresAt = ts + DAY_MS;
+            }
+
+            if (!expiresAt || now >= expiresAt) {
+                return `<span class="inline-flex items-center gap-1 bg-slate-200/70 dark:bg-white/10 text-slate-500 dark:text-slate-400 text-[9px] font-bold px-2 py-0.5 rounded-full">Capsule Ended</span>`;
+            }
+
+            const remMs = expiresAt - now;
+            const remDays = Math.floor(remMs / DAY_MS);
+            const remHours = Math.max(1, Math.ceil((remMs % DAY_MS) / (60 * 60 * 1000)));
+            const label = remDays > 0 ? `${remDays}d ${remHours}h left` : `${Math.max(1, Math.ceil(remMs / (60 * 60 * 1000)))}h left`;
+            const isUrgent = notice.priority === 'urgent';
+            const cls = isUrgent
+                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30'
+                : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30';
+
+            return `<span class="inline-flex items-center gap-1 ${cls} text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full ${isUrgent ? 'bg-rose-500 animate-pulse' : 'bg-indigo-500'}"></span>
+                Capsule: ${label}
+            </span>`;
+        }
+
+        window.syncCapsuleDurationUI = function() {
+            const sel = document.getElementById('formCapsuleDays');
+            const customWrap = document.getElementById('customDaysWrap');
+            const customInput = document.getElementById('formCapsuleCustomDays');
+            const prioritySel = document.getElementById('formCapsulePriority');
+            const hint = document.getElementById('capsuleDurationHint');
+            if (!sel) return;
+
+            const isCustom = sel.value === 'custom';
+            const isOff = sel.value === '0';
+            customWrap?.classList.toggle('hidden', !isCustom);
+            if (prioritySel) prioritySel.disabled = isOff;
+
+            if (hint) {
+                if (isOff) {
+                    hint.textContent = 'Hidden from site-wide capsule';
+                } else {
+                    const days = isCustom ? Math.max(1, Math.min(30, Number(customInput?.value) || 1)) : Number(sel.value);
+                    hint.textContent = `Live in capsule for ${days} ${days === 1 ? 'day' : 'days'} from publish`;
+                }
+            }
+        };
 
         if (typeof loadNavigation === 'function') loadNavigation('updates', '', false);
 
@@ -805,7 +911,11 @@
                     allNotices = window.KTU_NOTICES.map((n, i) => ({ id: `local-${i}`, ...n }));
                 }
 
-                allNotices.sort((a, b) => new Date(b.date) - new Date(a.date));
+                allNotices.sort((a, b) => {
+                    const dDiff = new Date(b.date) - new Date(a.date);
+                    if (dDiff !== 0) return dDiff;
+                    return getNoticeTimestamp(b) - getNoticeTimestamp(a);
+                });
                 filterAndRender();
 
                 if (allNotices.length > 0) {
@@ -903,7 +1013,7 @@
                     ? noticeDateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                     : escapeHTML(notice.date);
 
-                const diffDays = Math.ceil(Math.abs(today - noticeDateObj) / (1000 * 60 * 60 * 24));
+                const diffDays = Math.ceil(Math.abs(today - noticeDateObj) / DAY_MS);
                 const isNew = diffDays <= 7;
                 const isSaved = savedIds.includes(notice.id);
                 const safeId = escapeHTML(notice.id);
@@ -915,6 +1025,8 @@
                     : `<span class="inline-flex items-center gap-1 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
                            Official
                        </span>`;
+
+                const adminCapsuleBadge = getAdminCapsuleBadgeHTML(notice);
 
                 let tagsHTML = '';
                 const tagArr = Array.isArray(notice.tags) ? notice.tags : (notice.tags ? notice.tags.split(',').map(t => t.trim()) : []);
@@ -959,12 +1071,13 @@
                             </h3>
                         </div>
 
-                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-200/60 dark:border-white/10 gap-2">
-                            <div class="flex items-center gap-2">
+                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-200/60 dark:border-white/10 gap-2 flex-wrap">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1.5">
                                     <i class="far fa-calendar-alt text-indigo-500/80"></i> ${formattedDate}
                                 </span>
                                 ${newBadge}
+                                ${adminCapsuleBadge}
                             </div>
                             <div class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform flex items-center gap-1">
                                 <span>View Circular</span>
@@ -1069,7 +1182,10 @@
                 document.getElementById('noticeEditorForm').reset();
                 document.getElementById('editNoticeId').value = '';
                 document.getElementById('formDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('formCapsuleDays').value = '1';
+                document.getElementById('formCapsulePriority').value = 'normal';
                 document.getElementById('editorModalTitle').innerHTML = `<i class="fas fa-plus text-indigo-600"></i> Post New Announcement`;
+                syncCapsuleDurationUI();
             }
             document.getElementById('formAdminPushKey').value = localStorage.getItem('ktu_admin_push_key') || '';
             document.getElementById('formSendPush').checked = !isEdit;
@@ -1096,6 +1212,25 @@
             document.getElementById('formAdminPushKey').value = localStorage.getItem('ktu_admin_push_key') || '';
             document.getElementById('formSendPush').checked = false;
 
+            // Hydrate Live Capsule duration & priority
+            const daysSel = document.getElementById('formCapsuleDays');
+            const customInput = document.getElementById('formCapsuleCustomDays');
+            const prioritySel = document.getElementById('formCapsulePriority');
+
+            if (target.showInCapsule === false) {
+                daysSel.value = '0';
+            } else {
+                const d = Number(target.capsuleDays) || 1;
+                if ([1, 2, 3, 5, 7].includes(d)) {
+                    daysSel.value = String(d);
+                } else {
+                    daysSel.value = 'custom';
+                    customInput.value = String(Math.max(1, Math.min(30, d)));
+                }
+            }
+            prioritySel.value = target.priority === 'urgent' ? 'urgent' : 'normal';
+            syncCapsuleDurationUI();
+
             document.getElementById('editorModalTitle').innerHTML = `<i class="fas fa-pen text-indigo-600"></i> Edit Announcement`;
             document.getElementById('editorModal').classList.remove('hidden');
         };
@@ -1109,6 +1244,7 @@
             window.KTUFlow?.capsule?.('loading', 'Publishing Notice to Live Feed...');
 
             const editId = document.getElementById('editNoticeId').value;
+            const existingNotice = editId ? allNotices.find(n => n.id === editId) : null;
             const title = document.getElementById('formTitle').value.trim();
             const date = document.getElementById('formDate').value;
             const link = document.getElementById('formLink').value.trim();
@@ -1117,15 +1253,31 @@
             const shouldPush = document.getElementById('formSendPush')?.checked;
             const pushKey = document.getElementById('formAdminPushKey')?.value.trim();
 
+            const capsuleSelVal = document.getElementById('formCapsuleDays').value;
+            const showInCapsule = capsuleSelVal !== '0';
+            const capsuleDays = !showInCapsule
+                ? 0
+                : (capsuleSelVal === 'custom'
+                    ? Math.max(1, Math.min(30, Number(document.getElementById('formCapsuleCustomDays').value) || 1))
+                    : Number(capsuleSelVal));
+            const capsuleExpiresAt = showInCapsule ? (Date.now() + capsuleDays * DAY_MS) : 0;
+            const priority = document.getElementById('formCapsulePriority').value === 'urgent' ? 'urgent' : 'normal';
+
             const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(Boolean) : [document.getElementById('formPrimaryTag').value];
 
+            const nowIso = new Date().toISOString();
             const noticeData = {
                 title,
                 date,
                 link,
                 details,
                 tags,
-                updatedAt: new Date().toISOString()
+                showInCapsule,
+                capsuleDays,
+                capsuleExpiresAt,
+                priority,
+                createdAt: existingNotice?.createdAt || nowIso,
+                updatedAt: nowIso
             };
 
             try {
@@ -1133,7 +1285,7 @@
                     await set(ref(db, `ktu_notices/${editId}`), noticeData);
                 } else {
                     const newRef = push(ref(db, 'ktu_notices'));
-                    await set(newRef, { ...noticeData, createdAt: new Date().toISOString() });
+                    await set(newRef, noticeData);
                 }
                 closeNoticeEditor();
 
@@ -1161,7 +1313,7 @@
                         window.KTUFlow?.capsule?.('amber', 'Notice saved, but push server unreachable');
                     }
                 } else {
-                    window.KTUFlow?.capsule?.('alert', title);
+                    window.KTUFlow?.capsule?.('success', showInCapsule ? `Published · Capsule live for ${capsuleDays}d` : 'Notice published to feed');
                 }
             } catch (err) {
                 console.error("Error saving notice:", err);
@@ -1206,6 +1358,10 @@
                         link: item.link || "https://ktu.edu.in",
                         details: item.details || "",
                         tags: item.tags || ["General"],
+                        showInCapsule: false,
+                        capsuleDays: 0,
+                        capsuleExpiresAt: 0,
+                        priority: 'normal',
                         createdAt: new Date().toISOString()
                     });
                 }
