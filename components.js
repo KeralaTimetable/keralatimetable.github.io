@@ -1860,7 +1860,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
                     <span class="drawer-item-text">Timetables</span>
                 </a>
 
-                <a href="${MAIN_ORIGIN}/notes.html" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('notes')}">
+                <a href="${MAIN_ORIGIN}/notes/" style="--stagger: 3;" class="drawer-anim-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm active:scale-[0.98] ${navItemClass('notes')}">
                     <span class="drawer-icon-box w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><i class="fas fa-book-open text-[11px]"></i></span>
                     <span class="drawer-item-text">Study Notes</span>
                 </a>
@@ -1961,7 +1961,7 @@ function loadNavigation(activePage, basePath = '', isBlog = false) {
 
                 <!-- Desktop Navigation -->
                 <div class="hidden lg:flex gap-1.5 items-center shrink-0">
-                    <a href="${MAIN_ORIGIN}/notes.html" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <a href="${MAIN_ORIGIN}/notes/" class="text-sm px-3 py-2 rounded-full flex items-center gap-1.5 transition-colors active:scale-95 ${activePage === 'notes' ? 'font-bold text-indigo-700 bg-indigo-50/85 border border-indigo-100 shadow-sm' : 'font-bold text-slate-600 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-white/10'}">
                         <i class="fas fa-book-open text-[10px]"></i> Notes
                     </a>
 
