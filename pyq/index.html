@@ -580,9 +580,9 @@
                 <div id="recent-chips" class="flex flex-wrap justify-center gap-2"></div>
             </div>
 
-            <!-- Popular KTU PYQ Searches -->
+            <!-- Popular KTU PYQ Searches (Auto-hydrated from 15-day live top searches; static SEO fallback) -->
             <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mb-2.5">Popular KTU PYQ Searches</p>
-            <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
+            <div id="popular-chips" class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
                 <a href="#results-area" onclick="quickSearch('GAMAT101'); return false;" class="ot-press px-3.5 py-1.5 sm:px-4 sm:py-2 result-glass rounded-xl text-xs sm:text-sm font-bold font-mono-code text-slate-700 dark:text-slate-200 hover:text-blue-600">
                     <i class="fas fa-fire text-amber-500 mr-1"></i>GAMAT101
                 </a>
@@ -686,7 +686,7 @@
                             <span id="sort-order-label">Newest First</span>
                         </button>
 
-                        <a href="/notes.html" class="ot-press px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                        <a href="/notes/" class="ot-press px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
                             <i class="fas fa-book-open text-[10px]"></i> Study Notes
                         </a>
                     </div>
@@ -932,8 +932,8 @@
         </div>
     </footer>
 
-    <!-- Global Site Components (120fps Liquid Glass + Cross-Subdomain Session v20) -->
-    <script src="/components.js?v=20" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=20';"></script>
+    <!-- Global Site Components (120fps Liquid Glass + Cross-Subdomain Session + Multi-Alert Capsule v29) -->
+    <script src="/components.js?v=29" onerror="this.onerror=null;this.src='https://keralatimetable.in/components.js?v=29';"></script>
 
     <!-- Main PYQ Finder Logic -->
     <script>
@@ -1044,6 +1044,7 @@
         const RECENT_SEARCH_KEY = 'ktu_pyq_recent_searches_v1';
         const PINNED_SUBJECTS_KEY = 'kerala_timetable_pinned_pyqs_v1';
         const PRACTICED_PAPERS_KEY = 'kerala_timetable_practiced_pyqs_v1';
+        const TRENDING_CACHE_KEY = 'ktu_pyq_trending_15d_v1';
 
         const API_URL = "https://keralatimetable-api-proxy.keralatimetable.workers.dev/api";
 
@@ -1057,6 +1058,45 @@
         let sortOrder = 'newest'; // 'newest' | 'oldest'
         let selectedHandles = new Set();
         let practicedHandles = new Set();
+
+        // ======================================================================
+        // LIVE 15-DAY POPULAR PYQ SEARCHES (30-min client cache + static fallback)
+        // ======================================================================
+        async function loadTrendingSearches() {
+            const container = document.getElementById('popular-chips');
+            if (!container) return;
+
+            const renderChips = (items) => {
+                if (!Array.isArray(items) || items.length < 3) return;
+                container.innerHTML = items.map((item, idx) => {
+                    const code = escapeHTML(item.code);
+                    const fireIcon = idx === 0 ? '<i class="fas fa-fire text-amber-500 mr-1"></i>' : '';
+                    return `
+                        <a href="#results-area" onclick="quickSearch('${code}'); return false;"
+                           class="ot-press px-3.5 py-1.5 sm:px-4 sm:py-2 result-glass rounded-xl text-xs sm:text-sm font-bold font-mono-code text-slate-700 dark:text-slate-200 hover:text-blue-600">
+                            ${fireIcon}${code}
+                        </a>`;
+                }).join('');
+            };
+
+            try {
+                const cached = JSON.parse(safeGetStorage(TRENDING_CACHE_KEY, 'null'));
+                if (cached?.top?.length && (Date.now() - cached.ts < 30 * 60 * 1000)) {
+                    renderChips(cached.top);
+                    return;
+                }
+            } catch (_) {}
+
+            try {
+                const res = await fetch(`${API_URL}/trending`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data.top) && data.top.length >= 3) {
+                    safeSetStorage(TRENDING_CACHE_KEY, JSON.stringify({ ts: Date.now(), top: data.top }));
+                    renderChips(data.top);
+                }
+            } catch (_) {}
+        }
 
         // ======================================================================
         // ACCOUNT SESSION & LOGIN-ONLY PRACTICE TRACKER
@@ -2253,6 +2293,7 @@
             practicedHandles = new Set(loadPracticedHandles());
             renderPinnedSubjects();
             renderRecentSearches();
+            loadTrendingSearches();
             await fetchCatalogData();
             initBrowseDropdowns();
             renderMySemesterBar();
