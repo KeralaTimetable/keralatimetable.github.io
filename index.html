@@ -218,7 +218,7 @@
             background: linear-gradient(90deg, #4f46e5, #6366f1);
         }
         .carousel-dot.is-active .carousel-dot-fill {
-            animation: dotProgress var(--slide-ms, 5200ms) linear forwards;
+            animation: dotProgress var(--slide-ms, 3800ms) linear forwards;
         }
         #hero-carousel.is-paused .carousel-dot.is-active .carousel-dot-fill {
             animation-play-state: paused;
@@ -235,25 +235,27 @@
             }
         }
 
-        /* Expandable Search Filter Panel */
+        /* In-Flow Expandable Search Panel (Pushes Quick Access Down — Zero Overlap) */
         .expand-panel {
             max-height: 0;
+            margin-top: 0;
             overflow: hidden;
             opacity: 0;
-            transform: translate3d(0, -10px, 0) scale(0.97);
+            transform: translate3d(0, -6px, 0) scale(0.985);
             transform-origin: top center;
             pointer-events: none;
             transition:
-                max-height 0.38s var(--ot-ease-emph),
-                opacity 0.24s ease,
-                transform 0.34s var(--ot-ease-settle);
+                max-height 0.36s var(--ot-ease-emph),
+                margin-top 0.30s var(--ot-ease-emph),
+                opacity 0.22s ease,
+                transform 0.32s var(--ot-ease-settle);
         }
         .expand-panel.active {
-            max-height: 440px;
+            max-height: 640px;
+            margin-top: 0.65rem;
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
             pointer-events: auto;
-            overflow: visible;
         }
 
         /* --- LIQUID GLASS HYBRID CARDS (Compact 3-Col Mobile -> Row Desktop) --- */
@@ -410,13 +412,9 @@
                         The ultimate hub for timetables, syllabus, PYQs, and study materials. 100% Free &amp; updated for your exams.
                     </p>
 
-                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3" style="--s-order: 3;">
-                        <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener noreferrer" class="ot-press px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
-                            <i class="fab fa-whatsapp text-sm sm:text-base"></i> <span>WhatsApp</span><span class="hidden sm:inline">Community</span>
-                        </a>
-
-                        <a href="#quick-access" class="ot-press px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white/85 dark:bg-white/10 border border-white/80 dark:border-white/15 hover:bg-white text-slate-800 dark:text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-1.5">
-                            Explore <i class="fas fa-chevron-right text-[10px]"></i>
+                    <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2" style="--s-order: 3;">
+                        <a href="https://whatsapp.com/channel/0029Vb7zhxw5vKABedfmht0D" target="_blank" rel="noopener noreferrer" class="ot-press px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                            <i class="fab fa-whatsapp text-sm sm:text-base"></i> <span>Join WhatsApp Community</span>
                         </a>
                     </div>
                 </div>
@@ -532,7 +530,7 @@
                     </p>
 
                     <div class="slide-stagger flex flex-row flex-wrap items-center justify-center md:justify-start gap-2" style="--s-order: 3;">
-                        <a href="notes.html" class="ot-press px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
+                        <a href="/notes/" class="ot-press px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:scale-[1.03] transition-transform flex items-center justify-center gap-1.5">
                             <i class="fas fa-book-open text-xs sm:text-sm"></i> Browse Notes
                         </a>
                     </div>
@@ -611,30 +609,44 @@
             </div>
         </div>
 
-        <!-- SMART SEARCH BAR (Liquid Glass Pill) -->
-        <div id="search-wrapper" class="w-full relative z-40 spring-enter" style="animation-delay: 90ms;">
+        <!-- SMART SEARCH BAR (In-Flow Expandable Drawer — Zero Overlap + Notes / Syllabus / PYQ Picker) -->
+        <div id="search-wrapper" class="w-full relative z-30 spring-enter" style="animation-delay: 90ms;">
             <div id="smart-search-pill" class="glass-pill rounded-2xl md:rounded-full relative transition-all">
-
                 <form id="quick-search-form" class="relative z-10 flex items-center w-full p-1 md:p-1.5">
                     <button type="submit" aria-label="Search" class="ot-press w-10 h-10 md:w-12 md:h-12 flex-shrink-0 text-slate-500 hover:text-indigo-600 transition-colors rounded-full focus:outline-none flex items-center justify-center">
                         <i class="fas fa-search text-sm md:text-lg"></i>
                     </button>
 
-                    <input type="search" id="quick-search-input" placeholder="Search course code or subject (e.g. GAMAT101, CST201)..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 dark:text-white font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-1.5 h-10 md:h-12" autocomplete="off">
+                    <input type="search" id="quick-search-input" placeholder="Search subject for Notes, Syllabus or PYQs (e.g. PCCST403)..." class="w-full bg-transparent border-none focus:outline-none text-slate-800 dark:text-white font-bold placeholder-slate-400 text-xs sm:text-sm md:text-base px-1.5 h-10 md:h-12" autocomplete="off">
+
+                    <button type="button" id="search-clear-btn" aria-label="Clear search" class="hidden w-7 h-7 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-[10px] mr-1.5 shrink-0 cursor-pointer">
+                        <i class="fas fa-times"></i>
+                    </button>
 
                     <button type="button" id="chevron-trigger" aria-label="Toggle branch filter" class="ot-press px-3 h-9 md:h-11 flex-shrink-0 flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 cursor-pointer bg-white/75 dark:bg-white/10 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl md:rounded-full transition-all mr-1 text-xs font-bold shadow-sm">
                         <span class="hidden sm:inline">Filter</span>
                         <i id="chevron-icon" class="fas fa-chevron-down text-[11px] transition-transform duration-300"></i>
                     </button>
                 </form>
+            </div>
 
-                <!-- Expandable Quick Filter & Live Autocomplete Drawer -->
-                <div id="filter-panel" class="expand-panel absolute top-full left-0 right-0 mt-2.5 z-50">
-                    <div class="glass-panel bg-white/95 dark:bg-slate-900/95 rounded-[1.75rem] p-4 sm:p-5 shadow-2xl">
+            <!-- In-Flow Expandable Drawer (Smoothly pushes Quick Access down — never overlaps!) -->
+            <div id="filter-panel" class="expand-panel w-full">
+                <div class="glass-panel rounded-[1.75rem] p-4 sm:p-5 shadow-xl space-y-4">
 
-                        <!-- Live Subject Matches -->
-                        <div id="home-autocomplete-list" class="hidden mb-4 pb-3 border-b border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 max-h-48 overflow-y-auto"></div>
+                    <!-- Live Multi-Action Subject Matches (Notes • Syllabus • PYQ) -->
+                    <div id="home-autocomplete-wrap" class="hidden pb-3.5 border-b border-slate-200/70 dark:border-white/10 space-y-2">
+                        <div class="flex items-center justify-between px-1">
+                            <p class="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                                <i class="fas fa-bolt text-amber-500 mr-1"></i> Instant Subject Matches — Pick Resource
+                            </p>
+                            <span id="home-match-count" class="text-[10px] font-bold text-slate-400"></span>
+                        </div>
+                        <div id="home-autocomplete-list" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+                    </div>
 
+                    <!-- Direct Branch & Semester Study Notes Jump -->
+                    <div>
                         <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2.5 px-1">
                             <i class="fas fa-compass text-indigo-500 mr-1"></i> Jump to Branch Study Notes
                         </p>
@@ -645,8 +657,9 @@
                                     <option value="CSE">Computer Science (CSE)</option>
                                     <option value="ECE">Electronics &amp; Comm (ECE)</option>
                                     <option value="EEE">Electrical &amp; Electronics (EEE)</option>
-                                    <option value="ME">Mechanical Engg (ME)</option>
                                     <option value="CE">Civil Engineering (CE)</option>
+                                    <option value="AI-DS">AI &amp; Data Science (AI-DS)</option>
+                                    <option value="ME">Mechanical Engg (ME)</option>
                                 </select>
                             </div>
                             <div>
@@ -658,9 +671,11 @@
                                     <option value="S4">Semester 4 (S4)</option>
                                     <option value="S5">Semester 5 (S5)</option>
                                     <option value="S6">Semester 6 (S6)</option>
+                                    <option value="S7">Semester 7 (S7)</option>
+                                    <option value="S8">Semester 8 (S8)</option>
                                 </select>
                             </div>
-                            <button type="button" id="btn-find" class="ot-press w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 px-5 rounded-xl shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 text-xs sm:text-sm">
+                            <button type="button" id="btn-find" class="ot-press w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 px-5 rounded-xl shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
                                 <span>Open Notes Hub</span>
                                 <i class="fas fa-arrow-right text-xs"></i>
                             </button>
@@ -696,7 +711,7 @@
                 </a>
 
                 <!-- 2. Study Notes -->
-                <a href="notes.html" class="hybrid-card group">
+                <a href="/notes/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
                         <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform shrink-0">
                             <i class="fas fa-book-open text-base md:text-xl"></i>
@@ -729,7 +744,7 @@
 
                 <!-- ROW 2: Daily Academics -->
                 <!-- 4. Syllabus -->
-                <a href="https://keralatimetable.in/syllabus/" class="hybrid-card group">
+                <a href="/syllabus/" class="hybrid-card group">
                     <div class="flex flex-col md:flex-row items-center gap-1.5 md:gap-3.5 w-full">
                         <div class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center text-white shadow-sm md:shadow-md shadow-teal-500/30 group-hover:scale-105 transition-transform shrink-0">
                             <i class="fas fa-list-alt text-base md:text-xl"></i>
@@ -946,23 +961,23 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-                <a href="KTU/CSE/S1/notes/" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
+                <a href="https://keralatimetable.in/notes/CSE/S4/" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
                     <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors border border-indigo-200 dark:border-indigo-500/30">
                         <i class="fas fa-folder-open text-xl"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">S1 CSE Notes Hub</h4>
+                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">S4 CSE Notes</h4>
                         <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">Module-wise wait-free PDFs for 2024 Scheme.</p>
                     </div>
                 </a>
 
-                <a href="notes-ucest206.html" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
+                <a href="https://keralatimetable.in/s1-predictions.html" class="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4 group">
                     <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors border border-emerald-200 dark:border-emerald-500/30">
                         <i class="fas fa-chart-line text-xl"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">UCEST206 IPR Notes</h4>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">The viral 9-page high-yield notes for S2 students.</p>
+                        <h4 class="font-bold text-slate-800 dark:text-white text-sm mb-0.5">S1 Prediction &amp; Important Questions</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">High-yield expected questions &amp; exam prep for S1 students.</p>
                     </div>
                 </a>
 
@@ -1053,12 +1068,27 @@
         </div>
     </footer>
 
-    <!-- Global Site Components (120fps Liquid Glass + Desktop Drawer + Auto Daily XP v25) -->
-    <script src="/components.js?v=25" onerror="this.onerror=null;this.src='components.js';"></script>
+    <!-- Global Site Components -->
+    <script src="/components.js?v=28" onerror="this.onerror=null;this.src='components.js';"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('home', '', false);
 
         const haptic = (ms = 6) => { try { navigator.vibrate?.(ms); } catch (_) {} };
+        const escHtml = (str = '') => String(str).replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+
+        function normalizeBranchValue(raw = '') {
+            const b = String(raw).trim().toUpperCase();
+            if (!b) return '';
+            if (b === 'CSE' || b === 'CS' || b.includes('COMPUTER')) return 'CSE';
+            if (b === 'ECE' || b === 'EC') return 'ECE';
+            if (b === 'EEE' || b === 'EE') return 'EEE';
+            if (b === 'CE' || b === 'CIVIL') return 'CE';
+            if (b === 'AI-DS' || b === 'AD' || b === 'AIDS' || b === 'AI & DS') return 'AI-DS';
+            if (b === 'ME' || b === 'MECH') return 'ME';
+            return b;
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             // Attach optimized 120fps OpenBlast Liquid Glass Lens from components.js
@@ -1100,7 +1130,7 @@
 
                     if (slideBadge) slideBadge.textContent = 'Signed In';
                     if (slideTitle) {
-                        slideTitle.innerHTML = `WELCOME BACK, <br><span class="normal-case lowercase text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-500">${cleanHandle}</span>`;
+                        slideTitle.innerHTML = `WELCOME BACK, <br><span class="normal-case lowercase text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-500">${escHtml(cleanHandle)}</span>`;
                     }
                     if (slideDesc) {
                         slideDesc.textContent = 'Your account is synced across PYQs, Doubts, and Events. Jump straight into upcoming quizzes or manage your profile.';
@@ -1118,12 +1148,13 @@
                         qaUploadCard.href = `/upload-notes/?by=${encodeURIComponent(cleanHandle)}`;
                     }
 
-                    // Auto-prefill Branch & Semester from account if user hasn't picked another
-                    if (session.branch && !branchSel.value && branchSel.querySelector(`option[value="${session.branch}"]`)) {
-                        branchSel.value = session.branch;
+                    const normBranch = normalizeBranchValue(session.branch);
+                    const normSem = String(session.sem || '').toUpperCase();
+                    if (normBranch && !branchSel.value && branchSel.querySelector(`option[value="${normBranch}"]`)) {
+                        branchSel.value = normBranch;
                     }
-                    if (session.sem && !semSel.value && semSel.querySelector(`option[value="${session.sem}"]`)) {
-                        semSel.value = session.sem;
+                    if (normSem && !semSel.value && semSel.querySelector(`option[value="${normSem}"]`)) {
+                        semSel.value = normSem;
                     }
                 } else {
                     if (wrappedStripMsg) {
@@ -1146,7 +1177,7 @@
             window.addEventListener('focus', syncAccountUI);
 
             // ======================================================================
-            // LIQUID BLUR-DISSOLVE HERO CAROUSEL (Touch Swipe + Progress Dots)
+            // LIQUID BLUR-DISSOLVE HERO CAROUSEL (1s Faster Per Slide)
             // ======================================================================
             const carouselEl = document.getElementById('hero-carousel');
             const ambientTint = document.getElementById('hero-ambient-tint');
@@ -1168,7 +1199,7 @@
             let isHovered = false;
 
             function getSlideDuration(idx) {
-                return idx === 0 ? 5800 : 4800;
+                return idx === 0 ? 4800 : 3800;
             }
 
             function updateDots(activeIdx, durationMs) {
@@ -1273,23 +1304,28 @@
             resetTimer();
 
             // ======================================================================
-            // SMART SEARCH BAR & KTUFLOW CATALOG AUTOCOMPLETE (Routes to /pyq/)
+            // POWERFUL UNIFIED SUBJECT SEARCH (Notes + Syllabus + PYQ)
             // ======================================================================
             const searchWrapper = document.getElementById('search-wrapper');
             const searchForm = document.getElementById('quick-search-form');
             const searchInput = document.getElementById('quick-search-input');
+            const clearSearchBtn = document.getElementById('search-clear-btn');
             const chevronTrigger = document.getElementById('chevron-trigger');
             const panel = document.getElementById('filter-panel');
             const chevronIcon = document.getElementById('chevron-icon');
+            const autocompleteWrap = document.getElementById('home-autocomplete-wrap');
             const autocompleteList = document.getElementById('home-autocomplete-list');
+            const matchCountEl = document.getElementById('home-match-count');
 
             if (window.KTUFlow) {
                 const prof = window.KTUFlow.getProfile();
-                if (prof.branch && !branchSel.value && branchSel.querySelector(`option[value="${prof.branch}"]`)) {
-                    branchSel.value = prof.branch;
+                const normB = normalizeBranchValue(prof.branch);
+                const normS = String(prof.sem || '').toUpperCase();
+                if (normB && !branchSel.value && branchSel.querySelector(`option[value="${normB}"]`)) {
+                    branchSel.value = normB;
                 }
-                if (prof.sem && !semSel.value && semSel.querySelector(`option[value="${prof.sem}"]`)) {
-                    semSel.value = prof.sem;
+                if (normS && !semSel.value && semSel.querySelector(`option[value="${normS}"]`)) {
+                    semSel.value = normS;
                 }
             }
 
@@ -1308,64 +1344,166 @@
                 if (!searchWrapper.contains(e.target)) setPanelOpen(false);
             });
 
-            let flatSubjects = null;
-            async function ensureFlatSubjects() {
-                if (flatSubjects) return flatSubjects;
-                try {
-                    const data = window.KTUFlow ? await window.KTUFlow.getCatalog('/ktu_subjects_no_lab.json') : null;
-                    if (!data || !data.catalog) return [];
-                    const seen = new Set();
-                    flatSubjects = [];
-                    Object.keys(data.catalog).forEach(scheme => {
-                        const branches = data.catalog[scheme] || {};
-                        Object.keys(branches).forEach(b => {
-                            const sems = branches[b] || {};
-                            Object.keys(sems).forEach(s => {
-                                (sems[s] || []).forEach(subj => {
-                                    if (!subj.course_code) return;
-                                    const code = subj.course_code.toUpperCase();
-                                    if (!seen.has(code)) {
-                                        seen.add(code);
-                                        flatSubjects.push({ code, name: subj.subject_name || '', scheme });
-                                    }
+            let unifiedSubjects = null;
+            let unifiedPromise = null;
+
+            async function ensureUnifiedSubjects() {
+                if (unifiedSubjects) return unifiedSubjects;
+                if (unifiedPromise) return unifiedPromise;
+
+                unifiedPromise = (async () => {
+                    const byCode = new Map();
+
+                    const [notesRes, catalogData] = await Promise.all([
+                        fetch('/data/notes.json', { cache: 'no-cache' })
+                            .then(r => (r.ok ? r.json() : null))
+                            .catch(() => null),
+                        window.KTUFlow?.getCatalog?.('/ktu_subjects_no_lab.json').catch(() => null)
+                    ]);
+
+                    // 1. Index published Study Notes first (exact direct note URLs)
+                    if (notesRes && Array.isArray(notesRes.subjects)) {
+                        notesRes.subjects.forEach(s => {
+                            if (!s.code) return;
+                            const code = String(s.code).trim().toUpperCase();
+                            const sem = String(s.sem || '').trim().toUpperCase();
+                            const semLabel = Array.from(new Set([sem, ...(s.alsoSems || [])].filter(Boolean))).join('/');
+                            byCode.set(code, {
+                                code,
+                                name: s.title || code,
+                                sem: semLabel,
+                                scheme: s.scheme || '2024',
+                                noteUrl: `/notes/${s.branch}/${sem}/${code}.html`,
+                                hasDirectNotes: true
+                            });
+                        });
+                    }
+
+                    // 2. Merge full KTU subject catalog (Syllabus & PYQ coverage across 2024 & 2019 schemes)
+                    if (catalogData && catalogData.catalog) {
+                        Object.keys(catalogData.catalog).forEach(scheme => {
+                            const branches = catalogData.catalog[scheme] || {};
+                            Object.keys(branches).forEach(b => {
+                                const sems = branches[b] || {};
+                                Object.keys(sems).forEach(s => {
+                                    (sems[s] || []).forEach(subj => {
+                                        if (!subj.course_code) return;
+                                        const code = String(subj.course_code).trim().toUpperCase();
+                                        if (!byCode.has(code)) {
+                                            byCode.set(code, {
+                                                code,
+                                                name: subj.subject_name || code,
+                                                sem: String(s || '').toUpperCase(),
+                                                scheme,
+                                                noteUrl: '/notes/',
+                                                hasDirectNotes: false
+                                            });
+                                        }
+                                    });
                                 });
                             });
                         });
-                    });
-                    return flatSubjects;
-                } catch (_) { return []; }
+                    }
+
+                    unifiedSubjects = Array.from(byCode.values());
+                    return unifiedSubjects;
+                })();
+
+                return unifiedPromise;
             }
 
-            searchInput.addEventListener('input', async (e) => {
-                const q = e.target.value.trim().toUpperCase();
-                if (!panel.classList.contains('active')) setPanelOpen(true);
+            async function renderSearchResults(rawQuery) {
+                const trimmed = rawQuery.trim();
+                const q = trimmed.toUpperCase();
+                clearSearchBtn.classList.toggle('hidden', !trimmed);
 
                 if (q.length < 2) {
-                    autocompleteList.classList.add('hidden');
+                    autocompleteWrap.classList.add('hidden');
                     autocompleteList.innerHTML = '';
                     return;
                 }
 
-                const list = await ensureFlatSubjects();
-                const matches = list.filter(item => item.code.includes(q) || item.name.toUpperCase().includes(q)).slice(0, 5);
+                if (!panel.classList.contains('active')) setPanelOpen(true);
 
-                if (matches.length === 0) {
-                    autocompleteList.classList.add('hidden');
-                    return;
+                const list = await ensureUnifiedSubjects();
+                const matches = list
+                    .filter(item => item.code.includes(q) || item.name.toUpperCase().includes(q))
+                    .sort((a, b) => {
+                        const aExact = a.code.startsWith(q) ? 1 : 0;
+                        const bExact = b.code.startsWith(q) ? 1 : 0;
+                        if (aExact !== bExact) return bExact - aExact;
+                        return Number(b.hasDirectNotes) - Number(a.hasDirectNotes);
+                    })
+                    .slice(0, 6);
+
+                if (matches.length > 0) {
+                    if (matchCountEl) matchCountEl.textContent = `${matches.length} found`;
+                    autocompleteList.innerHTML = matches.map(m => {
+                        const encCode = encodeURIComponent(m.code);
+                        const notesBtnClass = m.hasDirectNotes
+                            ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
+                            : 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100';
+                        const notesTitle = m.hasDirectNotes ? 'Direct PDF Notes Ready' : 'Browse Notes Hub';
+
+                        return `
+                            <div class="inner-glass rounded-xl p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono-code font-black text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">${escHtml(m.code)}</span>
+                                        ${m.sem ? `<span class="text-[10px] font-bold text-slate-400">${escHtml(m.sem)}</span>` : ''}
+                                        ${m.hasDirectNotes ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">PDF Ready</span>` : ''}
+                                    </div>
+                                    <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white truncate mt-0.5">${escHtml(m.name)}</p>
+                                </div>
+                                <div class="grid grid-cols-3 sm:flex items-center gap-1.5 shrink-0">
+                                    <a href="${escHtml(m.noteUrl)}" title="${notesTitle}" onclick="haptic(6)" class="ot-press px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors ${notesBtnClass}">
+                                        <i class="fas fa-book-open text-[10px]"></i>
+                                        <span>Notes</span>
+                                    </a>
+                                    <a href="/syllabus/?code=${encCode}" onclick="haptic(6)" class="ot-press px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 hover:bg-teal-600 hover:text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors">
+                                        <i class="fas fa-list-alt text-[10px]"></i>
+                                        <span>Syllabus</span>
+                                    </a>
+                                    <a href="/pyq/?q=${encCode}" onclick="haptic(6)" class="ot-press px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors">
+                                        <i class="fas fa-file-pdf text-[10px]"></i>
+                                        <span>PYQ</span>
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    if (matchCountEl) matchCountEl.textContent = 'Quick Jump';
+                    const encQ = encodeURIComponent(q);
+                    autocompleteList.innerHTML = `
+                        <div class="inner-glass rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <p class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                Search "<span class="font-mono-code text-indigo-600 dark:text-indigo-300">${escHtml(trimmed)}</span>" in:
+                            </p>
+                            <div class="grid grid-cols-3 sm:flex items-center gap-1.5 shrink-0">
+                                <a href="/notes/" onclick="haptic(6)" class="ot-press px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors">
+                                    <i class="fas fa-book-open text-[10px]"></i> Notes
+                                </a>
+                                <a href="/syllabus/?code=${encQ}" onclick="haptic(6)" class="ot-press px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 hover:bg-teal-600 hover:text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors">
+                                    <i class="fas fa-list-alt text-[10px]"></i> Syllabus
+                                </a>
+                                <a href="/pyq/?q=${encQ}" onclick="haptic(6)" class="ot-press px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-colors">
+                                    <i class="fas fa-file-pdf text-[10px]"></i> PYQ
+                                </a>
+                            </div>
+                        </div>
+                    `;
                 }
 
-                autocompleteList.innerHTML = matches.map(m => `
-                    <a href="/pyq/?q=${encodeURIComponent(m.code)}" class="flex items-center justify-between py-2 px-2.5 rounded-xl hover:bg-indigo-50/80 dark:hover:bg-slate-800/80 transition-colors">
-                        <div class="truncate pr-2">
-                            <span class="font-mono-code font-extrabold text-xs text-indigo-600 dark:text-indigo-400 mr-2">${m.code}</span>
-                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${m.name}</span>
-                        </div>
-                        <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 shrink-0 flex items-center gap-1">
-                            PYQs <i class="fas fa-arrow-right text-[9px]"></i>
-                        </span>
-                    </a>
-                `).join('');
-                autocompleteList.classList.remove('hidden');
+                autocompleteWrap.classList.remove('hidden');
+            }
+
+            searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+            clearSearchBtn.addEventListener('click', () => {
+                haptic(6);
+                searchInput.value = '';
+                renderSearchResults('');
+                searchInput.focus();
             });
 
             searchForm.addEventListener('submit', (e) => {
@@ -1373,8 +1511,8 @@
                 haptic(8);
                 const query = searchInput.value.trim();
                 if (query) {
-                    window.KTUFlow?.capsule('loading', `Searching ${query.toUpperCase()}...`);
-                    window.location.href = `/pyq/?q=${encodeURIComponent(query.toUpperCase())}`;
+                    renderSearchResults(query);
+                    setPanelOpen(true);
                 } else {
                     setPanelOpen(!panel.classList.contains('active'));
                 }
@@ -1388,7 +1526,7 @@
                 if (branch && sem) {
                     window.KTUFlow?.setProfile({ branch, sem });
                     window.KTUFlow?.capsule('loading', `Opening ${branch} ${sem} Notes...`);
-                    window.location.href = `KTU/${branch}/${sem}/notes/`;
+                    window.location.href = `/notes/${branch}/${sem}/`;
                 } else {
                     window.KTUFlow?.toast('Please select both Branch and Semester', 'amber');
                 }
