@@ -177,6 +177,45 @@
                         </div>
                     </div>
 
+                    <!-- Clickable Bottom Center Text Watermark Option -->
+                    <div class="pt-3 border-t border-slate-200/60 dark:border-white/10 space-y-2.5">
+                        <label class="flex items-start justify-between gap-3 cursor-pointer select-none">
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fas fa-link text-xs"></i>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-extrabold text-slate-800 dark:text-white block">
+                                        Bottom-Center Clickable Text Watermark
+                                    </span>
+                                    <span class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug block">
+                                        Adds black <strong class="text-slate-700 dark:text-slate-200">"Downloaded From Keralatimetable.in"</strong> on every page — tapping opens <span class="font-mono-code text-blue-600 dark:text-blue-400">keralatimetable.in</span>.
+                                    </span>
+                                </div>
+                            </div>
+                            <input type="checkbox" id="footer-text-toggle" checked onchange="updateLiveWatermarkPreview()" class="w-4 h-4 accent-slate-900 rounded mt-1 cursor-pointer shrink-0">
+                        </label>
+
+                        <div id="footer-text-size-wrap" class="transition-opacity">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="footer-text-size-slider" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                    <i class="fas fa-text-height text-slate-700 dark:text-slate-300"></i>
+                                    <span>Footer Text Size</span>
+                                </label>
+                                <span id="footer-text-size-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-200 text-[11px] font-bold font-mono-code">
+                                    10pt
+                                </span>
+                            </div>
+                            <input type="range" id="footer-text-size-slider" min="6" max="22" value="10" step="1" oninput="updateLiveWatermarkPreview()" class="w-full accent-slate-900 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-0.5">
+                                <button type="button" onclick="setQuickFooterSize(8)" class="hover:text-slate-700 cursor-pointer">Small (8pt)</button>
+                                <button type="button" onclick="setQuickFooterSize(10)" class="hover:text-slate-700 cursor-pointer">Default (10pt)</button>
+                                <button type="button" onclick="setQuickFooterSize(14)" class="hover:text-slate-700 cursor-pointer">Medium (14pt)</button>
+                                <button type="button" onclick="setQuickFooterSize(18)" class="hover:text-slate-700 cursor-pointer">Large (18pt)</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Competitor Watermark Remover Toggle + Custom Filter -->
                     <div class="pt-3 border-t border-slate-200/60 dark:border-white/10 space-y-2.5">
                         <label class="flex items-start justify-between gap-3 cursor-pointer select-none">
@@ -211,7 +250,7 @@
                 <!-- Live Mini Page Preview Card (1 Col) -->
                 <div class="flex flex-col items-center justify-center bg-slate-100/90 dark:bg-slate-900/50 rounded-2xl p-3.5 border border-slate-200/80 dark:border-white/10 h-full">
                     <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">Live Page Preview</span>
-                    <div class="relative w-36 h-48 bg-white rounded-lg shadow-md border border-slate-200 flex flex-col justify-between p-2.5 overflow-hidden">
+                    <div class="relative w-36 h-48 bg-white rounded-lg shadow-md border border-slate-200 flex flex-col justify-between p-2.5 pb-4 overflow-hidden">
                         <!-- Subtle Center Crosshair Guides -->
                         <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-indigo-200/60 pointer-events-none"></div>
                         <div class="absolute inset-y-0 left-1/2 border-l border-dashed border-indigo-200/60 pointer-events-none"></div>
@@ -235,10 +274,21 @@
                         </div>
 
                         <!-- Fake Note Lines Bottom -->
-                        <div class="space-y-1.5 opacity-40 relative z-10">
+                        <div class="space-y-1.5 opacity-40 relative z-10 mb-2">
                             <div class="h-1.5 w-full bg-slate-200 rounded"></div>
                             <div class="h-1.5 w-4/5 bg-slate-200 rounded"></div>
                         </div>
+
+                        <!-- Live Bottom-Center Clickable Black Text Preview -->
+                        <a id="live-preview-footer"
+                           href="https://keralatimetable.in"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           title="Clicking this text in the PDF redirects to keralatimetable.in"
+                           class="absolute bottom-1 inset-x-1 text-center text-black font-bold leading-none whitespace-nowrap overflow-hidden text-ellipsis z-20 hover:underline"
+                           style="font-size: 5px;">
+                            Downloaded From Keralatimetable.in
+                        </a>
                     </div>
                     <span id="preview-pos-caption" class="text-[10px] font-mono-code font-bold text-slate-500 mt-2">
                         Centered (0, 0)
@@ -341,13 +391,16 @@
         </div>
     </footer>
 
-    <script src="/components.js?v=27" onerror="this.onerror=null;this.src='components.js';"></script>
+    <script src="/components.js?v=29" onerror="this.onerror=null;this.src='components.js';"></script>
     <script>
         if (typeof loadNavigation === 'function') {
             loadNavigation('notes', '/', false);
         }
 
         const API_URL = "https://keralatimetable-ktu-papers-api.hf.space";
+        const FOOTER_WATERMARK_TEXT = "Downloaded From Keralatimetable.in";
+        const FOOTER_REDIRECT_URL = "https://keralatimetable.in";
+
         let pdfQueue = [];
         let currentPreviewUrl = null;
         let cachedLogoBytes = null;
@@ -370,10 +423,19 @@
             const offX = parseInt(document.getElementById('logo-offset-x').value, 10) || 0;
             const offY = parseInt(document.getElementById('logo-offset-y').value, 10) || 0;
 
+            const footerEnabled = document.getElementById('footer-text-toggle')?.checked ?? true;
+            const footerSize = parseInt(document.getElementById('footer-text-size-slider').value, 10) || 10;
+
             document.getElementById('opacity-badge').innerText = `${opVal}%`;
             document.getElementById('scale-badge').innerText = `${scVal}%`;
             document.getElementById('offset-x-badge').innerText = formatPx(offX);
             document.getElementById('offset-y-badge').innerText = formatPx(offY);
+            document.getElementById('footer-text-size-badge').innerText = `${footerSize}pt`;
+
+            const sizeWrap = document.getElementById('footer-text-size-wrap');
+            const sizeSlider = document.getElementById('footer-text-size-slider');
+            if (sizeWrap) sizeWrap.classList.toggle('opacity-40', !footerEnabled);
+            if (sizeSlider) sizeSlider.disabled = !footerEnabled;
 
             const posCaption = document.getElementById('preview-pos-caption');
             if (posCaption) {
@@ -390,11 +452,26 @@
                 const previewY = (offY * 0.24).toFixed(1);
                 liveLogo.style.transform = `translate(${previewX}px, ${previewY}px)`;
             }
+
+            const liveFooter = document.getElementById('live-preview-footer');
+            if (liveFooter) {
+                liveFooter.classList.toggle('hidden', !footerEnabled);
+                const scaledPx = Math.max(4, Math.min(9.5, footerSize * 0.45));
+                liveFooter.style.fontSize = `${scaledPx.toFixed(1)}px`;
+            }
         };
 
         window.setQuickOpacity = function(val) {
             window.KTUFlow?.haptic?.('tap');
             document.getElementById('logo-opacity-slider').value = val;
+            updateLiveWatermarkPreview();
+        };
+
+        window.setQuickFooterSize = function(val) {
+            window.KTUFlow?.haptic?.('tap');
+            const toggle = document.getElementById('footer-text-toggle');
+            if (toggle && !toggle.checked) toggle.checked = true;
+            document.getElementById('footer-text-size-slider').value = val;
             updateLiveWatermarkPreview();
         };
 
@@ -543,6 +620,8 @@
             const offsetX = parseInt(document.getElementById('logo-offset-x').value, 10) || 0;
             const offsetY = parseInt(document.getElementById('logo-offset-y').value, 10) || 0;
             const cleanExisting = document.getElementById('clean-existing-toggle')?.checked ?? true;
+            const footerTextEnabled = document.getElementById('footer-text-toggle')?.checked ?? true;
+            const footerTextSize = parseInt(document.getElementById('footer-text-size-slider').value, 10) || 10;
             const extraRaw = document.getElementById('extra-remove-keywords')?.value || '';
             const extraKeywords = extraRaw
                 .split(',')
@@ -555,8 +634,67 @@
                 offsetX,
                 offsetY,
                 cleanExisting,
+                footerTextEnabled,
+                footerTextSize,
                 extraKeywords
             };
+        }
+
+        // Stamps black bottom-center text + real clickable PDF URI link annotation on every page
+        async function applyClickableFooterText(pdfBlob, fontSize = 10) {
+            const { PDFDocument, PDFName, PDFString, StandardFonts, rgb } = PDFLib;
+            const pdfDoc = await PDFDocument.load(await pdfBlob.arrayBuffer(), { ignoreEncryption: true });
+            const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+            for (const page of pdfDoc.getPages()) {
+                const { width, height } = page.getSize();
+                const textWidth = font.widthOfTextAtSize(FOOTER_WATERMARK_TEXT, fontSize);
+                const textHeight = font.heightAtSize(fontSize);
+
+                const textX = Math.max(8, (width - textWidth) / 2);
+                const textY = Math.max(10, Math.min(20, height * 0.018));
+
+                // Draw crisp black bottom-center text
+                page.drawText(FOOTER_WATERMARK_TEXT, {
+                    x: textX,
+                    y: textY,
+                    size: fontSize,
+                    font,
+                    color: rgb(0, 0, 0)
+                });
+
+                // Attach clickable URI Link Annotation with comfortable mobile tap padding
+                const padX = 8;
+                const padY = 6;
+                const linkAnnot = pdfDoc.context.register(
+                    pdfDoc.context.obj({
+                        Type: 'Annot',
+                        Subtype: 'Link',
+                        Rect: [
+                            Math.max(0, textX - padX),
+                            Math.max(0, textY - padY),
+                            Math.min(width, textX + textWidth + padX),
+                            Math.min(height, textY + textHeight + padY)
+                        ],
+                        Border: [0, 0, 0],
+                        A: {
+                            Type: 'Action',
+                            S: 'URI',
+                            URI: PDFString.of(FOOTER_REDIRECT_URL)
+                        }
+                    })
+                );
+
+                const existingAnnots = page.node.lookup(PDFName.of('Annots'));
+                if (existingAnnots && typeof existingAnnots.push === 'function') {
+                    existingAnnots.push(linkAnnot);
+                } else {
+                    page.node.set(PDFName.of('Annots'), pdfDoc.context.obj([linkAnnot]));
+                }
+            }
+
+            const outBytes = await pdfDoc.save();
+            return new Blob([outBytes], { type: 'application/pdf' });
         }
 
         // Local fallback engine matching watermark.py (logo only, centered + X/Y offset)
@@ -621,7 +759,18 @@
         }
 
         async function requestBrandedBlob(filesList, outFileName) {
-            const { logoOpacity, logoScale, offsetX, offsetY, cleanExisting, extraKeywords } = getCurrentSettings();
+            const {
+                logoOpacity,
+                logoScale,
+                offsetX,
+                offsetY,
+                cleanExisting,
+                footerTextEnabled,
+                footerTextSize,
+                extraKeywords
+            } = getCurrentSettings();
+
+            let brandedBlob = null;
             try {
                 const b64List = await Promise.all(filesList.map(f => fileToBase64(f)));
                 const response = await fetch(`${API_URL}/watermark-notes`, {
@@ -640,12 +789,21 @@
                     })
                 });
                 if (response.ok) {
-                    return await response.blob();
+                    brandedBlob = await response.blob();
                 }
             } catch (apiErr) {
                 console.warn("API watermark fallback triggered:", apiErr);
             }
-            return await watermarkLocallyExactMatch(filesList);
+
+            if (!brandedBlob) {
+                brandedBlob = await watermarkLocallyExactMatch(filesList);
+            }
+
+            if (footerTextEnabled) {
+                brandedBlob = await applyClickableFooterText(brandedBlob, footerTextSize);
+            }
+
+            return brandedBlob;
         }
 
         window.previewWatermarked = async function(id, btnEl) {
@@ -784,6 +942,8 @@
                 btn.disabled = false;
             }
         };
+
+        updateLiveWatermarkPreview();
     </script>
 </body>
 </html>
