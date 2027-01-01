@@ -1,7 +1,7 @@
 """
 watermark.py
 ------------
-Add your brand watermark (centered logo + bottom text) to KTU question paper & notes PDFs,
+Add your brand watermark (centered logo + clickable bottom-center text) to KTU question paper & notes PDFs,
 and safely remove existing third-party watermarks (Ktunotes.live, Ktuspecial.in, etc.)
 while 100% preserving:
   - Typed note diagrams, flowcharts, and transparent PNG figures (DSA notes, PPTs, etc.)
@@ -285,18 +285,21 @@ def _apply_png_opacity(logo_bytes: bytes, logo_opacity: float | None) -> tuple[b
 def add_watermark(
     pdf_bytes: bytes,
     logo_bytes: bytes | None = None,
-    text: str | None = "Downloaded from Keralatimetable.in",
+    text: str | None = "Downloaded From Keralatimetable.in",
     logo_scale: float = 0.65,
     logo_opacity: float | None = None,
     offset_x: float = 0.0,
     offset_y: float = 0.0,
-    text_color=(0.2, 0.2, 0.2),
+    text_size: float | None = None,
+    text_color=(0.0, 0.0, 0.0),
+    text_url: str | None = "https://keralatimetable.in",
     clean_existing: bool = True,
     extra_remove_keywords: list[str] | None = None,
 ) -> bytes:
     """
     Safely strips existing third-party watermarks without ever deleting diagrams or handwritten pages,
-    and returns new PDF bytes with a centered logo (plus optional X/Y pixel offset) and bottom-center text.
+    and returns new PDF bytes with a centered logo (plus optional X/Y pixel offset) and optional
+    clickable black bottom-center text.
     """
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
 
@@ -310,7 +313,7 @@ def add_watermark(
     if logo_bytes:
         processed_logo, logo_ratio = _apply_png_opacity(logo_bytes, logo_opacity)
 
-    # Step 3: Stamp our centered logo (+ optional X/Y offset) + bottom text on every page
+    # Step 3: Stamp our centered logo (+ optional X/Y offset) + clickable bottom text on every page
     for page in doc:
         r = page.rect
         short_side = min(r.width, r.height)
@@ -331,22 +334,42 @@ def add_watermark(
             box = fitz.Rect(x0, y0, x0 + w, y0 + h)
             page.insert_image(box, stream=processed_logo, overlay=True)
 
-        # 2) Bottom-center text ("Downloaded from Keralatimetable.in")
+        # 2) Optional clickable black bottom-center text ("Downloaded From Keralatimetable.in")
         if text:
-            font_size = max(10.0, min(13.0, short_side * 0.02))
-            text_length = fitz.get_text_length(text, fontname="helv", fontsize=font_size)
+            font_size = (
+                max(6.0, min(28.0, float(text_size)))
+                if text_size is not None
+                else max(10.0, min(13.0, short_side * 0.02))
+            )
+            text_length = fitz.get_text_length(text, fontname="hebo", fontsize=font_size)
             x_text = r.x0 + (r.width - text_length) / 2
-            bottom_margin = max(18.0, min(30.0, r.height * 0.036))
+            bottom_margin = max(14.0, min(28.0, r.height * 0.025))
             y_text = r.y1 - bottom_margin
 
             page.insert_text(
                 fitz.Point(x_text, y_text),
                 text,
                 fontsize=font_size,
-                fontname="helv",
+                fontname="hebo",
                 color=text_color,
                 overlay=True,
             )
+
+            # Attach clickable URI link over the text with comfortable mobile tap padding
+            if text_url:
+                pad_x = 8.0
+                pad_y = 6.0
+                link_rect = fitz.Rect(
+                    max(r.x0, x_text - pad_x),
+                    max(r.y0, y_text - font_size - pad_y),
+                    min(r.x1, x_text + text_length + pad_x),
+                    min(r.y1, y_text + pad_y),
+                )
+                page.insert_link({
+                    "kind": fitz.LINK_URI,
+                    "from": link_rect,
+                    "uri": text_url,
+                })
 
     out = doc.tobytes(garbage=4, deflate=True)
     doc.close()
@@ -368,11 +391,14 @@ def merge_pdfs(pdf_bytes_list: list[bytes]) -> bytes:
 def brand_papers(
     pdf_bytes_list: list[bytes],
     logo_bytes: bytes | None = None,
-    text: str | None = "Downloaded from Keralatimetable.in",
+    text: str | None = "Downloaded From Keralatimetable.in",
     logo_scale: float = 0.65,
     logo_opacity: float | None = None,
     offset_x: float = 0.0,
     offset_y: float = 0.0,
+    text_size: float | None = None,
+    text_color=(0.0, 0.0, 0.0),
+    text_url: str | None = "https://keralatimetable.in",
     clean_existing: bool = True,
     extra_remove_keywords: list[str] | None = None,
 ) -> bytes:
@@ -395,6 +421,9 @@ def brand_papers(
             logo_opacity=logo_opacity,
             offset_x=offset_x,
             offset_y=offset_y,
+            text_size=text_size,
+            text_color=text_color,
+            text_url=text_url,
             clean_existing=False,
         )
 
@@ -407,6 +436,9 @@ def brand_papers(
         logo_opacity=logo_opacity,
         offset_x=offset_x,
         offset_y=offset_y,
+        text_size=text_size,
+        text_color=text_color,
+        text_url=text_url,
         clean_existing=clean_existing,
         extra_remove_keywords=extra_remove_keywords,
     )
@@ -418,6 +450,6 @@ if __name__ == "__main__":
     pdf = open(inp, "rb").read()
     lg = open(logo, "rb").read()
     open(outp, "wb").write(
-        add_watermark(pdf, logo_bytes=lg, text="Downloaded from Keralatimetable.in", clean_existing=True)
+        add_watermark(pdf, logo_bytes=lg, text="Downloaded From Keralatimetable.in", clean_existing=True)
     )
     print("wrote", outp)
