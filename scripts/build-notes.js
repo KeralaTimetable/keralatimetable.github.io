@@ -44,99 +44,48 @@ function getSubjectUrl(s) {
     return `/notes/${s.branch}/${s.sem.toUpperCase()}/${s.code.toUpperCase()}.html`;
 }
 
-// Replaces an existing legacy /KTU/ file with a clean instant redirect to /notes/
-function writeLegacyRedirectIfExists(oldFilePath, newRelUrl) {
-    if (!fs.existsSync(oldFilePath)) return false;
-    const fullTarget = `${SITE_URL}${newRelUrl}`;
-    const html = `<!DOCTYPE html>
-${AUTO_MARKER}
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Redirecting to ${esc(newRelUrl)}...</title>
-    <link rel="canonical" href="${esc(fullTarget)}" />
-    <meta http-equiv="refresh" content="0; url=${esc(newRelUrl)}">
-    <script>window.location.replace(${JSON.stringify(newRelUrl)});</script>
-</head>
-<body>
-    <p>Moved to <a href="${esc(newRelUrl)}">${esc(fullTarget)}</a></p>
-</body>
-</html>`;
-    fs.writeFileSync(oldFilePath, html, 'utf8');
-    return true;
-}
+// Normalizes single-set (`modules`) and multi-set (`noteSets` / `sets` / `modulesSet2`) formats
+function normalizeNoteSets(s) {
+    const rawSets = Array.isArray(s.noteSets) && s.noteSets.length
+        ? s.noteSets
+        : (Array.isArray(s.sets) && s.sets.length ? s.sets : null);
 
-// ============================================================================
-// 1. SUBJECT PAGE GENERATOR (notes/{branch}/{sem}/{code}.html)
-// ============================================================================
-function renderSubjectPage(s, branchesMap, settings = {}) {
-    const code = s.code.toUpperCase();
-    const sem = s.sem.toUpperCase();
-    const scheme = s.scheme || '2024';
-    const credits = s.credits || 4;
-    const icon = s.icon || 'fa-book-open';
-    const branchInfo = branchesMap[s.branch] || { name: s.branch, short: s.branch };
-
-    // Multi-semester display (e.g. "S3 / S4")
-    const semDisplay = Array.from(new Set([
-        sem,
-        ...(Array.isArray(s.alsoSems) ? s.alsoSems.map(x => String(x).trim().toUpperCase()).filter(Boolean) : [])
-    ])).join(' / ');
-
-    // Highlighted branch display (e.g. "CSE" or "CSE, AI-DS" — hides "CC")
-    const branchList = [];
-    if (s.branch && s.branch.toUpperCase() !== 'CC') {
-        branchList.push(s.branch.toUpperCase());
+    if (rawSets) {
+        return rawSets.map((setObj, idx) => ({
+            label: (setObj.label && String(setObj.label).trim()) || `Set ${idx + 1}`,
+            subtitle: (setObj.subtitle && String(setObj.subtitle).trim()) || '',
+            contributor: setObj.contributor || null,
+            modules: Array.isArray(setObj.modules) ? setObj.modules : []
+        }));
     }
-    if (Array.isArray(s.alsoListIn)) {
-        s.alsoListIn.forEach(b => {
-            const up = String(b).trim().toUpperCase();
-            if (up && up !== 'CC' && !branchList.includes(up)) {
-                branchList.push(up);
-            }
-        });
-    }
-    const branchDisplay = branchList.length ? branchList.join(', ') : 'COMMON';
 
-    const relUrl = getSubjectUrl(s);
-    const canonical = `${SITE_URL}${relUrl}`;
-    const pyqUrl = `${SITE_URL}/pyq/?q=${encodeURIComponent(code)}`;
-    const syllabusUrl = `${SITE_URL}/syllabus/?code=${encodeURIComponent(code)}`;
-    const communityUrl = (settings.communityUrl && settings.communityUrl.trim())
-        ? settings.communityUrl.trim()
-        : DEFAULT_COMMUNITY_URL;
-
-    const pageTitle = s.seoTitle || `KTU ${code} ${semDisplay} ${s.title} Notes PDF Download`;
-    const modNumbers = (s.modules || []).map(m => m.number).join(', ');
-    const metaDesc = `Download comprehensive KTU ${semDisplay} ${s.title} (${code}) notes PDF for ${branchDisplay}. Direct, wait-free downloads for Modules ${modNumbers || '1–5'} under the ${scheme} Scheme, plus Syllabus and PYQs.`;
-
-    const keywords = (s.keywords && s.keywords.length)
-        ? s.keywords
-        : [
-            `${sem.toLowerCase()} ${s.title.toLowerCase()} ${code.toLowerCase()} notes ktu`,
-            `ktu ${s.title.toLowerCase()} ${sem.toLowerCase()} notes pdf`,
-            `${code.toLowerCase()} notes ktu ${scheme} scheme`,
-            `${code.toLowerCase()} syllabus and pyq ktu`,
-            `ktu ${branchDisplay.toLowerCase()} ${sem.toLowerCase()} notes`
-        ];
-
-    const faqs = (s.faqs && s.faqs.length)
-        ? s.faqs
-        : [
+    if (Array.isArray(s.modulesSet2) && s.modulesSet2.length) {
+        return [
             {
-                q: `What is included in these ${code} ${s.title} PDFs?`,
-                a: `Each module PDF is structured according to the official KTU ${semDisplay} ${code} (${scheme} Scheme) syllabus with clear explanations, diagrams, and exam-focused highlights.`
+                label: (s.set1Label && String(s.set1Label).trim()) || 'Set 1',
+                subtitle: (s.set1Subtitle && String(s.set1Subtitle).trim()) || '',
+                contributor: s.contributor || null,
+                modules: Array.isArray(s.modules) ? s.modules : []
             },
             {
-                q: 'Are these direct PDF links without ads or waiting timers?',
-                a: 'Yes! We provide direct Google Drive links with zero wait time, popup ads, or forced redirects for a fast study experience on mobile and desktop.'
+                label: (s.set2Label && String(s.set2Label).trim()) || 'Set 2',
+                subtitle: (s.set2Subtitle && String(s.set2Subtitle).trim()) || '',
+                contributor: s.contributorSet2 || null,
+                modules: s.modulesSet2
             }
         ];
+    }
 
-    const activeCount = (s.modules || []).filter(m => m.url && m.url.trim()).length;
-    const totalCount = (s.modules || []).length;
+    return [{
+        label: 'Set 1',
+        subtitle: '',
+        contributor: s.contributor || null,
+        modules: Array.isArray(s.modules) ? s.modules : []
+    }];
+}
 
-    const modulesHTML = (s.modules || []).map(m => {
+function renderModulesList(modules = []) {
+    return modules.map(m => {
         const hasUrl = Boolean(m.url && m.url.trim());
         const customTitle = (m.title && m.title.trim()) ? m.title.trim() : '';
         const hasDesc = Boolean(m.description && m.description.trim());
@@ -182,6 +131,191 @@ function renderSubjectPage(s, branchesMap, settings = {}) {
                         ${detailsHTML}
                     </div>`;
     }).join('\n');
+}
+
+// Replaces an existing legacy /KTU/ file with a clean instant redirect to /notes/
+function writeLegacyRedirectIfExists(oldFilePath, newRelUrl) {
+    if (!fs.existsSync(oldFilePath)) return false;
+    const fullTarget = `${SITE_URL}${newRelUrl}`;
+    const html = `<!DOCTYPE html>
+${AUTO_MARKER}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Redirecting to ${esc(newRelUrl)}...</title>
+    <link rel="canonical" href="${esc(fullTarget)}" />
+    <meta http-equiv="refresh" content="0; url=${esc(newRelUrl)}">
+    <script>window.location.replace(${JSON.stringify(newRelUrl)});</script>
+</head>
+<body>
+    <p>Moved to <a href="${esc(newRelUrl)}">${esc(fullTarget)}</a></p>
+</body>
+</html>`;
+    fs.writeFileSync(oldFilePath, html, 'utf8');
+    return true;
+}
+
+// ============================================================================
+// 1. SUBJECT PAGE GENERATOR (notes/{branch}/{sem}/{code}.html)
+// ============================================================================
+function renderSubjectPage(s, branchesMap, settings = {}) {
+    const code = s.code.toUpperCase();
+    const sem = s.sem.toUpperCase();
+    const scheme = s.scheme || '2024';
+    const credits = s.credits || 4;
+    const icon = s.icon || 'fa-book-open';
+    const branchInfo = branchesMap[s.branch] || { name: s.branch, short: s.branch };
+
+    const noteSets = normalizeNoteSets(s);
+    const hasMultipleSets = noteSets.length > 1;
+    const allModules = noteSets.flatMap(setObj => setObj.modules);
+
+    // Multi-semester display (e.g. "S3 / S4")
+    const semDisplay = Array.from(new Set([
+        sem,
+        ...(Array.isArray(s.alsoSems) ? s.alsoSems.map(x => String(x).trim().toUpperCase()).filter(Boolean) : [])
+    ])).join(' / ');
+
+    // Highlighted branch display (e.g. "CSE" or "CSE, AI-DS" — hides "CC")
+    const branchList = [];
+    if (s.branch && s.branch.toUpperCase() !== 'CC') {
+        branchList.push(s.branch.toUpperCase());
+    }
+    if (Array.isArray(s.alsoListIn)) {
+        s.alsoListIn.forEach(b => {
+            const up = String(b).trim().toUpperCase();
+            if (up && up !== 'CC' && !branchList.includes(up)) {
+                branchList.push(up);
+            }
+        });
+    }
+    const branchDisplay = branchList.length ? branchList.join(', ') : 'COMMON';
+
+    const relUrl = getSubjectUrl(s);
+    const canonical = `${SITE_URL}${relUrl}`;
+    const pyqUrl = `${SITE_URL}/pyq/?q=${encodeURIComponent(code)}`;
+    const syllabusUrl = `${SITE_URL}/syllabus/?code=${encodeURIComponent(code)}`;
+    const communityUrl = (settings.communityUrl && settings.communityUrl.trim())
+        ? settings.communityUrl.trim()
+        : DEFAULT_COMMUNITY_URL;
+
+    const pageTitle = s.seoTitle || `KTU ${code} ${semDisplay} ${s.title} Notes PDF Download`;
+    const uniqueModNumbers = Array.from(new Set(allModules.map(m => m.number))).join(', ');
+    const metaDesc = hasMultipleSets
+        ? `Download comprehensive KTU ${semDisplay} ${s.title} (${code}) notes PDF (${noteSets.length} Note Sets) for ${branchDisplay}. Direct, wait-free downloads for Modules ${uniqueModNumbers || '1–4'} under the ${scheme} Scheme, plus Syllabus and PYQs.`
+        : `Download comprehensive KTU ${semDisplay} ${s.title} (${code}) notes PDF for ${branchDisplay}. Direct, wait-free downloads for Modules ${uniqueModNumbers || '1–5'} under the ${scheme} Scheme, plus Syllabus and PYQs.`;
+
+    const keywords = (s.keywords && s.keywords.length)
+        ? s.keywords
+        : [
+            `${sem.toLowerCase()} ${s.title.toLowerCase()} ${code.toLowerCase()} notes ktu`,
+            `ktu ${s.title.toLowerCase()} ${sem.toLowerCase()} notes pdf`,
+            `${code.toLowerCase()} notes ktu ${scheme} scheme`,
+            `${code.toLowerCase()} syllabus and pyq ktu`,
+            `ktu ${branchDisplay.toLowerCase()} ${sem.toLowerCase()} notes`
+        ];
+
+    const faqs = (s.faqs && s.faqs.length)
+        ? s.faqs
+        : [
+            {
+                q: `What is included in these ${code} ${s.title} PDFs?`,
+                a: `Each module PDF is structured according to the official KTU ${semDisplay} ${code} (${scheme} Scheme) syllabus with clear explanations, diagrams, and exam-focused highlights.`
+            },
+            {
+                q: 'Are these direct PDF links without ads or waiting timers?',
+                a: 'Yes! We provide direct Google Drive links with zero wait time, popup ads, or forced redirects for a fast study experience on mobile and desktop.'
+            }
+        ];
+
+    const activeCount = allModules.filter(m => m.url && m.url.trim()).length;
+    const totalCount = allModules.length;
+
+    const heroMetaLine = hasMultipleSets
+        ? `${esc(credits)} Credits • ${noteSets.length} Note Sets (${activeCount}/${totalCount} PDFs Ready) • Wait-Free PDFs`
+        : `${esc(credits)} Credits • ${activeCount}/${totalCount} Modules Ready • Wait-Free PDFs`;
+
+    // Build Modules Section (Single Set = untouched; Multi Set = clean Set 1 / Set 2 switcher)
+    let modulesSectionBodyHTML = '';
+    if (!hasMultipleSets) {
+        modulesSectionBodyHTML = `
+            <div class="divide-y divide-slate-200/70 dark:divide-white/10">
+${renderModulesList(noteSets[0].modules)}
+            </div>`;
+    } else {
+        const tabsHTML = noteSets.map((setObj, idx) => {
+            const setActive = setObj.modules.filter(m => m.url && m.url.trim()).length;
+            const setTotal = setObj.modules.length;
+            const isFirst = idx === 0;
+            return `
+                <button type="button" role="tab" aria-selected="${isFirst ? 'true' : 'false'}" onclick="switchNoteSet(${idx})"
+                        class="note-set-btn flex-1 min-w-fit px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-95 flex items-center justify-center gap-1.5 ${isFirst ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'}">
+                    <span>${esc(setObj.label)}</span>
+                    <span class="set-count-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isFirst ? 'bg-white/20 text-white' : 'bg-slate-900/10 dark:bg-white/10 text-slate-500 dark:text-slate-300'}">${setActive}/${setTotal}</span>
+                </button>`;
+        }).join('\n');
+
+        const panelsHTML = noteSets.map((setObj, idx) => {
+            const hasSetMeta = Boolean(setObj.subtitle || (setObj.contributor && setObj.contributor.name));
+            const setMetaHTML = hasSetMeta
+                ? `<div class="inner-glass rounded-xl px-3.5 py-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2 text-left">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fas fa-layer-group text-indigo-500 text-xs shrink-0"></i>
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                                ${setObj.subtitle ? esc(setObj.subtitle) : esc(setObj.label)}
+                            </span>
+                        </div>
+                        ${setObj.contributor?.name ? `<span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300 shrink-0">by ${esc(setObj.contributor.name)}</span>` : ''}
+                   </div>`
+                : '';
+
+            return `
+            <div class="note-set-panel${idx === 0 ? '' : ' hidden'}" data-set-index="${idx}" role="tabpanel">
+                ${setMetaHTML}
+                <div class="divide-y divide-slate-200/70 dark:divide-white/10">
+${renderModulesList(setObj.modules)}
+                </div>
+            </div>`;
+        }).join('\n');
+
+        modulesSectionBodyHTML = `
+            <div role="tablist" aria-label="Note Sets" class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-white/10 mt-2.5 mb-3 overflow-x-auto">
+${tabsHTML}
+            </div>
+${panelsHTML}`;
+    }
+
+    const setSwitcherScript = hasMultipleSets
+        ? `
+        function switchNoteSet(idx) {
+            try { navigator.vibrate?.(6); } catch (_) {}
+            const panels = document.querySelectorAll('.note-set-panel');
+            if (!panels.length || idx < 0 || idx >= panels.length) return;
+            panels.forEach((panel, i) => panel.classList.toggle('hidden', i !== idx));
+            document.querySelectorAll('.note-set-btn').forEach((btn, i) => {
+                const active = i === idx;
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                btn.classList.toggle('bg-indigo-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('shadow-sm', active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('dark:text-slate-300', !active);
+                btn.classList.toggle('hover:bg-white/60', !active);
+                btn.classList.toggle('dark:hover:bg-white/10', !active);
+                const badge = btn.querySelector('.set-count-badge');
+                if (badge) {
+                    badge.classList.toggle('bg-white/20', active);
+                    badge.classList.toggle('text-white', active);
+                    badge.classList.toggle('bg-slate-900/10', !active);
+                    badge.classList.toggle('dark:bg-white/10', !active);
+                    badge.classList.toggle('text-slate-500', !active);
+                    badge.classList.toggle('dark:text-slate-300', !active);
+                }
+            });
+        }
+        const initialSet = parseInt(new URLSearchParams(window.location.search).get('set'), 10);
+        if (!isNaN(initialSet) && initialSet >= 1) switchNoteSet(initialSet - 1);`
+        : '';
 
     const shareText = encodeURIComponent(`🚨 *KTU ${semDisplay} ${s.title} (${code}) Notes* \nDownload wait-free module PDFs here: ${canonical}`);
 
@@ -341,7 +475,7 @@ ${escJson(schema)}
                         </span>
                     </h1>
                     <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
-                        ${esc(credits)} Credits • ${activeCount}/${totalCount} Modules Ready • Wait-Free PDFs
+                        ${heroMetaLine}
                     </p>
                 </div>
             </div>
@@ -375,10 +509,7 @@ ${escJson(schema)}
                 </h2>
                 <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Direct Drive PDF</span>
             </div>
-
-            <div class="divide-y divide-slate-200/70 dark:divide-white/10">
-${modulesHTML}
-            </div>
+${modulesSectionBodyHTML}
         </section>
 
         <!-- PYQs & Syllabus -->
@@ -454,7 +585,7 @@ ${faqsHTML}
 
     <script src="/components.js?v=27"></script>
     <script>
-        if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
+        if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);${setSwitcherScript}
         document.addEventListener('DOMContentLoaded', () => {
             window.KTULiquidGlass?.attachLiquidPill?.(document.getElementById('note-footer-pill'), 18, 18);
         });
@@ -472,8 +603,14 @@ function renderSemesterIndex(branchKey, branchInfo, sem, subjects) {
     const desc = `Download all KTU ${branchInfo.name} (${branchInfo.short}) ${sem} B.Tech study notes PDFs under the 2024 Scheme.`;
 
     const cardsHTML = subjects.map(s => {
-        const modCount = (s.modules || []).filter(m => m.url && m.url.trim()).length;
-        const totalMods = (s.modules || []).length;
+        const noteSets = normalizeNoteSets(s);
+        const allModules = noteSets.flatMap(setObj => setObj.modules);
+        const modCount = allModules.filter(m => m.url && m.url.trim()).length;
+        const totalMods = allModules.length;
+        const countBadgeText = noteSets.length > 1
+            ? `${noteSets.length} Sets • ${modCount} PDFs`
+            : `${modCount}/${totalMods} Modules`;
+
         return `
                 <a href="${esc(getSubjectUrl(s))}" data-search="${esc((s.code + ' ' + s.title).toLowerCase())}"
                    class="subject-item hybrid-card rounded-2xl p-5 flex flex-col justify-between gap-4 group">
@@ -483,7 +620,7 @@ function renderSemesterIndex(branchKey, branchInfo, sem, subjects) {
                                 ${esc(s.code.toUpperCase())}
                             </span>
                             <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                                <i class="fas fa-file-pdf"></i> ${modCount}/${totalMods} Modules
+                                <i class="fas fa-file-pdf"></i> ${countBadgeText}
                             </span>
                         </div>
                         <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors leading-snug">
