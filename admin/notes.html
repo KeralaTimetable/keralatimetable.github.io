@@ -300,15 +300,30 @@
                             </div>
                         </div>
 
-                        <!-- Modules Builder -->
+                        <!-- Modules & Multi-Set Builder -->
                         <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-black text-slate-900 dark:text-white">Modules &amp; PDF Links</h3>
-                                <button type="button" id="btn-add-module" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold cursor-pointer">
-                                    + Add Module
-                                </button>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-black text-slate-900 dark:text-white">Modules &amp; PDF Links</h3>
+                                    <p id="sets-mode-hint" class="text-[11px] font-semibold text-slate-400">
+                                        Single set (no Set 1 label shown on page)
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="btn-add-set" class="ot-press px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold cursor-pointer">
+                                        + Add Set 2
+                                    </button>
+                                    <button type="button" id="btn-add-module" class="ot-press px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold cursor-pointer">
+                                        + Add Module
+                                    </button>
+                                </div>
                             </div>
-                            <div id="modules-container" class="space-y-3"></div>
+
+                            <!-- Set Switcher Tabs (Only shown when 2+ sets exist) -->
+                            <div id="note-sets-tabs" class="hidden items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-white/10 overflow-x-auto"></div>
+
+                            <!-- Set Panels Container -->
+                            <div id="note-sets-panels" class="space-y-3"></div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70 dark:border-white/10">
@@ -325,7 +340,7 @@
         </div>
     </main>
 
-    <script src="/components.js?v=27"></script>
+    <script src="/components.js?v=29"></script>
     <script>
         if (typeof loadNavigation === 'function') loadNavigation('notes', '/', false);
     </script>
@@ -371,9 +386,13 @@
         let notesData = null;
         let fileSha = null;
         let editingIndex = -1;
+        let activeSetIndex = 0;
         let bootedWorkspace = false;
 
         const notify = (state, msg) => window.KTUFlow?.capsule?.(state, msg);
+        const esc = (str = '') => String(str).replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
 
         function showAuthError(msg) {
             authErrorMsg.textContent = msg;
@@ -436,6 +455,63 @@
             bootedWorkspace = false;
             notify('amber', 'Signed out');
         });
+
+        // ====================================================================
+        // NOTE SETS NORMALIZER (Matches build-notes.js 1-to-1)
+        // ====================================================================
+        function normalizeSubjectSets(s) {
+            if (!s) {
+                return [{
+                    label: 'Set 1',
+                    subtitle: '',
+                    contributorName: '',
+                    modules: [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }]
+                }];
+            }
+
+            const rawSets = Array.isArray(s.noteSets) && s.noteSets.length
+                ? s.noteSets
+                : (Array.isArray(s.sets) && s.sets.length ? s.sets : null);
+
+            if (rawSets) {
+                return rawSets.map((setObj, idx) => ({
+                    label: (setObj.label && String(setObj.label).trim()) || `Set ${idx + 1}`,
+                    subtitle: (setObj.subtitle && String(setObj.subtitle).trim()) || '',
+                    contributorName: (setObj.contributor?.name && String(setObj.contributor.name).trim()) || '',
+                    modules: Array.isArray(setObj.modules) && setObj.modules.length
+                        ? setObj.modules
+                        : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }]
+                }));
+            }
+
+            if (Array.isArray(s.modulesSet2) && s.modulesSet2.length) {
+                return [
+                    {
+                        label: (s.set1Label && String(s.set1Label).trim()) || 'Set 1',
+                        subtitle: (s.set1Subtitle && String(s.set1Subtitle).trim()) || '',
+                        contributorName: '',
+                        modules: Array.isArray(s.modules) && s.modules.length
+                            ? s.modules
+                            : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }]
+                    },
+                    {
+                        label: (s.set2Label && String(s.set2Label).trim()) || 'Set 2',
+                        subtitle: (s.set2Subtitle && String(s.set2Subtitle).trim()) || '',
+                        contributorName: (s.contributorSet2?.name && String(s.contributorSet2.name).trim()) || '',
+                        modules: s.modulesSet2
+                    }
+                ];
+            }
+
+            return [{
+                label: 'Set 1',
+                subtitle: '',
+                contributorName: '',
+                modules: Array.isArray(s.modules) && s.modules.length
+                    ? s.modules
+                    : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }]
+            }];
+        }
 
         // ====================================================================
         // GITHUB NOTES MANAGER
@@ -555,14 +631,21 @@
                 const sharedBadge = (s.alsoListIn && s.alsoListIn.length)
                     ? ` · +${s.alsoListIn.join(', ')}`
                     : '';
+
+                const sets = normalizeSubjectSets(s);
+                const totalMods = sets.reduce((sum, st) => sum + st.modules.length, 0);
+                const countLabel = sets.length > 1
+                    ? `${sets.length} Sets · ${totalMods} mods`
+                    : `${totalMods} mods`;
+
                 return `
                     <div class="inner-glass rounded-2xl p-4 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 mb-1 flex-wrap">
-                                <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">${s.code}</span>
-                                <span class="text-[10px] font-bold text-slate-400">${s.branch} · ${semLabel}${sharedBadge} · ${(s.modules || []).length} mods</span>
+                                <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-black font-mono-code">${esc(s.code)}</span>
+                                <span class="text-[10px] font-bold text-slate-400">${esc(s.branch)} · ${esc(semLabel)}${esc(sharedBadge)} · ${esc(countLabel)}</span>
                             </div>
-                            <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${s.title}</p>
+                            <p class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${esc(s.title)}</p>
                         </div>
                         <button type="button" data-edit-idx="${idx}" class="js-edit-btn ot-press px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0 cursor-pointer">
                             Edit
@@ -575,20 +658,25 @@
             });
         }
 
-        function addModuleRow(mod = {}) {
-            const container = document.getElementById('modules-container');
+        // ====================================================================
+        // MULTI-SET & MODULE EDITOR BUILDER
+        // ====================================================================
+        function addModuleRow(mod = {}, targetContainer = null) {
+            const container = targetContainer || getActiveSetModulesContainer();
+            if (!container) return;
+
             const num = mod.number || (container.children.length + 1);
             const hasExtras = Boolean(mod.title || mod.pages || mod.description || (mod.topics && mod.topics.length));
             const row = document.createElement('div');
             row.className = 'mod-row inner-glass rounded-2xl p-4 space-y-2.5';
             row.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-black text-indigo-600 dark:text-indigo-300">Module ${num}</span>
+                    <span class="text-xs font-black text-indigo-600 dark:text-indigo-300">Module ${esc(num)}</span>
                     <button type="button" class="js-remove-mod text-[11px] font-bold text-rose-500 hover:underline cursor-pointer">Remove</button>
                 </div>
                 <div class="grid grid-cols-4 gap-2">
-                    <input type="number" class="m-num glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${num}" placeholder="Mod #">
-                    <input type="url" class="m-url col-span-3 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-mono-code" value="${(mod.url || '').replace(/"/g, '&quot;')}" placeholder="Google Drive PDF URL">
+                    <input type="number" class="m-num glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${esc(num)}" placeholder="Mod #">
+                    <input type="url" class="m-url col-span-3 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-mono-code" value="${esc(mod.url || '')}" placeholder="Google Drive PDF URL">
                 </div>
                 <details class="pt-1"${hasExtras ? ' open' : ''}>
                     <summary class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300 cursor-pointer select-none">
@@ -596,16 +684,140 @@
                     </summary>
                     <div class="mt-2.5 space-y-2">
                         <div class="grid grid-cols-3 gap-2">
-                            <input type="text" class="m-title col-span-2 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.title || '').replace(/"/g, '&quot;')}" placeholder="Module Title (defaults to Module ${num} Notes)">
-                            <input type="number" class="m-pages glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${mod.pages || ''}" placeholder="Pages">
+                            <input type="text" class="m-title col-span-2 glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${esc(mod.title || '')}" placeholder="Module Title (defaults to Module ${esc(num)} Notes)">
+                            <input type="number" class="m-pages glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold" value="${esc(mod.pages || '')}" placeholder="Pages">
                         </div>
-                        <input type="text" class="m-topics glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-bold" value="${(mod.topics || []).join(', ').replace(/"/g, '&quot;')}" placeholder="Key Topics (comma-separated)">
-                        <textarea class="m-desc glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-medium" rows="2" placeholder="Short module description">${mod.description || ''}</textarea>
+                        <input type="text" class="m-topics glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-bold" value="${esc((mod.topics || []).join(', '))}" placeholder="Key Topics (comma-separated)">
+                        <textarea class="m-desc glass-input inner-glass w-full px-3 py-2 rounded-xl text-xs font-medium" rows="2" placeholder="Short module description">${esc(mod.description || '')}</textarea>
                     </div>
                 </details>
             `;
-            row.querySelector('.js-remove-mod').addEventListener('click', () => row.remove());
+
+            row.querySelector('.m-url').addEventListener('invalid', () => {
+                const panel = row.closest('.note-set-panel');
+                const panels = Array.from(document.querySelectorAll('.note-set-panel'));
+                const pIdx = panels.indexOf(panel);
+                if (pIdx >= 0 && pIdx !== activeSetIndex) setActiveSetTab(pIdx);
+            });
+            row.querySelector('.m-url').addEventListener('input', refreshNoteSetsUI);
+            row.querySelector('.js-remove-mod').addEventListener('click', () => {
+                row.remove();
+                refreshNoteSetsUI();
+            });
             container.appendChild(row);
+        }
+
+        function createNoteSetPanel(setObj = {}, setNumber = 1) {
+            const panel = document.createElement('div');
+            panel.className = 'note-set-panel space-y-3';
+            panel.innerHTML = `
+                <div class="set-meta-box hidden inner-glass rounded-2xl p-3.5 space-y-2.5 border border-indigo-500/20">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-300 flex items-center gap-1.5">
+                            <i class="fas fa-layer-group"></i>
+                            <span class="set-meta-heading">Note Set ${setNumber} Settings</span>
+                        </span>
+                        <button type="button" class="js-remove-set text-[11px] font-extrabold text-rose-500 hover:underline cursor-pointer">
+                            Remove Set
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" class="s-label glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold"
+                               value="${esc(setObj.label || `Set ${setNumber}`)}" placeholder="Tab Label (e.g. Set ${setNumber})">
+                        <input type="text" class="s-subtitle glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold"
+                               value="${esc(setObj.subtitle || '')}" placeholder="Subtitle (e.g. Handwritten / Short Notes)">
+                        <input type="text" class="s-contrib glass-input inner-glass px-3 py-2 rounded-xl text-xs font-bold"
+                               value="${esc(setObj.contributorName || '')}" placeholder="Set Contributor (Optional)">
+                    </div>
+                </div>
+                <div class="set-modules-container space-y-3"></div>
+            `;
+
+            const modWrap = panel.querySelector('.set-modules-container');
+            const mods = Array.isArray(setObj.modules) && setObj.modules.length
+                ? setObj.modules
+                : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }];
+            mods.forEach(m => addModuleRow(m, modWrap));
+
+            panel.querySelector('.s-label').addEventListener('input', refreshNoteSetsUI);
+            panel.querySelector('.js-remove-set').addEventListener('click', () => {
+                const panels = Array.from(document.querySelectorAll('.note-set-panel'));
+                if (panels.length <= 1) return;
+                const hasLinks = Array.from(panel.querySelectorAll('.m-url')).some(inp => inp.value.trim());
+                const labelText = panel.querySelector('.s-label').value.trim() || `Set ${panels.indexOf(panel) + 1}`;
+                if (hasLinks && !confirm(`Remove "${labelText}" and all its PDF links?`)) return;
+
+                const removedIdx = panels.indexOf(panel);
+                panel.remove();
+                const remaining = document.querySelectorAll('.note-set-panel').length;
+                activeSetIndex = Math.max(0, Math.min(activeSetIndex, remaining - 1));
+                if (removedIdx < activeSetIndex) activeSetIndex = Math.max(0, activeSetIndex - 1);
+                refreshNoteSetsUI();
+            });
+
+            return panel;
+        }
+
+        function getActiveSetModulesContainer() {
+            const panels = Array.from(document.querySelectorAll('.note-set-panel'));
+            const activePanel = panels[activeSetIndex] || panels[0];
+            return activePanel ? activePanel.querySelector('.set-modules-container') : null;
+        }
+
+        function setActiveSetTab(idx) {
+            const panels = Array.from(document.querySelectorAll('.note-set-panel'));
+            if (!panels.length) return;
+            activeSetIndex = Math.max(0, Math.min(idx, panels.length - 1));
+            refreshNoteSetsUI();
+        }
+
+        function refreshNoteSetsUI() {
+            const panels = Array.from(document.querySelectorAll('.note-set-panel'));
+            const isMulti = panels.length > 1;
+            const tabsEl = document.getElementById('note-sets-tabs');
+            const addSetBtn = document.getElementById('btn-add-set');
+            const hintEl = document.getElementById('sets-mode-hint');
+
+            if (activeSetIndex >= panels.length) activeSetIndex = Math.max(0, panels.length - 1);
+
+            addSetBtn.textContent = isMulti ? `+ Add Set ${panels.length + 1}` : '+ Add Set 2';
+            hintEl.textContent = isMulti
+                ? `Multi-set mode (${panels.length} sets shown as Set tabs on subject page)`
+                : 'Single set (no Set 1 label shown on page)';
+
+            panels.forEach((panel, idx) => {
+                panel.classList.toggle('hidden', isMulti && idx !== activeSetIndex);
+                const metaBox = panel.querySelector('.set-meta-box');
+                metaBox.classList.toggle('hidden', !isMulti);
+                const heading = panel.querySelector('.set-meta-heading');
+                if (heading) heading.textContent = `Note Set ${idx + 1} Settings`;
+            });
+
+            if (!isMulti) {
+                tabsEl.classList.add('hidden');
+                tabsEl.classList.remove('flex');
+                tabsEl.innerHTML = '';
+                return;
+            }
+
+            tabsEl.classList.remove('hidden');
+            tabsEl.classList.add('flex');
+            tabsEl.innerHTML = panels.map((panel, idx) => {
+                const label = panel.querySelector('.s-label').value.trim() || `Set ${idx + 1}`;
+                const total = panel.querySelectorAll('.mod-row').length;
+                const filled = Array.from(panel.querySelectorAll('.m-url')).filter(i => i.value.trim()).length;
+                const active = idx === activeSetIndex;
+                return `
+                    <button type="button" data-set-tab="${idx}"
+                            class="js-set-tab flex-1 min-w-fit px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'}">
+                        <span>${esc(label)}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-slate-900/10 dark:bg-white/10 text-slate-500 dark:text-slate-300'}">${filled}/${total}</span>
+                    </button>`;
+            }).join('');
+
+            tabsEl.querySelectorAll('.js-set-tab').forEach(btn => {
+                btn.addEventListener('click', () => setActiveSetTab(Number(btn.dataset.setTab)));
+            });
         }
 
         function syncToggleAllBranchesLabel() {
@@ -640,10 +852,14 @@
                 cb.checked = selectedSems.has(cb.value.toUpperCase());
             });
 
-            const modContainer = document.getElementById('modules-container');
-            modContainer.innerHTML = '';
-            const mods = s?.modules?.length ? s.modules : [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }];
-            mods.forEach(addModuleRow);
+            const panelsWrap = document.getElementById('note-sets-panels');
+            panelsWrap.innerHTML = '';
+            const sets = normalizeSubjectSets(s);
+            sets.forEach((setObj, i) => {
+                panelsWrap.appendChild(createNoteSetPanel(setObj, i + 1));
+            });
+            activeSetIndex = 0;
+            refreshNoteSetsUI();
 
             const sec = document.getElementById('editor-section');
             sec.classList.remove('hidden');
@@ -694,7 +910,23 @@
         document.getElementById('btn-close-editor').addEventListener('click', () => {
             document.getElementById('editor-section').classList.add('hidden');
         });
-        document.getElementById('btn-add-module').addEventListener('click', () => addModuleRow());
+        document.getElementById('btn-add-module').addEventListener('click', () => {
+            addModuleRow();
+            refreshNoteSetsUI();
+        });
+        document.getElementById('btn-add-set').addEventListener('click', () => {
+            const panelsWrap = document.getElementById('note-sets-panels');
+            const nextNum = panelsWrap.querySelectorAll('.note-set-panel').length + 1;
+            const newPanel = createNoteSetPanel({
+                label: `Set ${nextNum}`,
+                subtitle: '',
+                contributorName: '',
+                modules: [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }]
+            }, nextNum);
+            panelsWrap.appendChild(newPanel);
+            activeSetIndex = nextNum - 1;
+            refreshNoteSetsUI();
+        });
         document.getElementById('filter-subjects').addEventListener('input', renderSubjectsList);
 
         document.getElementById('btn-delete-subject').addEventListener('click', async () => {
@@ -704,6 +936,21 @@
             notesData.subjects.splice(editingIndex, 1);
             await commitNotesToGitHub(`chore(notes): remove ${code}`);
         });
+
+        function extractModulesFromPanel(panel) {
+            return Array.from(panel.querySelectorAll('.mod-row')).map((row, i) => {
+                const mod = {
+                    number: Number(row.querySelector('.m-num').value) || (i + 1),
+                    title: row.querySelector('.m-title').value.trim(),
+                    url: row.querySelector('.m-url').value.trim(),
+                    topics: row.querySelector('.m-topics').value.split(',').map(t => t.trim()).filter(Boolean),
+                    description: row.querySelector('.m-desc').value.trim()
+                };
+                const pagesVal = Number(row.querySelector('.m-pages').value);
+                if (pagesVal) mod.pages = pagesVal;
+                return mod;
+            });
+        }
 
         document.getElementById('subject-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -719,34 +966,52 @@
                 .map(cb => cb.value)
                 .filter(sm => sm !== primarySem);
 
-            const modules = Array.from(document.querySelectorAll('.mod-row')).map((row, i) => ({
-                number: Number(row.querySelector('.m-num').value) || (i + 1),
-                title: row.querySelector('.m-title').value.trim(),
-                pages: Number(row.querySelector('.m-pages').value) || undefined,
-                url: row.querySelector('.m-url').value.trim(),
-                topics: row.querySelector('.m-topics').value.split(',').map(t => t.trim()).filter(Boolean),
-                description: row.querySelector('.m-desc').value.trim()
-            }));
+            const panels = Array.from(document.querySelectorAll('.note-set-panel'));
+            const setsPayload = panels.map((panel, idx) => {
+                const label = panel.querySelector('.s-label').value.trim() || `Set ${idx + 1}`;
+                const subtitle = panel.querySelector('.s-subtitle').value.trim();
+                const setContribName = panel.querySelector('.s-contrib').value.trim();
+                const setObj = {
+                    label,
+                    modules: extractModulesFromPanel(panel)
+                };
+                if (subtitle) setObj.subtitle = subtitle;
+                if (setContribName) setObj.contributor = { name: setContribName };
+                return setObj;
+            });
 
             const contribName = document.getElementById('f-contrib-name').value.trim();
             const contribCollege = document.getElementById('f-contrib-college').value.trim();
 
+            const base = editingIndex >= 0 ? { ...notesData.subjects[editingIndex] } : {};
+            delete base.modules;
+            delete base.noteSets;
+            delete base.sets;
+            delete base.modulesSet2;
+            delete base.set1Label;
+            delete base.set2Label;
+            delete base.set1Subtitle;
+            delete base.set2Subtitle;
+            delete base.contributorSet2;
+            delete base.contributor;
+
             const entry = {
+                ...base,
                 code,
                 title: document.getElementById('f-title').value.trim(),
                 branch: primaryBranch,
                 alsoListIn,
                 sem: primarySem,
                 alsoSems,
-                scheme: '2024',
+                scheme: base.scheme || '2024',
                 credits: Number(document.getElementById('f-credits').value) || 4,
                 icon: document.getElementById('f-icon').value.trim() || 'fa-book-open',
                 ...(contribName ? { contributor: { name: contribName, college: contribCollege } } : {}),
-                modules
+                ...(setsPayload.length > 1 ? { noteSets: setsPayload } : { modules: setsPayload[0]?.modules || [] })
             };
 
             if (editingIndex >= 0) {
-                notesData.subjects[editingIndex] = { ...notesData.subjects[editingIndex], ...entry };
+                notesData.subjects[editingIndex] = entry;
             } else {
                 notesData.subjects.push(entry);
             }
