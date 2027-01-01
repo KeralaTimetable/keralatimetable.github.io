@@ -640,7 +640,7 @@
             };
         }
 
-        // Stamps black bottom-center text + real clickable PDF URI link annotation on every page
+        // Offline fallback: stamps black bottom-center text + real clickable PDF URI link annotation on every page
         async function applyClickableFooterText(pdfBlob, fontSize = 10) {
             const { PDFDocument, PDFName, PDFString, StandardFonts, rgb } = PDFLib;
             const pdfDoc = await PDFDocument.load(await pdfBlob.arrayBuffer(), { ignoreEncryption: true });
@@ -654,7 +654,6 @@
                 const textX = Math.max(8, (width - textWidth) / 2);
                 const textY = Math.max(10, Math.min(20, height * 0.018));
 
-                // Draw crisp black bottom-center text
                 page.drawText(FOOTER_WATERMARK_TEXT, {
                     x: textX,
                     y: textY,
@@ -663,7 +662,6 @@
                     color: rgb(0, 0, 0)
                 });
 
-                // Attach clickable URI Link Annotation with comfortable mobile tap padding
                 const padX = 8;
                 const padY = 6;
                 const linkAnnot = pdfDoc.context.register(
@@ -770,7 +768,6 @@
                 extraKeywords
             } = getCurrentSettings();
 
-            let brandedBlob = null;
             try {
                 const b64List = await Promise.all(filesList.map(f => fileToBase64(f)));
                 const response = await fetch(`${API_URL}/watermark-notes`, {
@@ -779,7 +776,9 @@
                     body: JSON.stringify({
                         pdfs_b64: b64List,
                         filename: outFileName,
-                        text: null,
+                        text: footerTextEnabled ? FOOTER_WATERMARK_TEXT : null,
+                        text_size: footerTextSize,
+                        text_url: FOOTER_REDIRECT_URL,
                         logo_opacity: logoOpacity,
                         logo_scale: logoScale,
                         offset_x: offsetX,
@@ -789,21 +788,17 @@
                     })
                 });
                 if (response.ok) {
-                    brandedBlob = await response.blob();
+                    return await response.blob();
                 }
             } catch (apiErr) {
                 console.warn("API watermark fallback triggered:", apiErr);
             }
 
-            if (!brandedBlob) {
-                brandedBlob = await watermarkLocallyExactMatch(filesList);
-            }
-
+            let localBlob = await watermarkLocallyExactMatch(filesList);
             if (footerTextEnabled) {
-                brandedBlob = await applyClickableFooterText(brandedBlob, footerTextSize);
+                localBlob = await applyClickableFooterText(localBlob, footerTextSize);
             }
-
-            return brandedBlob;
+            return localBlob;
         }
 
         window.previewWatermarked = async function(id, btnEl) {
@@ -821,6 +816,12 @@
 
                 if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
                 currentPreviewUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+
+                if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                    window.open(currentPreviewUrl, '_blank');
+                    notifyUI('hide');
+                    return;
+                }
 
                 document.getElementById('preview-modal-title').innerText = outName;
                 const dl = document.getElementById('preview-download-link');
