@@ -52,6 +52,52 @@
         .ambient-orb-1 { animation: orbDrift 16s ease-in-out infinite; }
         .ambient-orb-2 { animation: orbDrift 20s ease-in-out 2s infinite reverse; }
 
+        /* V2.0 Flagship Banner — Adapted from whats-new.html Liquid Glass + Velox Wave */
+        @keyframes veloxWaveSlide {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(-50%, 0, 0); }
+        }
+        .velox-banner-wave {
+            animation: veloxWaveSlide 6s linear infinite;
+            will-change: transform;
+        }
+        .v2-flagship-banner {
+            background-color: rgba(255, 255, 255, 0.72);
+            background-image:
+                radial-gradient(circle at 12% 50%, rgba(79, 70, 229, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 88% 50%, rgba(14, 165, 233, 0.16) 0%, transparent 48%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.08) 58%);
+            backdrop-filter: blur(18px) saturate(195%);
+            -webkit-backdrop-filter: blur(18px) saturate(195%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px #fffffff6,
+                inset -1.5px -1.5px 0 -0.5px #fffa,
+                inset 0 0 0 0.75px rgba(79, 70, 229, 0.18),
+                0 16px 36px -12px rgba(37, 99, 235, 0.16);
+            transition: transform 0.28s var(--ot-ease-settle), box-shadow 0.28s var(--ot-ease-settle);
+        }
+        @media (hover: hover) {
+            .v2-flagship-banner:hover {
+                transform: translate3d(0, -2px, 0);
+                box-shadow:
+                    inset 1.5px 1.5px 0 -0.5px #ffffff,
+                    inset -1.5px -1.5px 0 -0.5px #ffffff,
+                    inset 0 0 0 1px rgba(79, 70, 229, 0.30),
+                    0 20px 42px -12px rgba(37, 99, 235, 0.22);
+            }
+        }
+        html.dark .v2-flagship-banner {
+            background-color: rgba(12, 18, 36, 0.78);
+            background-image:
+                radial-gradient(circle at 12% 50%, rgba(79, 70, 229, 0.30) 0%, transparent 48%),
+                radial-gradient(circle at 88% 50%, rgba(14, 165, 233, 0.26) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 52%);
+            box-shadow:
+                inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.28),
+                inset -1.5px -1.5px 0 -0.5px rgba(99, 102, 241, 0.22),
+                0 18px 40px -10px rgba(0, 0, 0, 0.65);
+        }
+
         /* --- SPECULAR LIQUID GLASS PANELS (GPU-Friendly 14px) --- */
         .glass-panel {
             background-color: rgba(255, 255, 255, 0.62);
@@ -233,6 +279,7 @@
                 filter: none !important;
                 transition-duration: 0.2s !important;
             }
+            .velox-banner-wave { animation: none !important; }
         }
 
         /* In-Flow Expandable Search Panel (Pushes Quick Access Down — Zero Overlap) */
@@ -370,31 +417,51 @@
 
     <main class="flex-grow w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-3 md:py-5 flex flex-col items-center relative z-10 space-y-3.5 md:space-y-5">
 
-        <!-- V2.0 LAUNCH TOP BANNER -->
+        <!-- V2.0 FLAGSHIP BANNER (Adapted from whats-new.html: Single 2.0 Lockup + Liquid Glass + Velox Wave) -->
         <div id="home-v2-strip" class="w-full spring-enter" style="animation-delay: 20ms;">
-            <a href="/whats-new.html"
-               class="ot-press glass-panel rounded-2xl md:rounded-full px-3.5 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between gap-2.5 group ring-1 ring-indigo-500/20 dark:ring-indigo-400/25"
-               style="background-image: linear-gradient(115deg, rgba(79, 70, 229, 0.10) 0%, rgba(37, 99, 235, 0.08) 55%, rgba(14, 165, 233, 0.10) 100%);">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 text-white font-black text-[11px] flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25">
+            <a id="home-v2-pill" href="/whats-new.html"
+               class="ot-press glass-pill v2-flagship-banner relative overflow-hidden rounded-2xl md:rounded-full px-4 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-3 group">
+
+                <!-- Subtle Animated Velox 120 FPS Sine Wave Behind Glass -->
+                <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-30 dark:opacity-40" aria-hidden="true">
+                    <svg class="velox-banner-wave w-[200%] h-full" viewBox="0 0 800 56" preserveAspectRatio="none">
+                        <path d="M0 30 Q 50 10, 100 30 T 200 30 T 300 30 T 400 30 T 500 30 T 600 30 T 700 30 T 800 30"
+                              fill="none" stroke="url(#homeVeloxGrad)" stroke-width="2.2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="homeVeloxGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#4f46e5"/>
+                                <stop offset="50%" stop-color="#2563eb"/>
+                                <stop offset="100%" stop-color="#0ea5e9"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- Left: Single 2.0 Editorial Lockup + Tagline -->
+                <div class="relative z-10 flex items-center gap-3 min-w-0">
+                    <span class="text-xl sm:text-2xl font-black tracking-tighter leading-none text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 dark:from-indigo-400 dark:via-blue-400 dark:to-sky-400 shrink-0">
                         2.0
                     </span>
-                    <div class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span class="text-xs sm:text-sm font-black text-slate-900 dark:text-white tracking-tight">
-                            2.0 is Live
+                    <span class="w-px h-5 bg-slate-900/15 dark:bg-white/15 shrink-0"></span>
+                    <div class="min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                        <span class="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                            Fluidity, Redefined.
                         </span>
-                        <span class="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 truncate">
+                        <span class="text-[10px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 truncate">
                             Velox Engine · Liquid Glass · 120 FPS
                         </span>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/30 text-indigo-700 dark:text-indigo-300 text-[10px] font-black">
-                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span> NEW
+
+                <!-- Right: Live Pill + Glossy CTA -->
+                <div class="relative z-10 flex items-center gap-2 shrink-0">
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 dark:bg-white/10 text-indigo-700 dark:text-sky-300 text-[10px] font-extrabold shadow-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-sky-400 animate-pulse"></span>
+                        Flagship Release
                     </span>
-                    <span class="px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 group-hover:from-indigo-500 group-hover:to-blue-500 text-white text-[11px] font-extrabold shadow-sm shadow-indigo-500/25 transition-all flex items-center gap-1">
+                    <span class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 group-hover:from-indigo-500 group-hover:to-blue-500 text-white text-[11px] sm:text-xs font-extrabold shadow-md shadow-indigo-600/25 transition-all flex items-center gap-1.5">
                         <span>What's New</span>
-                        <i class="fas fa-arrow-right text-[9px]"></i>
+                        <i class="fas fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
                     </span>
                 </div>
             </a>
@@ -1103,6 +1170,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Attach optimized 120fps OpenBlast Liquid Glass Lens from components.js
             if (window.KTULiquidGlass?.attachLiquidPill) {
+                window.KTULiquidGlass.attachLiquidPill(document.getElementById('home-v2-pill'), 18, 20);
                 window.KTULiquidGlass.attachLiquidPill(document.getElementById('smart-search-pill'), 20, 20);
                 window.KTULiquidGlass.attachLiquidPill(document.getElementById('btn-prev'), 14, 16);
                 window.KTULiquidGlass.attachLiquidPill(document.getElementById('btn-next'), 14, 16);
