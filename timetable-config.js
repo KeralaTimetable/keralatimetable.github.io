@@ -401,4 +401,56 @@ window.timetablesData = [
     "viewLink": "timetable_pages/m-arch-m-planning-s3-regular-december-2026-2025-scheme.html",
     "pdfLink": "downloads_timetable/2026-12-22_DetailedTimeTablesofM.ArchM.PlanningS3(R)Decemberapproved.pdf"
 }
+,
+{
+    "id": "mba_s3_nov2026_2020",
+    "title": "MBA S3 (R, S) Exam November 2026 (2020 Scheme)",
+    "semester": "S3",
+    "categoryBadge": "S3",
+    "type": "Regular/Supply",
+    "scheme": "2020 Scheme",
+    "startDate": "2026-11-16T09:30:00",
+    "endDate": "2026-12-07T09:30:00",
+    "viewLink": "timetable_pages/mba-s3-regular-supply-november-2026-2020-scheme.html",
+    "pdfLink": "downloads_timetable/2026-11-13_mba-s3-regular-supply-examexam-november-2026-2020-scheme.pdf"
+}
+,
+{
+    "id": "btech_s5_nov2026_2024",
+    "title": "B.Tech S5 (R) Exam November 2026 (2024 Scheme)",
+    "semester": "S5",
+    "categoryBadge": "S5",
+    "type": "Regular",
+    "scheme": "2024 Scheme",
+    "startDate": "2026-11-23T13:30:00",
+    "endDate": "2026-12-07T13:30:00",
+    "viewLink": "timetable_pages/btech-s5-regular-november-2026-2024-scheme.html",
+    "pdfLink": "downloads_timetable/2026-11-13_btech-s5-regular-november-2026-2024-scheme.pdf"
+}
+,
+{
+    "id": "btech_s7_nov2026_2019",
+    "title": "B.Tech S7 Exam November 2026 (2019 Scheme)",
+    "semester": "S7",
+    "categoryBadge": "S7",
+    "type": "Regular/Supply",
+    "scheme": "2019 Scheme",
+    "startDate": "2026-11-23T09:30:00",
+    "endDate": "2026-12-02T09:30:00",
+    "viewLink": "timetable_pages/btech-s7-regular-supply-november-2026-2019-scheme.html",
+    "pdfLink": "downloads_timetable/2026-11-13_btech-s7-regular-supply-november-2026-2019-scheme.pdf"
+}
+,
+{
+    "id": "b_des_s7_nov2026_2019",
+    "title": "B.Des S7 (R, S) Exam November 2026 (2019 Scheme)",
+    "semester": "S7",
+    "categoryBadge": "S7",
+    "type": "Regular/Supply",
+    "scheme": "2019 Scheme",
+    "startDate": "2026-11-23T09:30:00",
+    "endDate": "2026-11-23T12:30:00",
+    "viewLink": "timetable_pages/bdes-s7-regular-supply-november-2026-2019-scheme.html",
+    "pdfLink": "downloads_timetable/2026-11-16_bdes-s7-regular-supply-november-2026-2019-scheme.pdf"
+}
 ];
